@@ -90,7 +90,18 @@ var DesktopManager = class {
             }
             if (key == Enums.SortOrder.ORDER) {
                 this.doArrangeRadioButtons();
-                this.doSorts(true);
+                if (this.keepStacked) {
+                    return;
+                } else {
+                    this.doSorts(true);
+                }
+                return;
+            }
+            if (key == 'unstackedtypes') {
+                if (this.keepStacked) {
+                    this.doStacks(true);
+                    return;
+                }
                 return;
             }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
@@ -141,6 +152,7 @@ var DesktopManager = class {
 
         DBusUtils.NautilusFileOperations2Proxy.connect('g-properties-changed', this._undoStatusChanged.bind(this));
         DBusUtils.GtkVfsMetadataProxy.connectSignal('AttributeChanged', this._metadataChanged.bind(this));
+        this._allFileList = [];
         this._fileList = [];
         this._forcedExit = false;
         this._updateDesktop().catch((e) => {
@@ -162,6 +174,7 @@ var DesktopManager = class {
                                                                   true);
         }
         this._pendingDropFiles = {};
+<<<<<<< HEAD
         if (this._asDesktop) {
             this._sigtermID = GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, () => {
                 GLib.source_remove(this._sigtermID);
@@ -176,6 +189,8 @@ var DesktopManager = class {
                 return false;
             });
         }
+=======
+>>>>>>> Squash commits
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -251,7 +266,8 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
-        if ( this.sortSpecialFolders && this.keepArranged ) {
+        let keepArranged = this.keepArranged || this.keepStacked;
+        if ( this.sortSpecialFolders && keepArranged ) {
             return;
         }
         // Find the grid where the destination lies
@@ -268,7 +284,7 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
-                if (this.keepArranged) {
+                if (keepArranged) {
                     if (item.isSpecial) {
                         fileItems.push(item);
                         item.removeFromGrid(false);
@@ -949,6 +965,9 @@ var DesktopManager = class {
                     item.unsetSelected();
                 }
             }
+            if (fileItem._isStackTop && !fileItem._stackUnique) {
+                this.onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
+            }
             break;
         }
     }
@@ -1075,9 +1094,12 @@ var DesktopManager = class {
     _drawDesktop(fileList) {
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
+        this.keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
         this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
         this.sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
-        if (this.keepArranged) {
+        if (this.keepStacked) {
+            this.doStacks();
+        } else if (this.keepArranged) {
             this.doSorts();
         } else {
             this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
@@ -1430,13 +1452,18 @@ var DesktopManager = class {
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
         Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
-        this._keepArrangedMenuItem.bind_property('active', this._cleanUpMenuItem, 'sensitive', 6);
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
+
+        this._keepStackedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Stacked...")});
+        Prefs.desktopSettings.bind('keep-stacked', this._keepStackedMenuItem, 'active', 3);
+        this._arrangeSubMenu.add(this._keepStackedMenuItem);
+        this._keepStackedMenuItem.bind_property('active', this._keepArrangedMenuItem, 'active', 2 );
+        this._keepStackedMenuItem.bind_property('active', this._keepArrangedMenuItem, 'sensitive', 6);
+        this._keepArrangedMenuItem.bind_property('active', this._cleanUpMenuItem, 'sensitive', 6);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
         Prefs.desktopSettings.bind('sort-special-folders', this._sortSpecialFilesMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
-
         this._arrangeSubMenu.add(new Gtk.SeparatorMenuItem());
 
         this._radioName = new Gtk.RadioMenuItem({label: _("Sort by Name")});
@@ -1459,9 +1486,155 @@ var DesktopManager = class {
         this._radioTimeName.connect("activate", () => {this.setIfActive(this._radioTimeName, Enums.SortOrder.MODIFIEDTIME)});
         this._radioKindName.connect("activate", () => {this.setIfActive(this._radioKindName, Enums.SortOrder.KIND)});
         this._radioSizeName.connect("activate", () => {this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE)});
+
+        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'active', 2);
+        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'sensitive', 6);
+        this._keepStackedMenuItem.bind_property('active', this._radioName, 'sensitive', 6);
+        this._keepStackedMenuItem.bind_property('active', this._radioDescName, 'sensitive', 6);
+        this._keepStackedMenuItem.bind_property('active', this._radioTimeName, 'sensitive', 6);
+        this._keepStackedMenuItem.bind_property('active', this._radioSizeName, 'sensitive', 6);
+
         this._arrangeSubMenu.show_all();
     }
 
+    onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
+        if (!unstackList) {
+            unstackList = Prefs.getUnstackList();
+            typeInList = unstackList.includes(type);
+        }
+        if (typeInList) {
+            let index = unstackList.indexOf(type);
+            unstackList.splice(index, 1);
+        } else {
+            unstackList.push(type);
+        }
+        Prefs.setUnstackList(unstackList);
+    }
+
+    doStacks(cleangrid) {
+        if (cleangrid) {
+            for (let fileItem of this._fileList) {
+                fileItem.removeFromGrid();
+            }
+        }
+        this._sortAllFilesFromGridsByKindStacked();
+        this._reassignFilesToDesktop();
+    }
+
+    _makeStackTopMarkerFolder(type, list) {
+        let stackAttribute = type.split("/")[1];
+        let foldername = 'DING' + GLib.get_user_name();
+        let file = DesktopIconsUtil.writeTempStackTopFile(type, foldername, stackAttribute, null);
+        let fileItem = new FileItem.FileItem(
+            this,
+            file,
+            file.query_info(Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE, null),
+            Enums.FileType.NONE,
+            this._codePath,
+            null
+        );
+        fileItem._isStackTop = true;
+        fileItem._attributeContentType = type;
+        fileItem._updateIcon();
+        list.push(fileItem);
+    }
+
+    _sortAllFilesFromGridsByKindStacked() {
+        let specialFiles = [];
+        let directoryFiles = [];
+        let validDesktopFiles = [];
+        let otherFiles = [];
+        let stackedFiles = [];
+        let newFileList = [];
+        let stackTopMarkerFolderList = [];
+        let unstackList = Prefs.getUnstackList();
+        if (! this._allFileList.length == 0 ) {
+            this._fileList = this._allFileList;
+        }
+        this._sortByName(this._fileList);
+        for(let fileItem of this._fileList) {
+            if (fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isDirectory) {
+                directoryFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isValidDesktopFile) {
+                validDesktopFiles.push(fileItem);
+                continue;
+            } else {
+                let type = fileItem._attributeContentType;
+                let stacked = false;
+                for (let item of otherFiles) {
+                    if (type == item._attributeContentType) {
+                        stackedFiles.push(fileItem);
+                        stacked = true;
+                    }
+                }
+                if ( ! stacked ) {
+                    fileItem._isStackTop = true;
+                    otherFiles.push(fileItem);
+                }
+                continue;
+            }
+        }
+        for (let a of otherFiles) {
+            let instack = false;
+            for (let c of stackedFiles) {
+                if( c._attributeContentType == a._attributeContentType) {
+                    instack = true;
+                    break;
+                }
+            }
+            if (! instack) {
+                a._stackUnique = true;
+            }
+            continue;
+        }
+        for (let item of otherFiles) {
+            if (! item._stackUnique) {
+                this._makeStackTopMarkerFolder(item._attributeContentType, stackTopMarkerFolderList);
+                item._isStackTop = false;
+                stackedFiles.push(item);
+            }
+            if (item._stackUnique) {
+                stackTopMarkerFolderList.push(item);
+            }
+            item._updateIcon;
+        }
+        otherFiles = [];
+        for (let x of stackedFiles) {
+            let y = x._attributeContentType;
+            if (unstackList.includes(y)) {
+                    otherFiles.push(x);
+            }
+        }
+        this._sortByName(specialFiles);
+        this._sortByName(directoryFiles);
+        this._sortByName(validDesktopFiles);
+        this._sortByKindByName(otherFiles);
+        this._sortByKindByName(stackTopMarkerFolderList);
+        newFileList.push(...specialFiles);
+        newFileList.push(...validDesktopFiles);
+        newFileList.push(...directoryFiles);
+        for (let item of stackTopMarkerFolderList) {
+            newFileList.push(item);
+            let itemtype = item._attributeContentType;
+            for (let unstackitem of otherFiles) {
+                if (unstackitem._attributeContentType == itemtype) {
+                    newFileList.push(unstackitem);
+                }
+            }
+        }
+        if (this._allFileList.length == 0 ) {
+            this._allFileList = this._fileList;
+        }
+        this._fileList = newFileList;
+    }
+
+>>>>>>> Squash commits
     setIfActive(buttonname, choice) {
         if(buttonname.get_active()) {
             Prefs.setSortOrder(choice);

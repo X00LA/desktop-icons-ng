@@ -54,6 +54,8 @@ var FileItem = class {
         this._clickCount = 0;
 
         this._file = file;
+        this._isStackTop = false;
+        this._stackUnique = false;
 
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
@@ -603,6 +605,20 @@ var FileItem = class {
             let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
             this._icon.set_from_surface(surface);
         }
+        if (this._isStackTop && ! this._stackUnique){
+            let pixbuf;
+            let finalSize = Math.floor(Prefs.get_icon_size());
+            let theme = Gtk.IconTheme.get_default();
+            let folder = 'folder';
+            if (Prefs.getUnstackList().includes(this._attributeContentType)) {
+                folder = 'folder-open';
+            }
+            let stack = Gio.ThemedIcon.new(`${folder}`);
+            let stackTopIcon = theme.lookup_by_gicon(stack, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
+            pixbuf = this._createEmblemedIcon(stackTopIcon, null);
+            this._icon.set_from_pixbuf(pixbuf);
+            this._dragSource.drag_source_set_icon_pixbuf(pixbuf);
+        }
     }
 
     eject() {
@@ -717,6 +733,14 @@ var FileItem = class {
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-default');
             let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
+            emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
+        }
+        if (this._isStackTop && ! this._stackUnique) {
+            finalSize = finalSize * 1.5;
+            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
+            let theme = Gtk.IconTheme.get_default();
+            emblem = Gio.ThemedIcon.new('emblem-downloads');
+            let emblemIcon = theme.lookup_by_gicon(emblem, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
         return pixbuf;
@@ -949,8 +973,10 @@ var FileItem = class {
     }
 
     setSelected() {
-        this._isSelected = true;
-        this._setSelectedStatus();
+        if (! this._isStackTop || (this._stackUnique)) {
+            this._isSelected = true;
+            this._setSelectedStatus();
+        }
     }
 
     unsetSelected() {
