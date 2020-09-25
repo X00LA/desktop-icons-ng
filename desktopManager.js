@@ -503,6 +503,12 @@ var DesktopManager = class {
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
+        let ArrangeByNameMenuItem = new Gtk.MenuItem({label: _("Arrange by Name")});
+        ArrangeByNameMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName());
+        this._menu.add(ArrangeByNameMenuItem);
+        
+        this._menu.add(new Gtk.SeparatorMenuItem());
+
         this._showDesktopInFilesMenuItem = new Gtk.MenuItem({label: _("Show Desktop in Files")});
         this._showDesktopInFilesMenuItem.connect("activate", () => this._onOpenDesktopInFilesClicked());
         this._menu.add(this._showDesktopInFilesMenuItem);
@@ -1196,5 +1202,28 @@ var DesktopManager = class {
         } catch(e) {
             print(`Failed to create template ${e.message}`);
         }
+    }
+    
+    _sortAllFilesFromGridsByName() {
+	        for(let fileItem of this._fileList) {
+	            fileItem.savedCoordinates = null;
+	            fileItem.dropCoordinates = null;
+	            fileItem.removeFromGrid();
+	        }
+	        this._fileList.sort(byName);
+	        function byName(a, b) {  //simple alphabetical sort, natural sort can be implemented later, other language sort etc.
+	        	var a = a.file.get_basename() ;
+				var b = b.file.get_basename() ;
+				a = a.toLowerCase();
+				b = b.toLowerCase();
+				if (a < b) {  //sort string ascending
+					return -1 ;
+				} 
+				if ( a > b ) {
+					return 1 ;
+				}
+				return 0 ; //default return value (no sorting)
+				}
+			this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 }
