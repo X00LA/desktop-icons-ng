@@ -503,9 +503,13 @@ var DesktopManager = class {
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
-        let ArrangeByNameMenuItem = new Gtk.MenuItem({label: _("Arrange by Name")});
-        ArrangeByNameMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName());
-        this._menu.add(ArrangeByNameMenuItem);
+        let ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
+        ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
+        this._menu.add(ArrangeByNameAscendingMenuItem);
+        
+        let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
+        ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
+        this._menu.add(ArrangeByNameDescendingMenuItem);
         
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -1204,7 +1208,7 @@ var DesktopManager = class {
         }
     }
     
-    _sortAllFilesFromGridsByName() {
+    _sortAllFilesFromGridsByName(order) {
 	        for(let fileItem of this._fileList) {
 	            fileItem.savedCoordinates = null;
 	            fileItem.dropCoordinates = null;
@@ -1223,7 +1227,10 @@ var DesktopManager = class {
 					return 1 ;
 				}
 				return 0 ; //default return value (no sorting)
-				}
+			}
+			if ( order == "descending" ) {
+				this._fileList.reverse();
+			}
 			this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 }
