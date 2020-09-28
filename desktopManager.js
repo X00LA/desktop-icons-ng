@@ -514,6 +514,10 @@ var DesktopManager = class {
         let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
         ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
         this._menu.add(ArrangeByNameDescendingMenuItem);
+        
+        let ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
+        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime("descending"));
+        this._menu.add(ArrangeByModifiedTimeMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -1272,5 +1276,19 @@ var DesktopManager = class {
             fileItem.removeFromGrid();
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    }
+    
+        _sortAllFilesFromGridsByModifiedTime() {
+            function byTime(a, b) {
+                return ( a._modifiedTime - b._modifiedTime )
+            }
+            this._fileList.sort(byTime);
+
+            for(let fileItem of this._fileList) {
+                fileItem.savedCoordinates = null;
+                fileItem.dropCoordinates = null;
+                fileItem.removeFromGrid();
+            }
+            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
     }
 }
