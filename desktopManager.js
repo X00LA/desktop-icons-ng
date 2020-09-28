@@ -516,7 +516,7 @@ var DesktopManager = class {
         this._menu.add(ArrangeByNameDescendingMenuItem);
         
         let ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime("descending"));
+        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
         this._menu.add(ArrangeByModifiedTimeMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
@@ -1277,7 +1277,7 @@ var DesktopManager = class {
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
     }
-    
+
         _sortAllFilesFromGridsByModifiedTime() {
             function byTime(a, b) {
                 return ( a._modifiedTime - b._modifiedTime )
