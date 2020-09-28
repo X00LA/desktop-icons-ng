@@ -575,14 +575,18 @@ var DesktopManager = class {
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
+        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
+        cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
+        this._menu.add(cleanUpMenuItem);
+
         let ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
         ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
         this._menu.add(ArrangeByNameAscendingMenuItem);
-        
+
         let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
         ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
         this._menu.add(ArrangeByNameDescendingMenuItem);
-        
+
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._showDesktopInFilesMenuItem = new Gtk.MenuItem({label: _("Show Desktop in Files")});
@@ -1279,30 +1283,66 @@ var DesktopManager = class {
             print(`Failed to create template ${e.message}`);
         }
     }
-    
+
     _sortAllFilesFromGridsByName(order) {
-	        for(let fileItem of this._fileList) {
-	            fileItem.savedCoordinates = null;
-	            fileItem.dropCoordinates = null;
-	            fileItem.removeFromGrid();
-	        }
-	        this._fileList.sort(byName);
-	        function byName(a, b) {  //simple alphabetical sort, natural sort can be implemented later, other language sort etc.
-	        	var a = a.file.get_basename() ;
-				var b = b.file.get_basename() ;
-				a = a.toLowerCase();
-				b = b.toLowerCase();
-				if (a < b) {  //sort string ascending
-					return -1 ;
-				} 
-				if ( a > b ) {
-					return 1 ;
-				}
-				return 0 ; //default return value (no sorting)
-			}
-			if ( order == "descending" ) {
-				this._fileList.reverse();
-			}
-			this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+            function byName(a, b) {
+                var a = a.file.get_basename() ;
+                var b = b.file.get_basename() ;
+                //alphabetical sort taking into account accent characters & language, natural language sort can be implemented later
+                return a.localeCompare(b, 'en', { sensitivity: 'base' });
+            }
+            this._fileList.sort(byName);
+
+            if ( order == "descending" ) {
+                this._fileList.reverse();
+            }
+            for(let fileItem of this._fileList) {
+                fileItem.savedCoordinates = null;
+                fileItem.dropCoordinates = null;
+                fileItem.removeFromGrid();
+            }
+            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    }
+
+    _sortAllFilesFromGridsByPosition() {
+        let cornerInversion = Prefs.get_start_corner();
+        if (!cornerInversion[0] && !cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return -1;
+                                                if (a._x1 > b._x1) return 1;
+                                                if (a._y1 < b._y1) return -1;
+                                                if (a._y1 > b._y1) return 1;
+                                                return 0;
+                                            });
+        }
+        if (cornerInversion[0] && cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return 1;
+                                                if (a._x1 > b._x1) return -1;
+                                                if (a._y1 < b._y1) return 1;
+                                                if (a._y1 > b._y1) return -1;
+                                                return 0;
+                                            });
+        }
+        if (cornerInversion[0] && !cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return 1;
+                                                if (a._x1 > b._x1) return -1;
+                                                if (a._y1 < b._y1) return -1;
+                                                if (a._y1 > b._y1) return 1;
+                                                return 0;
+                                            });
+        }
+        if (!cornerInversion[0] && cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return -1;
+                                                if (a._x1 > b._x1) return 1;
+                                                if (a._y1 < b._y1) return 1;
+                                                if (a._y1 > b._y1) return -1;
+                                                return 0;
+                                            });
+        }
+        for(let fileItem of this._fileList) {
+            fileItem.savedCoordinates = null;
+            fileItem.dropCoordinates = null;
+            fileItem.removeFromGrid();
+        }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
     }
 }
