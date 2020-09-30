@@ -567,6 +567,10 @@ var DesktopManager = class {
         ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
         this._menu.add(ArrangeByModifiedTimeMenuItem);
 
+        let ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
+        ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
+        this._menu.add(ArrangeBySizeMenuItem);
+
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._showDesktopInFilesMenuItem = new Gtk.MenuItem({label: _("Show Desktop in Files")});
@@ -1268,11 +1272,11 @@ var DesktopManager = class {
             function byName(a, b) {
                 var a = a.file.get_basename() ;
                 var b = b.file.get_basename() ;
-                //alphabetical sort taking into account accent characters & language, natural language sort can be implemented later
-                return a.localeCompare(b, 'en', { sensitivity: 'base' });
+                //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
+                //other options for locale are best fit, or by specifying directly in function below for translators
+                return a.localeCompare(b, { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
             }
             this._fileList.sort(byName);
-
             if ( order == "descending" ) {
                 this._fileList.reverse();
             }
@@ -1326,17 +1330,30 @@ var DesktopManager = class {
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
     }
 
-        _sortAllFilesFromGridsByModifiedTime() {
-            function byTime(a, b) {
-                return ( a._modifiedTime - b._modifiedTime )
-            }
-            this._fileList.sort(byTime);
+    _sortAllFilesFromGridsByModifiedTime() {
+        function byTime(a, b) {
+            return ( a._modifiedTime - b._modifiedTime )
+        }
+        this._fileList.sort(byTime);
+        for(let fileItem of this._fileList) {
+            fileItem.savedCoordinates = null;
+            fileItem.dropCoordinates = null;
+            fileItem.removeFromGrid();
+        }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    }
 
-            for(let fileItem of this._fileList) {
-                fileItem.savedCoordinates = null;
-                fileItem.dropCoordinates = null;
-                fileItem.removeFromGrid();
-            }
-            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    _sortAllFilesFromGridsBySize() {
+        function bySize(a, b) {
+            return ( a.fileSize - b.fileSize );
+        }
+        this._fileList.sort(bySize);
+        for(let fileItem of this._fileList) {
+            log ( fileItem.fileSize )
+            fileItem.savedCoordinates = null;
+            fileItem.dropCoordinates = null;
+            fileItem.removeFromGrid();
+        }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
     }
 }
