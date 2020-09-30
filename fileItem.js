@@ -1072,5 +1072,9 @@ var FileItem = class {
         return this._displayName || null;
     }
 
+    get fileSize() {
+        return this._fileInfo.get_size();
+    }
+
 };
 Signals.addSignalMethods(FileItem.prototype);
