@@ -522,6 +522,8 @@ var DesktopManager = class {
 
     _createDesktopBackgroundMenu() {
         this._menu = new Gtk.Menu();
+        this._subMenu = new Gtk.Menu();
+
         let newFolder = new Gtk.MenuItem({label: _("New Folder")});
         newFolder.connect("activate", () => this._newFolder());
         this._menu.add(newFolder);
@@ -555,21 +557,9 @@ var DesktopManager = class {
         cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
         this._menu.add(cleanUpMenuItem);
 
-        let ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
-        ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
-        this._menu.add(ArrangeByNameAscendingMenuItem);
-
-        let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
-        ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
-        this._menu.add(ArrangeByNameDescendingMenuItem);
-        
-        let ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
-        this._menu.add(ArrangeByModifiedTimeMenuItem);
-
-        let ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
-        ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
-        this._menu.add(ArrangeBySizeMenuItem);
+        this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
+        this._ArrangeByMenuItem.set_submenu(this._subMenu);
+        this._menu.add(this._ArrangeByMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -602,7 +592,29 @@ var DesktopManager = class {
         this._settingsMenuItem = new Gtk.MenuItem({label: _("Settings")});
         this._settingsMenuItem.connect("activate", () => Prefs.showPreferences());
         this._menu.add(this._settingsMenuItem);
+
         this._menu.show_all();
+
+        this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
+        this._ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
+        this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
+
+        let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
+        ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
+        this._subMenu.add(ArrangeByNameDescendingMenuItem);
+
+        let ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
+        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
+        this._subMenu.add(ArrangeByModifiedTimeMenuItem);
+
+        let ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
+        ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
+        this._subMenu.add(ArrangeBySizeMenuItem);
+
+        this._subMenu.show_all();
+
+
+
     }
 
     _selectAll() {
@@ -1349,7 +1361,6 @@ var DesktopManager = class {
         }
         this._fileList.sort(bySize);
         for(let fileItem of this._fileList) {
-            log ( fileItem.fileSize )
             fileItem.savedCoordinates = null;
             fileItem.dropCoordinates = null;
             fileItem.removeFromGrid();
