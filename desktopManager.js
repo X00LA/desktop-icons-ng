@@ -599,17 +599,17 @@ var DesktopManager = class {
         this._ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
         this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
 
-        let ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
-        ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
-        this._subMenu.add(ArrangeByNameDescendingMenuItem);
+        this._ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
+        this._ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
+        this._subMenu.add(this._ArrangeByNameDescendingMenuItem);
 
-        let ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
-        this._subMenu.add(ArrangeByModifiedTimeMenuItem);
+        this._ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
+        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
+        this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
 
-        let ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
-        ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
-        this._subMenu.add(ArrangeBySizeMenuItem);
+        this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
+        this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
+        this._subMenu.add(this._ArrangeBySizeMenuItem);
 
         this._subMenu.show_all();
 
@@ -1282,8 +1282,10 @@ var DesktopManager = class {
 
     _sortAllFilesFromGridsByName(order) {
             function byName(a, b) {
-                var a = a.file.get_basename() ;
-                var b = b.file.get_basename() ;
+                //var a = a.file.get_basename() ;
+                //var b = b.file.get_basename() ;
+                var a = a._displayName ;
+                var b = b._displayName ;
                 //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
                 //other options for locale are best fit, or by specifying directly in function below for translators
                 return a.localeCompare(b, { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
