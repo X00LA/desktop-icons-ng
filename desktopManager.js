@@ -1288,23 +1288,10 @@ var DesktopManager = class {
 
     _sortByName(fileList) {
         function byName(a, b) {
-            if (a._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) {
-                // TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
-                //var text = _("Home");
-                a = "Home"
-            } else {
-            a = a.displayName;
-            }
-            if (b._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) {
-                // TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
-                //text = _("Home");
-                b = "Home"
-            } else {
-            b = b.displayName;
-            }
+            //sort by label name instead of the the fileName or displayName so that the "Home" folder is sorted in the correct order
             //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
             //other options for locale are best fit, or by specifying directly in function below for translators
-            return a.localeCompare(b, { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
+            return a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
         }
         fileList.sort(byName);
         }
