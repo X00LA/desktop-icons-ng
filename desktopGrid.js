@@ -342,7 +342,7 @@ var DesktopGrid = class {
         let [column, row] = this._getEmptyPlaceClosestTo(x,
                                                          y,
                                                          coordinatesAction,
-                                                         fileItem.isDrive && add_volumes_opposite);
+                                                         fileItem.isSpecial && add_volumes_opposite);
         this._addFileItemTo(fileItem, column, row, coordinatesAction);
     }
 
