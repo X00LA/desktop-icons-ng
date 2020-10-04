@@ -631,14 +631,15 @@ var DesktopManager = class {
         this._ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
         this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
 
+        this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
+        this._ArrangeByKindMenuItem.connect("activate", () => this._sortAllFilesFromGridsByKind());
+        this._subMenu.add(this._ArrangeByKindMenuItem);
+        
         this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
         this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
         this._subMenu.add(this._ArrangeBySizeMenuItem);
 
         this._subMenu.show_all();
-
-
-
     }
 
     _selectAll() {
@@ -1304,26 +1305,35 @@ var DesktopManager = class {
         }
     }
 
+    _sortByName(fileList) {
+        function byName(a, b) {
+            if (a._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) {
+                // TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
+                //var text = _("Home");
+                a = "Home"
+            } else {
+            a = a.displayName;
+            }
+            if (b._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) {
+                // TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
+                //text = _("Home");
+                b = "Home"
+            } else {
+            b = b.displayName;
+            }
+            //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
+            //other options for locale are best fit, or by specifying directly in function below for translators
+            return a.localeCompare(b, { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
+        }
+        fileList.sort(byName);
+        }
+
     _sortAllFilesFromGridsByName(order) {
-            function byName(a, b) {
-                //var a = a.file.get_basename() ;
-                //var b = b.file.get_basename() ;
-                var a = a._displayName ;
-                var b = b._displayName ;
-                //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
-                //other options for locale are best fit, or by specifying directly in function below for translators
-                return a.localeCompare(b, { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
-            }
-            this._fileList.sort(byName);
-            if ( order == "descending" ) {
-                this._fileList.reverse();
-            }
-            for(let fileItem of this._fileList) {
-                fileItem.savedCoordinates = null;
-                fileItem.dropCoordinates = null;
-                fileItem.removeFromGrid();
-            }
-            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+        this._sortByName(this._fileList)
+        if ( order == "descending" ) {
+            this._fileList.reverse();
+        }
+        this._reassignFilesToDesktop();
     }
 
     _sortAllFilesFromGridsByPosition() {
@@ -1360,12 +1370,7 @@ var DesktopManager = class {
                                                 return 0;
                                             });
         }
-        for(let fileItem of this._fileList) {
-            fileItem.savedCoordinates = null;
-            fileItem.dropCoordinates = null;
-            fileItem.removeFromGrid();
-        }
-        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+        this._reassignFilesToDesktop();
     }
 
     _sortAllFilesFromGridsByModifiedTime() {
@@ -1373,12 +1378,7 @@ var DesktopManager = class {
             return ( a._modifiedTime - b._modifiedTime )
         }
         this._fileList.sort(byTime);
-        for(let fileItem of this._fileList) {
-            fileItem.savedCoordinates = null;
-            fileItem.dropCoordinates = null;
-            fileItem.removeFromGrid();
-        }
-        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+        this._reassignFilesToDesktop();
     }
 
     _sortAllFilesFromGridsBySize() {
@@ -1386,7 +1386,49 @@ var DesktopManager = class {
             return ( a.fileSize - b.fileSize );
         }
         this._fileList.sort(bySize);
+        this._reassignFilesToDesktop();
+    }
+    
+    _sortAllFilesFromGridsByKind() {
+        let specialFiles = [];
+        let directoryFiles = [];
+        let validDesktopFiles = [];
+        let otherFiles = [];
+        let newFileList =[];
         for(let fileItem of this._fileList) {
+            
+            if (fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isDirectory) {
+                directoryFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isValidDesktopFile) {
+                validDesktopFiles.push(fileItem);
+                continue;
+            } else {
+                otherFiles.push(fileItem);
+                continue;
+            }
+        }
+        this._sortByName(specialFiles);
+        this._sortByName(directoryFiles);
+        this._sortByName(validDesktopFiles);
+        this._sortByName(otherFiles);
+        newFileList.push(...specialFiles);
+        newFileList.push(...validDesktopFiles);
+        newFileList.push(...directoryFiles);
+        newFileList.push(...otherFiles)
+        if ( this._fileList.length == newFileList.length) {
+            this._fileList = newFileList ;
+        }
+        this._reassignFilesToDesktop();
+    }
+    
+    _reassignFilesToDesktop() {
+        for(let fileItem of this._fileList){
             fileItem.savedCoordinates = null;
             fileItem.dropCoordinates = null;
             fileItem.removeFromGrid();
