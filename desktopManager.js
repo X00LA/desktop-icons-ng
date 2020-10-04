@@ -610,7 +610,7 @@ var DesktopManager = class {
         this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
         this._ArrangeByKindMenuItem.connect("activate", () => this._sortAllFilesFromGridsByKind());
         this._subMenu.add(this._ArrangeByKindMenuItem);
-        
+
         this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
         this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
         this._subMenu.add(this._ArrangeBySizeMenuItem);
@@ -1370,9 +1370,8 @@ var DesktopManager = class {
         let directoryFiles = [];
         let validDesktopFiles = [];
         let otherFiles = [];
-        let newFileList =[];
+        let newFileList = [];
         for(let fileItem of this._fileList) {
-            
             if (fileItem._isSpecial) {
                 specialFiles.push(fileItem);
                 continue;
@@ -1410,5 +1409,31 @@ var DesktopManager = class {
             fileItem.removeFromGrid();
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    }
+
+    _reassignFilesToDesktopPreserveSpecialFiles() {
+        let specialFiles = [];
+        let otherFiles = [];
+        let newFileList = [];
+        for(let fileItem of this._fileList){
+            if ( fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                fileItem.removeFromGrid();
+                continue;
+            }
+            if (! fileItem._isSpecial) {
+                otherFiles.push(fileItem);
+                fileItem.savedCoordinates = null;
+                fileItem.dropCoordinates = null;
+                fileItem.removeFromGrid();
+                continue;
+            }
+        }
+        newFileList.push(...specialFiles);
+        newFileList.push(...otherFiles);
+        if ( this._fileList.length == newFileList.length) {
+            this._fileList = newFileList ;
+        }   
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 }
