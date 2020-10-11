@@ -1395,11 +1395,11 @@ var DesktopManager = class {
     }
     
     _reassignFilesToDesktop() {
-		let add_volumes_opposite = Prefs.desktopSettings.get_boolean('add-volumes-opposite');
-		if (add_volumes_opposite) {
-			this._reassignFilesToDesktopPreserveSpecialFiles();
-			return;
-		}
+        let add_volumes_opposite = Prefs.desktopSettings.get_boolean('add-volumes-opposite');
+        if (add_volumes_opposite) {
+            this._reassignFilesToDesktopPreserveSpecialFiles();
+            return;
+        }
         for(let fileItem of this._fileList){
             fileItem.savedCoordinates = null;
             fileItem.dropCoordinates = null;
