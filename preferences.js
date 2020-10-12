@@ -104,7 +104,7 @@ function showPreferences() {
                              'bottom-left': _("Bottom-left corner"),
                              'bottom-right': _("Bottom-right corner")
                             }));
-    frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Add Drives to the opposite side, preserve Drives, Home, Trash position on sort")));
+    frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Don't Sort Drives/Home/Trash, keep separate from other Icons")));
     frame.add(buildSwitcher(desktopSettings, 'show-drop-place', _("Highlight the drop place during Drag'n'Drop")));
 
     frame.add(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));

@@ -474,8 +474,6 @@ var DesktopManager = class {
 
     _createDesktopBackgroundMenu() {
         this._menu = new Gtk.Menu();
-        this._subMenu = new Gtk.Menu();
-
         let newFolder = new Gtk.MenuItem({label: _("New Folder")});
         newFolder.connect("activate", () => this._newFolder());
         this._menu.add(newFolder);
@@ -503,15 +501,7 @@ var DesktopManager = class {
         selectAll.connect("activate", () => this._selectAll());
         this._menu.add(selectAll);
 
-        this._menu.add(new Gtk.SeparatorMenuItem());
-
-        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
-        cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
-        this._menu.add(cleanUpMenuItem);
-
-        this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
-        this._ArrangeByMenuItem.set_submenu(this._subMenu);
-        this._menu.add(this._ArrangeByMenuItem);
+        this._addSortingMenu();
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -544,30 +534,7 @@ var DesktopManager = class {
         this._settingsMenuItem = new Gtk.MenuItem({label: _("Settings")});
         this._settingsMenuItem.connect("activate", () => Prefs.showPreferences());
         this._menu.add(this._settingsMenuItem);
-
         this._menu.show_all();
-
-        this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
-        this._ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
-        this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
-
-        this._ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
-        this._ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
-        this._subMenu.add(this._ArrangeByNameDescendingMenuItem);
-
-        this._ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
-        this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
-
-        this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
-        this._ArrangeByKindMenuItem.connect("activate", () => this._sortAllFilesFromGridsByKind());
-        this._subMenu.add(this._ArrangeByKindMenuItem);
-
-        this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
-        this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
-        this._subMenu.add(this._ArrangeBySizeMenuItem);
-
-        this._subMenu.show_all();
     }
 
     _selectAll() {
@@ -1233,6 +1200,42 @@ var DesktopManager = class {
         }
     }
 
+    _addSortingMenu() {
+        this._subMenu = new Gtk.Menu();
+
+        this._menu.add(new Gtk.SeparatorMenuItem());
+
+        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
+        cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
+        this._menu.add(cleanUpMenuItem);
+
+        this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
+        this._ArrangeByMenuItem.set_submenu(this._subMenu);
+        this._menu.add(this._ArrangeByMenuItem);
+
+        this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
+        this._ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
+        this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
+
+        this._ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
+        this._ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
+        this._subMenu.add(this._ArrangeByNameDescendingMenuItem);
+
+        this._ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
+        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
+        this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
+
+        this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
+        this._ArrangeByKindMenuItem.connect("activate", () => this._sortAllFilesFromGridsByKind());
+        this._subMenu.add(this._ArrangeByKindMenuItem);
+
+        this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
+        this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
+        this._subMenu.add(this._ArrangeBySizeMenuItem);
+
+        this._subMenu.show_all();
+    }
+
     _sortByName(fileList) {
         function byName(a, b) {
             //sort by label name instead of the the fileName or displayName so that the "Home" folder is sorted in the correct order
@@ -1303,7 +1306,7 @@ var DesktopManager = class {
         this._fileList.sort(bySize);
         this._reassignFilesToDesktop();
     }
-    
+
     _sortAllFilesFromGridsByKind() {
         let specialFiles = [];
         let directoryFiles = [];
@@ -1340,7 +1343,7 @@ var DesktopManager = class {
         }
         this._reassignFilesToDesktop();
     }
-    
+
     _reassignFilesToDesktop() {
         let add_volumes_opposite = Prefs.desktopSettings.get_boolean('add-volumes-opposite');
         if (add_volumes_opposite) {
@@ -1377,7 +1380,7 @@ var DesktopManager = class {
         newFileList.push(...otherFiles);
         if ( this._fileList.length == newFileList.length) {
             this._fileList = newFileList ;
-        }   
+        }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 }
