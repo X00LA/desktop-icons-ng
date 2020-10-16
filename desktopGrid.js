@@ -124,6 +124,7 @@ var DesktopGrid = class {
                 this._setGridUse(x, y, false);
             }
         }
+        this._markDashPositionInUse();
         this._window.show_all();
         this._window.set_size_request(this._width, this._height);
         this._window.resize(this._width, this._height);
@@ -419,5 +420,44 @@ var DesktopGrid = class {
         }
 
         return [resColumn, resRow];
+    }
+
+    _markDashPositionInUse() {
+        let dashposition = Prefs.get_dash_position();
+        if (dashposition) {
+            this._markPositionInUse(dashposition);
+        }
+    }
+
+    _markPositionInUse(position) {
+        switch(position) {
+            case "LEFT":
+                this._setColumnInUse(0);
+                break;
+            case "RIGHT":
+                this._setColumnInUse(this._maxColumns-1);
+                break;
+            case "TOP":
+                this._setRowInUse(0);
+                break;
+            case "BOTTOM":
+                log (this._maxRows)
+                this._setRowInUse(this._maxRows-1);
+                break;
+            default:
+                return;
+        }
+    }
+
+    _setColumnInUse(column) {
+        for ( let y=0; y<this._maxRows; y++) {
+                this._setGridUse(column, y, true);
+        }
+    }
+
+    _setRowInUse(row) {
+        for ( let x=0; x<this._maxColumns; x++) {
+            this._setGridUse(x, row, true);
+        }
     }
 };

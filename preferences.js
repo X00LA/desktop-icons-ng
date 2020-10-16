@@ -38,6 +38,7 @@ var desktopSettings;
 var mutterSettings = null;
 // This is already in Nautilus settings, so it should not be made tweakable here
 var CLICK_POLICY_SINGLE = false;
+var dashSettings;
 
 function init(path) {
     extensionPath = path;
@@ -56,6 +57,11 @@ function init(path) {
     let schemaMutter = schemaSource.lookup(Enums.SCHEMA_MUTTER, true);
     if (schemaMutter) {
         mutterSettings = new Gio.Settings({ settings_schema: schemaMutter});
+    }
+    let schemaDash = schemaSource.lookup(Enums.SCHEMA_DASH_TO_DOCK, true);
+    if (schemaDash) {
+        dashSettings = new Gio.Settings({ settings_schema: schemaDash });
+        //dashSettings.connect('changed', _onDashSettingsChanged);
     }
 }
 
@@ -188,4 +194,10 @@ function get_desired_height() {
 
 function get_start_corner() {
     return Enums.START_CORNER[desktopSettings.get_string('start-corner')].slice();
+}
+
+function get_dash_position() {
+    if(dashSettings) {
+        return dashSettings.get_string('dock-position');
+    }
 }
