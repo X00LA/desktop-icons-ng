@@ -92,6 +92,13 @@ var DesktopManager = class {
                 this._updateDesktop();
             }
         });
+        Prefs.dashSettings.connect('changed', (obj, key) => {
+            if (key == 'dock-position') {
+                this._removeAllFilesFromGrids();
+                this._createGrids();
+            }
+            this._updateDesktop();
+        });
         this._volumeMonitor = Gio.VolumeMonitor.get();
         this._volumeMonitor.connect('mount-added', () => { this._updateDesktop() });
         this._volumeMonitor.connect('mount-removed', () => { this._updateDesktop() });
