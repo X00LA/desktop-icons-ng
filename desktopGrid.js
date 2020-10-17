@@ -61,7 +61,6 @@ var DesktopGrid = class {
         this._maxRows =  Math.floor(this._height / (Prefs.get_desired_height() + 4 * elementSpacing));
         this._elementWidth = Math.floor(this._width / this._maxColumns);
         this._elementHeight = Math.floor(this._height / this._maxRows);
-
         this._window = new Gtk.Window({"title": desktopName});
         if (asDesktop) {
             this._window.set_decorated(false);
