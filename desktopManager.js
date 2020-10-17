@@ -102,6 +102,15 @@ var DesktopManager = class {
             }
             this._updateDesktop();
         });
+         Prefs.dashSettings.connect('changed', (obj, key) => {
+            if (key == 'dash-max-icon-size') {
+                Prefs.reset_scaled_icon_size();
+                this._removeAllFilesFromGrids();
+                this._createGrids();
+            }
+            this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
+            this._updateDesktop();
+        });
         this._volumeMonitor = Gio.VolumeMonitor.get();
         this._volumeMonitor.connect('mount-added', () => { this._updateDesktop() });
         this._volumeMonitor.connect('mount-removed', () => { this._updateDesktop() });
