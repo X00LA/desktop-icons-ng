@@ -302,7 +302,7 @@ var EmulateX11WindowType = class {
                         // activate the top-most window
                         let windows = global.display.get_tab_list(Meta.TabList.NORMAL_ALL, global.workspace_manager.get_active_workspace());
                         for (let window of windows) {
-                            if (!window.customJS_ding || !window.customJS_ding._keepAtBottom) {
+                            if ((!window.customJS_ding || !window.customJS_ding._keepAtBottom) && !window.minimized) {
                                 Main.activateWindow(window);
                                 break;
                             }
