@@ -1224,11 +1224,7 @@ var DesktopManager = class {
         }
     }
 
-<<<<<<< HEAD
-    _newFolder(window) {
-=======
     _newFolder(noposition) {
->>>>>>> 536930c... Added option to compress files. Uses D-bus interface to gnome-fileroller for compression. Unambigious selction for setting special executable properties on .desktop files, only if one file chosen.
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
         }
@@ -1239,9 +1235,13 @@ var DesktopManager = class {
             try {
                 dir.make_directory(null);
                 let info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-                dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                if ( ! noposition ) {
+                    info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                } else {
+                    return dir.get_uri();
+                }
             } catch(e) {
                 print(`Failed to create folder ${e.message}`);
             }
