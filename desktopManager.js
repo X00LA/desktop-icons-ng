@@ -1205,7 +1205,24 @@ var DesktopManager = class {
         }
     }
 
-    _newFolder(window) {
+    doNewFolderFromSelection() {
+        let newFolderFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let newFolder = this._newFolder(true);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    _newFolder(noposition) {
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
         }
@@ -1216,9 +1233,13 @@ var DesktopManager = class {
             try {
                 dir.make_directory(null);
                 let info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-                dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                if ( ! noposition ) {
+                    info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                } else {
+                    return dir.get_uri();
+                }
             } catch(e) {
                 print(`Failed to create folder ${e.message}`);
             }

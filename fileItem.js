@@ -821,7 +821,7 @@ var FileItem = class {
             this._actionCopy = new Gtk.MenuItem({label:_('Copy')});
             this._actionCopy.connect('activate', () => {this._desktopManager.doCopy();});
             this._menu.add(this._actionCopy);
-            if (this.canRename()) {
+            if (this.canRename() && (this._desktopManager.getNumberOfSelectedItems() == 1)) {
                 let rename = new Gtk.MenuItem({label:_('Rename…')});
                 rename.connect('activate', () => this.doRename());
                 this._menu.add(rename);
@@ -870,6 +870,12 @@ var FileItem = class {
             break;
         }
         this._menu.add(new Gtk.SeparatorMenuItem());
+        if ( (! this._desktopManager.checkIfSpecialFilesAreSelected()) && (this._desktopManager.getNumberOfSelectedItems() > 1 )) {
+			let newFolderFromSelection = new Gtk.MenuItem({label: _(`New Folder From (${this._desktopManager.getNumberOfSelectedItems()}) Items`)});
+			newFolderFromSelection.connect('activate', () => {this._desktopManager.doNewFolderFromSelection();});
+			this._menu.add(newFolderFromSelection);
+			this._menu.add(new Gtk.SeparatorMenuItem());
+		}
         let properties = new Gtk.MenuItem({label: _('Properties')});
         properties.connect('activate', () => this._onPropertiesClicked());
         this._menu.add(properties);
