@@ -834,7 +834,7 @@ var FileItem = class {
                 this._actionDelete.connect('activate', () => {this._desktopManager.doDeletePermanently();});
                 this._menu.add(this._actionDelete);
             }
-            if (this._isValidDesktopFile && !this._desktopManager.writableByOthers && !this._writableByOthers) {
+            if (this._isValidDesktopFile && !this._desktopManager.writableByOthers && !this._writableByOthers && (this._desktopManager.getNumberOfSelectedItems() == 1 )) {
                 this._menu.add(new Gtk.SeparatorMenuItem());
                 this._allowLaunchingMenuItem = new Gtk.MenuItem({label: this._allowLaunchingText});
                 this._allowLaunchingMenuItem.connect('activate', () => this._onAllowDisallowLaunchingClicked());
@@ -870,12 +870,16 @@ var FileItem = class {
             break;
         }
         this._menu.add(new Gtk.SeparatorMenuItem());
-        if ( (! this._desktopManager.checkIfSpecialFilesAreSelected()) && (this._desktopManager.getNumberOfSelectedItems() > 1 )) {
-			let newFolderFromSelection = new Gtk.MenuItem({label: _(`New Folder From (${this._desktopManager.getNumberOfSelectedItems()}) Items`)});
-			newFolderFromSelection.connect('activate', () => {this._desktopManager.doNewFolderFromSelection();});
-			this._menu.add(newFolderFromSelection);
-			this._menu.add(new Gtk.SeparatorMenuItem());
-		}
+        if ( (! this._desktopManager.checkIfSpecialFilesAreSelected()) && (this._desktopManager.getNumberOfSelectedItems() >= 1 )) {
+            let newFolderFromSelection = new Gtk.MenuItem({label: _(`New Folder with (${this._desktopManager.getNumberOfSelectedItems()}) Items`)});
+            newFolderFromSelection.connect('activate', () => {this._desktopManager.doNewFolderFromSelection();});
+            this._menu.add(newFolderFromSelection);
+            this._menu.add(new Gtk.SeparatorMenuItem());
+            let compressFilesFromSelection = new Gtk.MenuItem({label: _(`Compress (${this._desktopManager.getNumberOfSelectedItems()}) Items`)});
+            compressFilesFromSelection.connect('activate', () => {this._desktopManager.doCompressFilesFromSelection();});
+            this._menu.add(compressFilesFromSelection);
+            this._menu.add(new Gtk.SeparatorMenuItem());
+        }
         let properties = new Gtk.MenuItem({label: _('Properties')});
         properties.connect('activate', () => this._onPropertiesClicked());
         this._menu.add(properties);

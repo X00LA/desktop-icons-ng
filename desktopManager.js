@@ -1205,23 +1205,6 @@ var DesktopManager = class {
         }
     }
 
-    doNewFolderFromSelection() {
-        let newFolderFileItems = this.getCurrentSelection(true);
-        for (let fileItem of this._fileList) {
-            fileItem.unsetSelected();
-        }
-        let newFolder = this._newFolder(true);
-        if (newFolder) {
-            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
-                (result, error) => {
-                    if (error) {
-                        throw new Error('Error moving files: ' + error.message);
-                    }
-                }
-            );
-        }
-    }
-
     _newFolder(noposition) {
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
@@ -1271,4 +1254,40 @@ var DesktopManager = class {
             print(`Failed to create template ${e.message}`);
         }
     }
+
+    doNewFolderFromSelection() {
+        let newFolderFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let newFolder = this._newFolder(true);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doCompressFilesFromSelection() {
+        let compressFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let desktopFolder = this._desktopDir.get_uri();
+        log ( desktopFolder );
+        if (desktopFolder) {
+            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error compressing files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
 }
