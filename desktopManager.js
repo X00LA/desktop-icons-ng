@@ -1219,7 +1219,11 @@ var DesktopManager = class {
         }
     }
 
+<<<<<<< HEAD
     _newFolder(window) {
+=======
+    _newFolder(noposition) {
+>>>>>>> 536930c... Added option to compress files. Uses D-bus interface to gnome-fileroller for compression. Unambigious selction for setting special executable properties on .desktop files, only if one file chosen.
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
         }
@@ -1265,6 +1269,7 @@ var DesktopManager = class {
         }
     }
 
+<<<<<<< HEAD
     _addSortingMenu() {
         this._subMenu = new Gtk.Menu();
 
@@ -1448,4 +1453,41 @@ var DesktopManager = class {
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
+=======
+    doNewFolderFromSelection() {
+        let newFolderFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let newFolder = this._newFolder(true);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doCompressFilesFromSelection() {
+        let compressFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let desktopFolder = this._desktopDir.get_uri();
+        log ( desktopFolder );
+        if (desktopFolder) {
+            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error compressing files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+>>>>>>> 536930c... Added option to compress files. Uses D-bus interface to gnome-fileroller for compression. Unambigious selction for setting special executable properties on .desktop files, only if one file chosen.
 }
