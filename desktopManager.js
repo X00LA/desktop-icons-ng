@@ -324,12 +324,12 @@ var DesktopManager = class {
 
     detectURLorText(fileList) {
         function isValidURL(str) {
-            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+ 
+            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+
             '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+
-            '((\\d{1,3}\\.){3}\\d{1,3}))'+ 
-            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ 
-            '(\\?[;&a-z\\d%_.~+=-]*)?'+ 
-            '(\\#[-a-z\\d_]*)?$','i'); 
+            '((\\d{1,3}\\.){3}\\d{1,3}))'+
+            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+
+            '(\\?[;&a-z\\d%_.~+=-]*)?'+
+            '(\\#[-a-z\\d_]*)?$','i');
             return !!pattern.test(str);
         }
         let text = fileList.toString();
@@ -526,7 +526,7 @@ var DesktopManager = class {
             let selection = this.getCurrentSelection(false);
             if (selection) {
                 // Support renaming other grids file items.
-                DBusUtils.GnomeNautilusPreviewProxy.ShowFileRemote(selection[0].uri, 0, false);
+                DBusUtils.GnomeNautilusPreviewProxy.ShowFileRemote(selection[0].uri, 0, true);
                 return true;
             }
         } else if (isCtrl && ((symbol == Gdk.KEY_A) || (symbol == Gdk.KEY_a))) {
@@ -1489,6 +1489,14 @@ var DesktopManager = class {
                     }
                 }
             );
+        }
+    }
+
+    doMultiOpen() {
+        let openFileListItems = this.getCurrentSelection();
+        for ( let fileItem of openFileListItems ) {
+            fileItem.unsetSelected();
+            fileItem.doOpen() ;
         }
     }
 
