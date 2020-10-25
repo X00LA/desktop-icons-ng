@@ -1278,7 +1278,6 @@ var DesktopManager = class {
             fileItem.unsetSelected();
         }
         let desktopFolder = this._desktopDir.get_uri();
-        log ( desktopFolder );
         if (desktopFolder) {
             DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
                 (result, error) => {
