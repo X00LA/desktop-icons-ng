@@ -675,8 +675,8 @@ var FileItem = class {
     }
 
     _onShowInFilesClicked() {
-
-        DBusUtils.FreeDesktopFileManagerProxy.ShowItemsRemote([this.file.get_uri()], '',
+        let showInFilesList = this._desktopManager.getCurrentSelection(true);
+        DBusUtils.FreeDesktopFileManagerProxy.ShowItemsRemote(showInFilesList, '',
             (result, error) => {
                 if (error)
                     log('Error showing file on desktop: ' + error.message);
@@ -685,8 +685,8 @@ var FileItem = class {
     }
 
     _onPropertiesClicked() {
-
-        DBusUtils.FreeDesktopFileManagerProxy.ShowItemPropertiesRemote([this.file.get_uri()], '',
+        let propertiesFileList = this._desktopManager.getCurrentSelection(true);
+        DBusUtils.FreeDesktopFileManagerProxy.ShowItemPropertiesRemote(propertiesFileList, '',
             (result, error) => {
                 if (error)
                     log('Error showing properties: ' + error.message);
@@ -695,9 +695,9 @@ var FileItem = class {
     }
 
     get _allowLaunchingText() {
-        if (this.trustedDesktopFile)
+        if (this.trustedDesktopFile) {
             return _("Don’t Allow Launching");
-
+		}
         return _("Allow Launching");
     }
 
