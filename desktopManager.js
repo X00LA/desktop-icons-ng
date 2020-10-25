@@ -1269,7 +1269,6 @@ var DesktopManager = class {
         }
     }
 
-<<<<<<< HEAD
     _addSortingMenu() {
         this._subMenu = new Gtk.Menu();
 
@@ -1453,7 +1452,7 @@ var DesktopManager = class {
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
-=======
+
     doNewFolderFromSelection() {
         let newFolderFileItems = this.getCurrentSelection(true);
         for (let fileItem of this._fileList) {
@@ -1477,7 +1476,6 @@ var DesktopManager = class {
             fileItem.unsetSelected();
         }
         let desktopFolder = this._desktopDir.get_uri();
-        log ( desktopFolder );
         if (desktopFolder) {
             DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
                 (result, error) => {
@@ -1489,5 +1487,4 @@ var DesktopManager = class {
         }
     }
 
->>>>>>> 536930c... Added option to compress files. Uses D-bus interface to gnome-fileroller for compression. Unambigious selction for setting special executable properties on .desktop files, only if one file chosen.
 }
