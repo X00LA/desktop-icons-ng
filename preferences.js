@@ -112,8 +112,9 @@ function showPreferences() {
                              'bottom-left': _("Bottom-left corner"),
                              'bottom-right': _("Bottom-right corner")
                             }));
-    frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Don't Sort Drives/Home/Trash, keep separate from other Icons")));
+    frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Add new drives to the opposite side of the screen")));
     frame.add(buildSwitcher(desktopSettings, 'show-drop-place', _("Highlight the drop place during Drag'n'Drop")));
+    frame.add(buildSwitcher(desktopSettings, 'sort-special-folders', _("Dont Sort Drives/Home/Trash")));
 
     frame.add(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));
 
@@ -225,4 +226,5 @@ function reset_scaled_icon_size() {
             scalediconsize = 'large';
         }
     }
+
 }
