@@ -58,5 +58,13 @@
         <summary>Sort Special Folders - Home/Trash Drives.</summary>
         <description>When arranging Icons on desktop, to sort and change the position of the Home, Trash and mounted Network or External Drives</description>
     </key>
+    <key type="b" name="keep-arranged">
+        <default>false</default>
+        <summary>Keep Icons Arranged</summary>
+        <description>Always keep Icons Arranged by the last arranged order</description>
+    </key>
+    <key type="s" name="arrange-order">
+		<default>"name"</default>
+    </key>
   </schema>
 </schemalist>
