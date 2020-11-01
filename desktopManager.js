@@ -193,6 +193,9 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
+        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') &&  Prefs.desktopSettings.get_boolean('keep-arranged') ) {
+            return;
+        }
         // Find the grid where the destination lies
         for(let desktop of this._desktops) {
             let grid = desktop.getGridAt(xDestination, yDestination, true);
@@ -207,14 +210,28 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
+                if (Prefs.desktopSettings.get_boolean('keep-arranged'))  {
+                    if ( item.isSpecial) {
+                        fileItems.push(item);
+                        item.removeFromGrid();
+                        let [x, y, a, b, c] = item.getCoordinates();
+                        item.savedCoordinates = [x + deltaX, y + deltaY];
+                    } else {
+                        continue;
+                    }
+                } else {
                 fileItems.push(item);
                 item.removeFromGrid();
                 let [x, y, a, b, c] = item.getCoordinates();
                 item.savedCoordinates = [x + deltaX, y + deltaY];
+                }
             }
         }
         // force to store the new coordinates
         this._addFilesToDesktop(fileItems, Enums.StoredCoordinates.OVERWRITE);
+        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+            this._updateDesktop();
+        }
     }
 
     onDragBegin(item) {
@@ -834,7 +851,30 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                            switch (Prefs.desktopSettings.get_string('arrange-order')) {
+                                case "name":
+                                    this._sortAllFilesFromGridsByName();
+                                    break;
+                                case "descendingname":
+                                    this._sortAllFilesFromGridsByName("descending");
+                                    break;
+                                case "modifiedtime":
+                                    this._sortAllFilesFromGridsByModifiedTime();
+                                    break;
+                                case "kind":
+                                    this._sortAllFilesFromGridsByKind();
+                                    break;
+                                case "size":
+                                    this._sortAllFilesFromGridsBySize();
+                                    break;
+                                default:
+                                    this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                                    break;
+                            }
+                        } else {
+                            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        }
                     } else {
                         // But if there was a file change, we must re-read it to be sure that the list is complete
                         this._readFileList();
@@ -1297,7 +1337,7 @@ var DesktopManager = class {
             return a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
         }
         fileList.sort(byName);
-        }
+    }
 
     _sortAllFilesFromGridsByName(order) {
         this._sortByName(this._fileList)
