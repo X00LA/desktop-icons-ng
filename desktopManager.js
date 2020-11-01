@@ -1315,7 +1315,7 @@ var DesktopManager = class {
             if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
                     this._sortSpecialFilesMenuItem.set_active(true);
                 } else {
-                    this._sortSepcialFilesMenuItem.set_active(false);
+                    this._sortSpecialFilesMenuItem.set_active(false);
                 }
         this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
         this._subMenu.add(this._sortSpecialFilesMenuItem);
