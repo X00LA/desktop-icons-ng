@@ -106,7 +106,7 @@ function showPreferences() {
                             }));
     frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Add new drives to the opposite side of the screen")));
     frame.add(buildSwitcher(desktopSettings, 'show-drop-place', _("Highlight the drop place during Drag'n'Drop")));
-    frame.add(buildSwitcher(desktopSettings, 'sort-special-folders', _("Dont Sort Drives/Home/Trash")));
+    //frame.add(buildSwitcher(desktopSettings, 'sort-special-folders', _("Dont Sort Drives/Home/Trash")));
 
     frame.add(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));
 
