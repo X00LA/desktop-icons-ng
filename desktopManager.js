@@ -1398,8 +1398,8 @@ var DesktopManager = class {
     }
 
     _reassignFilesToDesktop() {
-        let add_volumes_opposite = Prefs.desktopSettings.get_boolean('add-volumes-opposite');
-        if (add_volumes_opposite) {
+        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
+        if ( sortSpecialFolders) {
             this._reassignFilesToDesktopPreserveSpecialFiles();
             return;
         }
