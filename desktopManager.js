@@ -212,7 +212,8 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
-        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') &&  Prefs.desktopSettings.get_boolean('keep-arranged') ) {
+        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && keepArranged ) {
             return;
         }
         // Find the grid where the destination lies
@@ -229,8 +230,8 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
-                if (Prefs.desktopSettings.get_boolean('keep-arranged'))  {
-                    if ( item.isSpecial) {
+                if (keepArranged)  {
+                    if (item.isSpecial) {
                         fileItems.push(item);
                         item.removeFromGrid();
                         let [x, y, a, b, c] = item.getCoordinates();
@@ -248,7 +249,7 @@ var DesktopManager = class {
         }
         // force to store the new coordinates
         this._addFilesToDesktop(fileItems, Enums.StoredCoordinates.OVERWRITE);
-        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+        if (keepArranged) {
             this._updateDesktop();
         }
     }
@@ -1327,6 +1328,26 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._subMenu);
         this._menu.add(this._ArrangeByMenuItem);
 
+        this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
+            if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                    this._keepArrangedMenuItem.set_active(true);
+                } else {
+                    this._keepArrangedMenuItem.set_active(false);
+                }
+        this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
+        this._subMenu.add(this._keepArrangedMenuItem);
+
+        this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
+            if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
+                    this._sortSpecialFilesMenuItem.set_active(true);
+                } else {
+                    this._sortSepcialFilesMenuItem.set_active(false);
+                }
+        this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
+        this._subMenu.add(this._sortSpecialFilesMenuItem);
+
+        this._subMenu.add(new Gtk.SeparatorMenuItem());
+
         this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
         this._ArrangeByNameAscendingMenuItem.connect("activate", () =>  { Prefs.desktopSettings.set_string('arrange-order', 'name');
                                                                           this._sortAllFilesFromGridsByName("ascending");});
@@ -1353,6 +1374,24 @@ var DesktopManager = class {
         this._subMenu.add(this._ArrangeBySizeMenuItem);
 
         this._subMenu.show_all();
+    }
+
+    onToggleKeepArrangedClicked() {
+        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+        if (keepArranged) {
+            Prefs.desktopSettings.set_boolean('keep-arranged', false);
+        } else {
+            Prefs.desktopSettings.set_boolean('keep-arranged', true);
+        }
+    }
+
+    onToggleSortSpecialFoldersClicked() {
+        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
+        if (sortSpecialFolders) {
+            Prefs.desktopSettings.set_boolean('sort-special-folders', false);
+        } else {
+            Prefs.desktopSettings.set_boolean('sort-special-folders', true);
+        }
     }
 
     _sortByName(fileList) {
