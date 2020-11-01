@@ -1267,23 +1267,28 @@ var DesktopManager = class {
         this._menu.add(this._ArrangeByMenuItem);
 
         this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
-        this._ArrangeByNameAscendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("ascending"));
+        this._ArrangeByNameAscendingMenuItem.connect("activate", () =>  { Prefs.desktopSettings.set_string('arrange-order', 'name');
+                                                                          this._sortAllFilesFromGridsByName("ascending");});
         this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
 
         this._ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
-        this._ArrangeByNameDescendingMenuItem.connect("activate", () => this._sortAllFilesFromGridsByName("descending"));
+        this._ArrangeByNameDescendingMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
+                                                                          this._sortAllFilesFromGridsByName("descending");});
         this._subMenu.add(this._ArrangeByNameDescendingMenuItem);
 
         this._ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => this._sortAllFilesFromGridsByModifiedTime());
+        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
+                                                                        this._sortAllFilesFromGridsByModifiedTime();});
         this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
 
         this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
-        this._ArrangeByKindMenuItem.connect("activate", () => this._sortAllFilesFromGridsByKind());
+        this._ArrangeByKindMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
+                                                                this._sortAllFilesFromGridsByKind();});
         this._subMenu.add(this._ArrangeByKindMenuItem);
 
         this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
-        this._ArrangeBySizeMenuItem.connect("activate", () => this._sortAllFilesFromGridsBySize());
+        this._ArrangeBySizeMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
+                                                                this._sortAllFilesFromGridsBySize();});
         this._subMenu.add(this._ArrangeBySizeMenuItem);
 
         this._subMenu.show_all();
