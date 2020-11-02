@@ -1380,6 +1380,10 @@ var DesktopManager = class {
             case "size":
                 this._radioSizeName.set_active(true);
                 break;
+            default:
+                this._radioName.set_active(true);
+                Prefs.desktopSettings.set_string('arrange-order', 'name');
+                break;
         }
 
         this._radioName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
