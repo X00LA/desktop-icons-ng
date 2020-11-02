@@ -1327,30 +1327,50 @@ var DesktopManager = class {
 
         this._subMenu.add(new Gtk.SeparatorMenuItem());
 
-        this._ArrangeByNameAscendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name A-Z")});
-        this._ArrangeByNameAscendingMenuItem.connect("activate", () =>  { Prefs.desktopSettings.set_string('arrange-order', 'name');
-                                                                          this._sortAllFilesFromGridsByName("ascending");});
-        this._subMenu.add(this._ArrangeByNameAscendingMenuItem);
+        this._radioName = new Gtk.RadioMenuItem({label: _("Sort by Name")});
+        this._subMenu.add(this._radioName);
+        this._radioDescName = new Gtk.RadioMenuItem({label: _("Sort by Name Descending")});
+        this._radioDescName.join_group(this._radioName);
+        this._subMenu.add (this._radioDescName);
+        this._radioTimeName = new Gtk.RadioMenuItem({label: _("Sort by Modified Time")});
+        this._radioTimeName.join_group(this._radioName);
+        this._subMenu.add (this._radioTimeName);
+        this._radioKindName = new Gtk.RadioMenuItem({label: _("Sort by Kind")});
+        this._radioKindName.join_group(this._radioName);
+        this._subMenu.add (this._radioKindName);
+        this._radioSizeName = new Gtk.RadioMenuItem({label: _("Sort by Size")});
+        this._radioSizeName.join_group(this._radioName);
+        this._subMenu.add (this._radioSizeName);
 
-        this._ArrangeByNameDescendingMenuItem = new Gtk.MenuItem({label: _("Arrange by Name Z-A")});
-        this._ArrangeByNameDescendingMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
-                                                                          this._sortAllFilesFromGridsByName("descending");});
-        this._subMenu.add(this._ArrangeByNameDescendingMenuItem);
+        let currentSortOrder = Prefs.desktopSettings.get_string("arrange-order");
+        switch(currentSortOrder) {
+            case "name":
+                this._radioName.set_active(true);
+                break;
+            case "descendingname":
+                this._radioDescName.set_active(true);
+                break;
+            case "modifiedtime":
+                this._radioTimeName.set_active(true);
+                break;
+            case "kind":
+                this._radioKindName.set_active(true);
+                break;
+            case "size":
+                this._radioSizeName.set_active(true);
+                break;
+        }
 
-        this._ArrangeByModifiedTimeMenuItem = new Gtk.MenuItem({label: _("Arange by Modified Time")});
-        this._ArrangeByModifiedTimeMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
-                                                                        this._sortAllFilesFromGridsByModifiedTime();});
-        this._subMenu.add(this._ArrangeByModifiedTimeMenuItem);
-
-        this._ArrangeByKindMenuItem = new Gtk.MenuItem({label: _("Arrange by Kind")});
-        this._ArrangeByKindMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
-                                                                this._sortAllFilesFromGridsByKind();});
-        this._subMenu.add(this._ArrangeByKindMenuItem);
-
-        this._ArrangeBySizeMenuItem = new Gtk.MenuItem({label: _("Arange by Size")});
-        this._ArrangeBySizeMenuItem.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
-                                                                this._sortAllFilesFromGridsBySize();});
-        this._subMenu.add(this._ArrangeBySizeMenuItem);
+        this._radioName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
+                                                   this._sortAllFilesFromGridsByName("ascending");});
+        this._radioDescName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
+                                                       this._sortAllFilesFromGridsByName("descending");});
+        this._radioTimeName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
+                                                       this._sortAllFilesFromGridsByModifiedTime();});
+        this._radioKindName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
+                                                       this._sortAllFilesFromGridsByKind();});
+        this._radioSizeName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
+                                                       this._sortAllFilesFromGridsBySize();});
 
         this._subMenu.show_all();
     }
