@@ -1360,15 +1360,15 @@ var DesktopManager = class {
                 break;
         }
 
-        this._radioName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
+        this._radioName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
                                                    this._sortAllFilesFromGridsByName("ascending");});
-        this._radioDescName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
+        this._radioDescName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
                                                        this._sortAllFilesFromGridsByName("descending");});
-        this._radioTimeName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
+        this._radioTimeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
                                                        this._sortAllFilesFromGridsByModifiedTime();});
-        this._radioKindName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
+        this._radioKindName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
                                                        this._sortAllFilesFromGridsByKind();});
-        this._radioSizeName.connect("toggled", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
+        this._radioSizeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
                                                        this._sortAllFilesFromGridsBySize();});
 
         this._subMenu.show_all();
