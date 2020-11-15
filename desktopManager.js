@@ -300,6 +300,11 @@ var DesktopManager = class {
                 this.detectURLorText(fileList);
             }
             break;
+        case 4:
+			log ( "in Desktop Manager");
+			log (selection);
+			log (info);
+			break;
         }
     }
 

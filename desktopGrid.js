@@ -20,6 +20,7 @@ const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
+const GdkX11 = imports.gi.GdkX11;
 
 const Prefs = imports.preferences;
 const Enums = imports.enums;
@@ -46,6 +47,8 @@ var DesktopGrid = class {
         this._y = desktopDescription.y;
         let size_divisor = this._zoom;
         let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+        let size_multiplier = 1;
+        this.using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         if (asDesktop) {
             if (using_X11) {
                 size_divisor = Math.ceil(this._zoom);
@@ -156,12 +159,13 @@ var DesktopGrid = class {
     }
 
     setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.ALL, null, Gdk.DragAction.MOVE);
+        dropDestination.drag_dest_set(Gtk.DestDefaults.ALL, null, Gdk.DragAction.COPY);
         let targets = new Gtk.TargetList(null);
         targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP, 0);
         targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0, 1);
         targets.add(Gdk.atom_intern('text/uri-list', false), 0, 2);
         targets.add(Gdk.atom_intern('text/plain', false), 0, 3);
+        targets.add(Gdk.atom_intern('XdndDirectSave0', false), 0, 4)
         dropDestination.drag_dest_set_target_list(targets);
         dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
@@ -172,13 +176,66 @@ var DesktopGrid = class {
         this._eventBox.connect('drag-leave', (widget, context, time) => {
             this._desktopManager.onDragLeave();
         });
+        dropDestination.connect('drag-drop', (widget, context, x, y, selection, info, time) => {
+            let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+            if (this.using_X11) {
+                log ("Going to Xdnddirectsave");
+                this.doXdndDirectSave(widget, context);
+            }
+        });
+        dropDestination.connect('drag-data-get', (widget, context, x, y, selection, info, time) => {});
+        log (" I am drag data get");
         dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
             y = this._elementHeight * Math.floor(y / this._elementHeight);
             [x, y] = this._coordinatesLocalToGlobal(x, y);
+            log ("going to desktipmanager");
             this._desktopManager.onDragDataReceived(x, y, selection, info);
             this._window.queue_draw();
         });
+    }
+
+    sleep(milliseconds) {
+            const date = Date.now();
+            let currentDate = null;
+            do {
+                currentDate = Date.now();
+            } while (currentDate - date < milliseconds);
+    }
+
+    doXdndDirectSave(widget, context) {
+        function sleep(milliseconds) {
+            const date = Date.now();
+            let currentDate = null;
+            do {
+                currentDate = Date.now();
+            } while (currentDate - date < milliseconds);
+        }
+        let XDS_ATOM = Gdk.atom_intern("XdndDirectSave0", false);
+        let TEXT_ATOM = Gdk.atom_intern("text/plain", false);
+        let sourcewindow = context.get_source_window();
+        //let filename=""
+        //let len
+        let sourcewindowxid = sourcewindow.get_xid();
+        log (sourcewindow);
+        log ( sourcewindowxid );
+        let filename = Gdk.property_get(sourcewindow, XDS_ATOM, TEXT_ATOM, 0, 1024, 0)
+        //filename = tuple[2];
+        if ((filename[0]) && (filename[3])) {
+            let desktopPath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
+            let destinationfilename = `${desktopPath}/${filename[3]}` ;
+            log (destinationfilename);
+            // Unfourtunately this does not work as xprop can not set the text/plain property as the second field, it only sets first field
+            let execline = `xprop -id ${sourcewindowxid} -f XdndDirectSave0 8s -set XdndDirectSave0 "${destinationfilename}"`
+            log (execline);
+            DesktopIconsUtil.spawnCommandLine(execline);
+            sleep(1000);
+            // Unfourtunately the following does not work as in infinite wisdom the property_change is not introspectable and cannot be called from javascript
+            // Only works when called from C/Vala
+            //Gdk.gdk_property_change( window, XDS_ATOM, TEXT_ATOM, 8, 0, destinationfilename, destinationfilename.length);
+            log("xdnddone, returning");
+            // So this is a dead end, dropping and saving code if it would work in future
+        }
     }
 
     refreshDrag(selectedList, ox, oy) {
