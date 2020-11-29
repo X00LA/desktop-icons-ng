@@ -771,11 +771,11 @@ var FileItem = class {
             if (!gpus[gpu])
                 continue;
 
-            let default_variant = gpus[gpu]['Default'];
+            let default_variant = gpus[gpu].lookup_value('Default', null);
             if (!default_variant || default_variant.get_boolean())
                 continue;
 
-            let env = gpus[gpu]['Environment'];
+            let env = gpus[gpu].lookup_value('Environment', null);
             if (!env)
                 continue;
 
