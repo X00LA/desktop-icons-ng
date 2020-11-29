@@ -806,7 +806,7 @@ var FileItem = class {
                 this._actionOpenWith = new Gtk.MenuItem({label: _('Open With Other Application')});
                 this._actionOpenWith.connect('activate', () => this._desktopManager.doOpenWith());
                 this._menu.add(this._actionOpenWith);
-                if (DBusUtils.discreteGpuAvailable) {
+                if (DBusUtils.discreteGpuAvailable && this.trustedDesktopFile) {
                     this._actionDedicatedGPU = new Gtk.MenuItem({label:_('Launch using Dedicated Graphics Card')});
                     this._actionDedicatedGPU.connect('activate', () => this._doDiscreteGpu());
                     this._menu.add(this._actionDedicatedGPU);
