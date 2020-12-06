@@ -227,7 +227,7 @@ var FileItem = class {
                             }
                             if ( this._isValidDesktopFile ) {
                                 // open the desktopfile with these dropped files as the arguments
-                                this.doDNDOpen(fileList);
+                                this.doOpen(fileList);
                                 return;
                             }
                             if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
@@ -627,18 +627,17 @@ var FileItem = class {
         this._desktopManager.doRename(this);
     }
 
-    doDNDOpen(fileList) {
+    doOpen(fileList) {
         if (! fileList ) {
             fileList = [] ;
         }
-        if (this.trustedDesktopFile) {
-            this._desktopFile.launch_uris_as_manager(fileList, null, GLib.SpawnFlags.SEARCH_PATH, null, null);
-            return;
-        }
+        this._doOpenContext(null, fileList);
     }
 
-
-    doOpen() {
+    _doOpenContext(context, fileList) {
+        if (! fileList ) {
+            fileList = [] ;
+        }
         if (this._isBrokenSymlink) {
             log(`Error: Can’t open ${this.file.get_uri()} because it is a broken symlink.`);
             return;
