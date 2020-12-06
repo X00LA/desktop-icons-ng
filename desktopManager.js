@@ -1297,4 +1297,23 @@ var DesktopManager = class {
         }
     }
 
+    mailFilesFromSelection() {
+        let mailFilesFromSelectionItems = [];
+        let desktopDir = this._desktopDir.get_uri().replace('file://', '');
+        for(let fileItem of this._fileList) {
+            if (fileItem.isSelected) {
+                mailFilesFromSelectionItems.push('"' + desktopDir + "/" + fileItem.fileName +'"');
+                fileItem.unsetSelected();
+            }
+        }
+        let xdgEmailCommand = [];
+        xdgEmailCommand.push("xdg-email");
+        for ( let item of mailFilesFromSelectionItems ) {
+            xdgEmailCommand.push("--attach ")
+            xdgEmailCommand.push(item);
+        }
+        xdgEmailCommand = xdgEmailCommand.join(" ");
+        DesktopIconsUtil.spawnCommandLine(xdgEmailCommand);
+    }
+
 }

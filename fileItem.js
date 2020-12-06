@@ -908,6 +908,9 @@ var FileItem = class {
             compressFilesFromSelection.connect('activate', () => {this._desktopManager.doCompressFilesFromSelection();});
             this._menu.add(compressFilesFromSelection);
             this._menu.add(new Gtk.SeparatorMenuItem());
+        let mailFilesFromSelection = new Gtk.MenuItem({label: _('Send to...')});
+            mailFilesFromSelection.connect('activate', () => {this._desktopManager.mailFilesFromSelection();});
+            this._menu.add(mailFilesFromSelection);
         }
         let properties = new Gtk.MenuItem({label: this._propertiesText});
         properties.connect('activate', () => this._onPropertiesClicked());
