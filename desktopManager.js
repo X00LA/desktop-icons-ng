@@ -77,6 +77,7 @@ var DesktopManager = class {
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
             if (key == 'icon-size') {
+                Prefs.reset_scaled_icon_size();
                 this._removeAllFilesFromGrids();
                 this._createGrids();
             }
@@ -93,6 +94,22 @@ var DesktopManager = class {
             if (key == 'show-image-thumbnails') {
                 this._updateDesktop();
             }
+        });
+        Prefs.dashSettings.connect('changed', (obj, key) => {
+            if (key == 'dock-position') {
+                this._removeAllFilesFromGrids();
+                this._createGrids();
+            }
+            this._updateDesktop();
+        });
+         Prefs.dashSettings.connect('changed', (obj, key) => {
+            if (key == 'dash-max-icon-size') {
+                Prefs.reset_scaled_icon_size();
+                this._removeAllFilesFromGrids();
+                this._createGrids();
+            }
+            this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
+            this._updateDesktop();
         });
         this._volumeMonitor = Gio.VolumeMonitor.get();
         this._volumeMonitor.connect('mount-added', () => { this._updateDesktop() });
@@ -195,6 +212,10 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
+        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && keepArranged ) {
+            return;
+        }
         // Find the grid where the destination lies
         for(let desktop of this._desktops) {
             let grid = desktop.getGridAt(xDestination, yDestination, true);
@@ -209,14 +230,28 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
+                if (keepArranged)  {
+                    if (item.isSpecial) {
+                        fileItems.push(item);
+                        item.removeFromGrid();
+                        let [x, y, a, b, c] = item.getCoordinates();
+                        item.savedCoordinates = [x + deltaX, y + deltaY];
+                    } else {
+                        continue;
+                    }
+                } else {
                 fileItems.push(item);
                 item.removeFromGrid();
                 let [x, y, a, b, c] = item.getCoordinates();
                 item.savedCoordinates = [x + deltaX, y + deltaY];
+                }
             }
         }
         // force to store the new coordinates
         this._addFilesToDesktop(fileItems, Enums.StoredCoordinates.OVERWRITE);
+        if (keepArranged) {
+            this._updateDesktop();
+        }
     }
 
     onDragBegin(item) {
@@ -307,12 +342,12 @@ var DesktopManager = class {
 
     detectURLorText(fileList) {
         function isValidURL(str) {
-            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+ 
+            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+
             '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+
-            '((\\d{1,3}\\.){3}\\d{1,3}))'+ 
-            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ 
-            '(\\?[;&a-z\\d%_.~+=-]*)?'+ 
-            '(\\#[-a-z\\d_]*)?$','i'); 
+            '((\\d{1,3}\\.){3}\\d{1,3}))'+
+            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+
+            '(\\?[;&a-z\\d%_.~+=-]*)?'+
+            '(\\#[-a-z\\d_]*)?$','i');
             return !!pattern.test(str);
         }
         let text = fileList.toString();
@@ -553,6 +588,8 @@ var DesktopManager = class {
         let selectAll = new Gtk.MenuItem({label: _("Select all")});
         selectAll.connect("activate", () => this._selectAll());
         this._menu.add(selectAll);
+
+        this._addSortingMenu();
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -837,7 +874,30 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                            switch (Prefs.desktopSettings.get_string('arrange-order')) {
+                                case "name":
+                                    this._sortAllFilesFromGridsByName();
+                                    break;
+                                case "descendingname":
+                                    this._sortAllFilesFromGridsByName("descending");
+                                    break;
+                                case "modifiedtime":
+                                    this._sortAllFilesFromGridsByModifiedTime();
+                                    break;
+                                case "kind":
+                                    this._sortAllFilesFromGridsByKind();
+                                    break;
+                                case "size":
+                                    this._sortAllFilesFromGridsBySize();
+                                    break;
+                                default:
+                                    this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                                    break;
+                            }
+                        } else {
+                            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        }
                     } else {
                         // But if there was a file change, we must re-read it to be sure that the list is complete
                         this._readFileList();
@@ -1205,7 +1265,7 @@ var DesktopManager = class {
         }
     }
 
-    _newFolder(window) {
+    _newFolder(noposition) {
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
         }
@@ -1216,9 +1276,13 @@ var DesktopManager = class {
             try {
                 dir.make_directory(null);
                 let info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-                dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                if ( ! noposition ) {
+                    info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                } else {
+                    return dir.get_uri();
+                }
             } catch(e) {
                 print(`Failed to create folder ${e.message}`);
             }
@@ -1250,4 +1314,298 @@ var DesktopManager = class {
             print(`Failed to create template ${e.message}`);
         }
     }
+
+    _addSortingMenu() {
+        this._subMenu = new Gtk.Menu();
+
+        this._menu.add(new Gtk.SeparatorMenuItem());
+
+        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
+        cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
+        this._menu.add(cleanUpMenuItem);
+
+        this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
+        this._ArrangeByMenuItem.set_submenu(this._subMenu);
+        this._menu.add(this._ArrangeByMenuItem);
+
+        this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
+            if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                    this._keepArrangedMenuItem.set_active(true);
+                } else {
+                    this._keepArrangedMenuItem.set_active(false);
+                }
+        this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
+        this._subMenu.add(this._keepArrangedMenuItem);
+
+        this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
+            if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
+                    this._sortSpecialFilesMenuItem.set_active(true);
+                } else {
+                    this._sortSpecialFilesMenuItem.set_active(false);
+                }
+        this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
+        this._subMenu.add(this._sortSpecialFilesMenuItem);
+
+        this._subMenu.add(new Gtk.SeparatorMenuItem());
+
+        this._radioName = new Gtk.RadioMenuItem({label: _("Sort by Name")});
+        this._subMenu.add(this._radioName);
+        this._radioDescName = new Gtk.RadioMenuItem({label: _("Sort by Name Descending")});
+        this._radioDescName.join_group(this._radioName);
+        this._subMenu.add (this._radioDescName);
+        this._radioTimeName = new Gtk.RadioMenuItem({label: _("Sort by Modified Time")});
+        this._radioTimeName.join_group(this._radioName);
+        this._subMenu.add (this._radioTimeName);
+        this._radioKindName = new Gtk.RadioMenuItem({label: _("Sort by Kind")});
+        this._radioKindName.join_group(this._radioName);
+        this._subMenu.add (this._radioKindName);
+        this._radioSizeName = new Gtk.RadioMenuItem({label: _("Sort by Size")});
+        this._radioSizeName.join_group(this._radioName);
+        this._subMenu.add (this._radioSizeName);
+
+        let currentSortOrder = Prefs.desktopSettings.get_string("arrange-order");
+        switch(currentSortOrder) {
+            case "name":
+                this._radioName.set_active(true);
+                break;
+            case "descendingname":
+                this._radioDescName.set_active(true);
+                break;
+            case "modifiedtime":
+                this._radioTimeName.set_active(true);
+                break;
+            case "kind":
+                this._radioKindName.set_active(true);
+                break;
+            case "size":
+                this._radioSizeName.set_active(true);
+                break;
+            default:
+                this._radioName.set_active(true);
+                Prefs.desktopSettings.set_string('arrange-order', 'name');
+                break;
+        }
+
+        this._radioName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
+                                                   this._sortAllFilesFromGridsByName("ascending");});
+        this._radioDescName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
+                                                       this._sortAllFilesFromGridsByName("descending");});
+        this._radioTimeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
+                                                       this._sortAllFilesFromGridsByModifiedTime();});
+        this._radioKindName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
+                                                       this._sortAllFilesFromGridsByKind();});
+        this._radioSizeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
+                                                       this._sortAllFilesFromGridsBySize();});
+
+        this._subMenu.show_all();
+    }
+
+    onToggleKeepArrangedClicked() {
+        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+        if (keepArranged) {
+            Prefs.desktopSettings.set_boolean('keep-arranged', false);
+        } else {
+            Prefs.desktopSettings.set_boolean('keep-arranged', true);
+        }
+    }
+
+    onToggleSortSpecialFoldersClicked() {
+        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
+        if (sortSpecialFolders) {
+            Prefs.desktopSettings.set_boolean('sort-special-folders', false);
+        } else {
+            Prefs.desktopSettings.set_boolean('sort-special-folders', true);
+        }
+    }
+
+    _sortByName(fileList) {
+        function byName(a, b) {
+            //sort by label name instead of the the fileName or displayName so that the "Home" folder is sorted in the correct order
+            //alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
+            //other options for locale are best fit, or by specifying directly in function below for translators
+            return a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
+        }
+        fileList.sort(byName);
+    }
+
+    _sortAllFilesFromGridsByName(order) {
+        this._sortByName(this._fileList)
+        if ( order == "descending" ) {
+            this._fileList.reverse();
+        }
+        this._reassignFilesToDesktop();
+    }
+
+    _sortAllFilesFromGridsByPosition() {
+        let cornerInversion = Prefs.get_start_corner();
+        if (!cornerInversion[0] && !cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return -1;
+                                                if (a._x1 > b._x1) return 1;
+                                                if (a._y1 < b._y1) return -1;
+                                                if (a._y1 > b._y1) return 1;
+                                                return 0;
+                                            });
+        }
+        if (cornerInversion[0] && cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return 1;
+                                                if (a._x1 > b._x1) return -1;
+                                                if (a._y1 < b._y1) return 1;
+                                                if (a._y1 > b._y1) return -1;
+                                                return 0;
+                                            });
+        }
+        if (cornerInversion[0] && !cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return 1;
+                                                if (a._x1 > b._x1) return -1;
+                                                if (a._y1 < b._y1) return -1;
+                                                if (a._y1 > b._y1) return 1;
+                                                return 0;
+                                            });
+        }
+        if (!cornerInversion[0] && cornerInversion[1]) {
+            this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return -1;
+                                                if (a._x1 > b._x1) return 1;
+                                                if (a._y1 < b._y1) return 1;
+                                                if (a._y1 > b._y1) return -1;
+                                                return 0;
+                                            });
+        }
+        this._reassignFilesToDesktop();
+    }
+
+    _sortAllFilesFromGridsByModifiedTime() {
+        function byTime(a, b) {
+            return ( a._modifiedTime - b._modifiedTime )
+        }
+        this._fileList.sort(byTime);
+        this._reassignFilesToDesktop();
+    }
+
+    _sortAllFilesFromGridsBySize() {
+        function bySize(a, b) {
+            return ( a.fileSize - b.fileSize );
+        }
+        this._fileList.sort(bySize);
+        this._reassignFilesToDesktop();
+    }
+
+    _sortAllFilesFromGridsByKind() {
+        let specialFiles = [];
+        let directoryFiles = [];
+        let validDesktopFiles = [];
+        let otherFiles = [];
+        let newFileList = [];
+        for(let fileItem of this._fileList) {
+            if (fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isDirectory) {
+                directoryFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isValidDesktopFile) {
+                validDesktopFiles.push(fileItem);
+                continue;
+            } else {
+                otherFiles.push(fileItem);
+                continue;
+            }
+        }
+        this._sortByName(specialFiles);
+        this._sortByName(directoryFiles);
+        this._sortByName(validDesktopFiles);
+        this._sortByName(otherFiles);
+        newFileList.push(...specialFiles);
+        newFileList.push(...validDesktopFiles);
+        newFileList.push(...directoryFiles);
+        newFileList.push(...otherFiles)
+        if ( this._fileList.length == newFileList.length) {
+            this._fileList = newFileList ;
+        }
+        this._reassignFilesToDesktop();
+    }
+
+    _reassignFilesToDesktop() {
+        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
+        if ( sortSpecialFolders) {
+            this._reassignFilesToDesktopPreserveSpecialFiles();
+            return;
+        }
+        for(let fileItem of this._fileList){
+            fileItem.savedCoordinates = null;
+            fileItem.dropCoordinates = null;
+            fileItem.removeFromGrid();
+        }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.ASSIGN);
+    }
+
+    _reassignFilesToDesktopPreserveSpecialFiles() {
+        let specialFiles = [];
+        let otherFiles = [];
+        let newFileList = [];
+        for(let fileItem of this._fileList){
+            if ( fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                fileItem.removeFromGrid();
+                continue;
+            }
+            if (! fileItem._isSpecial) {
+                otherFiles.push(fileItem);
+                fileItem.savedCoordinates = null;
+                fileItem.dropCoordinates = null;
+                fileItem.removeFromGrid();
+                continue;
+            }
+        }
+        newFileList.push(...specialFiles);
+        newFileList.push(...otherFiles);
+        if ( this._fileList.length == newFileList.length) {
+            this._fileList = newFileList ;
+        }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+    }
+
+    doNewFolderFromSelection() {
+        let newFolderFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let newFolder = this._newFolder(true);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doCompressFilesFromSelection() {
+        let compressFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let desktopFolder = this._desktopDir.get_uri();
+        if (desktopFolder) {
+            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error compressing files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doMultiOpen() {
+        let openFileListItems = this.getCurrentSelection();
+        for ( let fileItem of openFileListItems ) {
+            fileItem.unsetSelected();
+            fileItem.doOpen() ;
+        }
+    }
+
 }

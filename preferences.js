@@ -38,6 +38,8 @@ var desktopSettings;
 var mutterSettings = null;
 // This is already in Nautilus settings, so it should not be made tweakable here
 var CLICK_POLICY_SINGLE = false;
+var dashSettings;
+var scalediconsize;
 
 function init(path) {
     extensionPath = path;
@@ -56,6 +58,12 @@ function init(path) {
     let schemaMutter = schemaSource.lookup(Enums.SCHEMA_MUTTER, true);
     if (schemaMutter) {
         mutterSettings = new Gio.Settings({ settings_schema: schemaMutter});
+    }
+    scalediconsize = desktopSettings.get_string('icon-size');
+    let schemaDash = schemaSource.lookup(Enums.SCHEMA_DASH_TO_DOCK, true);
+    if (schemaDash) {
+        dashSettings = new Gio.Settings({ settings_schema: schemaDash });
+        reset_scaled_icon_size();
     }
 }
 
@@ -106,6 +114,7 @@ function showPreferences() {
                             }));
     frame.add(buildSwitcher(desktopSettings, 'add-volumes-opposite', _("Add new drives to the opposite side of the screen")));
     frame.add(buildSwitcher(desktopSettings, 'show-drop-place', _("Highlight the drop place during Drag'n'Drop")));
+    //frame.add(buildSwitcher(desktopSettings, 'sort-special-folders', _("Dont Sort Drives/Home/Trash")));
 
     frame.add(new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL }));
 
@@ -175,17 +184,47 @@ function _onNautilusSettingsChanged() {
 }
 
 function get_icon_size() {
-    return Enums.ICON_SIZE[desktopSettings.get_string('icon-size')];
+    return Enums.ICON_SIZE[scalediconsize];
 }
 
 function get_desired_width() {
-    return Enums.ICON_WIDTH[desktopSettings.get_string('icon-size')];
+    return Enums.ICON_WIDTH[scalediconsize];
 }
 
 function get_desired_height() {
-    return Enums.ICON_HEIGHT[desktopSettings.get_string('icon-size')];
+    return Enums.ICON_HEIGHT[scalediconsize];
 }
 
 function get_start_corner() {
     return Enums.START_CORNER[desktopSettings.get_string('start-corner')].slice();
+}
+
+function get_dash_position() {
+    if(dashSettings) {
+        return dashSettings.get_string('dock-position');
+    }
+}
+
+function get_dash_icon_size() {
+    if (dashSettings) {
+            return dashSettings.get_int('dash-max-icon-size');
+        }
+}
+
+function reset_scaled_icon_size() {
+    scalediconsize = desktopSettings.get_string('icon-size');
+    if (dashSettings) {
+        scalediconsize = desktopSettings.get_string('icon-size');
+        let dashiconsize = this.get_dash_icon_size();
+        if  (( dashiconsize >= 60 ) && ( scalediconsize == 'tiny')) {
+            scalediconsize = 'small';
+        }
+        if (( dashiconsize >= 80 ) && ((scalediconsize == 'tiny') || (scalediconsize = 'small'))) {
+            scalediconsize = 'standard';
+        }
+        if ( dashiconsize >= 109 ) {
+            scalediconsize = 'large';
+        }
+    }
+
 }

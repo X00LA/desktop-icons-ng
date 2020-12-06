@@ -45,10 +45,12 @@ var DesktopGrid = class {
         this._x = desktopDescription.x;
         this._y = desktopDescription.y;
         let size_divisor = this._zoom;
+        let size_multiplier = 1;
         let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         if (asDesktop) {
             if (using_X11) {
                 size_divisor = Math.ceil(this._zoom);
+                size_multiplier = this.zoom;
             } else {
                 if (premultiplied) {
                     size_divisor = 1;
@@ -57,11 +59,12 @@ var DesktopGrid = class {
         }
         this._width = Math.floor(desktopDescription.width / size_divisor);
         this._height = Math.floor(desktopDescription.height / size_divisor);
+        this._realResolutionWidth = Math.floor((desktopDescription.width * size_multiplier) / size_divisor);
+        this._realResolutionHeight= Math.floor((desktopDescription.height * size_multiplier) / size_divisor);
         this._maxColumns = Math.floor(this._width / (Prefs.get_desired_width() + 4 * elementSpacing));
         this._maxRows =  Math.floor(this._height / (Prefs.get_desired_height() + 4 * elementSpacing));
         this._elementWidth = Math.floor(this._width / this._maxColumns);
         this._elementHeight = Math.floor(this._height / this._maxRows);
-
         this._window = new Gtk.Window({"title": desktopName});
         if (asDesktop) {
             this._window.set_decorated(false);
@@ -124,6 +127,7 @@ var DesktopGrid = class {
                 this._setGridUse(x, y, false);
             }
         }
+        this._markDashPositionInUse();
         this._window.show_all();
         this._window.set_size_request(this._width, this._height);
         this._window.resize(this._width, this._height);
@@ -223,7 +227,7 @@ var DesktopGrid = class {
             let minY = Math.min(this._desktopManager.rubberBandInitY, this._desktopManager.mouseY);
             let maxY = Math.max(this._desktopManager.rubberBandInitY, this._desktopManager.mouseY);
 
-            if ((minX >= (this._x + this._width )) || (minY >= (this._y + this._height)) || (maxX < this._x) || (maxY < this._y)) {
+            if ((minX >= (this._x + this._realResolutionWidth )) || (minY >= (this._y + this._realResolutionHeight)) || (maxX < this._x) || (maxY < this._y)) {
                 return;
             }
 
@@ -428,5 +432,44 @@ var DesktopGrid = class {
         }
 
         return [resColumn, resRow];
+    }
+
+    _markDashPositionInUse() {
+        let dashposition = Prefs.get_dash_position();
+        if (dashposition) {
+            this._markPositionInUse(dashposition);
+        }
+    }
+
+    _markPositionInUse(position) {
+        switch(position) {
+            case "LEFT":
+                this._setColumnInUse(0);
+                break;
+            case "RIGHT":
+                this._setColumnInUse(this._maxColumns-1);
+                break;
+            case "TOP":
+                this._setRowInUse(0);
+                break;
+            case "BOTTOM":
+                log (this._maxRows)
+                this._setRowInUse(this._maxRows-1);
+                break;
+            default:
+                return;
+        }
+    }
+
+    _setColumnInUse(column) {
+        for ( let y=0; y<this._maxRows; y++) {
+                this._setGridUse(column, y, true);
+        }
+    }
+
+    _setRowInUse(row) {
+        for ( let x=0; x<this._maxColumns; x++) {
+            this._setGridUse(x, row, true);
+        }
     }
 };
