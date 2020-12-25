@@ -1303,21 +1303,16 @@ var DesktopManager = class {
 
     mailFilesFromSelection() {
         let mailFilesFromSelectionItems = [];
-        let desktopDir = this._desktopDir.get_uri().replace('file://', '');
         for(let fileItem of this._fileList) {
             if (fileItem.isSelected) {
-                mailFilesFromSelectionItems.push('"' + desktopDir + "/" + fileItem.fileName +'"');
+                mailFilesFromSelectionItems.push('"' + fileItem.file.get_path() + '"');
                 fileItem.unsetSelected();
             }
         }
-        let xdgEmailCommand = [];
-        xdgEmailCommand.push("xdg-email");
+        let xdgEmailCommand = "xdg-email";
         for ( let item of mailFilesFromSelectionItems ) {
-            xdgEmailCommand.push("--attach ")
-            xdgEmailCommand.push(item);
+            xdgEmailCommand += " --attach " + item;
         }
-        xdgEmailCommand = xdgEmailCommand.join(" ");
         DesktopIconsUtil.spawnCommandLine(xdgEmailCommand);
     }
-
 }
