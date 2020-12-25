@@ -200,11 +200,11 @@ function get_start_corner() {
 }
 
 function getSortOrder() {
-	return desktopSettings.get_string(Enums.SortOrder.ORDER);
+    return desktopSettings.get_string(Enums.SortOrder.ORDER);
 }
 
 function setSortOrder(order) {
-	desktopSettings.set_string(Enums.SortOrder.ORDER, order);
+    desktopSettings.set_string(Enums.SortOrder.ORDER, order);
 }
 
 function get_dash_position() {

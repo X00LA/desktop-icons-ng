@@ -957,20 +957,20 @@ var DesktopManager = class {
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
                         if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
-                            switch (Prefs.desktopSettings.get_string('arrange-order')) {
-                                case "name":
+                            switch (Prefs.getSortOrder()) {
+                                case Enums.SortOrder.NAME:
                                     this._sortAllFilesFromGridsByName();
                                     break;
-                                case "descendingname":
-                                    this._sortAllFilesFromGridsByName("descending");
+                                case Enums.SortOrder.DESCENDINGNAME:
+                                    this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
                                     break;
-                                case "modifiedtime":
+                                case Enums.SortOrder.MODIFIEDTIME:
                                     this._sortAllFilesFromGridsByModifiedTime();
                                     break;
-                                case "kind":
+                                case Enums.SortOrder.KIND:
                                     this._sortAllFilesFromGridsByKind();
                                     break;
-                                case "size":
+                                case Enums.SortOrder.SIZE:
                                     this._sortAllFilesFromGridsBySize();
                                     break;
                                 default:
