@@ -1394,6 +1394,7 @@ var DesktopManager = class {
         execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
         execline += `'${menuItemPath}'"`;
         DesktopIconsUtil.spawnCommandLine(execline);
+	}
 
     _addSortingMenu() {
         this._subMenu = new Gtk.Menu();
@@ -1443,38 +1444,37 @@ var DesktopManager = class {
         this._radioSizeName.join_group(this._radioName);
         this._subMenu.add (this._radioSizeName);
 
-        let currentSortOrder = Prefs.desktopSettings.get_string("arrange-order");
-        switch(currentSortOrder) {
-            case "name":
+        switch(Prefs.getSortOrder()) {
+            case Enums.SortOrder.NAME:
                 this._radioName.set_active(true);
                 break;
-            case "descendingname":
+            case Enums.SortOrder.DESCENDINGNAME:
                 this._radioDescName.set_active(true);
                 break;
-            case "modifiedtime":
+            case Enums.SortOrder.MODIFIEDTIME:
                 this._radioTimeName.set_active(true);
                 break;
-            case "kind":
+            case Enums.SortOrder.KIND:
                 this._radioKindName.set_active(true);
                 break;
-            case "size":
+            case Enums.SortOrder.SIZE:
                 this._radioSizeName.set_active(true);
                 break;
             default:
                 this._radioName.set_active(true);
-                Prefs.desktopSettings.set_string('arrange-order', 'name');
+                Prefs.setSortOrder(Enums.SortOrder.NAME);
                 break;
         }
 
-        this._radioName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'name');
-                                                   this._sortAllFilesFromGridsByName("ascending");});
-        this._radioDescName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'descendingname');
-                                                       this._sortAllFilesFromGridsByName("descending");});
-        this._radioTimeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'modifiedtime');
+        this._radioName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.NAME);
+                                                   this._sortAllFilesFromGridsByName(Enums.SortOrder.NAME);});
+        this._radioDescName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.DESCENDINGNAME);
+                                                       this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);});
+        this._radioTimeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.MODIFIEDTIME);
                                                        this._sortAllFilesFromGridsByModifiedTime();});
-        this._radioKindName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'kind');
+        this._radioKindName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.KIND);
                                                        this._sortAllFilesFromGridsByKind();});
-        this._radioSizeName.connect("activate", () => { Prefs.desktopSettings.set_string('arrange-order', 'size');
+        this._radioSizeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.SIZE);
                                                        this._sortAllFilesFromGridsBySize();});
 
         this._subMenu.show_all();
@@ -1510,7 +1510,7 @@ var DesktopManager = class {
 
     _sortAllFilesFromGridsByName(order) {
         this._sortByName(this._fileList)
-        if ( order == "descending" ) {
+        if ( order == Enums.SortOrder.DESCENDINGNAME ) {
             this._fileList.reverse();
         }
         this._reassignFilesToDesktop();

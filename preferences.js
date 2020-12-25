@@ -189,3 +189,11 @@ function get_desired_height() {
 function get_start_corner() {
     return Enums.START_CORNER[desktopSettings.get_string('start-corner')].slice();
 }
+
+function getSortOrder() {
+	return desktopSettings.get_string(Enums.SortOrder.ORDER);
+}
+
+function setSortOrder(order) {
+	desktopSettings.set_string(Enums.SortOrder.ORDER, order);
+}
