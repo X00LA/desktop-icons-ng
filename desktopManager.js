@@ -320,12 +320,12 @@ var DesktopManager = class {
 
     detectURLorText(fileList, dropCoordinates) {
         function isValidURL(str) {
-            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+ 
+            var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+
             '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+
-            '((\\d{1,3}\\.){3}\\d{1,3}))'+ 
-            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ 
-            '(\\?[;&a-z\\d%_.~+=-]*)?'+ 
-            '(\\#[-a-z\\d_]*)?$','i'); 
+            '((\\d{1,3}\\.){3}\\d{1,3}))'+
+            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+
+            '(\\?[;&a-z\\d%_.~+=-]*)?'+
+            '(\\#[-a-z\\d_]*)?$','i');
             return !!pattern.test(str);
         }
         let text = fileList.toString();
@@ -1287,7 +1287,7 @@ var DesktopManager = class {
         }
     }
 
-    _newFolder(window) {
+    _newFolder(noposition) {
         for(let fileItem of this._fileList) {
             fileItem.unsetSelected();
         }
@@ -1298,9 +1298,13 @@ var DesktopManager = class {
             try {
                 dir.make_directory(null);
                 let info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-                dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                if ( ! noposition ) {
+                    info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                } else {
+                    return dir.get_uri();
+                }
             } catch(e) {
                 print(`Failed to create folder ${e.message}`);
             }
@@ -1351,5 +1355,62 @@ var DesktopManager = class {
         execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
         execline += `'${menuItemPath}'"`;
         DesktopIconsUtil.spawnCommandLine(execline);
+    }
+    
+    doNewFolderFromSelection() {
+        let newFolderFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let newFolder = this._newFolder(true);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doCompressFilesFromSelection() {
+        let compressFileItems = this.getCurrentSelection(true);
+        for (let fileItem of this._fileList) {
+            fileItem.unsetSelected();
+        }
+        let desktopFolder = this._desktopDir.get_uri();
+        if (desktopFolder) {
+            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error compressing files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    doMultiOpen() {
+        let openFileListItems = this.getCurrentSelection();
+        for ( let fileItem of openFileListItems ) {
+            fileItem.unsetSelected();
+            fileItem.doOpen() ;
+        }
+    }
+
+    mailFilesFromSelection() {
+        let mailFilesFromSelectionItems = [];
+        for(let fileItem of this._fileList) {
+            if (fileItem.isSelected) {
+                mailFilesFromSelectionItems.push('"' + fileItem.file.get_path() + '"');
+                fileItem.unsetSelected();
+            }
+        }
+        let xdgEmailCommand = "xdg-email";
+        for ( let item of mailFilesFromSelectionItems ) {
+            xdgEmailCommand += " --attach " + item;
+        }
+        DesktopIconsUtil.spawnCommandLine(xdgEmailCommand);
     }
 }
