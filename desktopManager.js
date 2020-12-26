@@ -1508,6 +1508,14 @@ var DesktopManager = class {
         fileList.sort(byName);
     }
 
+    _sortByKindByName(fileList) {
+        function byKindByName(a, b) {
+            return a._fileInfo.get_content_type().localeCompare(b._fileInfo.get_content_type()) ||
+             a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
+        }
+        fileList.sort(byKindByName);
+    }
+
     _sortAllFilesFromGridsByName(order) {
         this._sortByName(this._fileList)
         if ( order == Enums.SortOrder.DESCENDINGNAME ) {
@@ -1595,7 +1603,7 @@ var DesktopManager = class {
         this._sortByName(specialFiles);
         this._sortByName(directoryFiles);
         this._sortByName(validDesktopFiles);
-        this._sortByName(otherFiles);
+        this._sortByKindByName(otherFiles);
         newFileList.push(...specialFiles);
         newFileList.push(...validDesktopFiles);
         newFileList.push(...directoryFiles);
