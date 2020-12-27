@@ -1397,7 +1397,7 @@ var DesktopManager = class {
     }
 
     _addSortingMenu() {
-        this._subMenu = new Gtk.Menu();
+        this._arrangeSubMenu = new Gtk.Menu();
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -1406,7 +1406,7 @@ var DesktopManager = class {
         this._menu.add(cleanUpMenuItem);
 
         this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
-        this._ArrangeByMenuItem.set_submenu(this._subMenu);
+        this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
         this._menu.add(this._ArrangeByMenuItem);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
@@ -1416,7 +1416,7 @@ var DesktopManager = class {
                     this._keepArrangedMenuItem.set_active(false);
                 }
         this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
-        this._subMenu.add(this._keepArrangedMenuItem);
+        this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
             if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
@@ -1425,24 +1425,24 @@ var DesktopManager = class {
                     this._sortSpecialFilesMenuItem.set_active(false);
                 }
         this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
-        this._subMenu.add(this._sortSpecialFilesMenuItem);
+        this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
 
-        this._subMenu.add(new Gtk.SeparatorMenuItem());
+        this._arrangeSubMenu.add(new Gtk.SeparatorMenuItem());
 
         this._radioName = new Gtk.RadioMenuItem({label: _("Sort by Name")});
-        this._subMenu.add(this._radioName);
+        this._arrangeSubMenu.add(this._radioName);
         this._radioDescName = new Gtk.RadioMenuItem({label: _("Sort by Name Descending")});
         this._radioDescName.join_group(this._radioName);
-        this._subMenu.add (this._radioDescName);
+        this._arrangeSubMenu.add (this._radioDescName);
         this._radioTimeName = new Gtk.RadioMenuItem({label: _("Sort by Modified Time")});
         this._radioTimeName.join_group(this._radioName);
-        this._subMenu.add (this._radioTimeName);
+        this._arrangeSubMenu.add (this._radioTimeName);
         this._radioKindName = new Gtk.RadioMenuItem({label: _("Sort by Kind")});
         this._radioKindName.join_group(this._radioName);
-        this._subMenu.add (this._radioKindName);
+        this._arrangeSubMenu.add (this._radioKindName);
         this._radioSizeName = new Gtk.RadioMenuItem({label: _("Sort by Size")});
         this._radioSizeName.join_group(this._radioName);
-        this._subMenu.add (this._radioSizeName);
+        this._arrangeSubMenu.add (this._radioSizeName);
 
         switch(Prefs.getSortOrder()) {
             case Enums.SortOrder.NAME:
@@ -1477,7 +1477,7 @@ var DesktopManager = class {
         this._radioSizeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.SIZE);
                                                        this._sortAllFilesFromGridsBySize();});
 
-        this._subMenu.show_all();
+        this._arrangeSubMenu.show_all();
     }
 
     onToggleKeepArrangedClicked() {
