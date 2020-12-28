@@ -977,6 +977,9 @@ var DesktopManager = class {
                                     this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
                                     break;
                             }
+                        }
+                        if (Prefs.desktopSettings.get_boolean('keep-stacked')) {
+                            this._sortAllFilesFromGridsByKindStacked();
                         } else {
                             this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
                         }
