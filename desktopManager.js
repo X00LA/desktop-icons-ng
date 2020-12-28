@@ -1439,6 +1439,15 @@ var DesktopManager = class {
         this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
         this._subMenu.add(this._keepArrangedMenuItem);
 
+        this._keepStackedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Stacked...")});
+            if (Prefs.desktopSettings.get_boolean('keep-stacked')) {
+                    this._keepStackedMenuItem.set_active(true);
+                } else {
+                    this._keepStackedMenuItem.set_active(false);
+                }
+        this._keepStackedMenuItem.connect("activate", () =>  this.onToggleKeepStackedClicked());
+        this._arrangeSubMenu.add(this._keepStackedMenuItem);
+
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
             if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
                     this._sortSpecialFilesMenuItem.set_active(true);
@@ -1507,6 +1516,15 @@ var DesktopManager = class {
             Prefs.desktopSettings.set_boolean('keep-arranged', false);
         } else {
             Prefs.desktopSettings.set_boolean('keep-arranged', true);
+        }
+    }
+
+        onToggleKeepStackedClicked() {
+        let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+        if (keepStacked) {
+            Prefs.desktopSettings.set_boolean('keep-stacked', false);
+        } else {
+            Prefs.desktopSettings.set_boolean('keep-stacked', true);
         }
     }
 

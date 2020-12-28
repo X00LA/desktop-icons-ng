@@ -18,12 +18,12 @@
         <summary>Icon size</summary>
         <description>Set the size for the desktop icons.</description>
     </key>
-	<key type="b" name="show-home">
+    <key type="b" name="show-home">
         <default>true</default>
         <summary>Show personal folder</summary>
         <description>Show the personal folder in the desktop.</description>
     </key>
-	<key type="b" name="show-trash">
+    <key type="b" name="show-trash">
         <default>true</default>
         <summary>Show trash icon</summary>
         <description>Show the trash icon in the desktop.</description>
@@ -64,7 +64,12 @@
         <description>Always keep Icons Arranged by the last arranged order</description>
     </key>
     <key type="s" name="arrange-order">
-		<default>"name"</default>
+        <default>"name"</default>
+    </key>
+    <key type="b" name="keep-stacked">
+        <default>false</default>
+        <summary>Keep Icons Stacked</summary>
+        <description>Always keep Icons Stacked, Similar types are grouped</description>
     </key>
   </schema>
 </schemalist>
