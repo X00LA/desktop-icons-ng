@@ -1635,6 +1635,62 @@ var DesktopManager = class {
         this._reassignFilesToDesktop();
     }
 
+    _sortAllFilesFromGridsByKindStacked() {
+        let specialFiles = [];
+        let directoryFiles = [];
+        let validDesktopFiles = [];
+        let otherFiles = [];
+        let stackedFiles = [];
+        let newFileList = [];
+        let swapList = [];
+        let displayFileList = [];
+        for(let fileItem of this._fileList) {
+            if (fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isDirectory) {
+                directoryFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isValidDesktopFile) {
+                validDesktopFiles.push(fileItem);
+                continue;
+            } else {
+                this._makeStacks(fileItem, otherFiles, stackedFiles);
+                continue;
+            }
+        }
+        this._sortByName(specialFiles);
+        this._sortByName(directoryFiles);
+        this._sortByName(validDesktopFiles);
+        this._sortByKindByName(otherFiles);
+        newFileList.push(...specialFiles);
+        newFileList.push(...validDesktopFiles);
+        newFileList.push(...directoryFiles);
+        newFileList.push(...otherFiles);
+        displayFileList = newFileList;
+        swapList = this._fileList
+        this._removeAllFilesFromGrids();
+        this._fileList = displayFileList;
+        this._reassignFilesToDesktop();
+        this._fileList = swapList;
+    }
+
+    _makeStacks(fileItem, otherFiles, stackedFiles) {
+        let kind = fileItem._fileInfo.get_content_type();
+        let stacked = false
+        for ( let a of otherFiles ) {
+            if ( kind == a._fileInfo.get_content_type() ) {
+                stackedFiles.push(fileItem);
+                stacked = true;
+            }
+        }
+        if ( ! stacked ) {
+            otherFiles.push(fileItem);
+        }
+    }
+
     _reassignFilesToDesktop() {
         let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
         if ( sortSpecialFolders) {
