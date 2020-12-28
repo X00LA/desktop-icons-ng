@@ -470,6 +470,7 @@ var DesktopManager = class {
                 let [valid, is_cut, files] = this._parseClipboardText(text);
                 this._pasteMenuItem.set_sensitive(valid);
             });
+            this._addSortingMenu();
             this._menu.popup_at_pointer(event);
         }
     }
@@ -956,7 +957,12 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                        let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+                        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+                        if (keepStacked) {
+                            this._sortAllFilesFromGridsByKindStacked();
+                        }
+                        if (keepArranged) {
                             switch (Prefs.getSortOrder()) {
                                 case Enums.SortOrder.NAME:
                                     this._sortAllFilesFromGridsByName();
@@ -977,9 +983,6 @@ var DesktopManager = class {
                                     this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
                                     break;
                             }
-                        }
-                        if (Prefs.desktopSettings.get_boolean('keep-stacked')) {
-                            this._sortAllFilesFromGridsByKindStacked();
                         } else {
                             this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
                         }
@@ -1694,8 +1697,8 @@ var DesktopManager = class {
         swapList = this._fileList
         this._removeAllFilesFromGrids();
         this._fileList = displayFileList;
-        this._reassignFilesToDesktop();
-        this._fileList = swapList;
+        //this._reassignFilesToDesktop();
+        //this._fileList = swapList;
     }
 
     _makeStacks(fileItem, otherFiles, stackedFiles) {
