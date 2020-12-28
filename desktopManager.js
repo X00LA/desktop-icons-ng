@@ -453,6 +453,7 @@ var DesktopManager = class {
                 let [valid, is_cut, files] = this._parseClipboardText(text);
                 this._pasteMenuItem.set_sensitive(valid);
             });
+            this._addSortingSubMenu();
             this._menu.popup_at_pointer(event);
         }
     }
@@ -1397,8 +1398,6 @@ var DesktopManager = class {
     }
 
     _addSortingMenu() {
-        this._arrangeSubMenu = new Gtk.Menu();
-
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
@@ -1406,8 +1405,12 @@ var DesktopManager = class {
         this._menu.add(cleanUpMenuItem);
 
         this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
-        this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
         this._menu.add(this._ArrangeByMenuItem);
+    }
+
+    _addSortingSubMenu() {
+        this._arrangeSubMenu = new Gtk.Menu();
+        this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
             if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
