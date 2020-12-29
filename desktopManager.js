@@ -1695,11 +1695,6 @@ var DesktopManager = class {
             } else {
                 let type = fileItem._attributeContentType;
                 let stacked = false;
-                let unstackList = Prefs.getUnstackList();
-                if ( unstackList.includes(type) ) {
-                    otherFiles.push(fileItem);
-                    continue;
-                }
                 for (let item of otherFiles) {
                     if (type == item._attributeContentType) {
                         stackedFiles.push(fileItem);
@@ -1712,6 +1707,13 @@ var DesktopManager = class {
                     otherFiles.push(fileItem);
                 }
                 continue;
+            }
+        }
+        let unstackList = Prefs.getUnstackList();
+        for (let x of stackedFiles) {
+            let a = x._attributeContentType;
+            if (unstackList.includes(a)) {
+                    otherFiles.push(x);
             }
         }
         this._sortByName(specialFiles);
