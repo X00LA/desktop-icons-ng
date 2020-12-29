@@ -1693,7 +1693,22 @@ var DesktopManager = class {
                 validDesktopFiles.push(fileItem);
                 continue;
             } else {
-                this._makeStacks(fileItem, otherFiles, stackedFiles);
+                let type = fileItem._attributeContentType;
+                let stacked = false;
+                let unstackList = Prefs.getUnstackList();
+                if ( unstackList.includes(type) ) {
+                    otherFiles.push(fileItem);
+                    continue;
+                }
+                for (let item of otherFiles) {
+                    if (type == item._attributeContentType) {
+                        stackedFiles.push(fileItem);
+                        stacked = true;
+                    }
+                }
+                if ( ! stacked ) {
+                    otherFiles.push(fileItem);
+                }
                 continue;
             }
         }
@@ -1708,20 +1723,6 @@ var DesktopManager = class {
         this._allFileList = this._fileList;
         this._removeAllFilesFromGrids();
         this._fileList = newFileList;
-    }
-
-    _makeStacks(fileItem, otherFiles, stackedFiles) {
-        let kind = fileItem._fileInfo.get_content_type();
-        let stacked = false
-        for ( let a of otherFiles ) {
-            if ( kind == a._fileInfo.get_content_type() ) {
-                stackedFiles.push(fileItem);
-                stacked = true;
-            }
-        }
-        if ( ! stacked ) {
-            otherFiles.push(fileItem);
-        }
     }
 
     _reassignFilesToDesktop() {
