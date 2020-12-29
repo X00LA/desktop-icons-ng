@@ -828,6 +828,7 @@ var FileItem = class {
         let open = new Gtk.MenuItem({label: this._openFilesText});
         open.connect('activate', () => {this._desktopManager.doMultiOpen();});
         this._menu.add(open);
+        this._addStackingUnstackingMenu();
         this._desktopManager._createScriptsMenu(this._menu);
         switch (this._fileExtra) {
         case Enums.FileType.NONE:
@@ -926,6 +927,21 @@ var FileItem = class {
         }
         this._menu.show_all();
     }
+
+    _addStackingUnstackingMenu() {
+        let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+        if ( ! keepStacked ) {
+            return;
+        }
+        if ( ! this._isSpecial && ! this._isDirectory && ! this._isValidDesktopFile) {
+            let unstackList = Prefs.getUnstackList();
+            let typeInList = unstackList.includes(this._attributeContentType);
+            this._StackUnstackMenuItem = new Gtk.MenuItem({label: (typeInList) ? _("Stack This Type") : _("Unstack This Type")});
+            this._menu.add(this._StackUnstackMenuItem);
+            this._StackUnstackMenuItem.connect('activate', () => this._desktopManager._onToggleStackUnstackThisTypeClicked(this._attributeContentType, typeInList, unstackList));
+        }
+    }
+
 
     _onOpenTerminalClicked () {
         DesktopIconsUtil.launchTerminal(this.file.get_path(), null);

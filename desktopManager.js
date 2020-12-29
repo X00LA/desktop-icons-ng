@@ -1527,7 +1527,7 @@ var DesktopManager = class {
         }
     }
 
-        onToggleKeepStackedClicked() {
+    onToggleKeepStackedClicked() {
         let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
         if (keepStacked) {
             Prefs.desktopSettings.set_boolean('keep-stacked', false);
@@ -1543,6 +1543,17 @@ var DesktopManager = class {
         } else {
             Prefs.desktopSettings.set_boolean('sort-special-folders', true);
         }
+    }
+
+
+    _onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
+        if (typeInList) {
+            let index = unstackList.indexOf(type)
+            unstackList.splice(index, 1);
+        } else {
+            unstackList.push(type);
+        }
+        Prefs.setUnstackList(unstackList);
     }
 
     _sortByName(fileList) {
