@@ -1707,6 +1707,8 @@ var DesktopManager = class {
                     }
                 }
                 if ( ! stacked ) {
+                    fileItem._isStackTop = true;
+                    fileItem._updateIcon();
                     otherFiles.push(fileItem);
                 }
                 continue;
