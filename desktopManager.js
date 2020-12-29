@@ -791,6 +791,9 @@ var DesktopManager = class {
                     }
                 }
             }
+            if (fileItem._isStackTop) {
+                this._onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
+            }
             break;
         case Enums.Selection.WITH_SHIFT:
             fileItem.toggleSelected();
@@ -1547,8 +1550,12 @@ var DesktopManager = class {
 
 
     _onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
+        if (!unstackList) {
+            unstackList = Prefs.getUnstackList();
+            typeInList = unstackList.includes(type);
+        }
         if (typeInList) {
-            let index = unstackList.indexOf(type)
+            let index = unstackList.indexOf(type);
             unstackList.splice(index, 1);
         } else {
             unstackList.push(type);
