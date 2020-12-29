@@ -53,6 +53,7 @@ var FileItem = class {
 
         this._file = file;
         this._isStackTop = false;
+        this._stackUnique = false;
 
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
@@ -481,7 +482,7 @@ var FileItem = class {
             this._icon.set_from_pixbuf(pixbuf);
             this._dragSource.drag_source_set_icon_pixbuf(pixbuf);
         }
-        if (this._isStackTop){
+        if (this._isStackTop && ! this._stackUnique){
             let pixbuf;
             pixbuf = this._createEmblemedIcon(this._getDefaultIcon(), null);
             this._icon.set_from_pixbuf(pixbuf);
@@ -569,7 +570,7 @@ var FileItem = class {
             let emblemIcon = theme.lookup_by_gicon(emblem, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
-        if (this._isStackTop) {
+        if (this._isStackTop && ! this._stackUnique) {
             pixbuf = this._copyAndResizeIfNeeded(pixbuf);
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-downloads');

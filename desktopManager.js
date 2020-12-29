@@ -1703,16 +1703,30 @@ var DesktopManager = class {
                 }
                 if ( ! stacked ) {
                     fileItem._isStackTop = true;
-                    fileItem._updateIcon();
                     otherFiles.push(fileItem);
                 }
                 continue;
             }
         }
         let unstackList = Prefs.getUnstackList();
+        for (let a of otherFiles) {
+            let b = a._attributeContentType;
+            let instack = false;
+            for (let c of stackedFiles) {
+                if( c._attributeContentType == b) {
+                    instack = true;
+                    break;
+                }
+            }
+            if (! instack) {
+                a._stackUnique = true;
+            }
+            a._updateIcon();
+            continue;
+        }
         for (let x of stackedFiles) {
-            let a = x._attributeContentType;
-            if (unstackList.includes(a)) {
+            let y = x._attributeContentType;
+            if (unstackList.includes(y)) {
                     otherFiles.push(x);
             }
         }
