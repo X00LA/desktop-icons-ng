@@ -1668,8 +1668,7 @@ var DesktopManager = class {
         let otherFiles = [];
         let stackedFiles = [];
         let newFileList = [];
-        let swapList = [];
-        let displayFileList = [];
+        this._sortByName(this._fileList);
         for(let fileItem of this._fileList) {
             if (fileItem._isSpecial) {
                 specialFiles.push(fileItem);
@@ -1695,12 +1694,9 @@ var DesktopManager = class {
         newFileList.push(...validDesktopFiles);
         newFileList.push(...directoryFiles);
         newFileList.push(...otherFiles);
-        displayFileList = newFileList;
-        swapList = this._fileList
+        this._allFileList = this._fileList;
         this._removeAllFilesFromGrids();
-        this._fileList = displayFileList;
-        //this._reassignFilesToDesktop();
-        //this._fileList = swapList;
+        this._fileList = newFileList;
     }
 
     _makeStacks(fileItem, otherFiles, stackedFiles) {

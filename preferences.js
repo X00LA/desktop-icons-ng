@@ -236,3 +236,13 @@ function reset_scaled_icon_size() {
     }
 
 }
+
+function getUnstackList() {
+    let variant = desktopSettings.get_value('unstackedtypes');
+    return variant.dup_strv();
+}
+
+function setUnstackList(array) {
+    let variant = new GLib.Variant('as', array)
+    desktopSettings.set_value('unstackedtypes', variant);
+}
