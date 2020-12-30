@@ -791,9 +791,6 @@ var DesktopManager = class {
                     }
                 }
             }
-            if (fileItem._isStackTop) {
-                this._onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
-            }
             break;
         case Enums.Selection.WITH_SHIFT:
             fileItem.toggleSelected();
