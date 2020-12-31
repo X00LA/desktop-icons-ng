@@ -694,13 +694,6 @@ var FileItem = class {
         );
     }
 
-    get _allowLaunchingText() {
-        if (this.trustedDesktopFile)
-            return _("Don’t Allow Launching");
-
-        return _("Allow Launching");
-    }
-
     get metadataTrusted() {
         return this._trusted;
     }
@@ -872,6 +865,20 @@ var FileItem = class {
             break;
         }
         this._menu.add(new Gtk.SeparatorMenuItem());
+        if ( (! this._desktopManager.checkIfSpecialFilesAreSelected()) && (this._selectedItemsNum >= 1 )) {
+            let itemstring = this._selectedItemsNum > 1 ? 'Items' : 'Item'
+            let newFolderFromSelection = new Gtk.MenuItem({label: _(`New Folder with ${this._selectedItemsNum} ${itemstring}`)});
+            newFolderFromSelection.connect('activate', () => {this._desktopManager.doNewFolderFromSelection();});
+            this._menu.add(newFolderFromSelection);
+            this._menu.add(new Gtk.SeparatorMenuItem());
+            let compressFilesFromSelection = new Gtk.MenuItem({label: _(`Compress ${this._selectedItemsNum} ${itemstring}`)});
+            compressFilesFromSelection.connect('activate', () => {this._desktopManager.doCompressFilesFromSelection();});
+            this._menu.add(compressFilesFromSelection);
+            this._menu.add(new Gtk.SeparatorMenuItem());
+            let mailFilesFromSelection = new Gtk.MenuItem({label: _('Send to...')});
+            mailFilesFromSelection.connect('activate', () => {this._desktopManager.mailFilesFromSelection();});
+            this._menu.add(mailFilesFromSelection);
+        }
         let properties = new Gtk.MenuItem({label: this._selectedItemsNum > 1 ? _('Common Properties') : _('Properties') });
         properties.connect('activate', () => this._onPropertiesClicked());
         this._menu.add(properties);
