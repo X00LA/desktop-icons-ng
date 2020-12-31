@@ -207,6 +207,10 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
+        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && keepArranged ) {
+            return;
+        }
         // Find the grid where the destination lies
         for(let desktop of this._desktops) {
             let grid = desktop.getGridAt(xDestination, yDestination, true);
@@ -221,14 +225,28 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
+                if (keepArranged)  {
+                    if (item.isSpecial) {
+                        fileItems.push(item);
+                        item.removeFromGrid();
+                        let [x, y, a, b, c] = item.getCoordinates();
+                        item.savedCoordinates = [x + deltaX, y + deltaY];
+                    } else {
+                        continue;
+                    }
+                } else {
                 fileItems.push(item);
                 item.removeFromGrid();
                 let [x, y, a, b, c] = item.getCoordinates();
                 item.savedCoordinates = [x + deltaX, y + deltaY];
+                }
             }
         }
         // force to store the new coordinates
         this._addFilesToDesktop(fileItems, Enums.StoredCoordinates.OVERWRITE);
+        if (keepArranged) {
+            this._updateDesktop();
+        }
     }
 
     onDragBegin(item) {
@@ -435,6 +453,7 @@ var DesktopManager = class {
                 let [valid, is_cut, files] = this._parseClipboardText(text);
                 this._pasteMenuItem.set_sensitive(valid);
             });
+            this._addSortingSubMenu();
             this._menu.popup_at_pointer(event);
         }
     }
@@ -566,6 +585,8 @@ var DesktopManager = class {
         let selectAll = new Gtk.MenuItem({label: _("Select all")});
         selectAll.connect("activate", () => this._selectAll());
         this._menu.add(selectAll);
+
+        this._addSortingMenu();
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
@@ -919,7 +940,30 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                            switch (Prefs.getSortOrder()) {
+                                case Enums.SortOrder.NAME:
+                                    this._sortAllFilesFromGridsByName();
+                                    break;
+                                case Enums.SortOrder.DESCENDINGNAME:
+                                    this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
+                                    break;
+                                case Enums.SortOrder.MODIFIEDTIME:
+                                    this._sortAllFilesFromGridsByModifiedTime();
+                                    break;
+                                case Enums.SortOrder.KIND:
+                                    this._sortAllFilesFromGridsByKind();
+                                    break;
+                                case Enums.SortOrder.SIZE:
+                                    this._sortAllFilesFromGridsBySize();
+                                    break;
+                                default:
+                                    this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                                    break;
+                            }
+                        } else {
+                            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                        }
                     } else {
                         // But if there was a file change, we must re-read it to be sure that the list is complete
                         this._readFileList();
@@ -1353,6 +1397,7 @@ var DesktopManager = class {
         DesktopIconsUtil.spawnCommandLine(execline);
     }
 
+<<<<<<< HEAD
     doMultiOpen() {
         let openFileListItems = this.getCurrentSelection();
         for ( let fileItem of openFileListItems ) {
@@ -1365,6 +1410,12 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         let cleanUpMenuItem = new Gtk.MenuItem({label: _("Arrange Icons")});
+=======
+    _addSortingMenu() {
+        this._menu.add(new Gtk.SeparatorMenuItem());
+
+        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
+>>>>>>> 5cb35f66aef3a94d0a45160c81e100e0ac8b556c
         cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
         this._menu.add(cleanUpMenuItem);
 
@@ -1618,5 +1669,6 @@ var DesktopManager = class {
         if ( this._fileList.length == newFileList.length) {
             this._fileList = newFileList ;
         }
+        this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 }
