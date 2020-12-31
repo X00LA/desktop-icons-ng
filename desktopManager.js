@@ -1397,7 +1397,6 @@ var DesktopManager = class {
         DesktopIconsUtil.spawnCommandLine(execline);
     }
 
-<<<<<<< HEAD
     doMultiOpen() {
         let openFileListItems = this.getCurrentSelection();
         for ( let fileItem of openFileListItems ) {
@@ -1410,12 +1409,6 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         let cleanUpMenuItem = new Gtk.MenuItem({label: _("Arrange Icons")});
-=======
-    _addSortingMenu() {
-        this._menu.add(new Gtk.SeparatorMenuItem());
-
-        let cleanUpMenuItem = new Gtk.MenuItem({label: _("Clean Up")});
->>>>>>> 5cb35f66aef3a94d0a45160c81e100e0ac8b556c
         cleanUpMenuItem.connect("activate", () => this._sortAllFilesFromGridsByPosition());
         this._menu.add(cleanUpMenuItem);
 
