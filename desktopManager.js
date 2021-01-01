@@ -227,7 +227,7 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
-                if (this.keepArranged)  {
+                if (this.keepArranged) {
                     if (item.isSpecial) {
                         fileItems.push(item);
                         item.removeFromGrid();
@@ -237,10 +237,10 @@ var DesktopManager = class {
                         continue;
                     }
                 } else {
-                fileItems.push(item);
-                item.removeFromGrid();
-                let [x, y, a, b, c] = item.getCoordinates();
-                item.savedCoordinates = [x + deltaX, y + deltaY];
+                    fileItems.push(item);
+                    item.removeFromGrid();
+                    let [x, y, a, b, c] = item.getCoordinates();
+                    item.savedCoordinates = [x + deltaX, y + deltaY];
                 }
             }
         }
@@ -1440,20 +1440,12 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
-            if (this.keepArranged) {
-                    this._keepArrangedMenuItem.set_active(true);
-                } else {
-                    this._keepArrangedMenuItem.set_active(false);
-                }
+        this._keepArrangedMenuItem.set_active(this.keepArranged);
         this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
-            if ( ! this.sortSpecialFolders) {
-                    this._sortSpecialFilesMenuItem.set_active(true);
-                } else {
-                    this._sortSpecialFilesMenuItem.set_active(false);
-                }
+        this._sortSpecialFilesMenuItem.set_active(this.sortSpecialFolders);
         this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
         this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
 
