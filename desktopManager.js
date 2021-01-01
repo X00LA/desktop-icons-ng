@@ -85,6 +85,9 @@ var DesktopManager = class {
                 this._removeAllFilesFromGrids();
                 this._createGrids();
             }
+            if (key == Enums.SortOrder.ORDER) {
+                return;
+            }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
             this._updateDesktop();
         });
