@@ -210,7 +210,7 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
-        if ( !this.sortSpecialFolders && this.keepArranged ) {
+        if ( this.sortSpecialFolders && this.keepArranged ) {
             return;
         }
         // Find the grid where the destination lies

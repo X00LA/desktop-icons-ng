@@ -69,12 +69,12 @@ var WhatToDoWithExecutable = {
 };
 
 var SortOrder = {
-	ORDER: 'arrange-order',
-	NAME: 'name',
-	DESCENDINGNAME: 'descendingname',
-	MODIFIEDTIME: 'modifiedtime',
-	KIND: 'kind',
-	SIZE: 'size'
+    ORDER: 'arrange-order',
+    NAME: 'name',
+    DESCENDINGNAME: 'descendingname',
+    MODIFIEDTIME: 'modifiedtime',
+    KIND: 'kind',
+    SIZE: 'size'
 };
 
 var DEFAULT_ATTRIBUTES = 'metadata::*,standard::*,access::*,time::modified,unix::mode';
