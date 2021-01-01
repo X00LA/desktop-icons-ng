@@ -1552,6 +1552,9 @@ var DesktopManager = class {
     }
 
     _sortAllFilesFromGridsByPosition() {
+        if (this.keepArranged) {
+            return;
+        }
         let cornerInversion = Prefs.get_start_corner();
         if (!cornerInversion[0] && !cornerInversion[1]) {
             this._fileList.sort((a, b) =>   {   if (a._x1 < b._x1) return -1;
