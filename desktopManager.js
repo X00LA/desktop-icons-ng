@@ -1440,13 +1440,11 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
-        this._keepArrangedMenuItem.set_active(this.keepArranged);
-        this._keepArrangedMenuItem.connect("activate", () =>  this.onToggleKeepArrangedClicked());
+        Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
-        this._sortSpecialFilesMenuItem.set_active(this.sortSpecialFolders);
-        this._sortSpecialFilesMenuItem.connect("activate", () =>  this.onToggleSortSpecialFoldersClicked());
+        Prefs.desktopSettings.bind('sort-special-folders', this._sortSpecialFilesMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
 
         this._arrangeSubMenu.add(new Gtk.SeparatorMenuItem());
@@ -1500,24 +1498,6 @@ var DesktopManager = class {
                                                        this._sortAllFilesFromGridsBySize();});
 
         this._arrangeSubMenu.show_all();
-    }
-
-    onToggleKeepArrangedClicked() {
-        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
-        if (keepArranged) {
-            Prefs.desktopSettings.set_boolean('keep-arranged', false);
-        } else {
-            Prefs.desktopSettings.set_boolean('keep-arranged', true);
-        }
-    }
-
-    onToggleSortSpecialFoldersClicked() {
-        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
-        if (sortSpecialFolders) {
-            Prefs.desktopSettings.set_boolean('sort-special-folders', false);
-        } else {
-            Prefs.desktopSettings.set_boolean('sort-special-folders', true);
-        }
     }
 
     _sortByName(fileList) {
@@ -1640,7 +1620,7 @@ var DesktopManager = class {
     }
 
     _reassignFilesToDesktop() {
-        if ( this.sortSpecialFolders) {
+        if ( ! this.sortSpecialFolders) {
             this._reassignFilesToDesktopPreserveSpecialFiles();
             return;
         }
