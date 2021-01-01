@@ -207,7 +207,7 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
-        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && this.keepArranged ) {
+        if ( !this.sortSpecialFolders && this.keepArranged ) {
             return;
         }
         // Find the grid where the destination lies
@@ -939,7 +939,8 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged')
+                        this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+                        this.sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
                         if (this.keepArranged) {
                             switch (Prefs.getSortOrder()) {
                                 case Enums.SortOrder.NAME:
@@ -1445,7 +1446,7 @@ var DesktopManager = class {
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
-            if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders')) {
+            if ( ! this.sortSpecialFolders) {
                     this._sortSpecialFilesMenuItem.set_active(true);
                 } else {
                     this._sortSpecialFilesMenuItem.set_active(false);
@@ -1641,8 +1642,7 @@ var DesktopManager = class {
     }
 
     _reassignFilesToDesktop() {
-        let sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
-        if ( sortSpecialFolders) {
+        if ( this.sortSpecialFolders) {
             this._reassignFilesToDesktopPreserveSpecialFiles();
             return;
         }
