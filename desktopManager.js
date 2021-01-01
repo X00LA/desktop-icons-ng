@@ -207,8 +207,7 @@ var DesktopManager = class {
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
-        let keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
-        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && keepArranged ) {
+        if ( ! Prefs.desktopSettings.get_boolean('sort-special-folders') && this.keepArranged ) {
             return;
         }
         // Find the grid where the destination lies
@@ -225,7 +224,7 @@ var DesktopManager = class {
         let fileItems = [];
         for(let item of this._fileList) {
             if (item.isSelected) {
-                if (keepArranged)  {
+                if (this.keepArranged)  {
                     if (item.isSpecial) {
                         fileItems.push(item);
                         item.removeFromGrid();
@@ -244,7 +243,7 @@ var DesktopManager = class {
         }
         // force to store the new coordinates
         this._addFilesToDesktop(fileItems, Enums.StoredCoordinates.OVERWRITE);
-        if (keepArranged) {
+        if (this.keepArranged) {
             this._updateDesktop();
         }
     }
@@ -940,7 +939,8 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
-                        if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+                        this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged')
+                        if (this.keepArranged) {
                             switch (Prefs.getSortOrder()) {
                                 case Enums.SortOrder.NAME:
                                     this._sortAllFilesFromGridsByName();
@@ -1436,7 +1436,7 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
-            if (Prefs.desktopSettings.get_boolean('keep-arranged')) {
+            if (this.keepArranged) {
                     this._keepArrangedMenuItem.set_active(true);
                 } else {
                     this._keepArrangedMenuItem.set_active(false);
