@@ -1467,12 +1467,18 @@ var DesktopManager = class {
                 Prefs.setSortOrder(Enums.SortOrder.NAME);
                 break;
         }
-        this._radioName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.NAME)});
-        this._radioDescName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.DESCENDINGNAME)});
-        this._radioTimeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.MODIFIEDTIME)});
-        this._radioKindName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.KIND)});
-        this._radioSizeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.SIZE)});
+        this._radioName.connect("activate", () => {this.setIfActive(this._radioName, Enums.SortOrder.NAME)});
+        this._radioDescName.connect("activate", () => {this.setIfActive(this._radioDescName, Enums.SortOrder.DESCENDINGNAME)});
+        this._radioTimeName.connect("activate", () => {this.setIfActive(this._radioTimeName, Enums.SortOrder.MODIFIEDTIME)});
+        this._radioKindName.connect("activate", () => {this.setIfActive(this._radioKindName, Enums.SortOrder.KIND)});
+        this._radioSizeName.connect("activate", () => {this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE)});
         this._arrangeSubMenu.show_all();
+    }
+
+    setIfActive(buttonname, choice) {
+        if(buttonname.get_active()) {
+            Prefs.setSortOrder(choice);
+        }
     }
 
     _sortByName(fileList) {
