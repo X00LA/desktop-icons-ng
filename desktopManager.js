@@ -86,7 +86,8 @@ var DesktopManager = class {
                 this._createGrids();
             }
             if (key == Enums.SortOrder.ORDER) {
-                return;
+              this.doSorts();
+              return;
             }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
             this._updateDesktop();
@@ -1423,6 +1424,7 @@ var DesktopManager = class {
             }
         }
         DesktopIconsUtil.trySpawn(null, xdgEmailCommand);
+    }
 
     _addSortingMenu() {
         this._menu.add(new Gtk.SeparatorMenuItem());
@@ -1440,7 +1442,7 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
-        Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
+        Prefs.desktopSettings.bind('keeparranged', this._keepArrangedMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
@@ -1463,7 +1465,6 @@ var DesktopManager = class {
         this._radioSizeName = new Gtk.RadioMenuItem({label: _("Sort by Size")});
         this._radioSizeName.join_group(this._radioName);
         this._arrangeSubMenu.add (this._radioSizeName);
-
         switch(Prefs.getSortOrder()) {
             case Enums.SortOrder.NAME:
                 this._radioName.set_active(true);
@@ -1485,18 +1486,11 @@ var DesktopManager = class {
                 Prefs.setSortOrder(Enums.SortOrder.NAME);
                 break;
         }
-
-        this._radioName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.NAME);
-                                                   this._sortAllFilesFromGridsByName(Enums.SortOrder.NAME);});
-        this._radioDescName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.DESCENDINGNAME);
-                                                       this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);});
-        this._radioTimeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.MODIFIEDTIME);
-                                                       this._sortAllFilesFromGridsByModifiedTime();});
-        this._radioKindName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.KIND);
-                                                       this._sortAllFilesFromGridsByKind();});
-        this._radioSizeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.SIZE);
-                                                       this._sortAllFilesFromGridsBySize();});
-
+        this._radioName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.NAME)});
+        this._radioDescName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.DESCENDINGNAME)});
+        this._radioTimeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.MODIFIEDTIME)});
+        this._radioKindName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.KIND)});
+        this._radioSizeName.connect("activate", () => { Prefs.setSortOrder(Enums.SortOrder.SIZE)});
         this._arrangeSubMenu.show_all();
     }
 
@@ -1689,6 +1683,29 @@ var DesktopManager = class {
                     }
                 }
             );
+        }
+    }
+
+    doSorts() {
+        switch (Prefs.getSortOrder()) {
+            case Enums.SortOrder.NAME:
+                this._sortAllFilesFromGridsByName();
+                break;
+            case Enums.SortOrder.DESCENDINGNAME:
+                this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
+                break;
+            case Enums.SortOrder.MODIFIEDTIME:
+                this._sortAllFilesFromGridsByModifiedTime();
+                break;
+            case Enums.SortOrder.KIND:
+                this._sortAllFilesFromGridsByKind();
+                break;
+            case Enums.SortOrder.SIZE:
+                this._sortAllFilesFromGridsBySize();
+                break;
+            default:
+                this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                break;
         }
     }
 }
