@@ -946,26 +946,7 @@ var DesktopManager = class {
                         this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
                         this.sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
                         if (this.keepArranged) {
-                            switch (Prefs.getSortOrder()) {
-                                case Enums.SortOrder.NAME:
-                                    this._sortAllFilesFromGridsByName();
-                                    break;
-                                case Enums.SortOrder.DESCENDINGNAME:
-                                    this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
-                                    break;
-                                case Enums.SortOrder.MODIFIEDTIME:
-                                    this._sortAllFilesFromGridsByModifiedTime();
-                                    break;
-                                case Enums.SortOrder.KIND:
-                                    this._sortAllFilesFromGridsByKind();
-                                    break;
-                                case Enums.SortOrder.SIZE:
-                                    this._sortAllFilesFromGridsBySize();
-                                    break;
-                                default:
-                                    this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
-                                    break;
-                            }
+                            this.doSorts();
                         } else {
                             this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
                         }
