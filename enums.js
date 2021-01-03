@@ -69,7 +69,7 @@ var WhatToDoWithExecutable = {
 };
 
 var SortOrder = {
-    ORDER: 'arrange-order',
+    ORDER: 'arrangeorder',
     NAME: 'name',
     DESCENDINGNAME: 'descendingname',
     MODIFIEDTIME: 'modifiedtime',

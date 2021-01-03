@@ -12,6 +12,13 @@
         <value value="2" nick="bottom-left"/>
         <value value="3" nick="bottom-right"/>
     </enum>
+        <enum id="org.gnome.shell.extension.ding.ArrangeOrder">
+        <value value="1" nick="NAME"/>
+        <value value="2" nick="DESCENDINGNAME"/>
+        <value value="3" nick="MODIFIEDTIME"/>
+        <value value="4" nick="KIND"/>
+        <value value="5" nick="SIZE"/>
+    </enum>
     <schema path="/org/gnome/shell/extensions/ding/" id="org.gnome.shell.extensions.ding">
     <key name="icon-size" enum="org.gnome.shell.extension.ding.ZoomLevel">
         <default>'standard'</default>
@@ -63,8 +70,10 @@
         <summary>Keep Icons Arranged</summary>
         <description>Always keep Icons Arranged by the last arranged order</description>
     </key>
-    <key type="s" name="arrange-order">
-        <default>"name"</default>
+    <key name="arrangeorder" enum="org.gnome.shell.extension.ding.ArrangeOrder">
+        <default>'NAME'</default>
+        <summary>Arrange Order</summary>
+        <description>Icons Arranged by this property</description>
     </key>
   </schema>
 </schemalist>

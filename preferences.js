@@ -191,9 +191,10 @@ function get_start_corner() {
 }
 
 function getSortOrder() {
-    return desktopSettings.get_string(Enums.SortOrder.ORDER);
+    return Enums.SortOrder[desktopSettings.get_string(Enums.SortOrder.ORDER)];
 }
 
 function setSortOrder(order) {
-    desktopSettings.set_string(Enums.SortOrder.ORDER, order);
+    let x = Object.values(Enums.SortOrder).indexOf(order);
+    desktopSettings.set_enum(Enums.SortOrder.ORDER, x);
 }
