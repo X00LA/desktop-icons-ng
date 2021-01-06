@@ -1423,7 +1423,7 @@ var DesktopManager = class {
         this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
 
         this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Arranged...")});
-        Prefs.desktopSettings.bind('keeparranged', this._keepArrangedMenuItem, 'active', 3);
+        Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
