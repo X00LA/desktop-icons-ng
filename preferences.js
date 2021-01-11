@@ -200,11 +200,9 @@ function setSortOrder(order) {
 }
 
 function getUnstackList() {
-    let variant = desktopSettings.get_value('unstackedtypes');
-    return variant.dup_strv();
+    return desktopSettings.get_strv('unstackedtypes');
 }
 
 function setUnstackList(array) {
-    let variant = new GLib.Variant('as', array)
-    desktopSettings.set_value('unstackedtypes', variant);
+    desktopSettings.set_strv('unstackedtypes', array);
 }
