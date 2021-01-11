@@ -52,6 +52,8 @@ var FileItem = class {
         this._grid = null;
 
         this._file = file;
+        this._isStackTop = false;
+        this._stackUnique = false;
 
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
@@ -479,6 +481,12 @@ var FileItem = class {
             this._icon.set_from_pixbuf(pixbuf);
             this._dragSource.drag_source_set_icon_pixbuf(pixbuf);
         }
+        if (this._isStackTop && ! this._stackUnique){
+            let pixbuf;
+            pixbuf = this._createEmblemedIcon(this._getDefaultIcon(), null);
+            this._icon.set_from_pixbuf(pixbuf);
+            this._dragSource.drag_source_set_icon_pixbuf(pixbuf);
+        }
     }
 
     _getDefaultIcon() {
@@ -558,6 +566,14 @@ var FileItem = class {
             pixbuf = this._copyAndResizeIfNeeded(pixbuf);
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-default');
+            let emblemIcon = theme.lookup_by_gicon(emblem, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
+            emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
+        }
+        if (this._isStackTop && ! this._stackUnique) {
+            finalSize = finalSize * 1.5;
+            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
+            let theme = Gtk.IconTheme.get_default();
+            emblem = Gio.ThemedIcon.new('emblem-downloads');
             let emblemIcon = theme.lookup_by_gicon(emblem, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
@@ -794,6 +810,7 @@ var FileItem = class {
         let open = new Gtk.MenuItem({label: (this._selectedItemsNum > 1 ? _("Open All...") : _("Open"))});
         open.connect('activate', () => {this._desktopManager.doMultiOpen();});
         this._menu.add(open);
+        this._addStackingUnstackingMenu();
         this._desktopManager._createScriptsMenu(this._menu);
         switch (this._fileExtra) {
         case Enums.FileType.NONE:
@@ -891,6 +908,20 @@ var FileItem = class {
             this._menu.add(openInTerminal);
         }
         this._menu.show_all();
+    }
+
+    _addStackingUnstackingMenu() {
+        let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+        if ( ! keepStacked ) {
+            return;
+        }
+        if ( ! this._isSpecial && ! this._isDirectory && ! this._isValidDesktopFile) {
+            let unstackList = Prefs.getUnstackList();
+            let typeInList = unstackList.includes(this._attributeContentType);
+            this._StackUnstackMenuItem = new Gtk.MenuItem({label: (typeInList) ? _("Stack This Type") : _("Unstack This Type")});
+            this._menu.add(this._StackUnstackMenuItem);
+            this._StackUnstackMenuItem.connect('activate', () => this._desktopManager.onToggleStackUnstackThisTypeClicked(this._attributeContentType, typeInList, unstackList));
+        }
     }
 
     _onOpenTerminalClicked () {

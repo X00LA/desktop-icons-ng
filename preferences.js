@@ -198,3 +198,13 @@ function setSortOrder(order) {
     let x = Object.values(Enums.SortOrder).indexOf(order);
     desktopSettings.set_enum(Enums.SortOrder.ORDER, x);
 }
+
+function getUnstackList() {
+    let variant = desktopSettings.get_value('unstackedtypes');
+    return variant.dup_strv();
+}
+
+function setUnstackList(array) {
+    let variant = new GLib.Variant('as', array)
+    desktopSettings.set_value('unstackedtypes', variant);
+}

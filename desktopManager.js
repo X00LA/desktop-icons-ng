@@ -86,8 +86,12 @@ var DesktopManager = class {
                 this._createGrids();
             }
             if (key == Enums.SortOrder.ORDER) {
-              this.doSorts();
-              return;
+                this.doSorts();
+                return;
+            }
+            if (key == 'unstackedtypes') {
+                this.doStacks();
+                return;
             }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
             this._updateDesktop();
@@ -122,6 +126,7 @@ var DesktopManager = class {
         this._createGrids();
 
         DBusUtils.NautilusFileOperationsProxy.connect('g-properties-changed', this._undoStatusChanged.bind(this));
+        this._allFileList = [];
         this._fileList = [];
         this._readFileList();
 
@@ -805,6 +810,9 @@ var DesktopManager = class {
                     item.unsetSelected();
                 }
             }
+            if (fileItem._isStackTop && !fileItem._stackUnique) {
+                this.onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
+            }
             break;
         }
     }
@@ -943,8 +951,13 @@ var DesktopManager = class {
                         }
                         this._removeAllFilesFromGrids();
                         this._fileList = fileList;
+                        this._allFileList = [];
+                        this.keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
                         this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
                         this.sortSpecialFolders = Prefs.desktopSettings.get_boolean('sort-special-folders');
+                        if (this.keepStacked) {
+                            this._sortAllFilesFromGridsByKindStacked();
+                        }
                         if (this.keepArranged) {
                             this.doSorts();
                         } else {
@@ -1426,6 +1439,10 @@ var DesktopManager = class {
         Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._keepArrangedMenuItem);
 
+        this._keepStackedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Stacked...")});
+        Prefs.desktopSettings.bind('keep-stacked', this._keepStackedMenuItem, 'active', 3);
+        this._arrangeSubMenu.add(this._keepStackedMenuItem);
+
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
         Prefs.desktopSettings.bind('sort-special-folders', this._sortSpecialFilesMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
@@ -1473,6 +1490,107 @@ var DesktopManager = class {
         this._radioKindName.connect("activate", () => {this.setIfActive(this._radioKindName, Enums.SortOrder.KIND)});
         this._radioSizeName.connect("activate", () => {this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE)});
         this._arrangeSubMenu.show_all();
+    }
+
+    onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
+        if (!unstackList) {
+            unstackList = Prefs.getUnstackList();
+            typeInList = unstackList.includes(type);
+        }
+        if (typeInList) {
+            let index = unstackList.indexOf(type);
+            unstackList.splice(index, 1);
+        } else {
+            unstackList.push(type);
+        }
+        Prefs.setUnstackList(unstackList);
+    }
+
+    doStacks() {
+        for (let fileItem of this._fileList) {
+            fileItem.removeFromGrid();
+        }
+        this._sortAllFilesFromGridsByKindStacked();
+        if (this.keepArranged) {
+            this.doSorts();
+        } else {
+            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+        }
+    }
+
+    _sortAllFilesFromGridsByKindStacked() {
+        let specialFiles = [];
+        let directoryFiles = [];
+        let validDesktopFiles = [];
+        let otherFiles = [];
+        let stackedFiles = [];
+        let newFileList = [];
+        if (! this._allFileList.length == 0 ) {
+            this._fileList = this._allFileList;
+        }
+        this._sortByName(this._fileList);
+        for(let fileItem of this._fileList) {
+            if (fileItem._isSpecial) {
+                specialFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isDirectory) {
+                directoryFiles.push(fileItem);
+                continue;
+            }
+            if (fileItem._isValidDesktopFile) {
+                validDesktopFiles.push(fileItem);
+                continue;
+            } else {
+                let type = fileItem._attributeContentType;
+                let stacked = false;
+                for (let item of otherFiles) {
+                    if (type == item._attributeContentType) {
+                        stackedFiles.push(fileItem);
+                        stacked = true;
+                    }
+                }
+                if ( ! stacked ) {
+                    fileItem._isStackTop = true;
+                    otherFiles.push(fileItem);
+                }
+                continue;
+            }
+        }
+        let unstackList = Prefs.getUnstackList();
+        for (let a of otherFiles) {
+            let b = a._attributeContentType;
+            let instack = false;
+            for (let c of stackedFiles) {
+                if( c._attributeContentType == b) {
+                    instack = true;
+                    break;
+                }
+            }
+            if (! instack) {
+                a._stackUnique = true;
+            }
+            a._updateIcon();
+            continue;
+        }
+        for (let x of stackedFiles) {
+            let y = x._attributeContentType;
+            if (unstackList.includes(y)) {
+                    otherFiles.push(x);
+            }
+        }
+        this._sortByName(specialFiles);
+        this._sortByName(directoryFiles);
+        this._sortByName(validDesktopFiles);
+        this._sortByKindByName(otherFiles);
+        newFileList.push(...specialFiles);
+        newFileList.push(...validDesktopFiles);
+        newFileList.push(...directoryFiles);
+        newFileList.push(...otherFiles);
+        if (this._allFileList.length == 0 ) {
+            this._allFileList = this._fileList;
+        }
+        this._fileList = newFileList;
     }
 
     setIfActive(buttonname, choice) {
