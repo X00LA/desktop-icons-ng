@@ -90,8 +90,12 @@ var DesktopManager = class {
                 return;
             }
             if (key == 'unstackedtypes') {
-                this.doStacks();
-                return;
+                    if (this.keepStacked) {
+                        this.doStacks();
+                        return;
+                    } else {
+                        return;
+                    }
             }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
             this._updateDesktop();
