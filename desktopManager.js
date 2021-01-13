@@ -1378,11 +1378,33 @@ var DesktopManager = class {
     }
 
     doNewFolderFromSelection() {
+        let newFolder = '';
         let newFolderFileItems = this.getCurrentSelection(true);
         for (let fileItem of this._fileList) {
            fileItem.unsetSelected();
         }
-        let newFolder = this._newFolder(true);
+        let dialog = new Gtk.FileChooserDialog({title: _('Create New Folder')});
+        dialog.set_action(Gtk.FileChooserAction.CREATE_FOLDER);
+        dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
+        dialog.add_button(_('Create'), Gtk.ResponseType.ACCEPT);
+        let response = dialog.run();
+        if (response === Gtk.ResponseType.ACCEPT) {
+            newFolder = dialog.get_uri();
+        }
+        dialog.destroy();
+        if (!newFolder) {
+            return;
+        }
+        let dir = Gio.File.new_for_commandline_arg(newFolder);
+        try {
+            //dir.make_directory(null);
+            let info = new Gio.FileInfo();
+            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+            info.set_attribute_string('metadata::nautilus-icon-position', '');
+            dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+        } catch(e) {
+                print(`Failed to edit metadata ${e.message}`);
+        }
         if (newFolder) {
             DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(newFolderFileItems, newFolder,
                 (result, error) => {
