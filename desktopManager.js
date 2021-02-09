@@ -151,16 +151,6 @@ var DesktopManager = class {
                                                                   true);
         }
         this._pendingDropFiles = {};
-        if (this._asDesktop) {
-            this._sigtermID = GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, () => {
-                GLib.source_remove(this._sigtermID);
-                for(let desktop of this._desktops) {
-                    desktop.destroy();
-                }
-                Gtk.main_quit();
-                return false;
-            });
-        }
     }
 
     _metadataChanged(proxy, nameOwner, args) {
