@@ -81,8 +81,7 @@ var DesktopManager = class {
         this._monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => this._updateScriptFileList());
         this._monitorMetadataFile = this._metadataFile.monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._monitorMetadataFile.set_rate_limit(1000);
-        this._monitorMetadataFile.connect('changed', (obj, file, otherFile, eventType) => { log ('metadata-update detected');
-																							this._updateDesktop()});
+        this._monitorMetadataFile.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktop());
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
