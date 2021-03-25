@@ -35,6 +35,11 @@ function getScriptsDir() {
     return Gio.File.new_for_commandline_arg(scriptsDir);
 }
 
+function getMetaDataFile() {
+    let metadataFile =  GLib.build_filenamev([GLib.get_home_dir(), Enums.METADATA_HOME_FILE]);
+    return Gio.File.new_for_commandline_arg(metadataFile);
+}
+
 function clamp(value, min, max) {
     return Math.max(Math.min(value, max), min);
 };

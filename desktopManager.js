@@ -70,6 +70,7 @@ var DesktopManager = class {
         this._deletingFilesRecursively = false;
         this._desktopDir = DesktopIconsUtil.getDesktopDir();
         this._scriptsDir = DesktopIconsUtil.getScriptsDir();
+        this._metadataFile = DesktopIconsUtil.getMetaDataFile();
         this.desktopFsId = this._desktopDir.query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null).get_attribute_string('id::filesystem');
         this._updateWritableByOthers();
         this._monitorDesktopDir = this._desktopDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
@@ -78,6 +79,9 @@ var DesktopManager = class {
         this._monitorScriptDir = this._scriptsDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._monitorScriptDir.set_rate_limit(1000);
         this._monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => this._updateScriptFileList());
+        this._monitorMetadataFile = this._metadataFile.monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this._monitorMetadataFile.set_rate_limit(100);
+        this._monitorMetadataFile.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopFileMetadata());
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
