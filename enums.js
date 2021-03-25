@@ -76,7 +76,7 @@ var SCHEMA = 'org.gnome.shell.extensions.ding';
 var SCHEMA_MUTTER = 'org.gnome.mutter';
 var EXEC_KEY = 'exec';
 var NAUTILUS_SCRIPTS_DIR = '.local/share/nautilus/scripts';
-var METADATA_HOME_FILE = '.local/share/gvfs/home';
+var METADATA_HOME_FILE = '.local/share/gvfs-metadata/home';
 
 var S_IXUSR = 0o00100;
 var S_IWOTH = 0o00002;
