@@ -86,6 +86,7 @@ var DesktopManager = class {
                 this._createGrids();
             }
             if (key == Enums.SortOrder.ORDER) {
+                this.doArrangeRadioButtons();
                 this.doSorts();
                 return;
             }
@@ -465,7 +466,6 @@ var DesktopManager = class {
                 let [valid, is_cut, files] = this._parseClipboardText(text);
                 this._pasteMenuItem.set_sensitive(valid);
             });
-            this._addSortingSubMenu();
             this._menu.popup_at_pointer(event);
         }
     }
@@ -1476,6 +1476,7 @@ var DesktopManager = class {
 
         this._ArrangeByMenuItem = new Gtk.MenuItem({label: _("Arrange By...")});
         this._menu.add(this._ArrangeByMenuItem);
+        this._addSortingSubMenu();
     }
 
     _addSortingSubMenu() {
@@ -1510,27 +1511,7 @@ var DesktopManager = class {
         this._radioSizeName = new Gtk.RadioMenuItem({label: _("Sort by Size")});
         this._radioSizeName.join_group(this._radioName);
         this._arrangeSubMenu.add (this._radioSizeName);
-        switch(Prefs.getSortOrder()) {
-            case Enums.SortOrder.NAME:
-                this._radioName.set_active(true);
-                break;
-            case Enums.SortOrder.DESCENDINGNAME:
-                this._radioDescName.set_active(true);
-                break;
-            case Enums.SortOrder.MODIFIEDTIME:
-                this._radioTimeName.set_active(true);
-                break;
-            case Enums.SortOrder.KIND:
-                this._radioKindName.set_active(true);
-                break;
-            case Enums.SortOrder.SIZE:
-                this._radioSizeName.set_active(true);
-                break;
-            default:
-                this._radioName.set_active(true);
-                Prefs.setSortOrder(Enums.SortOrder.NAME);
-                break;
-        }
+        this.doArrangeRadioButtons();
         this._radioName.connect("activate", () => {this.setIfActive(this._radioName, Enums.SortOrder.NAME)});
         this._radioDescName.connect("activate", () => {this.setIfActive(this._radioDescName, Enums.SortOrder.DESCENDINGNAME)});
         this._radioTimeName.connect("activate", () => {this.setIfActive(this._radioTimeName, Enums.SortOrder.MODIFIEDTIME)});
@@ -1885,6 +1866,30 @@ var DesktopManager = class {
                 }
             }
         );
+    }
+
+    doArrangeRadioButtons() {
+        switch(Prefs.getSortOrder()) {
+                case Enums.SortOrder.NAME:
+                    this._radioName.set_active(true);
+                    break;
+                case Enums.SortOrder.DESCENDINGNAME:
+                    this._radioDescName.set_active(true);
+                    break;
+                case Enums.SortOrder.MODIFIEDTIME:
+                    this._radioTimeName.set_active(true);
+                    break;
+                case Enums.SortOrder.KIND:
+                    this._radioKindName.set_active(true);
+                    break;
+                case Enums.SortOrder.SIZE:
+                    this._radioSizeName.set_active(true);
+                    break;
+                default:
+                    this._radioName.set_active(true);
+                    Prefs.setSortOrder(Enums.SortOrder.NAME);
+                    break;
+        }
     }
 
     doSorts() {
