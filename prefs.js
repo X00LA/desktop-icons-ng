@@ -39,10 +39,14 @@ function buildPrefsWidget() {
                                 justify: Gtk.Justification.CENTER,
                                 wrap: true,
                                 wrap_mode: Pango.WrapMode.WORD});
-    if (frame.show_all) {
-        frame.show_all();
-    } else {
-        frame.show();
+    try {
+        if (frame.show_all) {
+            frame.show_all();
+        } else {
+            frame.show();
+        }
+    } catch(e) {
+        log(e);
     }
     return frame;
 }
