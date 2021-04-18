@@ -138,8 +138,13 @@ var DesktopGrid = class {
             return false;
         });
         this._eventBox.connect('motion-notify-event', (actor, event) => {
-            let [a, x, y] = event.get_coords();
-            [x, y] = this._coordinatesLocalToGlobal(x, y);
+            let device = event.get_device();
+            if (device) {
+                var [a, x, y] = device.get_position();
+            } else {
+                var [a, x, y] = event.get_coords();
+                [x, y] = this._coordinatesLocalToGlobal(x, y);
+            }
             this._desktopManager.onMotion(x, y);
         });
         this._eventBox.connect('button-release-event', (actor, event) => {
