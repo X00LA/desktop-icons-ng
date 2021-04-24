@@ -608,15 +608,11 @@ var FileItem = class {
         if (this._isStackTop && ! this._stackUnique){
             const scale = this._icon.get_scale_factor();
             let pixbuf;
-            let finalSize = Math.floor(Prefs.get_icon_size());
-            let theme = Gtk.IconTheme.get_default();
             let folder = 'folder';
             if (Prefs.getUnstackList().includes(this._attributeContentType)) {
                 folder = 'folder-open';
             }
-            let stack = Gio.ThemedIcon.new(`${folder}`);
-            let stackTopIcon = theme.lookup_by_gicon_for_scale(stack, finalSize /scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
-            pixbuf = this._createEmblemedIcon(stackTopIcon, null);
+            pixbuf = this._createEmblemedIcon(null, `${folder}`);
             let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
             this._icon.set_from_surface(surface);
         }
