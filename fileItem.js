@@ -498,8 +498,9 @@ var FileItem = class {
         if (this._isStackTop && ! this._stackUnique){
             let pixbuf;
             pixbuf = this._createEmblemedIcon(this._getDefaultIcon(), null);
-            this._icon.set_from_pixbuf(pixbuf);
-            this._dragSource.drag_source_set_icon_pixbuf(pixbuf);
+            const scale = this._icon.get_scale_factor();
+            let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
+            this._icon.set_from_surface(surface);
         }
     }
 
@@ -592,7 +593,7 @@ var FileItem = class {
             pixbuf = this._copyAndResizeIfNeeded(pixbuf);
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-downloads');
-            let emblemIcon = theme.lookup_by_gicon(emblem, finalSize, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
+            let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
         return pixbuf;
