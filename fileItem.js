@@ -733,7 +733,6 @@ var FileItem = class {
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
         if (this._isStackTop && ! this._stackUnique) {
-            finalSize = finalSize * 1.5;
             pixbuf = this._copyAndResizeIfNeeded(pixbuf);
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-downloads');
