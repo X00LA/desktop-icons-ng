@@ -91,6 +91,7 @@ var DesktopManager = class {
             if (key == Enums.SortOrder.ORDER) {
                 this.doArrangeRadioButtons();
                 if (this.keepStacked) {
+                    this.doStacks(true);
                     return;
                 } else {
                     this.doSorts(true);
@@ -1464,6 +1465,7 @@ var DesktopManager = class {
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
         Prefs.desktopSettings.bind('sort-special-folders', this._sortSpecialFilesMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
+
         this._arrangeSubMenu.add(new Gtk.SeparatorMenuItem());
 
         this._radioName = new Gtk.RadioMenuItem({label: _("Sort by Name")});
@@ -1487,12 +1489,7 @@ var DesktopManager = class {
         this._radioKindName.connect("activate", () => {this.setIfActive(this._radioKindName, Enums.SortOrder.KIND)});
         this._radioSizeName.connect("activate", () => {this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE)});
 
-        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'active', 2);
-        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'sensitive', 6);
-        this._keepStackedMenuItem.bind_property('active', this._radioName, 'sensitive', 6);
-        this._keepStackedMenuItem.bind_property('active', this._radioDescName, 'sensitive', 6);
-        this._keepStackedMenuItem.bind_property('active', this._radioTimeName, 'sensitive', 6);
-        this._keepStackedMenuItem.bind_property('active', this._radioSizeName, 'sensitive', 6);
+        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'active', 0);
 
         this._arrangeSubMenu.show_all();
     }
@@ -1605,25 +1602,49 @@ var DesktopManager = class {
             item._updateIcon;
         }
         otherFiles = [];
-        for (let x of stackedFiles) {
-            let y = x._attributeContentType;
-            if (unstackList.includes(y)) {
-                    otherFiles.push(x);
-            }
-        }
         this._sortByName(specialFiles);
         this._sortByName(directoryFiles);
         this._sortByName(validDesktopFiles);
-        this._sortByKindByName(otherFiles);
+        this._sortByKindByName(stackedFiles);
         this._sortByKindByName(stackTopMarkerFolderList);
-        newFileList.push(...specialFiles);
-        newFileList.push(...validDesktopFiles);
-        newFileList.push(...directoryFiles);
-        for (let item of stackTopMarkerFolderList) {
+        otherFiles.push(...specialFiles);
+        otherFiles.push(...validDesktopFiles);
+        otherFiles.push(...directoryFiles);
+        otherFiles.push(...stackTopMarkerFolderList);
+        switch (Prefs.getSortOrder()) {
+            case Enums.SortOrder.NAME:
+                this._sortByName(otherFiles);
+                break;
+            case Enums.SortOrder.DESCENDINGNAME:
+                this._sortByName(otherFiles);
+                otherFiles.reverse();
+                this._sortByName(stackedFiles);
+                stackedFiles.reverse();
+                break;
+            case Enums.SortOrder.MODIFIEDTIME:
+                function byTime(a, b) {
+                    return ( a._modifiedTime - b._modifiedTime )
+                }
+                otherFiles.sort(byTime);
+                stackedFiles.sort(byTime);
+                break;
+            case Enums.SortOrder.KIND:
+                break;
+            case Enums.SortOrder.SIZE:
+                function bySize(a, b) {
+                    return ( a.fileSize - b.fileSize );
+                }
+                otherFiles.sort(bySize);
+                stackedFiles.sort(bySize);
+                break;
+            default:
+                break;
+        }
+        for (let item of otherFiles) {
             newFileList.push(item);
             let itemtype = item._attributeContentType;
-            for (let unstackitem of otherFiles) {
-                if (unstackitem._attributeContentType == itemtype) {
+            for (let unstackitem of stackedFiles) {
+                if ((unstackList.includes(unstackitem._attributeContentType)) && (unstackitem._attributeContentType == itemtype)) {
                     newFileList.push(unstackitem);
                 }
             }
