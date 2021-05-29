@@ -19,6 +19,7 @@
 const Gtk = imports.gi.Gtk;
 const Pango = imports.gi.Pango;
 const Gettext = imports.gettext.domain('ding');
+const DesktopIconsUtil = imports.desktopIconsUtil;
 
 const _ = Gettext.gettext;
 
@@ -38,13 +39,8 @@ var ShowErrorPopup = class {
                 this._window.hide();
                 this._window.destroy();
             });
+            DesktopIconsUtil.modalWindowHideRunningAssureDestruction(this._window);
             this._window.show();
         }
-    }
-    run() {
-        this._window.show();
-        this._window.run();
-        this._window.hide();
-        this._window.destroy();
     }
 };

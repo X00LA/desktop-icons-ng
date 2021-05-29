@@ -1137,8 +1137,7 @@ var DesktopManager = class {
                     _("Error while deleting files"),
                     e.message,
                     null,
-                    false);
-                windowError.run();
+                    true);
                 this._toDelete = [];
                 return;
             }
@@ -1185,8 +1184,7 @@ var DesktopManager = class {
                             _("Error while deleting files"),
                             e.message,
                             null,
-                            false);
-                        windowError.run();
+                            true);
                         this._toDelete = [];
                         this._deletingFilesRecursively = false;
                         return;
@@ -1403,8 +1401,8 @@ var DesktopManager = class {
             let WindowError = new ShowErrorPopup.ShowErrorPopup(_("Can not email a Directory"),
                                                                 _("Selection includes a Directory, compress the directory to a file first."),
                                                                 null,
-                                                                false);
-            WindowError.run();
+                                                                true);
+            //WindowError.run();
             return;
         }
         let xdgEmailCommand = [];

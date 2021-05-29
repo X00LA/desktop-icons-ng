@@ -247,7 +247,7 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
 }
 
 function modalWindowHideRunningAssureDestruction(window) {
-    window.set_type_hint(0);
+    window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
     window.set_skip_taskbar_hint(true);
     window.set_skip_pager_hint(true);
     window.connect('focus-out-event', () => {window.hide(); window.destroy()});
