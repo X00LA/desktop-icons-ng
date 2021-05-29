@@ -1655,7 +1655,6 @@ var DesktopManager = class {
         this._fileList = newFileList;
     }
 
->>>>>>> Squash commits
     setIfActive(buttonname, choice) {
         if(buttonname.get_active()) {
             Prefs.setSortOrder(choice);

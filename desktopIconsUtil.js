@@ -280,6 +280,7 @@ function windowHidePagerTaskbarModal(window, modal) {
         });
         window.grab_focus();
     }
+}
 
 function writeTempStackTopFile(text, foldername, filename, dropCoordinates) {
     let path = GLib.build_filenamev([GLib.get_tmp_dir(), foldername, filename]);
