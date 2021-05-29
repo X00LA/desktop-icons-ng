@@ -20,6 +20,7 @@ const Gtk = imports.gi.Gtk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Gettext = imports.gettext.domain('ding');
+const DesktopIconsUtil = imports.desktopIconsUtil;
 
 const _ = Gettext.gettext;
 
@@ -36,6 +37,7 @@ var AskNamePopup = class {
         this._window.add_button(_("Cancel"), Gtk.ResponseType.CANCEL);
         this._window.set_modal(true);
         this._window.set_title(title);
+        DesktopIconsUtil.modalWindowHideRunningAssureDestruction(this._window);
         let contentArea = this._window.get_content_area();
         this._textArea = new Gtk.Entry();
         if (filename) {
@@ -67,11 +69,16 @@ var AskNamePopup = class {
     run() {
         this._window.show_all();
         let retval = this._window.run();
-        this._window.hide();
         if (retval == Gtk.ResponseType.OK) {
             return this._textArea.text;
+            this._window.hide();
+            this._window.destroy();
         } else {
-            return null;
+            if (retval == Gtk.ResponseType.CANCEL) {
+                this._window.hide();
+                this._window.destroy();
+                return null;
+            }
         }
     }
 };
