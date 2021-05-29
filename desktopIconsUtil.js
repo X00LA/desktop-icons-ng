@@ -17,6 +17,7 @@
  */
 
 const Gtk = imports.gi.Gtk;
+const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Prefs = imports.preferences;
@@ -243,4 +244,18 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
             file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
         } catch(e) {}
     }
+}
+
+function modalWindowHideRunningAssureDestruction(window) {
+    window.set_type_hint(0);
+    window.set_skip_taskbar_hint(true);
+    window.set_skip_pager_hint(true);
+    window.connect('focus-out-event', () => {window.hide(); window.destroy()});
+    window.connect('key-press-event', (widget, event) => { if (event.get_keyval()[1] == Gdk.key_esc) {
+                                                               window.hide();
+                                                               window.destroy();
+                                                           };
+                                                         }
+                   );
+    window.grab_focus();
 }

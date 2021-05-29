@@ -1469,11 +1469,17 @@ var DesktopManager = class {
             dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
             dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
             dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
+            DesktopIconsUtil.modalWindowHideRunningAssureDestruction(dialog);
             let response = dialog.run();
             if (response === Gtk.ResponseType.ACCEPT) {
                 folder = dialog.get_uri();
+                dialog.hide();
+                dialog.destroy();
             }
-            dialog.destroy();
+            if (response === Gtk.ResponseType.CANCEL) {
+                dialog.hide();
+                dialog.destroy();
+            }
         }
         if (folder) {
             DBusUtils.GnomeArchiveManagerProxy.ExtractRemote(extractFileItem, folder, true,
