@@ -94,11 +94,12 @@ function showPreferences() {
     this.clikin = true;
     window.connect('focus-out-event', () => {this.clikout=true;log('out');log(this.clikout);});
     window.connect('focus-in-event', () => {this.combochange=false;this.nautiluschange=false;log('in');});
+    window.connect('state-changed', () => {log(this.combochange);if(this.clikout){if(this.combochange && this.nautiluschange){if(window){window.destroy()}}}});
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     window.add(frame);
     frame.set_spacing(10);
     frame.set_border_width(10);
-    frame.connect('state-changed', () => {log('combo');this.combochange=true;if(this.clikout){if(window){window.destroy()}};});
+    frame.connect('state-changed', () => {log('combo');this.combochange=true;});
 
     frame.add(buildSelector(desktopSettings, 'icon-size', _("Size for the desktop icons"), {'tiny': _("Tiny"), 'small': _("Small"), 'standard': _("Standard"), 'large': _("Large") }));
     frame.add(buildSwitcher(desktopSettings, 'show-home', _("Show the personal folder in the desktop")));
