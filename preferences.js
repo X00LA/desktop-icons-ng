@@ -90,16 +90,17 @@ function showPreferences() {
     window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
     window.set_skip_taskbar_hint(true);
     window.set_skip_pager_hint(true);
-    this.clikout = false;
-    this.clikin = true;
-    window.connect('focus-out-event', () => {this.clikout=true;log('out');log(this.clikout);});
-    window.connect('focus-in-event', () => {this.combochange=false;this.nautiluschange=false;log('in');});
-    window.connect('state-changed', () => {log(this.combochange);if(this.clikout){if(this.combochange && this.nautiluschange){if(window){window.destroy()}}}});
+    let clikout = false;
+    let combochange = false;
+    let nautiluschange = false;
+    window.connect('focus-out-event', () => {clikout=true;});
+    window.connect('focus-in-event', () => {combochange=false;nautiluschange=false;});
+    window.connect('state-changed', () => {if(clikout){if(combochange && nautiluschange){if(window){window.destroy()}}}});
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     window.add(frame);
     frame.set_spacing(10);
     frame.set_border_width(10);
-    frame.connect('state-changed', () => {log('combo');this.combochange=true;});
+    frame.connect('state-changed', () => {combochange=true;});
 
     frame.add(buildSelector(desktopSettings, 'icon-size', _("Size for the desktop icons"), {'tiny': _("Tiny"), 'small': _("Small"), 'standard': _("Standard"), 'large': _("Large") }));
     frame.add(buildSwitcher(desktopSettings, 'show-home', _("Show the personal folder in the desktop")));
@@ -124,8 +125,7 @@ function showPreferences() {
     let nautilusBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, margin: 5, spacing: 10});
     nautilusFrame.add(nautilusBox);
     frame.add(nautilusFrame);
-    
-    nautilusBox.connect('state-changed', () => {log('nautilusbox');this.nautiluschange=true;if(this.clikout){log(this.nautiluschange)};});
+    nautilusBox.connect('state-changed', () => {nautiluschange=true;});
 
     nautilusBox.add(buildSelector(nautilusSettings, 'click-policy', _("Click type for open files"), { 'single': _("Single click"), 'double': _("Double click"), }));
     nautilusBox.add(buildSwitcher(gtkSettings, 'show-hidden', _("Show hidden files")));
