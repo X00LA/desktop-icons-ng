@@ -95,7 +95,7 @@ function showPreferences() {
     let nautiluschange = false;
     window.connect('focus-out-event', () => {clikout=true;});
     window.connect('focus-in-event', () => {combochange=false;nautiluschange=false;});
-    window.connect('state-changed', () => {if(clikout){if(combochange && nautiluschange){if(window){window.destroy()}}}});
+    window.connect('state-changed', () => {if(clikout){if(combochange && nautiluschange){if(window){window.destroy()}}else{window.grab_focus();window.present();}}});
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     window.add(frame);
     frame.set_spacing(10);
