@@ -1402,7 +1402,6 @@ var DesktopManager = class {
                                                                 _("Selection includes a Directory, compress the directory to a file first."),
                                                                 null,
                                                                 true);
-            //WindowError.run();
             return;
         }
         let xdgEmailCommand = [];

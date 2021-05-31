@@ -91,16 +91,34 @@ function showPreferences() {
     window.set_skip_taskbar_hint(true);
     window.set_skip_pager_hint(true);
     let clikout = false;
-    let combochange = false;
-    let nautiluschange = false;
-    window.connect('focus-out-event', () => {clikout=true;});
-    window.connect('focus-in-event', () => {combochange=false;nautiluschange=false;});
-    window.connect('state-changed', () => {if(clikout){if(combochange && nautiluschange){if(window){window.destroy()}}else{window.grab_focus();window.present();}}});
+    let clikin = false
+    let count = 1;
+    let combochange = this.get_icon_size();
+    window.connect('focus-out-event', () => clikout = true);
+    window.connect('focus-in-event', () => clikin = true);
+    window.connect('state-changed', () => { if (clikout) {
+                                                if ((clikin)) {
+                                                    if (combochange != this.get_icon_size()) {
+                                                        if (count == 2) {
+                                                            combochange = this.get_icon_size();
+                                                            count -= 2;
+                                                        }
+                                                        count += 1;
+                                                        window.grab_focus();
+                                                        window.present();
+                                                        return;
+                                                    } else {
+                                                        if (window) {
+                                                            window.destroy();
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                    });
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     window.add(frame);
     frame.set_spacing(10);
     frame.set_border_width(10);
-    frame.connect('state-changed', () => {combochange=true;});
 
     frame.add(buildSelector(desktopSettings, 'icon-size', _("Size for the desktop icons"), {'tiny': _("Tiny"), 'small': _("Small"), 'standard': _("Standard"), 'large': _("Large") }));
     frame.add(buildSwitcher(desktopSettings, 'show-home', _("Show the personal folder in the desktop")));
@@ -125,7 +143,6 @@ function showPreferences() {
     let nautilusBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, margin: 5, spacing: 10});
     nautilusFrame.add(nautilusBox);
     frame.add(nautilusFrame);
-    nautilusBox.connect('state-changed', () => {nautiluschange=true;});
 
     nautilusBox.add(buildSelector(nautilusSettings, 'click-policy', _("Click type for open files"), { 'single': _("Single click"), 'double': _("Double click"), }));
     nautilusBox.add(buildSwitcher(gtkSettings, 'show-hidden', _("Show hidden files")));
