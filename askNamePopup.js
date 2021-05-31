@@ -70,9 +70,9 @@ var AskNamePopup = class {
         this._window.show_all();
         let retval = this._window.run();
         if (retval == Gtk.ResponseType.OK) {
-            return this._textArea.text;
             this._window.hide();
             this._window.destroy();
+            return this._textArea.text;
         } else {
             if (retval == Gtk.ResponseType.CANCEL) {
                 this._window.hide();
