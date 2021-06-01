@@ -24,6 +24,7 @@ const GObject = imports.gi.GObject;
 const Gio = imports.gi.Gio;
 const GioSSS = Gio.SettingsSchemaSource;
 const Gdk = imports.gi.Gdk;
+const DesktopIconsUtil = imports.desktopIconsUtil
 
 const Enums = imports.enums;
 
@@ -87,34 +88,7 @@ function showPreferences() {
     let window = new Gtk.Window({ resizable: false,
                                   window_position: Gtk.WindowPosition.CENTER });
     window.set_title(_("Settings"));
-    window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
-    window.set_skip_taskbar_hint(true);
-    window.set_skip_pager_hint(true);
-    let clikout = false;
-    let clikin = false
-    let count = 1;
-    let combochange = this.get_icon_size();
-    window.connect('focus-out-event', () => clikout = true);
-    window.connect('focus-in-event', () => clikin = true);
-    window.connect('state-changed', () => { if (clikout) {
-                                                if ((clikin)) {
-                                                    if (combochange != this.get_icon_size()) {
-                                                        if (count == 2) {
-                                                            combochange = this.get_icon_size();
-                                                            count -= 2;
-                                                        }
-                                                        count += 1;
-                                                        window.grab_focus();
-                                                        window.present();
-                                                        return;
-                                                    } else {
-                                                        if (window) {
-                                                            window.destroy();
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                    });
+    DesktopIconsUtil.modalWindowHideRunningAssureDestruction(window, false);
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     window.add(frame);
     frame.set_spacing(10);

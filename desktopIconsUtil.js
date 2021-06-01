@@ -246,16 +246,26 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
     }
 }
 
-function modalWindowHideRunningAssureDestruction(window) {
-    window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
-    window.set_skip_taskbar_hint(true);
-    window.set_skip_pager_hint(true);
-    window.connect('focus-out-event', () => {window.hide(); window.destroy()});
-    window.connect('key-press-event', (widget, event) => { if (event.get_keyval()[1] == Gdk.key_esc) {
-                                                               window.hide();
-                                                               window.destroy();
-                                                           };
-                                                         }
-                   );
-    window.grab_focus();
+function modalWindowHideRunningAssureDestruction(window, destroy) {
+    let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+    if (using_X11) {
+        window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
+        window.set_skip_taskbar_hint(true);
+        window.set_skip_pager_hint(true);
+    } else {
+        let addition = '@!H';
+        let title = window.get_title();
+        title = title + addition;
+        window.set_title(title);
+    }
+    if (destroy) {
+        window.connect('focus-out-event', () => {window.hide(); window.destroy()});
+        window.connect('key-press-event', (widget, event) => { if (event.get_keyval()[1] == Gdk.key_esc) {
+                                                                   window.hide();
+                                                                   window.destroy();
+                                                               };
+                                                             }
+                       );
+        window.grab_focus();
+    }
 }

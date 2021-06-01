@@ -39,7 +39,7 @@ var ShowErrorPopup = class {
                 this._window.hide();
                 this._window.destroy();
             });
-            DesktopIconsUtil.modalWindowHideRunningAssureDestruction(this._window);
+            DesktopIconsUtil.modalWindowHideRunningAssureDestruction(this._window, true);
             this._window.show();
         }
     }
