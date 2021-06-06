@@ -82,12 +82,15 @@ function get_schema(schema) {
 }
 
 function showPreferences() {
-
-    let window = new Gtk.Window({ resizable: false,
+    if (this.window) {
+        return;
+    }
+    this.window = new Gtk.Window({ resizable: false,
                                   window_position: Gtk.WindowPosition.CENTER });
-    window.set_title(_("Settings"));
+    this.window.connect('destroy', () => this.window = null);
+    this.window.set_title(_("Settings"));
     let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-    window.add(frame);
+    this.window.add(frame);
     frame.set_spacing(10);
     frame.set_border_width(10);
 
@@ -136,7 +139,7 @@ function showPreferences() {
                                       'local-only': _("Local files only"),
                                       'always': _("Always")
                                    }));
-    window.show_all();
+    this.window.show_all();
 }
 
 function buildSwitcher(settings, key, labelText) {
