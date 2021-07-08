@@ -55,7 +55,7 @@ var FileItem = class {
 
         this._file = file;
         this.isStackTop = false;
-        this._stackUnique = false;
+        this.stackUnique = false;
 
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
@@ -605,7 +605,7 @@ var FileItem = class {
             let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
             this._icon.set_from_surface(surface);
         }
-        if (this.isStackTop && ! this._stackUnique){
+        if (this.isStackTop && ! this.stackUnique){
             const scale = this._icon.get_scale_factor();
             let pixbuf;
             let folder = 'folder';
@@ -732,7 +732,7 @@ var FileItem = class {
             let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
             emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
         }
-        if (this.isStackTop && ! this._stackUnique) {
+        if (this.isStackTop && ! this.stackUnique) {
             pixbuf = this._copyAndResizeIfNeeded(pixbuf);
             let theme = Gtk.IconTheme.get_default();
             emblem = Gio.ThemedIcon.new('emblem-downloads');
@@ -969,7 +969,7 @@ var FileItem = class {
     }
 
     setSelected() {
-        if (! this.isStackTop || (this._stackUnique)) {
+        if (! this.isStackTop || (this.stackUnique)) {
             this._isSelected = true;
             this._setSelectedStatus();
         }

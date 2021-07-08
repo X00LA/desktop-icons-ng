@@ -964,7 +964,7 @@ var DesktopManager = class {
                     item.unsetSelected();
                 }
             }
-            if (fileItem.isStackTop && !fileItem._stackUnique) {
+            if (fileItem.isStackTop && !fileItem.stackUnique) {
                 this.onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
             }
             break;
@@ -1584,17 +1584,17 @@ var DesktopManager = class {
                 }
             }
             if (! instack) {
-                a._stackUnique = true;
+                a.stackUnique = true;
             }
             continue;
         }
         for (let item of otherFiles) {
-            if (! item._stackUnique) {
+            if (! item.stackUnique) {
                 this._makeStackTopMarkerFolder(item._attributeContentType, stackTopMarkerFolderList);
                 item.isStackTop = false;
                 stackedFiles.push(item);
             }
-            if (item._stackUnique) {
+            if (item.stackUnique) {
                 stackTopMarkerFolderList.push(item);
             }
             item._updateIcon;
