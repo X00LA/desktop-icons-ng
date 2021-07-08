@@ -175,7 +175,6 @@ var DesktopManager = class {
                                                                   true);
         }
         this._pendingDropFiles = {};
-<<<<<<< HEAD
         if (this._asDesktop) {
             this._sigtermID = GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, () => {
                 GLib.source_remove(this._sigtermID);
@@ -190,8 +189,7 @@ var DesktopManager = class {
                 return false;
             });
         }
-=======
->>>>>>> Squash commits
+
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -966,7 +964,7 @@ var DesktopManager = class {
                     item.unsetSelected();
                 }
             }
-            if (fileItem._isStackTop && !fileItem._stackUnique) {
+            if (fileItem.isStackTop && !fileItem._stackUnique) {
                 this.onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
             }
             break;
@@ -1530,7 +1528,7 @@ var DesktopManager = class {
             this._codePath,
             null
         );
-        fileItem._isStackTop = true;
+        fileItem.isStackTop = true;
         fileItem._attributeContentType = type;
         fileItem._updateIcon();
         list.push(fileItem);
@@ -1571,7 +1569,7 @@ var DesktopManager = class {
                     }
                 }
                 if ( ! stacked ) {
-                    fileItem._isStackTop = true;
+                    fileItem.isStackTop = true;
                     otherFiles.push(fileItem);
                 }
                 continue;
@@ -1593,7 +1591,7 @@ var DesktopManager = class {
         for (let item of otherFiles) {
             if (! item._stackUnique) {
                 this._makeStackTopMarkerFolder(item._attributeContentType, stackTopMarkerFolderList);
-                item._isStackTop = false;
+                item.isStackTop = false;
                 stackedFiles.push(item);
             }
             if (item._stackUnique) {
