@@ -1013,17 +1013,10 @@ var FileItem = class {
         this._grid.unHighLightGrids();
     }
 
-    get isSelected() {
-        return this._isSelected;
-    }
-
-    get isAllSelectable() {
-        return this._fileExtra == Enums.FileType.NONE;
-    }
-
     get isDrive() {
         return this._fileExtra == Enums.FileType.EXTERNAL_DRIVE;
     }
+    
     _onReleaseButton(actor, event) {
         let button = event.get_button()[1];
         if (button == 1) {
@@ -1257,5 +1250,26 @@ var FileItem = class {
     get writableByOthers() {
         return this._writableByOthers;
     }
+
+    get displayName() {
+        if (this.trustedDesktopFile) {
+            return this._desktopFile.get_name();
+        }
+        return this._displayName || null;
+    }
+
+    get fileSize() {
+        return this._fileInfo.get_size();
+    }
+
+    get attributeContentType() {
+        return this._attributeContentType;
+    }
+
+    setAttributeContentType(type) {
+        this._attributeContentType = type;
+    }
+
+>>>>>>> attributecontenttype and set attributecontent type global calls
 };
 Signals.addSignalMethods(FileItem.prototype);

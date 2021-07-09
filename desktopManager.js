@@ -965,7 +965,7 @@ var DesktopManager = class {
                 }
             }
             if (fileItem.isStackTop && !fileItem.stackUnique) {
-                this.onToggleStackUnstackThisTypeClicked(fileItem._attributeContentType);
+                this.onToggleStackUnstackThisTypeClicked(fileItem.attributeContentType);
             }
             break;
         }
@@ -1529,7 +1529,7 @@ var DesktopManager = class {
             null
         );
         fileItem.isStackTop = true;
-        fileItem._attributeContentType = type;
+        fileItem.setAttributeContentType(type);
         fileItem._updateIcon();
         list.push(fileItem);
     }
@@ -1560,10 +1560,10 @@ var DesktopManager = class {
                 validDesktopFiles.push(fileItem);
                 continue;
             } else {
-                let type = fileItem._attributeContentType;
+                let type = fileItem.attributeContentType;
                 let stacked = false;
                 for (let item of otherFiles) {
-                    if (type == item._attributeContentType) {
+                    if (type == item.attributeContentType) {
                         stackedFiles.push(fileItem);
                         stacked = true;
                     }
@@ -1578,7 +1578,7 @@ var DesktopManager = class {
         for (let a of otherFiles) {
             let instack = false;
             for (let c of stackedFiles) {
-                if( c._attributeContentType == a._attributeContentType) {
+                if( c.attributeContentType == a.attributeContentType) {
                     instack = true;
                     break;
                 }
@@ -1590,7 +1590,7 @@ var DesktopManager = class {
         }
         for (let item of otherFiles) {
             if (! item.stackUnique) {
-                this._makeStackTopMarkerFolder(item._attributeContentType, stackTopMarkerFolderList);
+                this._makeStackTopMarkerFolder(item.attributeContentType, stackTopMarkerFolderList);
                 item.isStackTop = false;
                 stackedFiles.push(item);
             }
@@ -1640,9 +1640,9 @@ var DesktopManager = class {
         }
         for (let item of otherFiles) {
             newFileList.push(item);
-            let itemtype = item._attributeContentType;
+            let itemtype = item.attributeContentType;
             for (let unstackitem of stackedFiles) {
-                if ((unstackList.includes(unstackitem._attributeContentType)) && (unstackitem._attributeContentType == itemtype)) {
+                if ((unstackList.includes(unstackitem.attributeContentType)) && (unstackitem.attributeContentType == itemtype)) {
                     newFileList.push(unstackitem);
                 }
             }
@@ -1671,7 +1671,7 @@ var DesktopManager = class {
 
     _sortByKindByName(fileList) {
         function byKindByName(a, b) {
-            return a._attributeContentType.localeCompare(b._attributeContentType) ||
+            return a.attributeContentType.localeCompare(b.attributeContentType) ||
              a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' } );
         }
         fileList.sort(byKindByName);
