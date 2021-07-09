@@ -1270,6 +1270,8 @@ var FileItem = class {
         this._attributeContentType = type;
     }
 
->>>>>>> attributecontenttype and set attributecontent type global calls
+    updateIcon() {
+        this._updateIcon();
+    }
 };
 Signals.addSignalMethods(FileItem.prototype);

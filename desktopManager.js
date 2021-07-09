@@ -1530,7 +1530,7 @@ var DesktopManager = class {
         );
         fileItem.isStackTop = true;
         fileItem.setAttributeContentType(type);
-        fileItem._updateIcon();
+        fileItem.updateIcon();
         list.push(fileItem);
     }
 
