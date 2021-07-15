@@ -14,6 +14,7 @@ extensions_dir = join_paths(prefix, 'share', 'gnome-shell', 'extensions', 'ding@
 
 install_data([
 #    'createFolderDialog.js',
+    'askConfirmPopup.js',
     'askRenamePopup.js',
     'createThumbnail.js',
     'dbusUtils.js',

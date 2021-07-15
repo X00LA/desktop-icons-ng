@@ -91,9 +91,8 @@ var AskRenamePopup = class {
         if (this._fileItem.fileName == this._textArea.text) {
             return;
         }
-        DBusUtils.NautilusFileOperations2Proxy.RenameURIRemote(
-            this._fileItem.file.get_uri(), this._textArea.text,
-            DBusUtils.NautilusFileOperations2Proxy.platformData(),
+        DBusUtils.NautilusFileOperationsProxy.RenameFileRemote(this._fileItem.file.get_uri(),
+                                                               this._textArea.text,
             (result, error) => {
                 if (error)
                     throw new Error('Error renaming file: ' + error.message);
