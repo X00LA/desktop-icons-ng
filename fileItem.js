@@ -365,10 +365,9 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                                 let id_fs = data.get_attribute_string('id::filesystem');
                                 if ((this._desktopManager.desktopFsId == id_fs) && (!forceCopy)) {
-                                    DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(
+                                    DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(
                                         fileList,
                                         this._file.get_uri(),
-                                        DBusUtils.NautilusFileOperations2Proxy.platformData(),
                                         (result, error) => {
                                             if (error) {
                                                 throw new Error('Error moving files: ' + error.message);
@@ -376,10 +375,9 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                                         }
                                     );
                                 } else {
-                                    DBusUtils.NautilusFileOperations2Proxy.CopyURIsRemote(
+                                    DBusUtils.NautilusFileOperationsProxy.CopyURIsRemote(
                                         fileList,
                                         this._file.get_uri(),
-                                        DBusUtils.NautilusFileOperations2Proxy.platformData(),
                                         (result, error) => {
                                             if (error) {
                                                 throw new Error('Error moving files: ' + error.message);
@@ -388,9 +386,8 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                                     );
                                 }
                             } else {
-                                DBusUtils.NautilusFileOperations2Proxy.TrashURIsRemote(
+                                DBusUtils.NautilusFileOperationsProxy.TrashURIsRemote(
                                     fileList,
-                                    DBusUtils.NautilusFileOperations2Proxy.platformData(),
                                     (result, error) => {
                                         if (error) {
                                             throw new Error('Error moving files: ' + error.message);

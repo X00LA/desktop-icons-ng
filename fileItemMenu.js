@@ -434,9 +434,8 @@ var FileItemMenu = class {
         clickedItem.removeFromGrid(true);
         let newFolder = this._desktopManager.doNewFolder(position);
         if (newFolder) {
-            DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(
+            DBusUtils.NautilusFileOperationsProxy.MoveURIsRemote(
                 newFolderFileItems, newFolder,
-                DBusUtils.NautilusFileOperations2Proxy.platformData(),
                 (result, error) => {
                     if (error) {
                         throw new Error('Error moving files: ' + error.message);
