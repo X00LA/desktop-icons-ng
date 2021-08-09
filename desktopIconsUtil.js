@@ -255,9 +255,9 @@ function windowHidePagerTaskbarModal(window, modal) {
     } else {
         let title = window.get_title();
         if (modal) {
-            title = title + '@!HTD';
+            title = title + '  ';
         } else {
-            title = title + '@!H';
+            title = title + ' ';
         }
         window.set_title(title);
     }
