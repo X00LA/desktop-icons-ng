@@ -19,6 +19,7 @@ const GLib = imports.gi.GLib;
 const Shell = imports.gi.Shell;
 const Meta = imports.gi.Meta;
 const Main = imports.ui.main;
+const Gtk = imports.gi.Gtk;
 
 class ManageWindow {
     /* This class is added to each managed window, and it's used to
@@ -32,6 +33,7 @@ class ManageWindow {
        * T : put this window at the top of the screen
        * D : show this window in all desktops
        * H : hide this window from window list
+       * F : keep this window position fixed
 
        Using the title is not a problem because this is only useful for windows
        without decorations.
@@ -136,6 +138,8 @@ class ManageWindow {
                 } catch(e) {
                     print(`Exception ${e.message}`);
                 }
+            } else {
+                return;
             }
             if (this._wayland_client) {
                 if (this._hideFromWindowList) {
@@ -158,6 +162,7 @@ class ManageWindow {
                 this._window.move_frame(false, this._x, this._y);
             }
         }
+        Gtk.signal_emitv_by_name(this._window, "titleset");
     }
 
     refreshState(checkWorkspace) {
@@ -238,7 +243,7 @@ var EmulateX11WindowType = class {
             this._enableRefresh = false;
         });
 
-		this._hidingId = Main.overview.connect('hiding', () => {
+        this._hidingId = Main.overview.connect('hiding', () => {
             this._enableRefresh = true;
             this._refreshWindows(true);
         });

@@ -254,15 +254,22 @@ function windowHidePagerTaskbarModal(window, modal) {
         window.set_skip_pager_hint(true);
     } else {
         let title = window.get_title();
+        let newtitle;
         if (title == null) {
-            title = "";
+            newtitle = "";
         }
         if (modal) {
-            title = title + '  ';
+            newtitle = title + '@!HTD';
         } else {
-            title = title + ' ';
+            newtitle = title + '@H';
         }
-        window.set_title(title);
+        let titlesetsignal = Gtk.signal_newv("titleset",
+             G_TYPE_OBJECT, G_SIGNAL_RUN_FIRST,
+             0, NULL, NULL,
+             g_cclosure_marshal_VOID__POINTER,
+             G_TYPE_NONE, 1, G_TYPE_POINTER);
+        window.connect("titleset", () => {log('hurray');window.set_title(title)});
+        window.set_title(newtitle);
     }
     if (modal) {
         window.connect('focus-out-event', () => {
