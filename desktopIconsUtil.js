@@ -17,6 +17,7 @@
  */
 
 const Gtk = imports.gi.Gtk;
+const GObject = imports.gi.GObject;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Gdk = imports.gi.Gdk;
@@ -263,13 +264,16 @@ function windowHidePagerTaskbarModal(window, modal) {
         } else {
             newtitle = title + '@H';
         }
-        let titlesetsignal = Gtk.signal_newv("titleset",
-             G_TYPE_OBJECT, G_SIGNAL_RUN_FIRST,
-             0, NULL, NULL,
-             g_cclosure_marshal_VOID__POINTER,
-             G_TYPE_NONE, 1, G_TYPE_POINTER);
-        window.connect("titleset", () => {log('hurray');window.set_title(title)});
+        let titlesetsignal = GObject.signal-new("titleset", Gtk.Window, GObject.SignalFlags.RUN_LAST, GObject.TYPE_BOOLEAN, (Gtk.Window));
+             //GLib.TYPE_OBJECT, GLib.SIGNAL_RUN_FIRST,
+             //GObject.TYPE_BOOLEAN);
+             //GObject.cclosure_marshal_VOID__BOXED,
+             //GLib.TYPE_NONE, 1, Gdk.TYPE.TYPE-EVENT);
+        //GObject.signal_connect(window, "notify::titleset", () => window.set_title(title));
+        window.connect("notify::titleset", (window) => {log('hurray');window.set_title(title)});
         window.set_title(newtitle);
+        log(Gtk.windowGetTopLevels());
+        //GObject.signal_emit_by_name(window, "notify::titleset", null);
     }
     if (modal) {
         window.connect('focus-out-event', () => {

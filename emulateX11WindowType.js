@@ -61,6 +61,9 @@ class ManageWindow {
                 this._window.unmake_above();
             }
         }));
+        this._signalIDs.push(window.connect("notify::titleset", () => {
+            return true;
+        }));
         this._parseTitle();
     }
 
@@ -162,7 +165,7 @@ class ManageWindow {
                 this._window.move_frame(false, this._x, this._y);
             }
         }
-        Gtk.signal_emitv_by_name(this._window, "titleset");
+       GObject.signal_emit_by_name(window, "notify::titleset", null);
     }
 
     refreshState(checkWorkspace) {
