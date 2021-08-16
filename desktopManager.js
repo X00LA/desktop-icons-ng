@@ -443,25 +443,10 @@ var DesktopManager = class {
             this._startRubberband(x, y);
         }
         if (button == 3) {
-            let templates = this._templateManager.getTemplates();
-            if (templates.length == 0) {
+            if (! this._templateManager.templateMenu) {
                 this._newDocumentItem.hide();
             } else {
-                let templateMenu = new Gtk.Menu();
-                this._newDocumentItem.set_submenu(templateMenu);
-                for(let template of templates) {
-                    let box = new Gtk.Box({"orientation":Gtk.Orientation.HORIZONTAL, "spacing": 6});
-                    let icon = Gtk.Image.new_from_gicon(template["icon"], Gtk.IconSize.MENU);
-                    let text = new Gtk.Label({"label": template["name"]});
-                    box.add(icon);
-                    box.add(text);
-                    let entry = new Gtk.MenuItem({"label": template["name"]});
-                    //entry.add(box);
-                    templateMenu.add(entry);
-                    entry.connect("activate", ()=>{
-                        this._newDocument(template);
-                    });
-                }
+                this._newDocumentItem.set_submenu(this._templateManager.templateMenu);
                 this._newDocumentItem.show_all();
             }
             this._syncUndoRedo();
