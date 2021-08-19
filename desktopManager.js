@@ -919,7 +919,8 @@ var DesktopManager = class {
 
     _clearScriptFilesMonitors() {
         for (let f of this._scriptFilesMonitor) {
-            f.cancel();
+            f[0].disconnect(f[1]);
+            f[0].cancel();
         }
         this._scriptFilesMonitor = [];
     }
@@ -944,8 +945,8 @@ var DesktopManager = class {
 
         let monitorScriptDir = scriptsDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         monitorScriptDir.set_rate_limit(1000);
-        monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => { this._updateScriptFileList(); });
-        this._scriptFilesMonitor.push(monitorScriptDir);
+        let monitorId = monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => { this._updateScriptFileList(); });
+        this._scriptFilesMonitor.push([monitorScriptDir, monitorId]);
 
         let files = await new Promise((resolve, reject) => {
             if (this._scriptsEnumerateCancellable) {
