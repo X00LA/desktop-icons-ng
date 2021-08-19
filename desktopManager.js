@@ -62,8 +62,10 @@ var DesktopManager = class {
         this._desktopList = desktopList;
         this._desktops = [];
         this._desktopFilesChanged = false;
-        this._readingDesktopFiles = true;
+        this._readingDesktopFiles = false;
+        this._readingScriptFiles = false;
         this._scriptFilesChanged = false;
+        this._scriptFilesMonitor = [];
         this._desktopDir = DesktopIconsUtil.getDesktopDir();
         this._scriptsDir = DesktopIconsUtil.getScriptsDir();
         this.desktopFsId = this._desktopDir.query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null).get_attribute_string('id::filesystem');
@@ -71,9 +73,6 @@ var DesktopManager = class {
         this._monitorDesktopDir = this._desktopDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._monitorDesktopDir.set_rate_limit(1000);
         this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
-        this._monitorScriptDir = this._scriptsDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
-        this._monitorScriptDir.set_rate_limit(1000);
-        this._monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => this._updateScriptFileList());
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
@@ -124,7 +123,7 @@ var DesktopManager = class {
         this._readFileList();
 
         this._scriptsList = [];
-        this._readScriptFileList();
+        this._updateScriptFileList();
 
         this.decompressibleTypes = [];
         this.getExtractionSupportedTypes();
@@ -703,21 +702,31 @@ var DesktopManager = class {
         if ( this._scriptsList.length == 0 ) {
             return;
         }
-        this._ScriptSubMenu = new Gtk.Menu();
-        this._ScriptMenuItem = new Gtk.MenuItem({label: _("Scripts")});
-        this._ScriptMenuItem.set_submenu(this._ScriptSubMenu);
-        Menu.add(this._ScriptMenuItem);
+        let scriptMenuItem = this._createScriptsSubMenu(this._scriptsList, _("Scripts"));
+        Menu.add(scriptMenuItem);
         Menu.add(new Gtk.SeparatorMenuItem());
-        for ( let fileItem of this._scriptsList ) {
+        scriptMenuItem.show_all();
+    }
+
+    _createScriptsSubMenu(scriptsList, name) {
+        let scriptMenuItem = new Gtk.MenuItem({label: name});
+        let scriptSubMenu = new Gtk.Menu();
+        scriptMenuItem.set_submenu(scriptSubMenu);
+        for ( let fileItem of scriptsList ) {
             if ( fileItem[0].get_attribute_boolean('access::can-execute') ) {
                 let menuItemName = fileItem[0].get_name();
                 let menuItemPath = fileItem[1].get_path();
-                let menuItem = new Gtk.MenuItem({label: _(`${menuItemName}`)});
-                menuItem.connect("activate", () =>  this._onScriptClicked(menuItemPath));
-                this._ScriptSubMenu.add(menuItem);
+                let subDirs = fileItem[2];
+                if (subDirs === null) {
+                    let menuItem = new Gtk.MenuItem({label: menuItemName});
+                    menuItem.connect("activate", () =>  this._onScriptClicked(menuItemPath));
+                    scriptSubMenu.add(menuItem);
+                } else {
+                    scriptSubMenu.add(this._createScriptsSubMenu(subDirs, menuItemName));
+                }
             }
         }
-        this._ScriptSubMenu.show_all();
+        return scriptMenuItem;
     }
 
     _selectAll() {
@@ -897,51 +906,99 @@ var DesktopManager = class {
     }
 
     _updateScriptFileList() {
-        if ( this._scriptsEnumerateCancellable ) {
+        if (this._readingScriptFiles) {
             this._scriptFilesChanged = true;
             return;
         }
-        this._readScriptFileList();
+        this._readingScriptFiles = true;
+        this._readScriptPromise = this._readScriptFileList();
+        this._readScriptPromise.then(() => {
+            this._readingScriptFiles = false;
+        });
     }
 
-    _readScriptFileList() {
-        if (!this._scriptsDir.query_exists(null)) {
-            this._scriptsList = [];
-            return;
+    _clearScriptFilesMonitors() {
+        for (let f of this._scriptFilesMonitor) {
+            f.cancel();
         }
-        this._scriptFilesChanged = false;
-        if (this._scriptsEnumerateCancellable) {
-            this._scriptsEnumerateCancellable.cancel();
-        }
-        this._scriptsEnumerateCancellable = new Gio.Cancellable();
-        this._scriptsDir.enumerate_children_async(
-            Enums.DEFAULT_ATTRIBUTES,
-            Gio.FileQueryInfoFlags.NONE,
-            GLib.PRIORITY_DEFAULT,
-            this._scriptsEnumerateCancellable,
-            (source, result) => {
-                this._scriptsEnumerateCancellable = null;
-                try {
-                    if ( ! this._scriptFilesChanged ) {
-                        let fileEnum = source.enumerate_children_finish(result);
-                        let scriptsList = [];
-                        let info;
-                        while ((info = fileEnum.next_file(null))) {
-                            scriptsList.push([info, fileEnum.get_child(info)]);
-                        }
-                        this._scriptsList = scriptsList.sort(
-                            (a,b) => {
-                                return a[0].get_name().localeCompare(b[0].get_name(),
-                                { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' });
-                            }
-                        );
-                    } else {
-                        this._readScriptFileList();
-                    }
-                } catch(e) {
-                }
+        this._scriptFilesMonitor = [];
+    }
+
+    async _readScriptFileList() {
+        while (true) {
+            this._scriptFilesChanged = false;
+            this._clearScriptFilesMonitors();
+            if (!this._scriptsDir.query_exists(null)) {
+                this._scriptsList = [];
+                break;
             }
-        );
+            let scriptsList = await this._innerReadScriptFileList(this._scriptsDir);
+            if (scriptsList !== null) {
+                this._scriptsList = scriptsList;
+                break;
+            }
+        }
+    }
+
+    async _innerReadScriptFileList(scriptsDir) {
+
+        let monitorScriptDir = scriptsDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
+        monitorScriptDir.set_rate_limit(1000);
+        monitorScriptDir.connect('changed', (obj, file, otherFile, eventType) => { this._updateScriptFileList(); });
+        this._scriptFilesMonitor.push(monitorScriptDir);
+
+        let files = await new Promise((resolve, reject) => {
+            if (this._scriptsEnumerateCancellable) {
+                this._scriptsEnumerateCancellable.cancel();
+            }
+            this._scriptsEnumerateCancellable = new Gio.Cancellable();
+            scriptsDir.enumerate_children_async(
+                Enums.DEFAULT_ATTRIBUTES,
+                Gio.FileQueryInfoFlags.NONE,
+                GLib.PRIORITY_DEFAULT,
+                this._scriptsEnumerateCancellable,
+                (source, result) => {
+                    this._scriptsEnumerateCancellable = null;
+                    try {
+                        if (!this._scriptFilesChanged) {
+                            let fileEnum = source.enumerate_children_finish(result);
+                            let scriptsList = [];
+                            let info;
+                            while ((info = fileEnum.next_file(null))) {
+                                let is_directory = (info.get_file_type() == Gio.FileType.DIRECTORY);
+                                scriptsList.push([info, fileEnum.get_child(info), is_directory ? [] : null]);
+                            }
+                            resolve(scriptsList.sort( (a,b) => {
+                                return a[0].get_name().localeCompare(b[0].get_name(),
+                                    { sensitivity: 'accent' , numeric: 'true', localeMatcher: 'lookup' });
+                            }));
+                        } else {
+                            resolve(null);
+                        }
+                    } catch(e) {
+                        resolve(null);
+                    }
+                }
+            );
+        });
+        if (files === null) {
+            return null;
+        }
+        let output = [];
+        for (let file of files) {
+            if (file[2] === null) {
+                output.push(file);
+                continue;
+            }
+            file[2] = await this._innerReadScriptFileList(file[1]);
+            if (file[2] === null) {
+                return null;
+            }
+            if (file[2].length != 0) {
+                output.push(file);
+            }
+        }
+        return output;
     }
 
     _readFileList() {
