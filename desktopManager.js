@@ -446,6 +446,7 @@ var DesktopManager = class {
             if (! this._templateManager.templateMenu) {
                 this._newDocumentItem.hide();
             } else {
+                this._templateManager.setClickedPosition(this._clickX, this._clickY);
                 this._newDocumentItem.set_submenu(this._templateManager.templateMenu);
                 this._newDocumentItem.show_all();
             }
@@ -1368,32 +1369,6 @@ var DesktopManager = class {
             } catch(e) {
                 print(`Failed to create folder ${e.message}`);
             }
-        }
-    }
-
-    _newDocument(template) {
-        let file = this._templateManager.getTemplateFile(template["file"]);
-        if (file == null) {
-            return;
-        }
-        let counter = 0;
-        let finalName = `${template["name"]}${template["extension"]}`;
-        let destination;
-        do {
-            if (counter != 0) {
-                finalName = `${template["name"]} ${counter}${template["extension"]}`
-            }
-            destination = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), finalName]));
-            counter++;
-        } while(destination.query_exists(null));
-        try {
-            file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
-            let info = new Gio.FileInfo();
-            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-            info.set_attribute_string('metadata::nautilus-icon-position', '');
-            destination.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch(e) {
-            print(`Failed to create template ${e.message}`);
         }
     }
 

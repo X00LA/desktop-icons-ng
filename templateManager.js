@@ -93,10 +93,10 @@ var TemplateManager = class {
         let filelist = await this._readDirectory(gdirectory);
         for (let f of filelist) {
             if (f.get_file_type() != Gio.FileType.DIRECTORY) {
-                let [ entry, action] = this.createTemplateMenuEntry(f);
+                let [entry, template] = this.createTemplateMenuEntry(f, directory);
                 menu.add(entry);
                 entry.connect("activate", ()=> {
-                    `${action}`;
+                    this.newDocument(template);
                 });
                 childDirHasFile = true;
             } else if (f.get_file_type() == Gio.FileType.DIRECTORY) {
@@ -124,33 +124,62 @@ var TemplateManager = class {
         }
     }
 
-    getTemplates(template) {
+    getTemplates(fileinfo, directory) {
         let data = {};
-        data["icon"] = template.get_icon();
-        let name = template.get_name();
+        let name = fileinfo.get_name();
         let offset = DesktopIconsUtil.getFileExtensionOffset(name, false);
         data["name"] = name.substring(0, offset);
         data["extension"] = name.substring(offset);
-        data["file"] = name;
+        data["file"] = GLib.build_filenamev([directory, name]);
         return data;
     }
 
-    createTemplateMenuEntry(fileinfo) {
-        let data = this.getTemplates(fileinfo);
-        let entry = new Gtk.MenuItem({"label": data["name"]});
-        let action = `this.DesktopManager._newDocument(${data["file"]})`;
-            return [entry, action];
+    createTemplateMenuEntry(fileinfo, directory) {
+        let template = this.getTemplates(fileinfo, directory);
+        let entry = new Gtk.MenuItem({"label": template["name"]});
+        return [entry, template];
     }
 
     getTemplateFile(name) {
         if (this._templateGFile == null) {
             return null;
         }
-        let template = Gio.File.new_for_path(GLib.build_filenamev([this._templateDir, name]));
+        let template = Gio.File.new_for_path(name);
         if (template.query_exists(null)) {
             return template;
         } else {
             return null;
         }
+    }
+
+    newDocument(template) {
+        let file = this.getTemplateFile(template["file"]);
+        if (file == null) {
+            return;
+        }
+        let counter = 0;
+        let finalName = `${template["name"]}${template["extension"]}`;
+        let destination;
+        do {
+            if (counter != 0) {
+                finalName = `${template["name"]} ${counter}${template["extension"]}`
+            }
+            destination = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), finalName]));
+            counter++;
+        } while(destination.query_exists(null));
+        try {
+            file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
+            let info = new Gio.FileInfo();
+            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+            info.set_attribute_string('metadata::nautilus-icon-position', '');
+            destination.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+        } catch(e) {
+            print(`Failed to create template ${e.message}`);
+        }
+    }
+
+    setClickedPosition(X, Y) {
+        this._clickX = X;
+        this._clickY = Y;
     }
 }
