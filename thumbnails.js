@@ -17,10 +17,13 @@
 
 const GnomeDesktop = imports.gi.GnomeDesktop;
 const GLib = imports.gi.GLib;
+const Gio = imports.gi.Gio;
+const Mainloop = imports.mainloop;
 
 var ThumbnailLoader = class {
 
     constructor(codePath) {
+        this._timeoutValue = 5000;
         this._codePath = codePath;
         this._thumbList = [];
         this._thumbnailScriptWatch = null;
@@ -42,29 +45,35 @@ var ThumbnailLoader = class {
         }
         this._running = true;
         let [file, callback] = this._thumbList.shift();
-        let argv = [];
-        argv.push(GLib.build_filenamev([this._codePath, 'createThumbnail.js']));
-        argv.push(file.path);
-        let [success, pid] = GLib.spawn_async(null,
-                                              argv,
-                                              null,
-                                              GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD, null);
-        if (this._thumbnailScriptWatch) {
-            GLib.source_remove(this._thumbnailScriptWatch);
-        }
-        this._thumbnailScriptWatch = GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, (pid, exitCode) => {
-                if (exitCode == 0) {
+        let args = [];
+        args.push(GLib.build_filenamev([this._codePath, 'createThumbnail.js']));
+        args.push(file.path);
+        this._proc = new Gio.Subprocess({argv: args});
+        this._proc.init(null);
+        this._proc.wait_check_async(null, (source, result) => {
+            if (this._timeoutID != 0) {
+                GLib.source_remove(this._timeoutID);
+                this._timeoutID = 0;
+            }
+            try {
+                let result2 = source.wait_check_finish(result);
+                if (result2) {
                     callback();
                 } else {
                     print(`Failed to generate thumbnail for ${file.displayName}`);
                 }
-                GLib.spawn_close_pid(pid);
-                GLib.source_remove(this._thumbnailScriptWatch);
-                this._thumbnailScriptWatch = null;
-                this._launchNewBuild();
-                return false;
+            } catch(error) {
+                print(`Exception when generating thumbnail for ${file.displayName}: ${error}`);
             }
-        );
+            this._launchNewBuild();
+        });
+        this._timeoutID = Mainloop.timeout_add(this._timeoutValue, () => {
+            print(`Timeout while generating thumbnail for ${file.displayName}`);
+            this._timeoutID = 0;
+            this._proc.force_exit();
+            this._thumbnailFactory.create_failed_thumbnail(file.uri, file.modifiedTime);
+            return false;
+        });
     }
 
     canThumbnail(file) {
