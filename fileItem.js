@@ -525,14 +525,15 @@ var FileItem = class {
         this._refreshMetadataAsync(false);
     }
 
-    _updateIcon() {
+    async _updateIcon() {
         this._icon.set_padding(0,0);
         try {
             let customIcon = this._fileInfo.get_attribute_as_string('metadata::custom-icon');
             if (customIcon && (customIcon != '')) {
                 let customIconFile = Gio.File.new_for_uri(customIcon);
                 if (customIconFile.query_exists(null)) {
-                    if (this._loadImageAsIcon(customIconFile)) {
+                    let loadedImage = await this._loadImageAsIcon(customIconFile);
+                    if (loadedImage) {
                         return;
                     }
                 }
@@ -580,12 +581,9 @@ var FileItem = class {
                     );
                 }
             } else {
-                if (this._loadThumbnailDataCancellable)
-                    this._loadThumbnailDataCancellable.cancel();
-                this._loadThumbnailDataCancellable = new Gio.Cancellable();
                 let thumbnailFile = Gio.File.new_for_path(thumbnail);
                 try {
-                    icon_set = this._loadImageAsIcon(thumbnailFile);
+                    icon_set = await this._loadImageAsIcon(thumbnailFile);
                 } catch (error) {
                     if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
                         print('Error while loading thumbnail: ' + error);
@@ -623,30 +621,43 @@ var FileItem = class {
     }
 
     _loadImageAsIcon(imageFile) {
-        let [thumbnailData, etag_out] = imageFile.load_bytes(this._loadThumbnailDataCancellable);
-        this._loadThumbnailDataCancellable = null;
-        let thumbnailStream = Gio.MemoryInputStream.new_from_bytes(thumbnailData);
-        let thumbnailPixbuf = GdkPixbuf.Pixbuf.new_from_stream(thumbnailStream, null);
 
-        if (thumbnailPixbuf != null) {
-            let width = Prefs.get_desired_width() - 8;
-            let height = Prefs.get_icon_size() - 8;
-            let aspectRatio = thumbnailPixbuf.width / thumbnailPixbuf.height;
-            if ((width / height) > aspectRatio)
-                width = height * aspectRatio;
-            else
-                height = width / aspectRatio;
-            const scale = this._icon.get_scale_factor();
-            width *= scale;
-            height *= scale;
-            let pixbuf = thumbnailPixbuf.scale_simple(Math.floor(width), Math.floor(height), GdkPixbuf.InterpType.BILINEAR);
-            pixbuf = this._addEmblemsToPixbufIfNeeded(pixbuf);
-            let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-            this._icon.set_from_surface(surface);
-            this._icon.set_padding(4,4)
-            return true;
-        }
-        return false;
+        if (this._loadThumbnailDataCancellable)
+            this._loadThumbnailDataCancellable.cancel();
+        this._loadThumbnailDataCancellable = new Gio.Cancellable();
+
+        return new Promise( (resolve, reject) => {
+            imageFile.load_bytes_async(this._loadThumbnailDataCancellable, (source, result) => {
+                this._loadThumbnailDataCancellable = null;
+                try {
+                    let [thumbnailData, etag_out] = source.load_bytes_finish(result);
+                    let thumbnailStream = Gio.MemoryInputStream.new_from_bytes(thumbnailData);
+                    let thumbnailPixbuf = GdkPixbuf.Pixbuf.new_from_stream(thumbnailStream, null);
+
+                    if (thumbnailPixbuf != null) {
+                        let width = Prefs.get_desired_width() - 8;
+                        let height = Prefs.get_icon_size() - 8;
+                        let aspectRatio = thumbnailPixbuf.width / thumbnailPixbuf.height;
+                        if ((width / height) > aspectRatio)
+                            width = height * aspectRatio;
+                        else
+                            height = width / aspectRatio;
+                        const scale = this._icon.get_scale_factor();
+                        width *= scale;
+                        height *= scale;
+                        let pixbuf = thumbnailPixbuf.scale_simple(Math.floor(width), Math.floor(height), GdkPixbuf.InterpType.BILINEAR);
+                        pixbuf = this._addEmblemsToPixbufIfNeeded(pixbuf);
+                        let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
+                        this._icon.set_from_surface(surface);
+                        this._icon.set_padding(4,4)
+                        resolve(true);
+                    }
+                    resolve(false);
+                } catch(e) {
+                    resolve(false);
+                }
+            });
+        });
     }
 
     _copyAndResizeIfNeeded(pixbuf) {
