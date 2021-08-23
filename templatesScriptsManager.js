@@ -29,8 +29,9 @@ var TemplatesScriptsManagerFlags = {
 
 var TemplatesScriptsManager = class {
 
-    constructor(baseFolder, flags, activatedCB) {
-        this._activatedCB = activatedCB;
+    constructor(baseFolder, flags, callback, selectionfilter) {
+        this._callback = callback;
+        this._selectionFilter = selectionfilter;
         this._entries = [];
         this._entriesEnumerateCancellable = null;
         this._readingEntries = false;
@@ -38,6 +39,7 @@ var TemplatesScriptsManager = class {
         this._entriesDirMonitors = [];
         this._entriesFolderChanged = false;
         this._flags = flags;
+        this.menu = null;
 
         if (this._entriesDir == GLib.get_home_dir()) {
             this._entriesDir = null;
@@ -56,7 +58,7 @@ var TemplatesScriptsManager = class {
         }
     }
 
-    async _updateEntries() {
+    async updateEntries() {
         if (this._readingEntries) {
             this._entriesFolderChanged = true;
             if (this._entriesEnumerateCancellable) {
@@ -78,48 +80,59 @@ var TemplatesScriptsManager = class {
             this._entriesFolderChanged = false;
             if (! this._entriesDir.query_exists(null)) {
                 entriesList = null;
+                this._entries = [];
+                this.menu = null;
+                this._readingEntries = false;
                 break;
             }
             entriesList = await this._processDirectory(this._entriesDir);
         } while ((entriesList === null) || this._entriesFolderChanged);
 
-        this._entries = entriesList;
+        [this._entries, this.menu] = entriesList;
         this._readingEntries = false;
     }
 
     async _processDirectory(directory) {
-        if (directory !== this._entriesDir) {
-            let monitorDir = directory.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
-            monitorDir.set_rate_limit(1000);
-            let monitorId = monitorDir.connect('changed', (obj, file, otherFile, eventType) => { this._updateEntries(); });
-            this._entriesDirMonitors.push([monitorDir, monitorId]);
-        }
-
         try {
             var files = await this._readDirectory(directory);
         } catch(e) {
             return null;
         }
-
         if (files === null) {
             return null;
         }
         let output = [];
+        let menu = new Gtk.Menu;
         for (let file of files) {
+            let menuItemName = file[0].get_name();
+            let menuItemPath = file[1].get_path();
             if (file[2] === null) {
                 output.push(file);
+                menuItemName = this._selectionFilter(file[0]);
+                if (menuItemName) {
+                    let menuItem = new Gtk.MenuItem({label: menuItemName});
+                    menuItem.connect("activate", () => {this._callback(menuItemPath);});
+                    menu.add(menuItem);
+                }
                 continue;
             }
-            file[2] = await this._processDirectory(file[1]);
+            let monitorDir = file[1].monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
+            monitorDir.set_rate_limit(1000);
+            let monitorId = monitorDir.connect('changed', (obj, file, otherFile, eventType) => { this.updateEntries(); });
+            this._entriesDirMonitors.push([monitorDir, monitorId]);
+            let submenu;
+            [file[2], submenu] = await this._processDirectory(file[1]);
             if (file[2] === null) {
                 return null;
             }
             if (file[2].length != 0) {
                 output.push(file);
+                let menuItem = new Gtk.MenuItem({label: menuItemName});
+                menuItem.set_submenu(submenu);
+                menu.add(menuItem);
             }
         }
-        return output;
-
+        return [output, menu];
     }
 
     _readDirectory(directory) {
@@ -168,7 +181,6 @@ var TemplatesScriptsManager = class {
                             localeMatcher: 'lookup' });
                     });
                     resolve(fileList);
-                    return;
                 }
             );
         });
@@ -184,17 +196,16 @@ var TemplatesScriptsManager = class {
         }
         let scriptSubMenu = new Gtk.Menu();
         for (let fileItem of scriptsList) {
-            let menuItemName = fileItem[0];
-            if (this._flags & TemplatesScriptsManagerFlags.HIDE_EXTENSIONS) {
-                let offset = DesktopIconsUtil.getFileExtensionOffset(menuItemName, false);
-                menuItemName = menuItemName.substring(0, offset);
-            }
-            let menuItemPath = fileItem[1];
+            let menuItemName = fileItem[0].get_name();
+            let menuItemPath = fileItem[1].get_path();
             let subDirs = fileItem[2];
             if (subDirs === null) {
-                let menuItem = new Gtk.MenuItem({label: menuItemName});
-                menuItem.connect("activate", () => {this._activatedCB(menuItemPath);});
-                scriptSubMenu.add(menuItem);
+                menuItemName = this._selectionFilter(fileItem[0]);
+                if (menuItemName) {
+                    let menuItem = new Gtk.MenuItem({label: menuItemName});
+                    menuItem.connect("activate", () => {this._callback(menuItemPath);});
+                    scriptSubMenu.add(menuItem);
+                }
             } else {
                 let subMenu = this._createTemplatesScriptsSubMenu(subDirs);
                 if (subMenu !== null) {

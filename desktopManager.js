@@ -67,9 +67,9 @@ var DesktopManager = class {
 
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.HIDE_EXTENSIONS,
-            this._newDocument.bind(this)
-        );
+            TemplatesScriptsManager.TemplatesScriptsManagerFlags.NONE,
+            this._newDocument.bind(this),
+            this._templatesDirSelectionFilter.bind(this));
 
         this._primaryIndex = primaryIndex;
         if (primaryIndex < desktopList.length) {
@@ -172,6 +172,8 @@ var DesktopManager = class {
                 this._updateDesktop().catch((e) => {
                     print(`Exception while updating Desktop after Hidden Settings Changed: ${e.message}\n${e.stack}`);
                 });
+                this.scriptsMonitor.updateEntries();
+                this.templatesMonitor.updateEntries();
             }
         });
         Prefs.nautilusSettings.connect('changed', (obj, key) => {
@@ -269,6 +271,39 @@ var DesktopManager = class {
                     break;
                 }
             }
+        }
+    }
+
+    _templatesDirSelectionFilter(fileinfo) {
+        let name = fileinfo.get_name();
+        let offset = DesktopIconsUtil.getFileExtensionOffset(name, false);
+        name = name.substring(0, offset);
+        let hidden;
+        if (this._showHidden) {
+            hidden = false;
+        } else {
+            hidden = (name.substring(0, 1) == '.');
+        }
+        if (!hidden) {
+            return name;
+        } else {
+            return null;
+        }
+    }
+
+    _scriptsDirSelectionFilter(fileinfo) {
+        let name = fileinfo.get_name();
+        let hidden;
+        if (this._showHidden) {
+            hidden = false;
+        } else {
+            hidden = (name.substring(0, 1) == '.');
+        }
+        let executable = fileinfo.get_attribute_boolean('access::can-execute');
+        if (!hidden && executable) {
+            return name;
+        } else {
+            return null;
         }
     }
 
