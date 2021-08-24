@@ -45,7 +45,6 @@ var FileItem = class {
         this._desktopManager = desktopManager;
         this._fileExtra = fileExtra;
         this._loadThumbnailDataCancellable = null;
-        this._thumbnailScriptWatch = 0;
         this._queryFileInfoCancellable = null;
         this._isSpecial = this._fileExtra != Enums.FileType.NONE;
         this._grid = null;
@@ -419,9 +418,6 @@ var FileItem = class {
         }
 
         /* Thumbnailing */
-        if (this._thumbnailScriptWatch) {
-            GLib.source_remove(this._thumbnailScriptWatch);
-        }
         if (this._loadThumbnailDataCancellable) {
             this._loadThumbnailDataCancellable.cancel();
         }
