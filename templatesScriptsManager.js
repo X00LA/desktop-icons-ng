@@ -63,7 +63,7 @@ var TemplatesScriptsManager = class {
 
     async _refreshEntries() {
         let entriesList = null;
-        while (true) {
+        do {
             this._entriesDirMonitors.map(f => {
                 f[0].disconnect(f[1]);
                 f[0].cancel();
@@ -73,11 +73,9 @@ var TemplatesScriptsManager = class {
             if (! this._entriesDir.query_exists(null)) {
                 break;
             }
-            entriesList = await this._processDirectory(this._entriesDir)
-            if ((entriesList !== null)  && (!this._entriesFolderChanged)) {
-                break;
-            }
-        }
+            entriesList = await this._processDirectory(this._entriesDir);
+        } while ((entriesList === null) || this._entriesFolderChanged);
+
         this._entries = entriesList;
         this._readingEntries = false;
     }
