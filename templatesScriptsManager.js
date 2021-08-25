@@ -74,7 +74,7 @@ var TemplatesScriptsManager = class {
                 break;
             }
             entriesList = await this._processDirectory(this._entriesDir)
-            if (entriesList !== null) {
+            if ((entriesList !== null)  && (!this._entriesFolderChanged)) {
                 break;
             }
         }
