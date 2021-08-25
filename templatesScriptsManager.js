@@ -58,9 +58,7 @@ var TemplatesScriptsManager = class {
             return;
         }
         this._readingEntries = true;
-        this._refreshEntries().then( () => {
-            this._readingEntries = false;
-        });
+        this._refreshEntries();
     }
 
     async _refreshEntries() {
@@ -81,6 +79,7 @@ var TemplatesScriptsManager = class {
             }
         }
         this._entries = entriesList;
+        this._readingEntries = false;
     }
 
     async _processDirectory(directory) {
