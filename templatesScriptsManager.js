@@ -21,15 +21,9 @@ const Gtk = imports.gi.Gtk;
 const Enums = imports.enums;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 
-var TemplatesScriptsManagerFlags = {
-    'NONE': 0,
-    'ONLY_EXECUTABLE': 1,
-    'HIDE_EXTENSIONS': 2
-};
-
 var TemplatesScriptsManager = class {
 
-    constructor(baseFolder, flags, callback, selectionfilter) {
+    constructor(baseFolder, callback, selectionfilter) {
         this._callback = callback;
         this._selectionFilter = selectionfilter;
         this._entries = [];
@@ -38,7 +32,6 @@ var TemplatesScriptsManager = class {
         this._entriesDir = baseFolder;
         this._entriesDirMonitors = [];
         this._entriesFolderChanged = false;
-        this._flags = flags;
         this.menu = null;
 
         if (this._entriesDir == GLib.get_home_dir()) {
@@ -158,13 +151,7 @@ var TemplatesScriptsManager = class {
                         let info;
                         while ((info = fileEnum.next_file(null))) {
                             let isDir = (info.get_file_type() == Gio.FileType.DIRECTORY);
-                            if ((this._flags & TemplatesScriptsManagerFlags.ONLY_EXECUTABLE) &&
-                                !isDir &&
-                                !info.get_attribute_boolean('access::can-execute')) {
-                                    continue;
-                            }
-                            let child = fileEnum.get_child(info);
-                            fileList.push([info.get_name(), isDir ? child : child.get_path(), isDir ? [] : null]);
+                            fileList.push([info, fileEnum.get_child(info), isDir ? [] : null]);
                         }
                     } catch(e) {
                         if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {

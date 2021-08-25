@@ -65,9 +65,13 @@ var DesktopManager = class {
         this.dbusManager = dbusManager;
         this.autoAr = new AutoAr.AutoAr(this);
 
+        this.scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
+            DesktopIconsUtil.getScriptsDir(),
+            this._onScriptClicked.bind(this),
+            this._scriptsDirSelectionFilter.bind(this));
+
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.NONE,
             this._newDocument.bind(this),
             this._templatesDirSelectionFilter.bind(this));
 
