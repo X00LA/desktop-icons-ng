@@ -41,11 +41,11 @@ var TemplatesScriptsManager = class {
             this._monitorDir = baseFolder.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
             this._monitorDir.set_rate_limit(1000);
             this._monitorDir.connect('changed', (obj, file, otherFile, eventType) => {
-                this._updateEntries().catch((e) => {
-                    print(`Exception while updating entries in monitor: ${e.message}\n${e.stack}`);
+                this.updateEntries().catch((e) => {
+                    print(`Exception while updating entries in monitor: ${e.stack}`);
                 });
             });
-            this._updateEntries().catch((e) => {
+            this.updateEntries().catch((e) => {
                 print(`Exception while updating entries: ${e.message}\n${e.stack}`);
             });
         }
@@ -62,7 +62,7 @@ var TemplatesScriptsManager = class {
         }
 
         this._readingEntries = true;
-        let entriesList = null;
+        let entriesList = [null, null];
 
         do {
             this._entriesDirMonitors.map(f => {
@@ -72,14 +72,11 @@ var TemplatesScriptsManager = class {
             this._entriesDirMonitors = [];
             this._entriesFolderChanged = false;
             if (! this._entriesDir.query_exists(null)) {
-                entriesList = null;
-                this._entries = [];
-                this.menu = null;
-                this._readingEntries = false;
+                entriesList = [null, null];
                 break;
             }
             entriesList = await this._processDirectory(this._entriesDir);
-        } while ((entriesList === null) || this._entriesFolderChanged);
+        } while ((entriesList === [null, null]) || this._entriesFolderChanged);
 
         [this._entries, this.menu] = entriesList;
         this._readingEntries = false;
