@@ -42,7 +42,7 @@ var TemplatesScriptsManager = class {
             this._monitorDir.set_rate_limit(1000);
             this._monitorDir.connect('changed', (obj, file, otherFile, eventType) => {
                 this.updateEntries().catch((e) => {
-                    print(`Exception while updating entries in monitor: ${e.stack}`);
+                    print(`Exception while updating entries in monitor: ${e.message}\n${e.stack}`);
                 });
             });
             this.updateEntries().catch((e) => {
@@ -62,7 +62,7 @@ var TemplatesScriptsManager = class {
         }
 
         this._readingEntries = true;
-        let entriesList = [null, null];
+        let entriesList = null;
 
         do {
             this._entriesDirMonitors.map(f => {
@@ -72,13 +72,13 @@ var TemplatesScriptsManager = class {
             this._entriesDirMonitors = [];
             this._entriesFolderChanged = false;
             if (! this._entriesDir.query_exists(null)) {
-                entriesList = [null, null];
+                entriesList = null;
                 break;
             }
             entriesList = await this._processDirectory(this._entriesDir);
-        } while ((entriesList === [null, null]) || this._entriesFolderChanged);
+        } while ((entriesList === null) || this._entriesFolderChanged);
 
-        [this._entries, this.menu] = entriesList;
+        [this._entries, this.menu] = (entriesList !== null) ? entriesList : [null, null];
         this._readingEntries = false;
     }
 
