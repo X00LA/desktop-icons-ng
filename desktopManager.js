@@ -227,7 +227,9 @@ var DesktopManager = class {
             }
             try {
                 file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-            } catch(e) {}
+            } catch(e) {
+                print(`Exception ${e} while setting attributes for a file: ${e.message}`);
+            }
         }
     }
 
@@ -539,7 +541,7 @@ var DesktopManager = class {
             DBusUtils.FreeDesktopFileManagerProxy.ShowItemPropertiesRemote(selection, '',
                 (result, error) => {
                     if (error)
-                        log('Error showing properties: ' + error.message);
+                        print('Error showing properties: ' + error.message);
                     }
                 );
             return true;
@@ -711,7 +713,7 @@ var DesktopManager = class {
                 try {
                     Gio.AppInfo.launch_default_for_uri_finish(result);
                 } catch (e) {
-                   log('Error opening Desktop in Files: ' + e.message);
+                   print(`Error opening Desktop in Files: ${e}: ${e.message}`);
                 }
             }
         );
@@ -960,6 +962,7 @@ var DesktopManager = class {
                         this._readFileList();
                     }
                 } catch(e) {
+                    print(`Exception ${e} while reading the file list: ${e.message}. Retrying...`);
                     GLib.idle_add(GLib.PRIORITY_LOW, () => {
                         this._readFileList();
                         return GLib.SOURCE_REMOVE;
@@ -1104,7 +1107,9 @@ var DesktopManager = class {
                     let info = new Gio.FileInfo();
                     info.set_attribute_string('metadata::nautilus-icon-position', '');
                     file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-                } catch (e) {} // can happen if a file is created and deleted very fast
+                } catch (e) {
+                    print(`Exception ${e} when managing a MOVED_IN or MOVED_CREATED event: ${e.message}`);
+                } // can happen if a file is created and deleted very fast
                 break;
             case Gio.FileMonitorEvent.ATTRIBUTE_CHANGED:
                 /* The desktop is what changed, and not a file inside it */
@@ -1306,7 +1311,7 @@ var DesktopManager = class {
                     return dir.get_uri();
                 }
             } catch(e) {
-                print(`Failed to create folder ${e.message}`);
+                print(`Exception ${e} while trying to create folder: ${e.message}`);
             }
         }
     }

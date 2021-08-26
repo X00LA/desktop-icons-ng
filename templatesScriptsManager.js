@@ -74,7 +74,6 @@ var TemplatesScriptsManager = class {
             }
             entriesList = await this._processDirectory(this._entriesDir);
         } while ((entriesList === null) || this._entriesFolderChanged);
-
         this._entries = entriesList;
         this._readingEntries = false;
     }
@@ -90,6 +89,7 @@ var TemplatesScriptsManager = class {
         try {
             var files = await this._readDirectory(directory);
         } catch(e) {
+            print(`Exception ${e} while trying to read directory ${directory}: ${e.message}`);
             return null;
         }
 

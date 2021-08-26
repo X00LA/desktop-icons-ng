@@ -481,12 +481,12 @@ var FileItem = class {
         this._isDesktopFile = this._attributeContentType == 'application/x-desktop';
 
         if (this._isDesktopFile && this._writableByOthers)
-            log(`desktop-icons: File ${this._displayName} is writable by others - will not allow launching`);
+            print(`desktop-icons: File ${this._displayName} is writable by others - will not allow launching`);
 
         if (this._isDesktopFile) {
             this._desktopFile = Gio.DesktopAppInfo.new_from_filename(this._file.get_path());
             if (!this._desktopFile) {
-                log(`Couldn’t parse ${this._displayName} as a desktop file, will treat it as a regular file.`);
+                print(`Couldn’t parse ${this._displayName} as a desktop file, will treat it as a regular file.`);
                 this._isValidDesktopFile = false;
             } else {
                 this._isValidDesktopFile = true;
@@ -532,8 +532,8 @@ var FileItem = class {
                     }
                 }
             }
-        } catch (error) {
-            print(error);
+        } catch (e) {
+            print(`Exception ${e} while updating an icon: ${e.message}`);
         }
 
         if (this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) {
@@ -615,6 +615,7 @@ var FileItem = class {
                     }
                     resolve(false);
                 } catch(e) {
+                    print(`Exception ${e} while trying to load an image as an icon: ${e.message}`);
                     resolve(false);
                 }
             });
@@ -724,7 +725,7 @@ var FileItem = class {
 
     doRename() {
         if (!this.canRename()) {
-            log (`Error: ${this.file.get_uri()} cannot be renamed`);
+            print (`Error: ${this.file.get_uri()} cannot be renamed`);
             return;
         }
         this._desktopManager.doRename(this, false);
@@ -742,7 +743,7 @@ var FileItem = class {
             fileList = [] ;
         }
         if (this._isBrokenSymlink) {
-            log(`Error: Can’t open ${this.file.get_uri()} because it is a broken symlink.`);
+            print(`Error: Can’t open ${this.file.get_uri()} because it is a broken symlink.`);
             return;
         }
 
@@ -771,7 +772,7 @@ var FileItem = class {
                 try {
                     Gio.AppInfo.launch_default_for_uri_finish(result);
                 } catch (e) {
-                    log('Error opening file ' + this.file.get_uri() + ': ' + e.message);
+                    print('Error opening file ' + this.file.get_uri() + ': ' + e.message);
                 }
             }
         );
@@ -781,8 +782,9 @@ var FileItem = class {
         let showInFilesList = this._desktopManager.getCurrentSelection(true);
         DBusUtils.FreeDesktopFileManagerProxy.ShowItemsRemote(showInFilesList, '',
             (result, error) => {
-                if (error)
-                    log('Error showing file on desktop: ' + error.message);
+                if (error) {
+                    print('Error showing file on desktop: ' + error.message);
+                }
             }
         );
     }
@@ -792,7 +794,7 @@ var FileItem = class {
         DBusUtils.FreeDesktopFileManagerProxy.ShowItemPropertiesRemote(propertiesFileList, '',
             (result, error) => {
                 if (error)
-                    log('Error showing properties: ' + error.message);
+                    print('Error showing properties: ' + error.message);
             }
         );
     }
@@ -830,12 +832,12 @@ var FileItem = class {
 
     _doDiscreteGpu() {
         if (!DBusUtils.SwitcherooControlProxy) {
-            log('Could not apply discrete GPU environment, switcheroo-control not available');
+            print('Could not apply discrete GPU environment, switcheroo-control not available');
             return;
         }
         let gpus = DBusUtils.SwitcherooControlProxy.GPUs;
         if (!gpus) {
-            log('Could not apply discrete GPU environment. No GPUs in list.');
+            print('Could not apply discrete GPU environment. No GPUs in list.');
             return;
         }
 
@@ -859,7 +861,7 @@ var FileItem = class {
             this._doOpenContext(context, null);
             return;
         }
-        log('Could not find discrete GPU data in switcheroo-control');
+        print('Could not find discrete GPU data in switcheroo-control');
     }
 
     _createMenu() {
@@ -1159,7 +1161,7 @@ var FileItem = class {
             let [success, info] = source.set_attributes_finish(result);
         } catch (error) {
             if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                log('Error setting metadata to desktop files ', error);
+                print('Error setting metadata to desktop files ', error);
         }
     }
 
@@ -1253,7 +1255,7 @@ var FileItem = class {
                     source.set_attributes_finish(result);
                     this._refreshMetadataAsync(true);
                 } catch(e) {
-                    log(`Failed to set metadata::trusted: ${e.message}`);
+                    print(`Failed to set metadata::trusted: ${e.message}`);
                 }
         });
     }

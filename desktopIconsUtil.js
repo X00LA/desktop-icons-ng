@@ -250,7 +250,9 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
         info.set_attribute_string('metadata::nautilus-drop-position', `${dropCoordinates[0]},${dropCoordinates[1]}`);
         try {
             file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch(e) {}
+        } catch(e) {
+            print(`Exception ${e} while trying to set attributes for ${filename}`);
+        }
     }
 }
 
