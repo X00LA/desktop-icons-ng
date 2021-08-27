@@ -111,10 +111,12 @@ var TemplatesScriptsManager = class {
             let monitorId = monitorDir.connect('changed', (obj, file, otherFile, eventType) => { this.updateEntries(); });
             this._entriesDirMonitors.push([monitorDir, monitorId]);
             let submenu;
-            [file[2], submenu] = await this._processDirectory(file[1]);
-            if (file[2] === null) {
+            let subentriesList;
+            subentriesList = await this._processDirectory(file[1]);
+            if (subentriesList === null) {
                 return null;
             }
+            [file[2], submenu] = subentriesList;
             if (file[2].length != 0) {
                 output.push(file);
                 let menuItem = new Gtk.MenuItem({label: menuItemName});
