@@ -1043,24 +1043,27 @@ var DesktopManager = class {
         }
 
         this._readingDesktopFiles = true;
-        let fileList;
+        let firstTime = true;
         while(true) {
             this._desktopFilesChanged = false;
             if (! this._desktopDir.query_exists(null)) {
-                fileList = [];
+                this._drawDesktop([]);
                 break;
             }
-            fileList = await this._doReadAsync();
+            let fileList = await this._doReadAsync();
             if (this._forcedExit) {
-                return;
-            }
-            if (!this._desktopFilesChanged && (fileList !== null)) {
                 break;
             }
-            await DesktopIconsUtil.waitDelayMs(500);
+            if ((fileList !== null) && (!firstTime || !this._desktopFilesChanged)) {
+                this._drawDesktop(fileList);
+                if (!this._desktopFilesChanged) {
+                    break;
+                }
+            };
+            await DesktopIconsUtil.waitDelayMs(firstTime ? 100 : 500);
+            firstTime = false;
         }
         this._readingDesktopFiles = false;
-        this._drawDesktop(fileList);
     }
 
     _doReadAsync() {
@@ -1078,10 +1081,6 @@ var DesktopManager = class {
                     try {
                         this._desktopEnumerateCancellable = null;
                         let fileEnum = source.enumerate_children_finish(result);
-                        if (this._desktopFilesChanged) {
-                            resolve(null);
-                            return;
-                        }
                         let fileList = [];
                         for (let [newFolder, extras] of DesktopIconsUtil.getExtraFolders()) {
                             try {
