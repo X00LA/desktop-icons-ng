@@ -1506,13 +1506,13 @@ var DesktopManager = class {
         Prefs.setUnstackList(unstackList);
     }
 
-    doStacks(cleangrid) {
-        if (cleangrid) {
+    doStacks(restack) {
+        if (restack) {
             for (let fileItem of this._fileList) {
                 fileItem.removeFromGrid();
             }
         }
-        this._sortAllFilesFromGridsByKindStacked();
+        this._sortAllFilesFromGridsByKindStacked(restack);
         this._reassignFilesToDesktop();
     }
 
@@ -1534,7 +1534,7 @@ var DesktopManager = class {
         list.push(fileItem);
     }
 
-    _sortAllFilesFromGridsByKindStacked() {
+    _sortAllFilesFromGridsByKindStacked(restack) {
         let specialFiles = [];
         let directoryFiles = [];
         let validDesktopFiles = [];
@@ -1543,7 +1543,7 @@ var DesktopManager = class {
         let newFileList = [];
         let stackTopMarkerFolderList = [];
         let unstackList = Prefs.getUnstackList();
-        if (! this._allFileList.length == 0 ) {
+        if ((! this._allFileList.length == 0) && restack) {
             this._fileList = this._allFileList;
         }
         this._sortByName(this._fileList);
