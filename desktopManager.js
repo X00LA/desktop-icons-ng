@@ -176,7 +176,6 @@ var DesktopManager = class {
                 this._updateDesktop().catch((e) => {
                     print(`Exception while updating Desktop after Hidden Settings Changed: ${e.message}\n${e.stack}`);
                 });
-                this.scriptsMonitor.updateEntries();
                 this.templatesMonitor.updateEntries();
             }
         });
@@ -297,12 +296,7 @@ var DesktopManager = class {
 
     _scriptsDirSelectionFilter(fileinfo) {
         let name = fileinfo.get_name();
-        let hidden;
-        if (this._showHidden) {
-            hidden = false;
-        } else {
-            hidden = (name.substring(0, 1) == '.');
-        }
+        let hidden = (name.substring(0, 1) == '.');
         let executable = fileinfo.get_attribute_boolean('access::can-execute');
         if (!hidden && executable) {
             return name;
