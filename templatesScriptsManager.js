@@ -172,10 +172,6 @@ var TemplatesScriptsManager = class {
         });
     }
 
-    createMenu() {
-        return this._createTemplatesScriptsSubMenu(this._entries);
-    }
-
     _createTemplatesScriptsSubMenu(scriptsList) {
         if ((scriptsList == null) || (scriptsList.length == 0)) {
             return null;
@@ -203,5 +199,16 @@ var TemplatesScriptsManager = class {
         }
         scriptSubMenu.show_all();
         return scriptSubMenu;
+    }
+
+    createMenu() {
+        return this._createTemplatesScriptsSubMenu(this._entries);
+    }
+
+    getMenu() {
+        if (this.menu && this.menu.get_attach_widget()) {
+                this.menu.detach();
+        }
+        return this.menu;
     }
 }
