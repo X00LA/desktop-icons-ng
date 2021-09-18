@@ -93,6 +93,7 @@ var TemplatesScriptsManager = class {
         }
         let output = [];
         let menu = new Gtk.Menu;
+        let menuhasentries = false;
         for (let file of files) {
             let menuItemName = file[0].get_name();
             let menuItemPath = file[1].get_path();
@@ -103,6 +104,7 @@ var TemplatesScriptsManager = class {
                     let menuItem = new Gtk.MenuItem({label: menuItemName});
                     menuItem.connect("activate", () => {this._callback(menuItemPath);});
                     menu.add(menuItem);
+                    menuhasentries = true;
                 }
                 continue;
             }
@@ -119,10 +121,16 @@ var TemplatesScriptsManager = class {
             [file[2], submenu] = subentriesList;
             if (file[2].length != 0) {
                 output.push(file);
+            }
+            if (submenu) {
                 let menuItem = new Gtk.MenuItem({label: menuItemName});
                 menuItem.set_submenu(submenu);
                 menu.add(menuItem);
+                menuhasentries = true;
             }
+        }
+        if (! menuhasentries) {
+            menu = null;
         }
         return [output, menu];
     }
@@ -207,7 +215,7 @@ var TemplatesScriptsManager = class {
 
     getMenu() {
         if (this.menu && this.menu.get_attach_widget()) {
-                this.menu.detach();
+            this.menu.detach();
         }
         return this.menu;
     }
