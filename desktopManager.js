@@ -21,6 +21,7 @@ const GObject = imports.gi.GObject;
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
+const GSound = imports.gi.GSound;
 
 const FileItem = imports.fileItem;
 const DesktopGrid = imports.desktopGrid;
@@ -32,6 +33,7 @@ const AskRenamePopup = imports.askRenamePopup;
 const ShowErrorPopup = imports.showErrorPopup;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const Thumbnails = imports.thumbnails;
+const FileItemMenu = imports.fileItemMenu;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -52,11 +54,6 @@ var DesktopManager = class {
             }
         } catch(e) {
         }
-
-        this.scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
-            DesktopIconsUtil.getScriptsDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
-            this._onScriptClicked.bind(this));
 
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
@@ -82,6 +79,8 @@ var DesktopManager = class {
         this._monitorDesktopDir = this._desktopDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._monitorDesktopDir.set_rate_limit(1000);
         this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
+
+        this.fileItemMenu = new FileItemMenu.FileItemMenu(this);
 
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
@@ -1435,26 +1434,6 @@ var DesktopManager = class {
         } catch(e) {
             print(`Failed to create template ${e.message}`);
         }
-    }
-
-    _onScriptClicked(menuItemPath) {
-        let pathList = [];
-        let uriList = [];
-        for ( let item of this._fileList ) {
-            if ( item.isSelected &&  ! item.isSpecial ) {
-                pathList.push(`'` + item.file.get_path() + `\n'`);
-                uriList.push(`'` + item.file.get_uri() + `\n'`);
-            }
-        }
-        pathList = pathList.join("");
-        uriList = uriList.join("");
-        let deskTop = `'` + DesktopIconsUtil.getDesktopDir().get_uri() + `'`;
-        let execline = `/bin/bash -c "`;
-        execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
-        execline += `NAUTILUS_SCRIPT_SELECTED_URIS=${uriList} `;
-        execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
-        execline += `'${menuItemPath}'"`;
-        DesktopIconsUtil.spawnCommandLine(execline);
     }
 
     doMultiOpen() {

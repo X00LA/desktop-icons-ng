@@ -28,8 +28,8 @@ var TemplatesScriptsManagerFlags = {
 
 var TemplatesScriptsManager = class {
 
-    constructor(baseFolder, flags, callback) {
-        this._callback = callback;
+    constructor(baseFolder, flags, activatedCB) {
+        this._activatedCB = activatedCB;
         this._entries = [];
         this._entriesEnumerateCancellable = null;
         this._readingEntries = false;
@@ -189,7 +189,7 @@ var TemplatesScriptsManager = class {
             let subDirs = fileItem[2];
             if (subDirs === null) {
                 let menuItem = new Gtk.MenuItem({label: menuItemName});
-                menuItem.connect("activate", () => {this._callback(menuItemPath);});
+                menuItem.connect("activate", () => {this._activatedCB(menuItemPath);});
                 scriptSubMenu.add(menuItem);
             } else {
                 let subMenu = this._createTemplatesScriptsSubMenu(subDirs);
