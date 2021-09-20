@@ -74,6 +74,10 @@ var FileItemMenu = class {
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
 
         this._menu = new Gtk.Menu();
+        this._menu.connect('hide', () => {
+            this._menu.destroy();
+            this._menu = null;
+        });
 
         this._addElementToMenu(
             selectedItemsNum > 1 ? _("Open All...") : _("Open"),
