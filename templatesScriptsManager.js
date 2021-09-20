@@ -149,7 +149,8 @@ var TemplatesScriptsManager = class {
                                 !info.get_attribute_boolean('access::can-execute')) {
                                     continue;
                             }
-                            fileList.push([info.get_name(), fileEnum.get_child(info), isDir ? [] : null]);
+                            let child = fileEnum.get_child(info);
+                            fileList.push([info.get_name(), isDir ? child : child.get_path(), isDir ? [] : null]);
                         }
                     } catch(e) {
                         if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
@@ -185,7 +186,7 @@ var TemplatesScriptsManager = class {
             let menuItemName = fileItem[0];
             let offset = DesktopIconsUtil.getFileExtensionOffset(menuItemName, false);
             menuItemName = menuItemName.substring(0, offset);
-            let menuItemPath = fileItem[1].get_path();
+            let menuItemPath = fileItem[1];
             let subDirs = fileItem[2];
             if (subDirs === null) {
                 let menuItem = new Gtk.MenuItem({label: menuItemName});
