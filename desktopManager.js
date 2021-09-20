@@ -465,9 +465,7 @@ var DesktopManager = class {
             let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
             if (!shiftPressed && !controlPressed) {
                 // clear selection
-                for(let item of this._fileList) {
-                    item.unsetSelected();
-                }
+                this.unselectAll();
             }
             this._startRubberband(x, y);
         }
@@ -600,9 +598,7 @@ var DesktopManager = class {
             this.findFiles();
             return true;
         } else if (symbol == Gdk.KEY_Escape) {
-            if (this.getNumberOfSelectedItems() >= 1) {
-                this._fileList.map(f => f.unsetSelected());
-            }
+            this.unselectAll();
             if (this.searchString) {
                 this.searchString = null;
             }
@@ -651,6 +647,10 @@ var DesktopManager = class {
         return false;
     }
 
+    unselectAll() {
+        this._fileList.map(f => f.unsetSelected());
+    }
+
     findFiles(text) {
         this._findFileWindow = new Gtk.Dialog({use_header_bar: true,
                                        window_position: Gtk.WindowPosition.CENTER_ON_PARENT,
@@ -695,7 +695,7 @@ var DesktopManager = class {
         this._findFileWindow.show_all();
         let retval = this._findFileWindow.run();
         if (retval == Gtk.ResponseType.CANCEL) {
-            this._fileList.map(f => f.unsetSelected());
+            this.unselectAll();
         }
         this._findFileWindow.destroy();
         this._findFileWindow = null;
@@ -703,7 +703,7 @@ var DesktopManager = class {
 
     scanForFiles(text) {
         let found = [];
-        this._fileList.map(f => f.unsetSelected());
+        this.unselectAll();
         if (text && (text != '')) {
             found = this._fileList.filter(f => (f.fileName.toLowerCase().includes(text.toLowerCase())) || (f._label.get_text().toLowerCase().includes(text.toLowerCase())));
         }
@@ -718,7 +718,7 @@ var DesktopManager = class {
     _createDesktopBackgroundMenu() {
         this._menu = new Gtk.Menu();
         let newFolder = new Gtk.MenuItem({label: _("New Folder")});
-        newFolder.connect("activate", () => this._newFolder());
+        newFolder.connect("activate", () => this.doNewFolder());
         this._menu.add(newFolder);
 
         this._newDocumentItem = new Gtk.MenuItem({label: _("New Document")});
@@ -1332,9 +1332,10 @@ var DesktopManager = class {
     }
 
     doRename(fileItem, allowReturnOnSameName) {
-        for(let fileItem2 of this._fileList) {
-            fileItem2.unsetSelected();
+        if (!fileItem.canRename) {
+            return;
         }
+        this.unselectAll();
         if (!this._renameWindow) {
             this._renameWindow = new AskRenamePopup.AskRenamePopup(fileItem, allowReturnOnSameName);
         }
@@ -1345,31 +1346,7 @@ var DesktopManager = class {
         this.newFolderDoRename = null;
     }
 
-    doOpenWith() {
-        let fileItems = this.getCurrentSelection(false);
-        if (fileItems) {
-            let mimetype = Gio.content_type_guess(fileItems[0].fileName, null)[0];
-            let chooser = Gtk.AppChooserDialog.new_for_content_type(null,
-                                                                    Gtk.DialogFlags.MODAL + Gtk.DialogFlags.USE_HEADER_BAR,
-                                                                    mimetype);
-            chooser.show_all();
-            let retval = chooser.run();
-            chooser.hide();
-            if (retval == Gtk.ResponseType.OK) {
-                let appInfo = chooser.get_app_info();
-                if (appInfo) {
-                    let fileList = [];
-                    for (let item of fileItems) {
-                        fileList.push(item.file);
-                    }
-                    appInfo.launch(fileList, null);
-                }
-            }
-
-        }
-    }
-
-    _newFolder(position) {
+    doNewFolder(position) {
         let X;
         let Y;
         if (position) {
@@ -1377,9 +1354,7 @@ var DesktopManager = class {
         } else {
             [X, Y] = [this._clickX, this._clickY];
         }
-        for(let fileItem of this._fileList) {
-            fileItem.unsetSelected();
-        }
+        this.unselectAll();
         let i = 0;
         let baseName = _("New Folder");
         let newName = baseName;
@@ -1434,35 +1409,6 @@ var DesktopManager = class {
         } catch(e) {
             print(`Failed to create template ${e.message}`);
         }
-    }
-
-    doMultiOpen() {
-        let openFileListItems = this.getCurrentSelection();
-        for ( let fileItem of openFileListItems ) {
-            fileItem.unsetSelected();
-            fileItem.doOpen() ;
-        }
-    }
-
-    mailFilesFromSelection() {
-        if (this.checkIfDirectoryIsSelected()) {
-            let WindowError = new ShowErrorPopup.ShowErrorPopup(_("Can not email a Directory"),
-                                                                _("Selection includes a Directory, compress the directory to a file first."),
-                                                                null,
-                                                                false);
-            WindowError.run();
-            return;
-        }
-        let xdgEmailCommand = [];
-        xdgEmailCommand.push('xdg-email')
-        for (let fileItem of this._fileList) {
-            if (fileItem.isSelected) {
-                fileItem.unsetSelected;
-                xdgEmailCommand.push('--attach');
-                xdgEmailCommand.push(fileItem.file.get_path());
-            }
-        }
-        DesktopIconsUtil.trySpawn(null, xdgEmailCommand);
     }
 
     _addSortingMenu() {
@@ -1677,77 +1623,6 @@ var DesktopManager = class {
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
     }
 
-    doNewFolderFromSelection(position, clickedItem) {
-        let newFolderFileItems = this.getCurrentSelection(true);
-        for (let fileItem of this._fileList) {
-           fileItem.unsetSelected();
-        }
-        clickedItem.removeFromGrid(true);
-        let newFolder = this._newFolder(position);
-        if (newFolder) {
-            DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(
-                newFolderFileItems, newFolder,
-                DBusUtils.NautilusFileOperations2Proxy.platformData(),
-                (result, error) => {
-                    if (error) {
-                        throw new Error('Error moving files: ' + error.message);
-                    }
-                }
-            );
-        }
-    }
-
-    doCompressFilesFromSelection() {
-        let compressFileItems = this.getCurrentSelection(true);
-        for (let fileItem of this._fileList) {
-            fileItem.unsetSelected();
-        }
-        let desktopFolder = this._desktopDir.get_uri();
-        if (desktopFolder) {
-            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
-                (result, error) => {
-                    if (error) {
-                        throw new Error('Error compressing files: ' + error.message);
-                    }
-                }
-            );
-        }
-    }
-
-    extractFileFromSelection(extracthere) {
-        let extractFileItem = '';
-        let folder = ''
-        for ( let fileItem of this._fileList) {
-            if (fileItem.isSelected) {
-                extractFileItem = fileItem.file.get_uri();
-                fileItem.unsetSelected();
-            }
-        }
-        if (extracthere) {
-            folder = this._desktopDir.get_uri();
-        } else {
-            let dialog = new Gtk.FileChooserDialog({title: _('Select Extract Destination')});
-            dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
-            dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
-            dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
-            DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
-            let response = dialog.run();
-            if (response === Gtk.ResponseType.ACCEPT) {
-                folder = dialog.get_uri();
-            }
-            dialog.destroy();
-        }
-        if (folder) {
-            DBusUtils.GnomeArchiveManagerProxy.ExtractRemote(extractFileItem, folder, true,
-                (result, error) => {
-                    if (error) {
-                        throw new Error('Error extracting files: ' + error.message);
-                    }
-                }
-            );
-        }
-    }
-
     getExtractionSupportedTypes() {
         DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
             (result, error) => {
@@ -1762,7 +1637,7 @@ var DesktopManager = class {
             }
         );
     }
-    
+
     doArrangeRadioButtons() {
         switch(Prefs.getSortOrder()) {
                 case Enums.SortOrder.NAME:

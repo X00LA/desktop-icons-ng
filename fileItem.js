@@ -781,14 +781,6 @@ var FileItem = class {
         return itemIcon;
     }
 
-    doRename() {
-        if (!this.canRename()) {
-            log (`Error: ${this.file.get_uri()} cannot be renamed`);
-            return;
-        }
-        this._desktopManager.doRename(this, false);
-    }
-
     doOpen(fileList) {
         if (! fileList ) {
             fileList = [] ;
@@ -861,10 +853,6 @@ var FileItem = class {
                                       null);
         }
         this._updateName();
-    }
-
-    canRename() {
-        return !this.trustedDesktopFile && this._fileExtra == Enums.FileType.NONE;
     }
 
     doDiscreteGpu() {
@@ -1070,6 +1058,10 @@ var FileItem = class {
         } else {
             return false;
         }
+    }
+
+    get canRename() {
+        return !this.trustedDesktopFile && (this._fileExtra == Enums.FileType.NONE);
     }
 
     get canUnmount() {

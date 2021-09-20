@@ -17,6 +17,7 @@
 
 const DBusUtils = imports.dbusUtils;
 const Gtk = imports.gi.Gtk;
+const Gio = imports.gi.Gio;
 
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -74,14 +75,13 @@ var FileItemMenu = class {
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
 
         this._menu = new Gtk.Menu();
-        this._menu.connect('hide', () => {
-            this._menu.destroy();
+        this._menu.connect_after('hide', () => {
             this._menu = null;
         });
 
         this._addElementToMenu(
             selectedItemsNum > 1 ? _("Open All...") : _("Open"),
-            () => {this._desktopManager.doMultiOpen();}
+            this._doMultiOpen.bind(this)
         );
 
         let submenu = this._scriptsMonitor.createMenu();
@@ -96,13 +96,13 @@ var FileItemMenu = class {
             if (!fileItem.isDirectory) {
                 this._addElementToMenu(
                     selectedItemsNum > 1 ? _("Open All With Other Application...") : _("Open With Other Application"),
-                    () => {this._desktopManager.doOpenWith();}
+                    this._doOpenWith.bind(this)
                 ).set_sensitive(selectedItemsNum > 0);
 
                 if (DBusUtils.discreteGpuAvailable && fileItem.trustedDesktopFile) {
                     this._addElementToMenu(
                         _('Launch using Dedicated Graphics Card'),
-                        () => {this._doDiscreteGpu();}
+                        () => {fileItem.doDiscreteGpu();}
                     );
                 }
             }
@@ -120,10 +120,10 @@ var FileItemMenu = class {
                 () => {this._desktopManager.doCopy();}
             ).set_sensitive(!allowCutCopyTrash);
 
-            if (fileItem.canRename() && (selectedItemsNum == 1)) {
+            if (fileItem.canRename && (selectedItemsNum == 1)) {
                 this._addElementToMenu(
                     _('Rename…'),
-                    () => {this._doRename();}
+                    () => {this._desktopManager.doRename(fileItem, false);}
                 );
             }
 
@@ -143,7 +143,7 @@ var FileItemMenu = class {
                 this._addSeparator();
                 this._addElementToMenu(
                     fileItem.trustedDesktopFile ? _("Don't Allow Launching") : _("Allow Launching"),
-                    () => {this._onAllowDisallowLaunchingClicked();}
+                    () => {fileItem.onAllowDisallowLaunchingClicked();}
                 );
             }
         }
@@ -165,13 +165,13 @@ var FileItemMenu = class {
             if (fileItem.canEject) {
                 this._addElementToMenu(
                     _('Eject'),
-                    () => {this._eject();}
+                    () => {fileItem.eject();}
                 );
             }
             if (fileItem.canUnmount) {
                 this._addElementToMenu(
                     _('Unmount'),
-                    () => {this._unmount();}
+                    () => {fileItem.unmount();}
                 );
             }
         }
@@ -181,26 +181,27 @@ var FileItemMenu = class {
         if ( (!this._desktopManager.checkIfSpecialFilesAreSelected()) && (selectedItemsNum >= 1 )) {
             this._addElementToMenu(
                 _("Extract Here"),
-                () => {this._desktopManager.extractFileFromSelection(true);}
+                () => {this._extractFileFromSelection(true);}
             );
             this._addElementToMenu(
                 _("Extract To..."),
-                () => {this._desktopManager.extractFileFromSelection();}
+                () => {this._extractFileFromSelection(false);}
             );
 
             this._addElementToMenu(
                 _('Send to...'),
-                () => {this._desktopManager.extractFileFromSelection();}
+                this._mailFilesFromSelection.bind(this)
             );
 
             this._addElementToMenu(
                 Gettext.ngettext('Compress {0} file', 'Compress {0} files', selectedItemsNum).replace('{0}', selectedItemsNum),
-                () => {this._desktopManager.doCompressFilesFromSelection();});
+                this._doCompressFilesFromSelection.bind(this)
+            );
 
 
             this._addElementToMenu(
                 Gettext.ngettext('New Folder with {0} item', 'New Folder with {0} items' , selectedItemsNum).replace('{0}', selectedItemsNum),
-                () => {this._desktopManager.doNewFolderFromSelection(this._savedCoordinates, this);}
+                () => {this._doNewFolderFromSelection(fileItem.savedCoordinates, fileItem);}
             );
 
             this._addSeparator();
@@ -208,14 +209,14 @@ var FileItemMenu = class {
 
         this._addElementToMenu(
             selectedItemsNum > 1 ? _('Common Properties') : _('Properties'),
-            () => {this._onPropertiesClicked();}
+            this._onPropertiesClicked.bind(this)
         );
 
         this._addSeparator();
 
         this._addElementToMenu(
             selectedItemsNum > 1 ? _('Show All in Files') : _('Show in Files'),
-            () => {this._onShowInFilesClicked();}
+            this._onShowInFilesClicked.bind(this)
         );
 
 
@@ -250,33 +251,117 @@ var FileItemMenu = class {
         );
     }
 
-    _eject() {
-        if (this._currentFileItem) {
-            this._currentFileItem.eject();
+    _doMultiOpen() {
+        for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+            fileItem.unsetSelected();
+            fileItem.doOpen() ;
         }
     }
 
-    _unmount() {
-        if (this._currentFileItem) {
-            this._currentFileItem.unmount();
+    _doOpenWith() {
+        let fileItems = this._desktopManager.getCurrentSelection(false);
+        if (fileItems) {
+            let mimetype = Gio.content_type_guess(fileItems[0].fileName, null)[0];
+            let chooser = Gtk.AppChooserDialog.new_for_content_type(null,
+                                                                    Gtk.DialogFlags.MODAL + Gtk.DialogFlags.USE_HEADER_BAR,
+                                                                    mimetype);
+            chooser.show_all();
+            let retval = chooser.run();
+            chooser.hide();
+            if (retval == Gtk.ResponseType.OK) {
+                let appInfo = chooser.get_app_info();
+                if (appInfo) {
+                    let fileList = [];
+                    for (let item of fileItems) {
+                        fileList.push(item.file);
+                    }
+                    appInfo.launch(fileList, null);
+                }
+            }
         }
     }
 
-    _doRename() {
-        if (this._currentFileItem) {
-            this._currentFileItem.doRename();
+    _extractFileFromSelection(extractHere) {
+        let extractFileItem = '';
+        let folder = ''
+        for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+            extractFileItem = fileItem.file.get_uri();
+            fileItem.unsetSelected();
+        }
+        if (extractHere) {
+            folder = DesktopIconsUtil.getDesktopDir().get_uri();
+        } else {
+            let dialog = new Gtk.FileChooserDialog({title: _('Select Extract Destination')});
+            dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
+            dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
+            dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
+            DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
+            let response = dialog.run();
+            if (response === Gtk.ResponseType.ACCEPT) {
+                folder = dialog.get_uri();
+            }
+            dialog.destroy();
+        }
+        if (folder) {
+            DBusUtils.GnomeArchiveManagerProxy.ExtractRemote(extractFileItem, folder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error extracting files: ' + error.message);
+                    }
+                }
+            );
         }
     }
 
-    _doDiscreteGpu() {
-        if (this._currentFileItem) {
-            this._currentFileItem.doDiscreteGpu();
+    _mailFilesFromSelection() {
+        if (this._desktopManager.checkIfDirectoryIsSelected()) {
+            let WindowError = new ShowErrorPopup.ShowErrorPopup(_("Can not email a Directory"),
+                                                                _("Selection includes a Directory, compress the directory to a file first."),
+                                                                null,
+                                                                false);
+            WindowError.run();
+            return;
+        }
+        let xdgEmailCommand = [];
+        xdgEmailCommand.push('xdg-email')
+        for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+            fileItem.unsetSelected;
+            xdgEmailCommand.push('--attach');
+            xdgEmailCommand.push(fileItem.file.get_path());
+        }
+        DesktopIconsUtil.trySpawn(null, xdgEmailCommand);
+    }
+
+    _doCompressFilesFromSelection() {
+        let compressFileItems = this._desktopManager.getCurrentSelection(true);
+        this._desktopManager.unselectAll();
+        let desktopFolder = DesktopIconsUtil.getDesktopDir().get_uri();
+        if (desktopFolder) {
+            DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error compressing files: ' + error.message);
+                    }
+                }
+            );
         }
     }
 
-    _onAllowDisallowLaunchingClicked() {
-        if (this._currentFileItem) {
-            this._currentFileItem.onAllowDisallowLaunchingClicked();
+    _doNewFolderFromSelection(position, clickedItem) {
+        let newFolderFileItems = this._desktopManager.getCurrentSelection(true);
+        this._desktopManager.unselectAll();
+        clickedItem.removeFromGrid(true);
+        let newFolder = this._desktopManager.doNewFolder(position);
+        if (newFolder) {
+            DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(
+                newFolderFileItems, newFolder,
+                DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error moving files: ' + error.message);
+                    }
+                }
+            );
         }
     }
 }
