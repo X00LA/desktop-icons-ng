@@ -84,15 +84,16 @@ var FileItemMenu = class {
             this._doMultiOpen.bind(this)
         );
 
-        let submenu = this._scriptsMonitor.createMenu();
-        if (submenu !== null) {
-            this._addElementToMenu(_("Scripts")).set_submenu(submenu);
-            this._addSeparator();
-        }
-
         // fileExtra == NONE
 
         if (fileItem.isAllSelectable) {
+
+            let submenu = this._scriptsMonitor.createMenu();
+            if (submenu !== null) {
+                this._addElementToMenu(_("Scripts")).set_submenu(submenu);
+                this._addSeparator();
+            }
+
             if (!fileItem.isDirectory) {
                 this._addElementToMenu(
                     selectedItemsNum > 1 ? _("Open All With Other Application...") : _("Open With Other Application"),

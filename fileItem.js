@@ -521,7 +521,7 @@ var FileItem = class {
                     this._isValidDesktopFile = true;
                 }
             } catch(e) {
-            print(`Error reading Desktop file ${this.uri}: ${e}`);
+                print(`Error reading Desktop file ${this.uri}: ${e}`);
             }
         } else {
             this._isValidDesktopFile = false;
@@ -569,7 +569,7 @@ var FileItem = class {
                 }
             }
         } catch (error) {
-            print(error);
+            print(`Error while updating icon: ${error.message}.\n${error.stack}`);
         }
 
         if (this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) {
