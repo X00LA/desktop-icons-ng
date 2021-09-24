@@ -148,8 +148,6 @@ var DesktopManager = class {
 
         this._scriptsList = [];
 
-        this.decompressibleTypes = [];
-        this.getExtractionSupportedTypes();
         this.ignoreKeys = [Gdk.KEY_Shift_L,Gdk.KEY_Shift_R,Gdk.KEY_Control_L,Gdk.KEY_Control_R,Gdk.KEY_Caps_Lock,Gdk.KEY_Shift_Lock,Gdk.KEY_Meta_L,Gdk.KEY_Meta_R,Gdk.KEY_Alt_L,Gdk.KEY_Alt_R,Gdk.KEY_Super_L,Gdk.KEY_Super_R,Gdk.KEY_ISO_Level3_Shift,Gdk.KEY_ISO_Level5_Shift];
 
 
@@ -1312,14 +1310,6 @@ var DesktopManager = class {
         }
     }
 
-    getExtractable() {
-        for (let item of this._fileList) {
-            if (item.isSelected) {
-                return this.decompressibleTypes.includes(item._attributeContentType);
-            }
-        }
-    }
-
     getNumberOfSelectedItems() {
         let count = 0;
         for(let item of this._fileList) {
@@ -1620,21 +1610,6 @@ var DesktopManager = class {
             this._fileList = newFileList ;
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
-    }
-
-    getExtractionSupportedTypes() {
-        DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
-            (result, error) => {
-                if (error) {
-                    throw new Error('Error getting extractable Types' + error.message);
-                }
-                for ( let key of result.values()) {
-                    for (let type of key.values()) {
-                        this.decompressibleTypes.push(Object.values(type)[0]);
-                    }
-                }
-            }
-        );
     }
 
     doArrangeRadioButtons() {

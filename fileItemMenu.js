@@ -30,11 +30,28 @@ const _ = Gettext.gettext;
 var FileItemMenu = class {
     constructor(desktopManager) {
         this._desktopManager = desktopManager;
+        this._decompressibleTypes = [];
+        this._getExtractionSupportedTypes();
         this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getScriptsDir(),
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
             this._onScriptClicked.bind(this));
 
+    }
+
+    _getExtractionSupportedTypes() {
+        DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
+            (result, error) => {
+                if (error) {
+                    throw new Error('Error getting extractable Types' + error.message);
+                }
+                for (let key of result.values()) {
+                    for (let type of key.values()) {
+                        this._decompressibleTypes.push(Object.values(type)[0]);
+                    }
+                }
+            }
+        );
     }
 
     _onScriptClicked(menuItemPath) {
@@ -179,20 +196,24 @@ var FileItemMenu = class {
 
         this._addSeparator();
 
-        if ( (!this._desktopManager.checkIfSpecialFilesAreSelected()) && (selectedItemsNum >= 1 )) {
-            this._addElementToMenu(
-                _("Extract Here"),
-                () => {this._extractFileFromSelection(true);}
-            );
-            this._addElementToMenu(
-                _("Extract To..."),
-                () => {this._extractFileFromSelection(false);}
-            );
+        if (fileItem.isAllSelectable && (!this._desktopManager.checkIfSpecialFilesAreSelected()) && (selectedItemsNum >= 1 )) {
+            if (selectedItemsNum == 1 && this._getExtractable()) {
+                this._addElementToMenu(
+                    _("Extract Here"),
+                    () => {this._extractFileFromSelection(true);}
+                );
+                this._addElementToMenu(
+                    _("Extract To..."),
+                    () => {this._extractFileFromSelection(false);}
+                );
+            }
 
-            this._addElementToMenu(
-                _('Send to...'),
-                this._mailFilesFromSelection.bind(this)
-            );
+            if (!fileItem.isDirectory) {
+                this._addElementToMenu(
+                    _('Send to...'),
+                    this._mailFilesFromSelection.bind(this)
+                );
+            }
 
             this._addElementToMenu(
                 Gettext.ngettext('Compress {0} file', 'Compress {0} files', selectedItemsNum).replace('{0}', selectedItemsNum),
@@ -311,6 +332,12 @@ var FileItemMenu = class {
                     }
                 }
             );
+        }
+    }
+
+    _getExtractable() {
+        for (let item of this._desktopManager.getCurrentSelection(false)) {
+            return this._decompressibleTypes.includes(item._attributeContentType);
         }
     }
 
