@@ -31,6 +31,7 @@ var FileItemMenu = class {
     constructor(desktopManager) {
         this._desktopManager = desktopManager;
         this._decompressibleTypes = [];
+        this._signals = [];
         this._getExtractionSupportedTypes();
         this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getScriptsDir(),
@@ -78,7 +79,7 @@ var FileItemMenu = class {
         let element = new Gtk.MenuItem({label: label});
         this._menu.add(element);
         if (action) {
-            element.connect('activate', action);
+            this._signals.push([element, element.connect('activate', action)]);
         }
         return element;
     }
@@ -92,7 +93,11 @@ var FileItemMenu = class {
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
 
         this._menu = new Gtk.Menu();
-        this._menu.connect_after('hide', () => {
+        this._menu.connect_after('selection-done', () => {
+            for(let s of this._signals) {
+                s[0].disconnect(s[1]);
+            }
+            this._signals = [];
             this._menu = null;
         });
 
