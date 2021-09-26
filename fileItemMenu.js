@@ -74,20 +74,20 @@ var FileItemMenu = class {
         DesktopIconsUtil.spawnCommandLine(execline);
     }
 
-    _addElementToMenu(label, action = null) {
-        let element = new Gtk.MenuItem({label: label});
-        this._menu.add(element);
-        if (action) {
-            element.connect('activate', action);
-        }
-        return element;
-    }
-
-    _addSeparator() {
-        this._menu.add(new Gtk.SeparatorMenuItem());
-    }
-
     showMenu(fileItem, event) {
+
+        let addElementToMenu = function(label, action = null) {
+            let element = new Gtk.MenuItem({label: label});
+            this._menu.add(element);
+            if (action) {
+                element.connect('activate', action);
+            }
+            return element;
+        }.bind(this);
+
+        let addSeparator = function() {
+            this._menu.add(new Gtk.SeparatorMenuItem());
+        }.bind(this);
 
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
 
@@ -97,7 +97,7 @@ var FileItemMenu = class {
             this._menu = null;
         });
 
-        this._addElementToMenu(
+        addElementToMenu(
             selectedItemsNum > 1 ? _("Open All...") : _("Open"),
             this._doMultiOpen.bind(this)
         );
@@ -108,59 +108,59 @@ var FileItemMenu = class {
 
             let submenu = this._scriptsMonitor.createMenu();
             if (submenu !== null) {
-                this._addElementToMenu(_("Scripts")).set_submenu(submenu);
-                this._addSeparator();
+                addElementToMenu(_("Scripts")).set_submenu(submenu);
+                addSeparator();
             }
 
             if (!fileItem.isDirectory) {
-                this._addElementToMenu(
+                addElementToMenu(
                     selectedItemsNum > 1 ? _("Open All With Other Application...") : _("Open With Other Application"),
                     this._doOpenWith.bind(this)
                 ).set_sensitive(selectedItemsNum > 0);
 
                 if (DBusUtils.discreteGpuAvailable && fileItem.trustedDesktopFile) {
-                    this._addElementToMenu(
+                    addElementToMenu(
                         _('Launch using Dedicated Graphics Card'),
                         () => {fileItem.doDiscreteGpu();}
                     );
                 }
             }
 
-            this._addSeparator();
+            addSeparator();
 
             let allowCutCopyTrash = this._desktopManager.checkIfSpecialFilesAreSelected();
-            this._addElementToMenu(
+            addElementToMenu(
                 _('Cut'),
                 () => {this._desktopManager.doCut();}
             ).set_sensitive(!allowCutCopyTrash);
 
-            this._addElementToMenu(
+            addElementToMenu(
                 _('Copy'),
                 () => {this._desktopManager.doCopy();}
             ).set_sensitive(!allowCutCopyTrash);
 
             if (fileItem.canRename && (selectedItemsNum == 1)) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _('Rename…'),
                     () => {this._desktopManager.doRename(fileItem, false);}
                 );
             }
 
-            this._addElementToMenu(
+            addElementToMenu(
                 _('Move to Trash'),
                 () => {this._desktopManager.doTrash();}
             ).set_sensitive(!allowCutCopyTrash);
 
             if (Prefs.nautilusSettings.get_boolean('show-delete-permanently')) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _('Delete permanently'),
                     () => {this._desktopManager.doDeletePermanently();}
                 ).set_sensitive(!allowCutCopyTrash);
             }
 
             if (fileItem.isValidDesktopFile && !this._desktopManager.writableByOthers && !fileItem.writableByOthers && (selectedItemsNum == 1 )) {
-                this._addSeparator();
-                this._addElementToMenu(
+                addSeparator();
+                addElementToMenu(
                     fileItem.trustedDesktopFile ? _("Don't Allow Launching") : _("Allow Launching"),
                     () => {fileItem.onAllowDisallowLaunchingClicked();}
                 );
@@ -170,8 +170,8 @@ var FileItemMenu = class {
         // fileExtra == TRASH
 
         if (fileItem.isTrash) {
-            this._addSeparator();
-            this._addElementToMenu(
+            addSeparator();
+            addElementToMenu(
                 _('Empty Trash'),
                 () => {this._desktopManager.doEmptyTrash();}
             );
@@ -180,71 +180,71 @@ var FileItemMenu = class {
         // fileExtra == EXTERNAL_DRIVE
 
         if (fileItem.isDrive) {
-            this._addSeparator();
+            addSeparator();
             if (fileItem.canEject) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _('Eject'),
                     () => {fileItem.eject();}
                 );
             }
             if (fileItem.canUnmount) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _('Unmount'),
                     () => {fileItem.unmount();}
                 );
             }
         }
 
-        this._addSeparator();
+        addSeparator();
 
         if (fileItem.isAllSelectable && (!this._desktopManager.checkIfSpecialFilesAreSelected()) && (selectedItemsNum >= 1 )) {
             if (selectedItemsNum == 1 && this._getExtractable()) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _("Extract Here"),
                     () => {this._extractFileFromSelection(true);}
                 );
-                this._addElementToMenu(
+                addElementToMenu(
                     _("Extract To..."),
                     () => {this._extractFileFromSelection(false);}
                 );
             }
 
             if (!fileItem.isDirectory) {
-                this._addElementToMenu(
+                addElementToMenu(
                     _('Send to...'),
                     this._mailFilesFromSelection.bind(this)
                 );
             }
 
-            this._addElementToMenu(
+            addElementToMenu(
                 Gettext.ngettext('Compress {0} file', 'Compress {0} files', selectedItemsNum).replace('{0}', selectedItemsNum),
                 this._doCompressFilesFromSelection.bind(this)
             );
 
 
-            this._addElementToMenu(
+            addElementToMenu(
                 Gettext.ngettext('New Folder with {0} item', 'New Folder with {0} items' , selectedItemsNum).replace('{0}', selectedItemsNum),
                 () => {this._doNewFolderFromSelection(fileItem.savedCoordinates, fileItem);}
             );
 
-            this._addSeparator();
+            addSeparator();
         }
 
-        this._addElementToMenu(
+        addElementToMenu(
             selectedItemsNum > 1 ? _('Common Properties') : _('Properties'),
             this._onPropertiesClicked.bind(this)
         );
 
-        this._addSeparator();
+        addSeparator();
 
-        this._addElementToMenu(
+        addElementToMenu(
             selectedItemsNum > 1 ? _('Show All in Files') : _('Show in Files'),
             this._onShowInFilesClicked.bind(this)
         );
 
 
         if (fileItem.isDirectory && (fileItem.path != null) && (selectedItemsNum == 1)) {
-            this._addElementToMenu(
+            addElementToMenu(
                 _('Open in Terminal'),
                 () => {this._onOpenTerminalClicked();}
             );
