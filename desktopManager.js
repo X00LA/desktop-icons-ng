@@ -1524,12 +1524,11 @@ var DesktopManager = class {
             this,
             file,
             file.query_info(Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE, null),
-            Enums.FileType.NONE,
-            this._codePath,
+            null,
             null
         );
         fileItem.isStackTop = true;
-        fileItem.setAttributeContentType(type);
+        fileItem.attributeContentType = type;
         fileItem.updateIcon();
         list.push(fileItem);
     }

@@ -969,7 +969,7 @@ var FileItem = class {
     }
 
     setSelected() {
-        if (! this.isStackTop || (this.stackUnique)) {
+        if (! this.isStackMarker) {
             this._isSelected = true;
             this._setSelectedStatus();
         }
@@ -1013,10 +1013,6 @@ var FileItem = class {
         this._grid.unHighLightGrids();
     }
 
-    get isDrive() {
-        return this._fileExtra == Enums.FileType.EXTERNAL_DRIVE;
-    }
-    
     _onReleaseButton(actor, event) {
         let button = event.get_button()[1];
         if (button == 1) {
@@ -1251,27 +1247,20 @@ var FileItem = class {
         return this._writableByOthers;
     }
 
-    get displayName() {
-        if (this.trustedDesktopFile) {
-            return this._desktopFile.get_name();
-        }
-        return this._displayName || null;
+    updateIcon() {
+        this._updateIcon();
     }
 
-    get fileSize() {
-        return this._fileInfo.get_size();
-    }
-
-    get attributeContentType() {
-        return this._attributeContentType;
-    }
-
-    setAttributeContentType(type) {
+    set attributeContentType(type) {
         this._attributeContentType = type;
     }
 
-    updateIcon() {
-        this._updateIcon();
+    get isStackMarker() {
+        if (this.isStackTop && ! this.stackUnique) {
+            return true;
+        } else {
+            return false;
+        }
     }
 };
 Signals.addSignalMethods(FileItem.prototype);
