@@ -43,11 +43,6 @@ var FileItemMenu = class {
             });
         });
         this._getExtractionSupportedTypes();
-        this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
-            DesktopIconsUtil.getScriptsDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
-            this._onScriptClicked.bind(this));
-
     }
 
     _getExtractionSupportedTypes() {
@@ -150,7 +145,7 @@ var FileItemMenu = class {
 
         if (fileItem.isAllSelectable &&  ! fileItem.isStackMarker) {
 
-            let submenu = this._scriptsMonitor.createMenu();
+            let submenu = this._desktopManager.scriptsMonitor.createMenu();
             if (submenu !== null) {
                 addElementToMenu(_("Scripts")).set_submenu(submenu);
                 addSeparator();
