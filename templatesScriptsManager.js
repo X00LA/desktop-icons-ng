@@ -169,7 +169,7 @@ var TemplatesScriptsManager = class {
                         return;
                     }
                     fileList.sort((a,b) => {
-                        return a[0].localeCompare(b[0], {
+                        return a[0].get_name().localeCompare(b[0].get_name(), {
                             sensitivity: 'accent' ,
                             numeric: 'true',
                             localeMatcher: 'lookup' });

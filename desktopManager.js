@@ -1689,6 +1689,31 @@ var DesktopManager = class {
         }
     }
 
+    closeRenameWindow() {
+        this._renameWindow = null;
+        this.newFolderDoRename = null;
+    }
+
+    _onScriptClicked(menuItemPath) {
+        let pathList = [];
+        let uriList = [];
+        for (let item of this.getCurrentSelection(false) ) {
+            if (!item.isSpecial) {
+                pathList.push("'" + item.file.get_path() + "\n'");
+                uriList.push("'" + item.file.get_uri() + "\n'");
+            }
+        }
+        pathList = pathList.join("");
+        uriList = uriList.join("");
+        let deskTop = "'" + DesktopIconsUtil.getDesktopDir().get_uri() + "'";
+        let execline = `/bin/bash -c "`;
+        execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
+        execline += `NAUTILUS_SCRIPT_SELECTED_URIS=${uriList} `;
+        execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
+        execline += `'${menuItemPath}'"`;
+        DesktopIconsUtil.spawnCommandLine(execline);
+    }
+
     doNewFolder(position) {
         let X;
         let Y;
