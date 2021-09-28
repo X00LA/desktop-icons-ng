@@ -112,11 +112,17 @@ var FileItemMenu = class {
         }.bind(this);
 
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
+        let scriptsSubmenu = this._desktopManager.scriptsMonitor.getMenu();
 
         this._menu = new Gtk.Menu();
         const menuStyleContext = this._menu.get_style_context();
         menuStyleContext.add_class("desktopmenu");
         menuStyleContext.add_class("fileitemmenu");
+        this._menu.connect('hide', () => {
+            if (scriptsSubmenu && scriptsSubmenu.get_attach_widget()) {
+                scriptsSubmenu.detach();
+            }
+        });
         this._menu.connect_after('selection-done', () => {
             this._menu.destroy();
             this._menu = null;
@@ -145,9 +151,8 @@ var FileItemMenu = class {
 
         if (fileItem.isAllSelectable &&  ! fileItem.isStackMarker) {
 
-            let submenu = this._desktopManager.scriptsMonitor.createMenu();
-            if (submenu !== null) {
-                addElementToMenu(_("Scripts")).set_submenu(submenu);
+            if (scriptsSubmenu !== null) {
+                addElementToMenu(_("Scripts")).set_submenu(scriptsSubmenu);
                 addSeparator();
             }
 
