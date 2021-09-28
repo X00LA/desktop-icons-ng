@@ -185,6 +185,7 @@ var TemplatesScriptsManager = class {
             return null;
         }
         let scriptSubMenu = new Gtk.Menu();
+        let menuhasentries = false;
         for (let fileItem of scriptsList) {
             let menuItemName = fileItem[0].get_name();
             let menuItemPath = fileItem[1].get_path();
@@ -195,6 +196,7 @@ var TemplatesScriptsManager = class {
                     let menuItem = new Gtk.MenuItem({label: menuItemName});
                     menuItem.connect("activate", () => {this._callback(menuItemPath);});
                     scriptSubMenu.add(menuItem);
+                    menuhasentries = true;
                 }
             } else {
                 let subMenu = this._createTemplatesScriptsSubMenu(subDirs);
@@ -202,10 +204,15 @@ var TemplatesScriptsManager = class {
                     let menuItem = new Gtk.MenuItem({label: menuItemName});
                     menuItem.set_submenu(subMenu);
                     scriptSubMenu.add(menuItem);
+                    menuhasentries = true;
                 }
             }
         }
-        scriptSubMenu.show_all();
+        if (menuhasentries) {
+            scriptSubMenu.show_all();
+        } else {
+            scriptSubMenu = null;
+        }
         return scriptSubMenu;
     }
 
