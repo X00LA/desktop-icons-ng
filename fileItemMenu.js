@@ -275,34 +275,8 @@ var FileItemMenu = class {
         );
     }
 
-    _doMultiOpen() {
-        for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
-            fileItem.unsetSelected();
-            fileItem.doOpen() ;
-        }
-    }
-
     _doOpenWith() {
-        let fileItems = this._desktopManager.getCurrentSelection(false);
-        if (fileItems) {
-            let mimetype = Gio.content_type_guess(fileItems[0].fileName, null)[0];
-            let chooser = Gtk.AppChooserDialog.new_for_content_type(null,
-                                                                    Gtk.DialogFlags.MODAL + Gtk.DialogFlags.USE_HEADER_BAR,
-                                                                    mimetype);
-            chooser.show_all();
-            let retval = chooser.run();
-            chooser.hide();
-            if (retval == Gtk.ResponseType.OK) {
-                let appInfo = chooser.get_app_info();
-                if (appInfo) {
-                    let fileList = [];
-                    for (let item of fileItems) {
-                        fileList.push(item.file);
-                    }
-                    appInfo.launch(fileList, null);
-                }
-            }
-        }
+        
     }
 
     _extractFileFromSelection(extractHere) {

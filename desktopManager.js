@@ -33,6 +33,7 @@ const ShowErrorPopup = imports.showErrorPopup;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const Thumbnails = imports.thumbnails;
 const FileItemMenu = imports.fileItemMenu;
+const Actions = imports.actions;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -59,6 +60,7 @@ var DesktopManager = class {
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.NONE,
             this._newDocument.bind(this));
 
+        this._actions = new Actions.Actions(mainApp, this);
         this._primaryIndex = primaryIndex;
         this._primaryScreen = desktopList[primaryIndex];
         this._clickX = 0;
@@ -546,10 +548,10 @@ var DesktopManager = class {
             this._doUndo();
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_C) || (symbol == Gdk.KEY_c))) {
-            this.doCopy();
+            this.mainApp.activateAction("docopy", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_X) || (symbol == Gdk.KEY_x))) {
-            this.doCut();
+            this.mainApp.activateAction("docut", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_V) || (symbol == Gdk.KEY_v))) {
             this._doPaste();
@@ -570,9 +572,9 @@ var DesktopManager = class {
             }
         } else if (symbol == Gdk.KEY_Delete) {
             if (isShift) {
-                this.doDeletePermanently();
+                this.mainApp.activateAction("deletepermanently", null);
             } else {
-                this.doTrash();
+                this.mainApp.activateAction("dotrash", null);
             }
             return true;
         } else if (symbol == Gdk.KEY_F2) {
@@ -1222,60 +1224,6 @@ var DesktopManager = class {
         });
     }
 
-    _getClipboardText(isCopy) {
-        let selection = this.getCurrentSelection(true);
-        if (selection) {
-            let atom = Gdk.Atom.intern('CLIPBOARD', false);
-            let clipboard = Gtk.Clipboard.get(atom);
-            let text = 'x-special/nautilus-clipboard\n' + (isCopy ? 'copy' : 'cut') + '\n';
-            for (let item of selection) {
-                text += item + '\n';
-            }
-            clipboard.set_text(text, -1);
-        }
-    }
-
-    doCopy() {
-        this._getClipboardText(true);
-    }
-
-    doCut() {
-        this._getClipboardText(false);
-    }
-
-    doTrash() {
-        const selection = this._fileList.filter(i => i.isSelected && !i.isSpecial).map(i =>
-            i.file.get_uri());
-
-        if (selection.length) {
-            DBusUtils.NautilusFileOperations2Proxy.TrashURIsRemote(selection,
-                DBusUtils.NautilusFileOperations2Proxy.platformData(),
-                (source, error) => {
-                    if (error)
-                        throw new Error('Error trashing files on the desktop: ' + error.message);
-                }
-            );
-        }
-    }
-
-    doDeletePermanently() {
-        const toDelete = this._fileList.filter(i => i.isSelected && !i.isSpecial).map(i =>
-            i.file.get_uri());
-
-        if (!toDelete.length) {
-            if (this._fileList.some(i => i.isSelected && i.isTrash))
-                this.doEmptyTrash();
-            return;
-        }
-
-        DBusUtils.NautilusFileOperations2Proxy.DeleteURIsRemote(toDelete,
-            DBusUtils.NautilusFileOperations2Proxy.platformData(),
-            (_source, error) => {
-                if (error)
-                    throw new Error('Error deleting files on the desktop: ' + error.message);
-            });
-    }
-
     doEmptyTrash(askConfirmation = true) {
         DBusUtils.NautilusFileOperations2Proxy.EmptyTrashRemote(
             askConfirmation,
@@ -1304,10 +1252,13 @@ var DesktopManager = class {
         return false;
     }
 
-    getCurrentSelection(getUri) {
+    getCurrentSelection(getUri, includeSpecial = true) {
         let listToTrash = [];
         for(let fileItem of this._fileList) {
             if (fileItem.isSelected) {
+                if (!includeSpecial && fileItem.isSpecial) {
+                    continue;
+                }
                 if (getUri) {
                     listToTrash.push(fileItem.file.get_uri());
                 } else {
