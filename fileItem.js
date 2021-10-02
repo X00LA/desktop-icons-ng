@@ -949,6 +949,9 @@ var FileItem = class {
                     this._desktopManager.selected(this, Enums.Selection.ALONE);
                 }
             }
+            if (this.isStackMarker) {
+                this._desktopManager.onToggleStackUnstackThisTypeClicked(this.attributeContentType);
+            }
             if (this._getClickCount() == 2 && !Prefs.CLICK_POLICY_SINGLE) {
                 this.doOpen();
             }
@@ -1024,7 +1027,7 @@ var FileItem = class {
                 let controlPressed = !!(event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK);
                 if (!shiftPressed && !controlPressed) {
                     this._desktopManager.selected(this, Enums.Selection.RELEASE);
-                    if (Prefs.CLICK_POLICY_SINGLE) {
+                    if (Prefs.CLICK_POLICY_SINGLE && ! this.isStackMarker) {
                         this.doOpen();
                     }
                 }

@@ -964,9 +964,6 @@ var DesktopManager = class {
                     item.unsetSelected();
                 }
             }
-            if (fileItem.isStackTop && !fileItem.stackUnique) {
-                this.onToggleStackUnstackThisTypeClicked(fileItem.attributeContentType);
-            }
             break;
         }
     }
