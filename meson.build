@@ -13,6 +13,7 @@ schema_dir = join_paths(datadir, 'glib-2.0', 'schemas')
 extensions_dir = join_paths(prefix, 'share', 'gnome-shell', 'extensions', 'ding@rastersoft.com')
 
 install_data([
+    'actions.js',
     'askRenamePopup.js',
     'createThumbnail.js',
     'dbusUtils.js',

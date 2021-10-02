@@ -18,10 +18,19 @@
 const Gio = imports.gi.Gio;
 const Gtk = imports.gi.Gtk;
 
+const DBusUtils = imports.dbusUtils;
+const DesktopIconsUtil = imports.desktopIconsUtil;
+const Prefs = imports.preferences;
+
+const Gettext = imports.gettext.domain('ding');
+
+const _ = Gettext.gettext;
+
 var Actions = class {
     constructor(app, desktopManager) {
         this._app = app;
         this._desktopManager = desktopManager;
+        this._currentFileItem = null;
 
         let newAction = function(name, f) {
             let action = new Gio.SimpleAction({name: name});
@@ -36,7 +45,7 @@ var Actions = class {
             }
         });
 
-        newAction("openwith", () => {
+        newAction("openWith", () => {
             let fileItems = this._desktopManager.getCurrentSelection(false);
             if (fileItems) {
                 let mimetype = Gio.content_type_guess(fileItems[0].fileName, null)[0];
@@ -59,19 +68,21 @@ var Actions = class {
             }
         });
 
-        newAction("discreteGPU", (fileItem) => {
-            fileItem.doDiscreteGPU();
+        newAction("discreteGPU", () => {
+            if (this._currentFileItem) {
+                this._currentFileItem.doDiscreteGPU();
+            }
         });
 
-        newAction("cut", () => {
+        newAction("doCut", () => {
             this._getClipboardText(false);
         });
 
-        newAction("copy", () => {
+        newAction("doCopy", () => {
             this._getClipboardText(true);
         });
 
-        newAction("dotrash", () => {
+        newAction("doTrash", () => {
             const selection = this._desktopManager.getCurrentSelection(true, false);
 
             if (selection.length) {
@@ -85,7 +96,7 @@ var Actions = class {
             }
         });
 
-        newAction("deletepermanently", () => {
+        newAction("deletePermanently", () => {
             const toDelete = this._desktopManager.getCurrentSelection(true, false);
 
             if (!toDelete.length) {
@@ -98,7 +109,212 @@ var Actions = class {
                     if (error)
                         throw new Error('Error deleting files on the desktop: ' + error.message);
                 });
-        })
+        });
+
+        newAction("doUndo", () => {
+            DBusUtils.NautilusFileOperations2Proxy.UndoRemote(
+                DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                (result, error) => {
+                    if (error)
+                        throw new Error('Error performing undo: ' + error.message);
+                }
+            );
+        });
+
+        newAction("doRedo", () => {
+            DBusUtils.NautilusFileOperations2Proxy.RedoRemote(
+                DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                (result, error) => {
+                    if (error)
+                        throw new Error('Error performing redo: ' + error.message);
+                }
+            );
+        });
+
+        newAction("doPaste", () => {
+            let atom = Gdk.Atom.intern('CLIPBOARD', false);
+            let clipboard = Gtk.Clipboard.get(atom);
+            clipboard.request_text((clipboard, text) => {
+                let [valid, is_cut, files] = this._desktopManager.parseClipboardText(text);
+                if (!valid) {
+                    return;
+                }
+
+                let desktopDir = DesktopIconsUtil.getDesktopDir().get_uri();
+                if (is_cut) {
+                    DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(files, desktopDir,
+                        DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                        (result, error) => {
+                            if (error)
+                                throw new Error('Error moving files: ' + error.message);
+                        }
+                    );
+                } else {
+                    DBusUtils.NautilusFileOperations2Proxy.CopyURIsRemote(files, desktopDir,
+                        DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                        (result, error) => {
+                            if (error)
+                                throw new Error('Error copying files: ' + error.message);
+                        }
+                    );
+                }
+            });
+        });
+
+        newAction("doRename", () => {
+            if (this._currentFileItem) {
+                this._desktopManager.doRename(this._currentFileItem, false);
+            }
+        });
+
+        newAction("allowDisallowLaunching", () => {
+            if (this._currentFileItem) {
+                this._currentFileItem.onAllowDisallowLaunchingClicked();
+            }
+        });
+
+        newAction("doEmptyTrash", () => {
+            DBusUtils.NautilusFileOperations2Proxy.EmptyTrashRemote(
+                true,
+                DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                (source, error) => {
+                    if (error)
+                        throw new Error('Error trashing files on the desktop: ' + error.message);
+            });
+        });
+
+        newAction("eject", () => {
+            if (this._currentFileItem) {
+                this._currentFileItem.eject();
+            }
+        });
+
+        newAction("unmount", () => {
+            if (this._currentFileItem) {
+                this._currentFileItem.unmount();
+            }
+        });
+
+        newAction("extractHere", () => {
+            this._extractFileFromSelection(true);
+        });
+
+        newAction("extractTo", () => {
+            this._extractFileFromSelection(false);
+        });
+
+        newAction("mailTo", () => {
+            if (this._desktopManager.checkIfDirectoryIsSelected()) {
+                let WindowError = new ShowErrorPopup.ShowErrorPopup(_("Can not email a Directory"),
+                                                                    _("Selection includes a Directory, compress the directory to a file first."),
+                                                                    null,
+                                                                    false);
+                WindowError.run();
+                return;
+            }
+            let xdgEmailCommand = [];
+            xdgEmailCommand.push('xdg-email')
+            for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+                fileItem.unsetSelected;
+                xdgEmailCommand.push('--attach');
+                xdgEmailCommand.push(fileItem.file.get_path());
+            }
+            DesktopIconsUtil.trySpawn(null, xdgEmailCommand);
+        });
+
+        newAction("doCompress", () => {
+            let compressFileItems = this._desktopManager.getCurrentSelection(true);
+            this._desktopManager.unselectAll();
+            let desktopFolder = DesktopIconsUtil.getDesktopDir().get_uri();
+            if (desktopFolder) {
+                DBusUtils.GnomeArchiveManagerProxy.CompressRemote(compressFileItems, desktopFolder, true,
+                    (result, error) => {
+                        if (error) {
+                            throw new Error('Error compressing files: ' + error.message);
+                        }
+                    }
+                );
+            }
+        });
+
+        newAction("newFolderFromSelection", () => {
+            if (this._currentFileItem) {
+                let newFolderFileItems = this._desktopManager.getCurrentSelection(true);
+                this._desktopManager.unselectAll();
+                this._currentFileItem.removeFromGrid(true);
+                let newFolder = this._desktopManager.doNewFolder(this._currentFileItem.savedCoordinates);
+                if (newFolder) {
+                    DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(
+                        newFolderFileItems, newFolder,
+                        DBusUtils.NautilusFileOperations2Proxy.platformData(),
+                        (result, error) => {
+                            if (error) {
+                                throw new Error('Error moving files: ' + error.message);
+                            }
+                        }
+                    );
+                }
+            }
+        });
+
+        newAction("showProperties", () => {
+            let propertiesFileList = this._desktopManager.getCurrentSelection(true);
+            DBusUtils.FreeDesktopFileManagerProxy.ShowItemPropertiesRemote(propertiesFileList, '',
+                (result, error) => {
+                    if (error)
+                        log('Error showing properties: ' + error.message);
+                }
+            );
+        });
+
+        newAction("showInFiles", () => {
+            let showInFilesList = this._desktopManager.getCurrentSelection(true);
+            DBusUtils.FreeDesktopFileManagerProxy.ShowItemsRemote(showInFilesList, '',
+                (result, error) => {
+                    if (error)
+                        log('Error showing file on desktop: ' + error.message);
+                }
+            );
+        });
+
+        newAction("newFolder", () => {
+            this._desktopManager.doNewFolder();
+        });
+
+        newAction("selectAll", () => {
+            this._desktopManager.selectAll();
+        });
+
+        newAction("openDesktopInFiles", () => {
+            Gio.AppInfo.launch_default_for_uri_async(DesktopIconsUtil.getDesktopDir().get_uri(),
+                null, null,
+                (source, result) => {
+                    try {
+                        Gio.AppInfo.launch_default_for_uri_finish(result);
+                    } catch (e) {
+                       log('Error opening Desktop in Files: ' + e.message);
+                    }
+                }
+            );
+        });
+        newAction("openDesktopInTerminal", () => {
+            let desktopPath = DesktopIconsUtil.getDesktopDir().get_path();
+            DesktopIconsUtil.launchTerminal(desktopPath, null);
+        });
+
+        newAction("setBackground", () => {
+            let desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
+            desktopFile.launch([], null);
+        });
+
+        newAction("setDisplaySettings", () => {
+            let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
+            desktopFile.launch([], null);
+        });
+
+        newAction("setDINGSettings", () => {
+            Prefs.showPreferences()
+        });
     }
 
     _getClipboardText(isCopy) {
@@ -112,5 +328,41 @@ var Actions = class {
             }
             clipboard.set_text(text, -1);
         }
+    }
+
+    _extractFileFromSelection(extractHere) {
+        let extractFileItem = '';
+        let folder = ''
+        for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+            extractFileItem = fileItem.file.get_uri();
+            fileItem.unsetSelected();
+        }
+        if (extractHere) {
+            folder = DesktopIconsUtil.getDesktopDir().get_uri();
+        } else {
+            let dialog = new Gtk.FileChooserDialog({title: _('Select Extract Destination')});
+            dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
+            dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
+            dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
+            DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
+            let response = dialog.run();
+            if (response === Gtk.ResponseType.ACCEPT) {
+                folder = dialog.get_uri();
+            }
+            dialog.destroy();
+        }
+        if (folder) {
+            DBusUtils.GnomeArchiveManagerProxy.ExtractRemote(extractFileItem, folder, true,
+                (result, error) => {
+                    if (error) {
+                        throw new Error('Error extracting files: ' + error.message);
+                    }
+                }
+            );
+        }
+    }
+
+    set currentFileItem(item) {
+        this._currentFileItem = item;
     }
 }

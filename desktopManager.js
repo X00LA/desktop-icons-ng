@@ -33,7 +33,6 @@ const ShowErrorPopup = imports.showErrorPopup;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const Thumbnails = imports.thumbnails;
 const FileItemMenu = imports.fileItemMenu;
-const Actions = imports.actions;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -60,7 +59,6 @@ var DesktopManager = class {
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.NONE,
             this._newDocument.bind(this));
 
-        this._actions = new Actions.Actions(mainApp, this);
         this._primaryIndex = primaryIndex;
         this._primaryScreen = desktopList[primaryIndex];
         this._clickX = 0;
@@ -486,11 +484,34 @@ var DesktopManager = class {
             let atom = Gdk.Atom.intern('CLIPBOARD', false);
             let clipboard = Gtk.Clipboard.get(atom);
             clipboard.request_text((clipboard, text) => {
-                let [valid, is_cut, files] = this._parseClipboardText(text);
+                let [valid, is_cut, files] = this.parseClipboardText(text);
                 this._pasteMenuItem.set_sensitive(valid);
             });
             this._menu.popup_at_pointer(event);
         }
+    }
+
+    parseClipboardText(text) {
+        if (text === null)
+            return [false, false, null];
+
+        let lines = text.split('\n');
+        let [mime, action, ...files] = lines;
+
+        if (mime != 'x-special/nautilus-clipboard')
+            return [false, false, null];
+
+        if (!(['copy', 'cut'].includes(action)))
+            return [false, false, null];
+        let isCut = action == 'cut';
+
+        /* Last line is empty due to the split */
+        if (files.length <= 1)
+            return [false, false, null];
+        /* Remove last line */
+        files.pop();
+
+        return [true, isCut, files];
     }
 
     _syncUndoRedo() {
@@ -515,26 +536,6 @@ var DesktopManager = class {
             this._syncUndoRedo();
     }
 
-    _doUndo() {
-        DBusUtils.NautilusFileOperations2Proxy.UndoRemote(
-            DBusUtils.NautilusFileOperations2Proxy.platformData(),
-            (result, error) => {
-                if (error)
-                    throw new Error('Error performing undo: ' + error.message);
-            }
-        );
-    }
-
-    _doRedo() {
-        DBusUtils.NautilusFileOperations2Proxy.RedoRemote(
-            DBusUtils.NautilusFileOperations2Proxy.platformData(),
-            (result, error) => {
-                if (error)
-                    throw new Error('Error performing redo: ' + error.message);
-            }
-        );
-    }
-
     onKeyPress(event, grid) {
         let symbol = event.get_keyval()[1];
         let isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
@@ -542,19 +543,19 @@ var DesktopManager = class {
         let isAlt = (event.get_state()[1] & Gdk.ModifierType.MOD1_MASK) != 0;
         let selection = this.getCurrentSelection(false);
         if (isCtrl && isShift && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
-            this._doRedo();
+            this.mainApp.activate_action("doRedo", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
-            this._doUndo();
+            this.mainApp.activate_action("doUndo", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_C) || (symbol == Gdk.KEY_c))) {
-            this.mainApp.activateAction("docopy", null);
+            this.mainApp.activate_action("doCopy", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_X) || (symbol == Gdk.KEY_x))) {
-            this.mainApp.activateAction("docut", null);
+            this.mainApp.activate_action("doCut", null);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_V) || (symbol == Gdk.KEY_v))) {
-            this._doPaste();
+            this.mainApp.activate_action("doPaste", null);
             return true;
         } else if (isAlt && (symbol == Gdk.KEY_Return)) {
             let selection = this.getCurrentSelection(true);
@@ -567,14 +568,14 @@ var DesktopManager = class {
             return true;
         } else if (symbol == Gdk.KEY_Return) {
             if (selection && (selection.length == 1)) {
-                selection[0].doOpen();
-                return true;
+                this.mainApp.activate_action("multiopen", null);
             }
+            return true;
         } else if (symbol == Gdk.KEY_Delete) {
             if (isShift) {
-                this.mainApp.activateAction("deletepermanently", null);
+                this.mainApp.activate_action("deletePermanently", null);
             } else {
-                this.mainApp.activateAction("dotrash", null);
+                this.mainApp.activate_action("doTrash", null);
             }
             return true;
         } else if (symbol == Gdk.KEY_F2) {
@@ -588,7 +589,7 @@ var DesktopManager = class {
                 DBusUtils.GnomeNautilusPreviewProxy.ShowFileRemote(selection[0].uri, 0, true);
                 return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_A) || (symbol == Gdk.KEY_a))) {
-            this._selectAll();
+            this.selectAll();
             return true;
         } else if (symbol == Gdk.KEY_F5) {
             this._updateDesktop().catch((e) => {
@@ -599,7 +600,7 @@ var DesktopManager = class {
             Prefs.gtkSettings.set_boolean('show-hidden', !this._showHidden);
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_F) || (symbol == Gdk.KEY_f))) {
-            this.findFiles();
+            this._findFiles();
             return true;
         } else if (symbol == Gdk.KEY_Escape) {
             this.unselectAll();
@@ -643,7 +644,7 @@ var DesktopManager = class {
                             return false;
                         });
                     }
-                    this.findFiles(this.searchString)
+                    this._findFiles(this.searchString)
                 }
             }
             return true;
@@ -655,7 +656,7 @@ var DesktopManager = class {
         this._fileList.map(f => f.unsetSelected());
     }
 
-    findFiles(text) {
+    _findFiles(text) {
         this._findFileWindow = new Gtk.Dialog({use_header_bar: true,
                                        window_position: Gtk.WindowPosition.CENTER_ON_PARENT,
                                        resizable: false});
@@ -722,7 +723,7 @@ var DesktopManager = class {
     _createDesktopBackgroundMenu() {
         this._menu = new Gtk.Menu();
         let newFolder = new Gtk.MenuItem({label: _("New Folder")});
-        newFolder.connect("activate", () => this.doNewFolder());
+        newFolder.connect("activate", () => {this.mainApp.activate_action("newFolder", null);});
         this._menu.add(newFolder);
 
         this._newDocumentItem = new Gtk.MenuItem({label: _("New Document")});
@@ -731,21 +732,21 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._pasteMenuItem = new Gtk.MenuItem({label: _("Paste")});
-        this._pasteMenuItem.connect("activate", () => this._doPaste());
+        this._pasteMenuItem.connect("activate", () => {this.mainApp.activate_action("dopaste", null);});
         this._menu.add(this._pasteMenuItem);
 
         this._undoMenuItem = new Gtk.MenuItem({label: _("Undo")});
-        this._undoMenuItem.connect("activate", () => this._doUndo());
+        this._undoMenuItem.connect("activate", () => {this.mainApp.activate_action("doundo", null);});
         this._menu.add(this._undoMenuItem);
 
         this._redoMenuItem = new Gtk.MenuItem({label: _("Redo")});
-        this._redoMenuItem.connect("activate", () => this._doRedo());
+        this._redoMenuItem.connect("activate", () => {this.mainApp.activate_action("doredo", null);});
         this._menu.add(this._redoMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         let selectAll = new Gtk.MenuItem({label: _("Select All")});
-        selectAll.connect("activate", () => this._selectAll());
+        selectAll.connect("activate", () => {this.mainApp.activate_action("selectAll", null);});
         this._menu.add(selectAll);
 
         this._addSortingMenu();
@@ -753,114 +754,37 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._showDesktopInFilesMenuItem = new Gtk.MenuItem({label: _("Show Desktop in Files")});
-        this._showDesktopInFilesMenuItem.connect("activate", () => this._onOpenDesktopInFilesClicked());
+        this._showDesktopInFilesMenuItem.connect("activate", () => {this.mainApp.activate_action("openDesktopInFiles", null);});
         this._menu.add(this._showDesktopInFilesMenuItem);
 
         this._openTerminalMenuItem = new Gtk.MenuItem({label: _("Open in Terminal")});
-        this._openTerminalMenuItem.connect("activate", () => this._onOpenTerminalClicked());
+        this._openTerminalMenuItem.connect("activate", () => {this.mainApp.activate_action("openDesktopInTerminal", null);});
         this._menu.add(this._openTerminalMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._changeBackgroundMenuItem = new Gtk.MenuItem({label: _("Change Background…")});
-        this._changeBackgroundMenuItem.connect("activate", () => {
-            let desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
-            desktopFile.launch([], null);
-        });
+        this._changeBackgroundMenuItem.connect("activate", () => {this.mainApp.activate_action("setBackground", null);});
         this._menu.add(this._changeBackgroundMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._displaySettingsMenuItem = new Gtk.MenuItem({label: _("Display Settings")});
-        this._displaySettingsMenuItem.connect("activate", () => {
-            let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
-            desktopFile.launch([], null);
-        });
+        this._displaySettingsMenuItem.connect("activate", () => {this.mainApp.activate_action("setDisplaySettings", null);});
         this._menu.add(this._displaySettingsMenuItem);
 
         this._settingsMenuItem = new Gtk.MenuItem({label: _("Desktop Icons Settings")});
-        this._settingsMenuItem.connect("activate", () => Prefs.showPreferences());
+        this._settingsMenuItem.connect("activate", () => {this.mainApp.activate_action("setDINGSettings", null);});
         this._menu.add(this._settingsMenuItem);
         this._menu.show_all();
     }
 
-    _selectAll() {
+    selectAll() {
         for(let fileItem of this._fileList) {
             if (fileItem.isAllSelectable) {
                 fileItem.setSelected();
             }
         }
-    }
-
-    _onOpenDesktopInFilesClicked() {
-        Gio.AppInfo.launch_default_for_uri_async(this._desktopDir.get_uri(),
-            null, null,
-            (source, result) => {
-                try {
-                    Gio.AppInfo.launch_default_for_uri_finish(result);
-                } catch (e) {
-                   log('Error opening Desktop in Files: ' + e.message);
-                }
-            }
-        );
-    }
-
-    _onOpenTerminalClicked() {
-        let desktopPath = this._desktopDir.get_path();
-        DesktopIconsUtil.launchTerminal(desktopPath, null);
-    }
-
-    _doPaste() {
-        let atom = Gdk.Atom.intern('CLIPBOARD', false);
-        let clipboard = Gtk.Clipboard.get(atom);
-        clipboard.request_text((clipboard, text) => {
-            let [valid, is_cut, files] = this._parseClipboardText(text);
-            if (!valid) {
-                return;
-            }
-
-            let desktopDir = this._desktopDir.get_uri();
-            if (is_cut) {
-                DBusUtils.NautilusFileOperations2Proxy.MoveURIsRemote(files, desktopDir,
-                    DBusUtils.NautilusFileOperations2Proxy.platformData(),
-                    (result, error) => {
-                        if (error)
-                            throw new Error('Error moving files: ' + error.message);
-                    }
-                );
-            } else {
-                DBusUtils.NautilusFileOperations2Proxy.CopyURIsRemote(files, desktopDir,
-                    DBusUtils.NautilusFileOperations2Proxy.platformData(),
-                    (result, error) => {
-                        if (error)
-                            throw new Error('Error copying files: ' + error.message);
-                    }
-                );
-            }
-        });
-    }
-
-    _parseClipboardText(text) {
-        if (text === null)
-            return [false, false, null];
-
-        let lines = text.split('\n');
-        let [mime, action, ...files] = lines;
-
-        if (mime != 'x-special/nautilus-clipboard')
-            return [false, false, null];
-
-        if (!(['copy', 'cut'].includes(action)))
-            return [false, false, null];
-        let isCut = action == 'cut';
-
-        /* Last line is empty due to the split */
-        if (files.length <= 1)
-            return [false, false, null];
-        /* Remove last line */
-        files.pop();
-
-        return [true, isCut, files];
     }
 
     onMotion(x, y) {
@@ -1221,16 +1145,6 @@ var DesktopManager = class {
         }
         this._updateDesktop().catch((e) => {
                 print(`Exception while updating Desktop from Directory Monitor: ${e.message}\n${e.stack}`);
-        });
-    }
-
-    doEmptyTrash(askConfirmation = true) {
-        DBusUtils.NautilusFileOperations2Proxy.EmptyTrashRemote(
-            askConfirmation,
-            DBusUtils.NautilusFileOperations2Proxy.platformData(),
-            (source, error) => {
-                if (error)
-                    throw new Error('Error trashing files on the desktop: ' + error.message);
         });
     }
 
