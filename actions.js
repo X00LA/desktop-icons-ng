@@ -17,6 +17,7 @@
 
 const Gio = imports.gi.Gio;
 const Gtk = imports.gi.Gtk;
+const GLib = imports.gi.GLib;
 
 const DBusUtils = imports.dbusUtils;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -34,6 +35,12 @@ var Actions = class {
 
         let newAction = function(name, f) {
             let action = new Gio.SimpleAction({name: name});
+            action.connect('activate', f);
+            this._app.add_action(action);
+        }.bind(this);
+
+        let newActionWithStringParameter = function(name, f) {
+            let action = new Gio.SimpleAction({name: name, parameter_type: GLib.VariantType.new('s')});
             action.connect('activate', f);
             this._app.add_action(action);
         }.bind(this);
@@ -314,6 +321,58 @@ var Actions = class {
 
         newAction("setDINGSettings", () => {
             Prefs.showPreferences()
+        });
+
+        newActionWithStringParameter("launchScript", (action, menuItemPathVariant) => {
+            let pathList = [];
+            let uriList = [];
+            for (let item of this._desktopManager.getCurrentSelection(false) ) {
+                if (!item.isSpecial) {
+                    pathList.push("'" + item.file.get_path() + "\n'");
+                    uriList.push("'" + item.file.get_uri() + "\n'");
+                }
+            }
+            pathList = pathList.join("");
+            uriList = uriList.join("");
+            let deskTop = "'" + DesktopIconsUtil.getDesktopDir().get_uri() + "'";
+            let execline = `/bin/bash -c "`;
+            execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
+            execline += `NAUTILUS_SCRIPT_SELECTED_URIS=${uriList} `;
+            execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
+            execline += `'${menuItemPathVariant.get_string()[0]}'"`;
+            DesktopIconsUtil.spawnCommandLine(execline);
+        });
+
+        newActionWithStringParameter("newDocument", (action, templateVariant) => {
+            print(templateVariant);
+            let file = Gio.File.new_for_path(templateVariant.get_string()[0]);
+            if ((file == null) || (!file.query_exists(null))) {
+                return;
+            }
+            let counter = 0;
+            let fullName = file.get_basename();
+            let offset = DesktopIconsUtil.getFileExtensionOffset(fullName, false);
+            let name = fullName.substring(0, offset);
+            let extension = fullName.substring(offset);
+
+            let finalName = `${name}${extension}`;
+            let destination;
+            do {
+                if (counter != 0) {
+                    finalName = `${name} ${counter}${extension}`
+                }
+                destination = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), finalName]));
+                counter++;
+            } while(destination.query_exists(null));
+            try {
+                file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
+                let info = new Gio.FileInfo();
+                info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+                info.set_attribute_string('metadata::nautilus-icon-position', '');
+                destination.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+            } catch(e) {
+                print(`Failed to create template ${e.message}: ${e.stack}`);
+            }
         });
     }
 

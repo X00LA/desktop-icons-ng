@@ -38,9 +38,10 @@ var FileItemMenu = class {
         this._decompressibleTypes = [];
         this._getExtractionSupportedTypes();
         this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
+            this._mainApp,
             DesktopIconsUtil.getScriptsDir(),
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
-            this._onScriptClicked.bind(this));
+            "launchScript");
 
     }
 
@@ -57,26 +58,6 @@ var FileItemMenu = class {
                 }
             }
         );
-    }
-
-    _onScriptClicked(menuItemPath) {
-        let pathList = [];
-        let uriList = [];
-        for (let item of this._desktopManager.getCurrentSelection(false) ) {
-            if (!item.isSpecial) {
-                pathList.push("'" + item.file.get_path() + "\n'");
-                uriList.push("'" + item.file.get_uri() + "\n'");
-            }
-        }
-        pathList = pathList.join("");
-        uriList = uriList.join("");
-        let deskTop = "'" + DesktopIconsUtil.getDesktopDir().get_uri() + "'";
-        let execline = `/bin/bash -c "`;
-        execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
-        execline += `NAUTILUS_SCRIPT_SELECTED_URIS=${uriList} `;
-        execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
-        execline += `'${menuItemPath}'"`;
-        DesktopIconsUtil.spawnCommandLine(execline);
     }
 
     showMenu(fileItem, event) {
