@@ -105,6 +105,25 @@ var DesktopManager = class {
                 }
                 return;
             }
+            if (key == 'keep-stacked') {
+                this.keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+                if ( ! this.keepStacked) {
+                    this._unstack();
+                    return;
+                } else {
+                    this.doStacks(true);
+                    return;
+                }
+            }
+            if (key == 'keep-arranged') {
+                this.keepArranged = Prefs.desktopSettings.get_boolean('keep-arranged');
+                if (this.keepArranged) {
+                    this.doSorts(true);
+                    return;
+                } else {
+                    return;
+                }
+            }
             this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
             this._updateDesktop().catch((e) => {
                 print(`Exception while updating Desktop after Settings Changed: ${e.message}\n${e.stack}`);
@@ -1453,8 +1472,6 @@ var DesktopManager = class {
         this._keepStackedMenuItem = new Gtk.CheckMenuItem({label: _("Keep Stacked...")});
         Prefs.desktopSettings.bind('keep-stacked', this._keepStackedMenuItem, 'active', 3);
         this._arrangeSubMenu.add(this._keepStackedMenuItem);
-        this._keepStackedMenuItem.bind_property('active', this._keepArrangedMenuItem, 'active', 2 );
-        this._keepStackedMenuItem.bind_property('active', this._keepArrangedMenuItem, 'sensitive', 6);
         this._keepArrangedMenuItem.bind_property('active', this._cleanUpMenuItem, 'sensitive', 6);
 
         this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _("Sort Home/Drives/Trash...")});
@@ -1484,8 +1501,6 @@ var DesktopManager = class {
         this._radioKindName.connect("activate", () => {this.setIfActive(this._radioKindName, Enums.SortOrder.KIND)});
         this._radioSizeName.connect("activate", () => {this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE)});
 
-        this._keepStackedMenuItem.bind_property('active', this._radioKindName, 'active', 0);
-
         this._arrangeSubMenu.show_all();
     }
 
@@ -1509,8 +1524,50 @@ var DesktopManager = class {
                 fileItem.removeFromGrid();
             }
         }
+        if (! this.stackInitialCoordinates) {
+            this._saveStackInitialCoordinates();
+            this._keepArrangedMenuItem.hide();
+            this._cleanUpMenuItem.hide();
+        }
         this._sortAllFilesFromGridsByKindStacked(restack);
         this._reassignFilesToDesktop();
+    }
+
+    _unstack() {
+        if (this.stackInitialCoordinates && this._allFileList.length != 0) {
+            this._fileList.forEach(f => f.removeFromGrid());
+            this._restoreStackInitialCoordinates();
+            this.stackInitialCoordinates = null;
+            this._fileList = this._allFileList;
+            this._allfileList= [];
+            this._keepArrangedMenuItem.show();
+            this._cleanUpMenuItem.show();
+            if (this.keepArranged) {
+                this.doSorts();
+            } else {
+                this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+            }
+        }
+    }
+
+    _saveStackInitialCoordinates() {
+        this.stackInitialCoordinates = [];
+        for(let fileItem of this._fileList) {
+            this.stackInitialCoordinates.push([fileItem.fileName, fileItem.savedCoordinates]);
+        }
+    }
+
+    _restoreStackInitialCoordinates() {
+        if (this.stackInitialCoordinates && this.stackInitialCoordinates.length != 0) {
+            this._allFileList.forEach(fileItem => {
+                this.stackInitialCoordinates.forEach(savedItem => {
+                    if (savedItem[0] == fileItem.fileName) {
+                        fileItem.savedCoordinates = savedItem[1];
+                    }
+                });
+            });
+        }
+        this.stackInitialCoordinates = null;
     }
 
     _makeStackTopMarkerFolder(type, list) {
