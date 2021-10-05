@@ -172,7 +172,7 @@ var DesktopManager = class {
 
         DBusUtils.NautilusFileOperations2Proxy.connect('g-properties-changed', this._undoStatusChanged.bind(this));
         DBusUtils.GtkVfsMetadataProxy.connectSignal('AttributeChanged', this._metadataChanged.bind(this));
-        this._allFileList = [];
+        this._allFileList = null;
         this._fileList = [];
         this._forcedExit = false;
         this._updateDesktop().catch((e) => {
@@ -1524,22 +1524,24 @@ var DesktopManager = class {
                 fileItem.removeFromGrid();
             }
         }
-        if (! this.stackInitialCoordinates) {
+        if (! this.stackInitialCoordinates && ! this._allFileList) {
+            this._allFileList = [];
             this._saveStackInitialCoordinates();
             this._keepArrangedMenuItem.hide();
             this._cleanUpMenuItem.hide();
+            restack = false;
         }
         this._sortAllFilesFromGridsByKindStacked(restack);
         this._reassignFilesToDesktop();
     }
 
     _unstack() {
-        if (this.stackInitialCoordinates && this._allFileList.length != 0) {
+        if (this.stackInitialCoordinates && this._allFileList) {
             this._fileList.forEach(f => f.removeFromGrid());
             this._restoreStackInitialCoordinates();
             this.stackInitialCoordinates = null;
             this._fileList = this._allFileList;
-            this._allfileList= [];
+            this._allFileList = null;
             this._keepArrangedMenuItem.show();
             this._cleanUpMenuItem.show();
             if (this.keepArranged) {
@@ -1596,7 +1598,8 @@ var DesktopManager = class {
         let newFileList = [];
         let stackTopMarkerFolderList = [];
         let unstackList = Prefs.getUnstackList();
-        if ((! this._allFileList.length == 0) && restack) {
+        if (this._allFileList && restack) {
+            log ('restacking')
             this._fileList = this._allFileList;
         }
         this._sortByName(this._fileList);
@@ -1700,7 +1703,7 @@ var DesktopManager = class {
                 }
             }
         }
-        if (this._allFileList.length == 0 ) {
+        if (this._allFileList) {
             this._allFileList = this._fileList;
         }
         this._fileList = newFileList;
