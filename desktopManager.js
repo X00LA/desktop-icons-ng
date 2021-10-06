@@ -1539,7 +1539,6 @@ var DesktopManager = class {
         if (this.stackInitialCoordinates && this._allFileList) {
             this._fileList.forEach(f => f.removeFromGrid());
             this._restoreStackInitialCoordinates();
-            this.stackInitialCoordinates = null;
             this._fileList = this._allFileList;
             this._allFileList = null;
             this._keepArrangedMenuItem.show();

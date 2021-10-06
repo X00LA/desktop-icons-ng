@@ -287,7 +287,7 @@ function writeTempStackTopFile(text, foldername, filename, dropCoordinates) {
     let file = Gio.File.new_for_path(path);
     const PERMISSIONS_MODE = 0o744;
     if (GLib.mkdir_with_parents(file.get_parent().get_path(), PERMISSIONS_MODE) === 0) {
-                let [success, tag] = file.replace_contents(text, null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+        let [success, tag] = file.replace_contents(text, null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
     }
     if (dropCoordinates != null) {
         let info = new Gio.FileInfo();
