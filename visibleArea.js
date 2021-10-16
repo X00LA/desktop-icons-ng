@@ -16,7 +16,9 @@
  */
 
 const Main = imports.ui.main;
+const Mainloop = imports.mainloop;
 const Signals = imports.signals;
+const GLib = imports.gi.GLib;
 const ExtensionUtils = imports.misc.extensionUtils;
 
 var VisibleArea = class {
@@ -24,6 +26,7 @@ var VisibleArea = class {
         this._usableAreas = {};
         this._signalId = {};
         this._extensionManager = Main.extensionManager;
+        this._refreshTimerId = null;
     }
 
     enable() {
@@ -45,10 +48,17 @@ var VisibleArea = class {
 
     disable() {
         this._extensionManager.disconnect(this._emID);
+        if (this._refreshTimerId !== null) {
+            GLib.source_remove(this._refreshTimerId);
+            this._refreshTimerId = null;
+        }
     }
 
     _reload() {
-        global.log("Reloading the extensions");
+        if (this._refreshTimerId !== null) {
+            GLib.source_remove(this._refreshTimerId);
+            this._refreshTimerId = null;
+        }
         let UUIDs = this._extensionManager.getUuids();
         this._usableAreas = {};
         for(let uuid of UUIDs) {
@@ -75,18 +85,27 @@ var VisibleArea = class {
     }
 
     _refresh() {
-        this._usableAreas = {};
-        for(let uuid in this._signalId) {
-            let extension = this._extensionManager.lookup(uuid);
-            if (!extension || !extension.stateObj) {
-                continue;
-            }
-            let obj = extension.stateObj.DesktopIconsUsableArea;
-            if (obj && (extension.state == ExtensionUtils.ExtensionState.ENABLED)) {
-                this.readMargins(obj);
-            }
+        if (this._refreshTimerId !== null) {
+            GLib.source_remove(this._refreshTimerId);
         }
-        this.emit('updated-usable-area');
+        this._refreshTimerId = Mainloop.timeout_add(500, () => {
+            // wait 500ms to allow to receive several signals,
+            // while emitting a single one
+            this._refreshTimerId = null;
+            this._usableAreas = {};
+            for(let uuid in this._signalId) {
+                let extension = this._extensionManager.lookup(uuid);
+                if (!extension || !extension.stateObj) {
+                    continue;
+                }
+                let obj = extension.stateObj.DesktopIconsUsableArea;
+                if (obj && (extension.state == ExtensionUtils.ExtensionState.ENABLED)) {
+                    this.readMargins(obj);
+                }
+            }
+            this.emit('updated-usable-area');
+            return false;
+        });
     }
 
     readMargins(obj) {

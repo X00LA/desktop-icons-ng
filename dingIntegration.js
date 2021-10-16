@@ -34,23 +34,19 @@ var DesktopIconsUsableAreaClass = class {
         this._margins = {};
     }
 
-    setMargins(workarea, top, bottom, left, right, doEmit) {
+    setMargins(workarea, top, bottom, left, right) {
         this._margins[workarea] = {
             'top': top,
             'bottom': bottom,
             'left': left,
             'right': right
         };
-        if (doEmit) {
-            this.emit('margins-changed');
-        }
+        this.emit('margins-changed');
     }
 
     resetMargins(doEmit) {
         this._margins = {};
-        if (doEmit) {
-            this.emit('margins-changed');
-        }
+        this.emit('margins-changed');
     }
 
     get margins() {
