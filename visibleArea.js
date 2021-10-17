@@ -112,7 +112,7 @@ var VisibleArea = class {
         let margins = obj.margins;
         for (let workspace in margins) {
             let index = workspace;
-            if (workspace == 'main') {
+            if (workspace < 0) {
                 index = Main.layoutManager.primaryIndex;
             }
             if (!(index in this._usableAreas)) {

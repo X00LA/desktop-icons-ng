@@ -2,10 +2,10 @@
 
 * In progress
   * Fixed failure when TEMPLATES folder is not configured
+  * Other extensions can notify the usable work area (Sergio Costas)
 
 * Version 24
   * Fixed "Open in terminal" option in right-click menu (Sergio Costas)
-  * Other extensions can notify the usable work area (Sergio Costas)
 
 * Version 23
   * Use the system bell sound instead of GSound (Sergio Costas)
