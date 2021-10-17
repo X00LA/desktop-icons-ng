@@ -116,6 +116,9 @@ var DesktopIconsUsableAreaClass = class {
             'left': left,
             'right': right
         };
+        // it doesn't matter that this signal gets emitted several times,
+        // because the receiver does a time-filtering: if it receives several
+        // signals in a short time interval, it will ignore all but the last one.
         this.emit('margins-changed');
     }
 

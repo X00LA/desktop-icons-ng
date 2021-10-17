@@ -59,6 +59,7 @@ var VisibleArea = class {
             GLib.source_remove(this._refreshTimerId);
             this._refreshTimerId = null;
         }
+        // Check every extension to see if it has a DingIntegration object
         let UUIDs = this._extensionManager.getUuids();
         this._usableAreas = {};
         for(let uuid of UUIDs) {
@@ -85,6 +86,8 @@ var VisibleArea = class {
     }
 
     _refresh() {
+        // Read the margins from all the extensions that have a DingIntegration
+        // object, to update the current margins in all the monitors.
         if (this._refreshTimerId !== null) {
             GLib.source_remove(this._refreshTimerId);
         }
@@ -135,12 +138,16 @@ var VisibleArea = class {
         let scale = ws.get_display().get_monitor_scale(monitorIndex);
         let area = ws.get_work_area_for_monitor(monitorIndex);
 
+        // calculate the margins due to the difference between the monitor geometry and the work area
         let marginTop = area.y - geometry.y;
         let marginLeft = area.x - geometry.x;
         let marginRight = geometry.width - area.width - marginLeft;
         let marginBottom = geometry.height - area.height - marginTop;
 
         if (monitorIndex in this._usableAreas) {
+            // If the margins for this monitor are bigger than the margins calculated previously,
+            // use the difference. This is because the margin set from the extensions must be from the monitor border,
+            // not from the work area border.
             marginTop = Math.max(marginTop, this._usableAreas[monitorIndex]['top']) - marginTop;
             marginBottom = Math.max(marginBottom, this._usableAreas[monitorIndex]['bottom']) - marginBottom;
             marginLeft = Math.max(marginLeft, this._usableAreas[monitorIndex]['left']) - marginLeft;
