@@ -19,14 +19,16 @@
  * Integration class
  *
  * This class must be added to other extensions in order to integrate
- * them with DING.
- * It allows an extension to notify how much margin it uses in each side of each
- * monitor.
+ * them with Desktop Icons NG. It allows an extension to notify how much margin
+ * it uses in each side of each monitor.
+ *
+ * DON'T SEND PATCHES TO THIS FILE TO THE EXTENSION MAINTAINER. SEND THEM TO
+ * DESKTOP ICONS NG MAINTAINER: https://gitlab.com/rastersoft/desktop-icons-ng
  *
  * To use it in your own extension, you must declare a global variable in the
  * extension.js file as:
  *
- *     const DingIntegration = Me.imports.dingIntegration;
+ *     const DesktopIconsIntegration = Me.imports.desktopIconsIntegration;
  *     var DesktopIconsUsableArea;
  *
  * That global variable MUST have that specific name, because DING (or other
@@ -36,7 +38,7 @@
  * Then, in the *enable()* function, create a *DesktopIconsUsableAreaClass()*
  * object with
  *
- *     new DingIntegration.DesktopIconsUsableAreaClass(object);
+ *     new DesktopIconsIntegration.DesktopIconsUsableAreaClass(object);
  *
  * (it will automagically assign itself to the previous variable, so you can
  * just call to *new()* without assigning it to any variable). The object
@@ -52,13 +54,13 @@
  *
  *     this.DesktopIconsUsableArea.destroy();
  *
- * if it does return an object with the extension.
+ * if it does return an object with the extension and *disable()* is a method.
  *
  * In your code, every time you change the margins, you should call first to
  *
  *     Me.imports.extension.DesktopIconsUsableArea.resetMargins();
  *
- * and then, call to
+ * to clear the current margins, and then call to
  *
  *     Me.imports.extension.DesktopIconsUsableArea.setMargins(...);
  *
@@ -89,6 +91,8 @@ var DesktopIconsUsableAreaClass = class {
      */
     constructor(container) {
         this._version = 1;
+        // This UUID allows to ensure that the object is really a DesktopIconsIntegration object
+        this._uuid = "21a63db8-e654-4fea-9ab3-acd49e427834";
         if (container) {
             this._container = container;
         } else {
@@ -139,6 +143,9 @@ var DesktopIconsUsableAreaClass = class {
         return this._version;
     }
 
+    get uuid() {
+        return this._uuid;
+    }
     destroy() {
         this.emit('destroy');
         this._container.DesktopIconsUsableArea = null;

@@ -27,6 +27,8 @@ var VisibleArea = class {
         this._signalId = {};
         this._extensionManager = Main.extensionManager;
         this._refreshTimerId = null;
+        // This UUID allows to ensure that the object is really a DesktopIconsIntegration object
+        this._extensionUUID = "21a63db8-e654-4fea-9ab3-acd49e427834"
     }
 
     enable() {
@@ -35,7 +37,10 @@ var VisibleArea = class {
                 return;
             }
             // If an extension is being enabled and lacks the DesktopIconsUsableArea object, we can avoid launching a refresh
-            if ((extension.state == ExtensionUtils.ExtensionState.ENABLED) && (!extension.stateObj ||!extension.stateObj.DesktopIconsUsableArea)) {
+            if ((extension.state == ExtensionUtils.ExtensionState.ENABLED) &&
+                    (!extension.stateObj ||
+                     !extension.stateObj.DesktopIconsUsableArea ||
+                     (extension.stateObj.DesktopIconsUsableArea.uuid != this._extensionUUID))) {
                 return;
             }
             // if the extension is being disabled, we must do a full refresh, because if there were other extensions originally
@@ -59,7 +64,7 @@ var VisibleArea = class {
             GLib.source_remove(this._refreshTimerId);
             this._refreshTimerId = null;
         }
-        // Check every extension to see if it has a DingIntegration object
+        // Check every extension to see if it has a DesktopIconsIntegration object
         let UUIDs = this._extensionManager.getUuids();
         this._usableAreas = {};
         for(let uuid of UUIDs) {
@@ -68,7 +73,7 @@ var VisibleArea = class {
                 continue;
             }
             let obj = extension.stateObj.DesktopIconsUsableArea;
-            if (obj && (extension.state == ExtensionUtils.ExtensionState.ENABLED)) {
+            if (obj && (extension.state == ExtensionUtils.ExtensionState.ENABLED) && (obj.uuid == this._extensionUUID)) {
                 if (!(uuid in this._signalId)) {
                     let s1 = obj.connect('margins-changed', () => {
                         this._refresh();
@@ -86,7 +91,7 @@ var VisibleArea = class {
     }
 
     _refresh() {
-        // Read the margins from all the extensions that have a DingIntegration
+        // Read the margins from all the extensions that have a DesktopIconsIntegration
         // object, to update the current margins in all the monitors.
         if (this._refreshTimerId !== null) {
             GLib.source_remove(this._refreshTimerId);
