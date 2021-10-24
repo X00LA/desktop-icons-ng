@@ -885,10 +885,6 @@ var FileItem = class {
         log('Could not find discrete GPU data in switcheroo-control');
     }
 
-    _onOpenTerminalClicked () {
-        DesktopIconsUtil.launchTerminal(this.file.get_path(), null);
-    }
-
     _updateClickState(event) {
         let settings = Gtk.Settings.get_default();
 

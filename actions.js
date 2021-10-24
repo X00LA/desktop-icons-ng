@@ -284,6 +284,11 @@ var Actions = class {
             );
         });
 
+        newAction("openInTerminal", () => {
+            let fileList = this._desktopManager.getCurrentSelection(false);
+            DesktopIconsUtil.launchTerminal(fileList[0].path, null);
+        });
+
         newAction("newFolder", () => {
             this._desktopManager.doNewFolder();
         });

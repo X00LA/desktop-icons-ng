@@ -239,7 +239,7 @@ var FileItemMenu = class {
         if (fileItem.isDirectory && (fileItem.path != null) && (selectedItemsNum == 1)) {
             addElementToMenu(
                 _('Open in Terminal'),
-                () => {DesktopIconsUtil.launchTerminal(fileItem.path, null);}
+                "openInTerminal"
             );
         }
 
