@@ -50,7 +50,6 @@ var VisibleArea = class {
             delete this._marginsList[extensionUUID];
         } else {
             this._marginsList[extensionUUID] = margins;
-            global.log(`Actualizando margenes`);
         }
         if (this._refreshTimerId) {
             GLib.source_remove(this._refreshTimerId);
@@ -79,9 +78,7 @@ var VisibleArea = class {
                         right: 0
                     };
                 }
-                global.log(`Workspace ${index}: `);
                 for (let index2 of ['top', 'bottom', 'left', 'right']) {
-                    global.log(`${index2}; ${margins[workspace][index2]}`);
                     this._usableAreas[index][index2] = Math.max(this._usableAreas[index][index2], margins[workspace][index2]);
                 }
             }
