@@ -83,7 +83,8 @@ var DesktopIconsUsableAreaClass = class {
 
     /**
      * Sets or updates the top, bottom, left and right margins for a
-     * monitor.
+     * monitor. Values are measured from the monitor border (and NOT from
+     * the workspace border).
      *
      * @param {int} monitor Monitor number to which set the margins.
      *                      A negative value means "the primary monitor".

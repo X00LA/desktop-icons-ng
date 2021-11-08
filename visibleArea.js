@@ -86,6 +86,26 @@ var VisibleArea = class {
         this.emit('updated-usable-area');
     }
 
+    /**
+     * Returns the margin values for an specific monitor
+     *
+     * @param {} ws A workspace (obtained with global.workspace_manager.get_workspace_by_index(0);)
+     * @param {*} monitorIndex The monitor number
+     * @returns A dictionary with the following elements:
+     *     x: the X coordinate of the working area
+     *     y: the Y coordinate of the working area
+     *     width: the width of the working area
+     *     height: the height of the working area
+     *     scale: the scale factor for this monitor
+     *     marginTop: the number of pixels, counting from the top of the working area, to leave free because are used by a dynamic element
+     *     marginBottom: the number of pixels, counting from the bottom of the working area, to leave free because are used by a dynamic element
+     *     marginLeft: the number of pixels, counting from the left of the working area, to leave free because are used by a dynamic element
+     *     marginRight: the number of pixels, counting from the right of the working area, to leave free because are used by a dynamic element
+     *
+     * Thus, a window that covers the whole working area should be placed at X,Y and with a size of (width, height), and
+     * it must have inner margins of marginTop, marginRight, marginBottom and marginLeft.
+     */
+
     getWorkspaceGeometry(ws, monitorIndex) {
 
         let geometry = ws.get_display().get_monitor_geometry(monitorIndex);
