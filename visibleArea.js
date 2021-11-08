@@ -30,11 +30,6 @@ var VisibleArea = class {
         this._extensionUUID = "130cbc66-235c-4bd6-8571-98d2d8bba5e2";
     }
 
-    enable() {
-        this._usableAreas = {};
-        this._marginsList = {};
-    }
-
     disable() {
         if (this._refreshTimerId !== null) {
             GLib.source_remove(this._refreshTimerId);

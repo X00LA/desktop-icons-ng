@@ -130,7 +130,6 @@ function innerEnable(removeId) {
         GLib.source_remove(data.launchDesktopId);
     }
     launchDesktop();
-    data.visibleArea.enable();
 }
 
 /**
