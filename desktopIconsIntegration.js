@@ -51,6 +51,8 @@
  * you are painting something. If you don't set values for a monitor, they will
  * be considered zero.
  *
+ * The margins values are relative to the monitor border.
+ *
  *******************************************************************************/
 
 const Mainloop = imports.mainloop;
