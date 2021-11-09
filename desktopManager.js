@@ -86,7 +86,9 @@ var DesktopManager = class {
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
             if (key == 'icon-size') {
                 this._removeAllFilesFromGrids();
-                this._createGrids();
+                for (let desktop of this._desktops) {
+                    desktop.resizeGrid();
+                }
             }
             if (key == Enums.SortOrder.ORDER) {
                 this.doArrangeRadioButtons();
@@ -137,7 +139,8 @@ var DesktopManager = class {
 
         this._configureSelectionColor();
         this._createDesktopBackgroundMenu();
-        this._createGrids();
+        this._createGridWindows();
+        this._dbusAdvertiseUpdate();
 
         DBusUtils.NautilusFileOperations2Proxy.connect('g-properties-changed', this._undoStatusChanged.bind(this));
         DBusUtils.GtkVfsMetadataProxy.connectSignal('AttributeChanged', this._metadataChanged.bind(this));
@@ -190,7 +193,77 @@ var DesktopManager = class {
         }
     }
 
-    _createGrids() {
+    _dbusAdvertiseUpdate() {
+        let updateGridWindows = new Gio.SimpleAction({
+            name: 'updateGridWindows',
+            parameter_type: new GLib.VariantType('av')
+        });
+        updateGridWindows.connect('activate', (action, parameter) => {
+            let x = parameter.deep_unpack();
+            x = x.map(f => f.deep_unpack());
+            this.updateGridWindows(x);
+        });
+        let actionGroup = new Gio.SimpleActionGroup();
+        actionGroup.add_action(updateGridWindows);
+        let busname = this.mainApp.get_dbus_object_path();
+        this._connection = Gio.DBus.session;
+        this._dbusConnectionGroupId = this._connection.export_action_group(
+            `${busname}/updateGridWindows`,
+            actionGroup
+        );
+    }
+
+    updateGridWindows(list) {
+        if (list.length != this._desktopList.length) {
+            this._removeAllFilesFromGrids();
+            this._desktopList = list;
+            this._createGridWindows();
+            this._updateDesktop().catch((e) => {
+                print(`Exception while updating Desktop after Monitors Added: ${e.message}\n${e.stack}`);
+            });
+            return;
+        }
+        let monitorschanged;
+        let gridschanged = [];
+        for(let index = 0; index < list.length; index++) {
+            let area = list[index];
+            let area2 = this._desktopList[index];
+            if ((area.x != area2.x) ||
+                (area.y != area2.y) ||
+                (area.width != area2.width) ||
+                (area.height != area2.height) ||
+                (area.zoom != area2.zoom) ||
+                (area.monitorIndex != area2.monitorIndex)) {
+                monitorschanged = true;
+                break;
+            }
+            if ((area.marginTop != area2.marginTop) ||
+                (area.marginBottom != area2.marginBottom) ||
+                (area.marginLeft != area2.marginLeft) ||
+                (area.marginRight != area2.marginRight)) {
+                gridschanged.push(index);
+            }
+        }
+        if (monitorschanged) {
+            this._removeAllFilesFromGrids();
+            this._desktopList = list;
+            this._createGridWindows();
+            this._updateDesktop().catch((e) => {
+                print(`Exception while updating Desktop after Monitors Resized: ${e.message}\n${e.stack}`);
+            });
+            return;
+        }
+        if (gridschanged.length > 0) {
+            for (let gridindex = 0; gridindex < gridschanged.length; gridindex ++) {
+                let desktop = this._desktops[gridindex];
+                desktop.updateGrid(list[gridindex]);
+                this.applyAllMargins(desktop);
+            }
+            this._desktopList = list;
+        }
+    }
+
+    _createGridWindows() {
         for(let desktop of this._desktops) {
             desktop.destroy();
         }
@@ -204,6 +277,16 @@ var DesktopManager = class {
             }
             this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopName, desktop, this._asDesktop, this._premultiplied));
         }
+    }
+
+    applyAllMargins(resizeDesktop) {
+        for(let fileItem of this._fileList) {
+            fileItem.removeFromGrid();
+        }
+        resizeDesktop.resizeGrid();
+        this._updateDesktop().catch((e) => {
+            print(`Exception while updating Desktop after Grids Resized: ${e.message}\n${e.stack}`);
+        });
     }
 
     _configureSelectionColor() {
