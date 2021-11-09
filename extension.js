@@ -200,7 +200,7 @@ function reloadIfSizesChanged() {
             'monitorIndex' : monitorIndex
         });
         desktopList.push(desktopListElement);
-        data.desktopCoordiantes.push(area);
+        data.desktopCoordinates.push(area);
     }
     let desktopListVariant = new GLib.Variant('av', desktopList);
     data.remoteDingUpdate.activate_action('updateGridWindows', desktopListVariant);
