@@ -173,7 +173,7 @@ var VisibleArea = class {
         let scale = ws.get_display().get_monitor_scale(monitorIndex);
         let area = ws.get_work_area_for_monitor(monitorIndex);
 
-        // calculate the margins due to the difference between the monitor geometry and the work area
+        // calculate the margins due to the difference between the monitor geometry and the work area, ie. the work area margins
         let marginTop = area.y - geometry.y;
         let marginLeft = area.x - geometry.x;
         let marginRight = geometry.width - area.width - marginLeft;
@@ -181,8 +181,8 @@ var VisibleArea = class {
 
         if (monitorIndex in this._usableAreas) {
             // If the margins for this monitor are bigger than the margins calculated previously,
-            // use the difference. This is because the margin set from the extensions must be from the monitor border,
-            // not from the work area border.
+            // use the higher number. This is because the margin set from the extensions are be from the monitor border,
+            // an can supersede the ones that actually form the work area border.
             marginTop = Math.max(marginTop, this._usableAreas[monitorIndex]['top']);
             marginBottom = Math.max(marginBottom, this._usableAreas[monitorIndex]['bottom']);
             marginLeft = Math.max(marginLeft, this._usableAreas[monitorIndex]['left']);
