@@ -38,29 +38,13 @@ var DesktopGrid = class {
     constructor(desktopManager, desktopName, desktopDescription, asDesktop, premultiplied) {
         this._destroying = false;
         this._desktopManager = desktopManager;
-        this._desktopDescription = desktopDescription;
         this._desktopName = desktopName;
         this._asDesktop = asDesktop;
         this._premultiplied = premultiplied;
-        this._zoom = desktopDescription.zoom;
-        this._x = desktopDescription.x;
-        this._y = desktopDescription.y;
-        this._monitor = desktopDescription.monitorIndex;
-        let size_divisor = this._zoom;
-        let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
-        this._size_divisor = 1;
-        if (asDesktop) {
-            if (using_X11) {
-                this._size_divisor = Math.ceil(this._zoom);
-            } else {
-                if (premultiplied) {
-                    this._size_divisor = 1;
-                }
-            }
-        }
-        this._windowWidth = Math.floor(desktopDescription.width / this._size_divisor);
-        this._windowHeight = Math.floor(desktopDescription.height / this._size_divisor);
-
+        this._asDesktop = asDesktop;
+        this._desktopDescription = desktopDescription;
+        this._using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+        this.updateWindowGeometry();
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
 
@@ -69,7 +53,7 @@ var DesktopGrid = class {
             this._window.set_decorated(false);
             this._window.set_deletable(false);
             // If we are under X11, manage everything from here
-            if (using_X11) {
+            if (this._using_X11) {
                 this._window.set_type_hint(Gdk.WindowTypeHint.DESKTOP);
                 this._window.stick();
                 this._window.move(this._x / this._zoom, this._y / this._zoom);
@@ -150,8 +134,36 @@ var DesktopGrid = class {
         });
     }
 
-    updateGrid(desktopDescription) {
+    updateGridDescription(desktopDescription) {
         this._desktopDescription = desktopDescription;
+    }
+
+    updateWindowGeometry() {
+        this._zoom = this._desktopDescription.zoom;
+        this._x = this._desktopDescription.x;
+        this._y = this._desktopDescription.y;
+        this._monitor = this._desktopDescription.monitorIndex;
+        let size_divisor = this._zoom;
+        this._size_divisor = 1;
+        if (this._asDesktop) {
+            if (this._using_X11) {
+                this._size_divisor = Math.ceil(this._zoom);
+            } else {
+                if (this._premultiplied) {
+                    this._size_divisor = 1;
+                }
+            }
+        }
+        this._windowWidth = Math.floor(this._desktopDescription.width / this._size_divisor);
+        this._windowHeight = Math.floor(this._desktopDescription.height / this._size_divisor);
+    }
+
+    resizeWindow() {
+        this.updateWindowGeometry();
+        this._window.move(this._x / this._zoom, this._y / this._zoom);
+        this._window.set_size_request(this._windowWidth, this._windowHeight);
+        this._window.resize(this._windowWidth, this._windowHeight);
+        this.scale = this._window.get_scale_factor();
     }
 
     updateUnscaledHeightWidthMargins() {
