@@ -30,6 +30,7 @@ install_data([
     'fileItemMenu.js',
     'fileUtils.js',
     'gnomeShellOverride.js',
+    'gsConnect.js',
     'metadata.json',
     'prefs.js',
     'preferences.js',

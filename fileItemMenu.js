@@ -279,6 +279,15 @@ var FileItemMenu = class {
                 );
             }
 
+            if (!this._desktopManager.checkIfDirectoryIsSelected()) {
+                let gsconnectsubmenu = DBusUtils.GsConnectProxy.create_gsconnect_menu(this._desktopManager.getCurrentSelection());
+                if (gsconnectsubmenu) {
+                    let element = new Gtk.MenuItem({label: _('Send to Device')});
+                    this._menu.add(element);
+                    element.set_submenu(gsconnectsubmenu);
+                }
+            }
+
             if (this._desktopManager.getCurrentSelection().every(f => f.isDirectory)) {
                 addElementToMenu(
                     Gettext.ngettext(

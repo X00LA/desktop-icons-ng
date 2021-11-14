@@ -28,6 +28,7 @@ var SwitcherooControl = null;
 var GnomeArchiveManager = null;
 var GtkVfsMetadata = null;
 var extensionControl = null;
+var GsConnectProxy;
 
 var discreteGpuAvailable = false;
 var dbusManagerObject;
@@ -981,6 +982,8 @@ function init() {
         'com.rastersoft.dingextension',
         '/com/rastersoft/dingextension/control'
     );
+
+    GsConnectProxy = new GsConnect.GsConnectProxyInterface();
 
     return dbusManagerObject;
 }
