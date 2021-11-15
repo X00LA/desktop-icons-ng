@@ -47,7 +47,7 @@ var GsConnectProxyInterface =  class {
         this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this))
     }
 
-    _on_g_signal(sender_name, signal_name, parameters) {
+    _on_g_signal(proxy, sender_name, signal_name, parameters) {
         // Wait until the service is ready
         if (! this.gsConnectproxy.get_name_owner()) {
             return;
@@ -68,10 +68,10 @@ var GsConnectProxyInterface =  class {
         }
     }
 
-    _on_name_owner_changed(self, proxy, pspec) {
+    _on_name_owner_changed(proxy, pspec) {
         // Wait until the service is ready
         if (! this.gsConnectproxy.get_name_owner()) {
-            self.devices = {};
+            this.gsConnectDevices = {};
         } else {
             this.gsConnectProxy.call('GetManagedObjects',
                 null,
