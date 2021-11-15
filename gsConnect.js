@@ -46,7 +46,7 @@ var GsConnectProxyInterface =  class {
         this.gsConnectProxy.connect('notify::g-name-owner', this._on_name_owner_changed.bind(this))
         this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this))
     }
-    
+
     _on_g_signal(sender_name, signal_name, parameters) {
         // Wait until the service is ready
         if (! this.gsConnectproxy.get_name_owner()) {
@@ -54,15 +54,15 @@ var GsConnectProxyInterface =  class {
         }
         let objects = parameters.unpack();
         if (signal_name == 'InterfacesAdded') {
-            for ( let [object_path, props] in Object.entries(objects)) {
+            for ( let [object_path, props] of Object.entries(objects)) {
                 props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
                 let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), gsConnectServiceName, object_path);
-                gsConnectDevices[object_path] = [props['Name'], action];
+                this.gsConnectDevices[object_path] = [props['Name'], action];
             }
         } else if (signal_name == 'InterfacesRemoved') {
-            for (object_path in objects) {
+            for (object_path of objects) {
                 try {
-                    delete gsConnectDevices[object_path];
+                    delete this.gsConnectDevices[object_path];
                 } catch(e) {}
             }
         }
@@ -91,15 +91,15 @@ var GsConnectProxyInterface =  class {
                 continue;
             }
             let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), gsConnectServiceName, object_path);
-            gsConnectDevices[object_path] = [props['Name'], action];
+            this.gsConnectDevices[object_path] = [props['Name'], action];
         }
     }
 
     _send_files(device) {
         // send files to shareFile action in actiongroup for the devices actiongroup
         let action_group = this.devices[device];
-        for ( let file in this.sendablefiles) {
-            variant = GLib.Variant('(sb)', [file.get_uri(), False]);
+        for ( let file of this.sendablefiles) {
+            let variant = GLib.Variant('(sb)', [file.get_uri(), false]);
             action_group.activate_action('shareFile', variant);
         }
     }
@@ -128,7 +128,6 @@ var GsConnectProxyInterface =  class {
             }
         }
         return true;
-
     }
 
     _createSendAction() {
@@ -148,8 +147,8 @@ var GsConnectProxyInterface =  class {
         if (this._sendable_file_items(this.sendablefiles) && this._get_devices()) {
             this.gsConnectMenu = new Gio.Menu();
             for (let device of Object.keys(this.devices)) {
-                let menuitem = Gio.MenuItem.new(_(`${device}`), null);
-                this.menuitem.set_action_and_target_value('sendfiles', GLib.Variant('s', `${device}`));
+                let menuitem = Gio.MenuItem.new(`${device}`, null);
+                menuitem.set_action_and_target_value('sendfiles', GLib.Variant('s', `${device}`));
                 this.gsConnectMenu.append_item(menuitem);
             }
             return this.gsConnectMenu;
