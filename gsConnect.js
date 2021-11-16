@@ -56,7 +56,7 @@ var GsConnectProxyInterface =  class {
         if (signal_name == 'InterfacesAdded') {
             for ( let [object_path, props] of Object.entries(objects)) {
                 props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
-                let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), gsConnectServiceName, object_path);
+                let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), this.gsConnectServiceName, object_path);
                 this.gsConnectDevices[object_path] = [props['Name'], action];
             }
         } else if (signal_name == 'InterfacesRemoved') {
@@ -84,13 +84,13 @@ var GsConnectProxyInterface =  class {
     }
 
     _get_managed_objects(proxy, res) {
-        objects = proxy.call_finish(res)[0];
+        objects = this.gsConnectproxy.call_finish(res)[0];
         for (let [object_path, props] of Object.entries(objects)) {
             props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
             if (! Object.keys(props).length > 0) {
                 continue;
             }
-            let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), gsConnectServiceName, object_path);
+            let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), this.gsConnectServiceName, object_path);
             this.gsConnectDevices[object_path] = [props['Name'], action];
         }
     }
