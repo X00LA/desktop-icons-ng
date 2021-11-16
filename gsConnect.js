@@ -26,7 +26,6 @@ var GsConnectProxyInterface =  class {
         this.gsConnectDevices = {};
         this.gsConnectServiceName = 'org.gnome.Shell.Extensions.GSConnect';
         this.gsConnectServicePath = '/org/gnome/Shell/Extensions/GSConnect';
-        this.gsConnectMenu = null;
         Gio.DBusProxy.new_for_bus(
             Gio.BusType.SESSION,
             Gio.DBusProxyFlags.DO_NOT_AUTO_START,
@@ -142,16 +141,15 @@ var GsConnectProxyInterface =  class {
     }
 
     create_gsconnect_menu(files) {
-        this.gsConnectMenu = null;
         this.sendablefiles = files.map(f => f.file);
         if (this._sendable_file_items(this.sendablefiles) && this._get_devices()) {
-            this.gsConnectMenu = new Gio.Menu();
+            let gsConnectMenu = new Gio.Menu();
             for (let device of Object.keys(this.devices)) {
                 let menuitem = Gio.MenuItem.new(`${device}`, null);
                 menuitem.set_action_and_target_value('sendfiles', GLib.Variant('s', `${device}`));
-                this.gsConnectMenu.append_item(menuitem);
+                gsConnectMenu.append_item(menuitem);
             }
-            return this.gsConnectMenu;
+            return gsConnectMenu;
         } else {
             return null;
         }
