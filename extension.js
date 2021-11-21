@@ -186,7 +186,12 @@ function reloadIfSizesChanged() {
         if (monitor.inFullscreen) {
             continue;
         }
-        let area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
+        let area;
+        if (data.x11Manager._isX11) {
+			area = data.visibleArea.getMonitorGeometry(ws, monitorIndex);
+		} else {
+			area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
+		}
         let desktopListElement = new GLib.Variant('a{sd}', {
             'x' : area.x,
             'y': area.y,
