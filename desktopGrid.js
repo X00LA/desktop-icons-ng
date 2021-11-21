@@ -160,7 +160,11 @@ var DesktopGrid = class {
 
     resizeWindow() {
         this.updateWindowGeometry();
-        this._window.move(this._x / this._zoom, this._y / this._zoom);
+        var desktopName = `@!${this._x},${this._y};BDHF`;
+        if (this._usingX11) {
+            this._window.move(this._x / this._zoom, this._y / this._zoom);
+        }
+        this._window.set_title(desktopName);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.resize(this._windowWidth, this._windowHeight);
         this.scale = this._window.get_scale_factor();
