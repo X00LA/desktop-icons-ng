@@ -186,12 +186,7 @@ function reloadIfSizesChanged() {
         if (monitor.inFullscreen) {
             continue;
         }
-        let area;
-        if (data.x11Manager._isX11) {
-            area = data.visibleArea.getMonitorGeometry(ws, monitorIndex);
-        } else {
-            area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
-        }
+        let area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
         let desktopListElement = new GLib.Variant('a{sd}', {
             'x' : area.x,
             'y': area.y,
@@ -305,12 +300,7 @@ function launchDesktop() {
 
     let ws = global.workspace_manager.get_workspace_by_index(0);
     for(let monitorIndex = 0; monitorIndex < Main.layoutManager.monitors.length; monitorIndex++) {
-        let area;
-        if (data.x11Manager._isX11) {
-            area = data.visibleArea.getMonitorGeometry(ws, monitorIndex);
-        } else {
-            area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
-        }
+        let area = data.visibleArea.getWorkspaceGeometry(ws, monitorIndex);
         // send the working area of each monitor in the desktop
         argv.push('-D');
         argv.push(`${area.x}:${area.y}:${area.width}:${area.height}:${area.scale}:${area.marginTop}:${area.marginBottom}:${area.marginLeft}:${area.marginRight}:${monitorIndex}`);

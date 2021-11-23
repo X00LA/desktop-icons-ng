@@ -56,7 +56,7 @@ var DesktopGrid = class {
             if (this._using_X11) {
                 this._window.set_type_hint(Gdk.WindowTypeHint.DESKTOP);
                 this._window.stick();
-                this._window.move(this._x / this._zoom, this._y / this._zoom);
+                this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
             }
         }
         this._window.set_resizable(false);
@@ -143,8 +143,7 @@ var DesktopGrid = class {
         this._x = this._desktopDescription.x;
         this._y = this._desktopDescription.y;
         this._monitor = this._desktopDescription.monitorIndex;
-        let size_divisor = this._zoom;
-        this._size_divisor = 1;
+        this._size_divisor = this._zoom;
         if (this._asDesktop) {
             if (this._using_X11) {
                 this._size_divisor = Math.ceil(this._zoom);
@@ -162,7 +161,7 @@ var DesktopGrid = class {
         this.updateWindowGeometry();
         this._desktopName = `@!${this._x},${this._y};BDHF`;
         if (this._using_X11){
-            this._window.move(this._x / this._zoom, this._y / this._zoom);
+            this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
         }
         this._window.set_title(this._desktopName);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
