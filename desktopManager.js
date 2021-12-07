@@ -166,7 +166,26 @@ var DesktopManager = class {
                            Gdk.KEY_Up,
                            Gdk.KEY_Down,
                            Gdk.KEY_Left,
-                           Gdk.KEY_Right];
+                           Gdk.KEY_Right,
+                           Gdk.KEY_F1,
+                           Gdk.KEY_F2,
+                           Gdk.KEY_F3,
+                           Gdk.KEY_F4,
+                           Gdk.KEY_F5,
+                           Gdk.KEY_F6,
+                           Gdk.KEY_F7,
+                           Gdk.KEY_F8,
+                           Gdk.KEY_F9,
+                           Gdk.KEY_F10,
+                           Gdk.KEY_F11,
+                           Gdk.KEY_F12,
+                           Gdk.KEY_Insert,
+                           Gdk.KEY_Page_Up,
+                           Gdk.KEY_Page_Down,
+                           Gdk.KEY_Begin,
+                           Gdk.KEY_End,
+                           Gdk.KEY_Delete
+                        ];
 
 
         // Check if Nautilus is available
