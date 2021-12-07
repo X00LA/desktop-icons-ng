@@ -1,5 +1,7 @@
 # History of versions #
 
+  * Fix popup message when pressing arrow keys with several icons selected (Sergio Costas)
+
 * Version 33
   * Synchronized version number with the one in Gnome Extensions
   * Fixed failure when TEMPLATES folder is not configured (Sergio Costas)
