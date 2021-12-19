@@ -29,6 +29,8 @@ let codePath = '.';
 let errorFound = false;
 let asDesktop = false;
 let primaryIndex = 0;
+let desktopVariants = [];
+let remoteDingUpdate;
 
 function parseCommandLine(argv) {
     desktops = [];
@@ -101,6 +103,7 @@ function parseCommandLine(argv) {
     }
 }
 
+
 parseCommandLine(ARGV);
 
 // this allows to import files from the current folder
@@ -120,31 +123,61 @@ const DesktopManager = imports.desktopManager;
 
 var desktopManager = null;
 
-if (!errorFound) {
+if (asDesktop) {
+    remoteDingUpdate = Gio.DBusActionGroup.get(
+        Gio.DBus.session,
+        'com.rastersoft.ding',
+        '/com/rastersoft/ding/updateGridWindows'
+    );
+} else {
+    remoteDingUpdate = Gio.DBusActionGroup.get(
+        Gio.DBus.session,
+        'com.rastersoft.dingtest',
+        '/com/rastersoft/dingtest/updateGridWindows'
+    );
+}
 
-    // Use different AppIDs to allow to test it from a command line while the main desktop is also running from the extension
-    const dingApp = new Gtk.Application({application_id: asDesktop ? 'com.rastersoft.ding' : 'com.rastersoft.dingtest',
-                                         flags: Gio.ApplicationFlags.FLAGS_NONE});
+// Use different AppIDs to allow to test it from a command line while the main desktop is also running from the extension
+const dingApp = new Gtk.Application({application_id: asDesktop ? 'com.rastersoft.ding' : 'com.rastersoft.dingtest',
+                                     flags: Gio.ApplicationFlags.HANDLES_COMMAND_LINE});
 
-    dingApp.connect('startup', () => {
-        Prefs.init(codePath);
-        DBusUtils.init();
-    });
+dingApp.connect('startup', () => {
+    Prefs.init(codePath);
+    DBusUtils.init();
+});
 
-    dingApp.connect('activate', () => {
-        if (!desktopManager) {
-            desktopManager = new DesktopManager.DesktopManager(dingApp,
-                                                               desktops,
-                                                               codePath,
-                                                               asDesktop,
-                                                               primaryIndex);
+dingApp.connect('activate', () => {
+    if (!desktopManager) {
+        desktopManager = new DesktopManager.DesktopManager(dingApp,
+                                                           desktops,
+                                                           codePath,
+                                                           asDesktop,
+                                                           primaryIndex);
+    }
+});
+
+dingApp.connect('command-line', (app, commandLine) => {
+    let argv =[];
+    argv = commandLine.get_arguments();
+    parseCommandLine(argv);
+    if (! errorFound) {
+        if (commandLine.get_is_remote()) {
+            desktopManager.updateGridWindows(desktops);
+            // If testing Dbus activations, comment the above and uncomment the following
+            //remoteDingUpdate.activate_action('updateGridWindows', new GLib.Variant('av', desktopVariants));
+        } else {
+            dingApp.activate();
         }
-    });
+        commandLine.set_exit_status(0);
+    } else {
+        commandLine.set_exit_status(1);
+    }
+});
 
-    dingApp.run(null);
-    // return value
+dingApp.run(ARGV);
+
+if (!errorFound) {
     0;
 } else {
-    // return value
     1;
 }
