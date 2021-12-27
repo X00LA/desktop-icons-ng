@@ -61,12 +61,12 @@ var FileItemMenu = class {
         let uriList = [];
         for (let item of this._desktopManager.getCurrentSelection(false) ) {
             if (!item.isSpecial) {
-                pathList.push(item.file.get_path() + "\n");
-                uriList.push(item.file.get_uri() + "\n");
+                pathList.push(item.file.get_path());
+                uriList.push(item.file.get_uri());
             }
         }
-        pathList = "'" + pathList.join("") + "'";
-        uriList = "'"+ uriList.join("") + "'";
+        pathList = "'" + pathList.join("\n") + "'";
+        uriList = "'"+ uriList.join("\n") + "'";
         let deskTop = "'" + DesktopIconsUtil.getDesktopDir().get_uri() + "'";
         let execline = `/bin/bash -c "`;
         execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
