@@ -65,7 +65,7 @@ function launchTerminal(workdir, command) {
         argv.push('-e');
         argv.push(command);
     }
-    trySpawn(workdir, argv, null);
+    trySpawn(workdir, argv, getFilteredEnviron());
 }
 
 function trySpawn(workdir, argv, environ=null) {
