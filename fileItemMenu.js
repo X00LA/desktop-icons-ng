@@ -43,6 +43,22 @@ var FileItemMenu = class {
             });
         });
         this._getExtractionSupportedTypes();
+
+        this.scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
+            DesktopIconsUtil.getScriptsDir(),
+            this._onScriptClicked.bind(this),
+            this._scriptsDirSelectionFilter.bind(this));
+    }
+
+    _scriptsDirSelectionFilter(fileinfo) {
+        let name = fileinfo.get_name();
+        let hidden = (name.substring(0, 1) == '.');
+        let executable = fileinfo.get_attribute_boolean('access::can-execute');
+        if (!hidden && executable) {
+            return name;
+        } else {
+            return null;
+        }
     }
 
     _getExtractionSupportedTypes() {
@@ -112,7 +128,7 @@ var FileItemMenu = class {
         }.bind(this);
 
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
-        let scriptsSubmenu = this._desktopManager.scriptsMonitor.getMenu();
+        let scriptsSubmenu = this.scriptsMonitor.getMenu();
 
         this._menu = new Gtk.Menu();
         const menuStyleContext = this._menu.get_style_context();

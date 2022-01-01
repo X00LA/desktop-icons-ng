@@ -65,16 +65,6 @@ var DesktopManager = class {
         this.dbusManager = dbusManager;
         this.autoAr = new AutoAr.AutoAr(this);
 
-        this.scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
-            DesktopIconsUtil.getScriptsDir(),
-            this._onScriptClicked.bind(this),
-            this._scriptsDirSelectionFilter.bind(this));
-
-        this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
-            DesktopIconsUtil.getTemplatesDir(),
-            this._newDocument.bind(this),
-            this._templatesDirSelectionFilter.bind(this));
-
         this._primaryIndex = primaryIndex;
         if (primaryIndex < desktopList.length) {
             this._primaryScreen = desktopList[primaryIndex];
@@ -100,6 +90,11 @@ var DesktopManager = class {
         this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
 
         this.fileItemMenu = new FileItemMenu.FileItemMenu(this);
+        this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
+            DesktopIconsUtil.getTemplatesDir(),
+            this._newDocument.bind(this),
+            this._templatesDirSelectionFilter.bind(this));
+
 
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
@@ -288,17 +283,6 @@ var DesktopManager = class {
             hidden = (name.substring(0, 1) == '.');
         }
         if (!hidden) {
-            return name;
-        } else {
-            return null;
-        }
-    }
-
-    _scriptsDirSelectionFilter(fileinfo) {
-        let name = fileinfo.get_name();
-        let hidden = (name.substring(0, 1) == '.');
-        let executable = fileinfo.get_attribute_boolean('access::can-execute');
-        if (!hidden && executable) {
             return name;
         } else {
             return null;
@@ -1687,31 +1671,6 @@ var DesktopManager = class {
                 this._renamingFile = null;
             });
         }
-    }
-
-    closeRenameWindow() {
-        this._renameWindow = null;
-        this.newFolderDoRename = null;
-    }
-
-    _onScriptClicked(menuItemPath) {
-        let pathList = [];
-        let uriList = [];
-        for (let item of this.getCurrentSelection(false) ) {
-            if (!item.isSpecial) {
-                pathList.push("'" + item.file.get_path() + "\n'");
-                uriList.push("'" + item.file.get_uri() + "\n'");
-            }
-        }
-        pathList = pathList.join("");
-        uriList = uriList.join("");
-        let deskTop = "'" + DesktopIconsUtil.getDesktopDir().get_uri() + "'";
-        let execline = `/bin/bash -c "`;
-        execline += `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=${pathList} `;
-        execline += `NAUTILUS_SCRIPT_SELECTED_URIS=${uriList} `;
-        execline += `NAUTILUS_SCRIPT_CURRENT_URI=${deskTop} `;
-        execline += `'${menuItemPath}'"`;
-        DesktopIconsUtil.spawnCommandLine(execline);
     }
 
     doNewFolder(position) {
