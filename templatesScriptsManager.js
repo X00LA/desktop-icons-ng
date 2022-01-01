@@ -37,7 +37,7 @@ var TemplatesScriptsManager = class {
         this.gioMenu = null;
         this.scriptManagerActionName = appname;
         this.menuSimpleAction = Gio.SimpleAction.new(`${this.scriptManagerActionName}`, GLib.VariantType.new("s"));
-        this.menuSimpleAction.connect("activate", (action,parameter) => {this._callback.bind(this, parameter.recursive_unpack())});
+        this.menuSimpleAction.connect("activate", (action,parameter) => {this._callback.bind(this, parameter.recursiveUnpack())});
         this._mainApp.add_action(this.menuSimpleAction);
 
         if (this._entriesDir == GLib.get_home_dir()) {
@@ -108,7 +108,7 @@ var TemplatesScriptsManager = class {
                 menuItemName = this._selectionFilter(file[0]);
                 if (menuItemName) {
                     let menuItem = Gio.MenuItem.new(`${menuItemName}`, null);
-                    menuItem.set_action_and_target_value(`${this.scriptManagerActionName}`, GLib.Variant.new('s', `${menuItemPath}`));
+                    menuItem.set_action_and_target_value(`app.${this.scriptManagerActionName}`, GLib.Variant.new('s', `${menuItemPath}`));
                     menu.append_item(menuItem);
                     menuhasentries = true;
                 }

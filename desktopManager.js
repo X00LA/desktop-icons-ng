@@ -1086,8 +1086,6 @@ var DesktopManager = class {
         this.desktopBackgroundGioMenu = Gio.Menu.new();
 
         this.desktopBackgroundGioMenu.append(_("New Folder"), "app.doNewFolder");
-        this._newDocumentItem = Gio.MenuItem.new(_("New Document"), null);
-        this.desktopBackgroundGioMenu.append_item(this._newDocumentItem);
 
         this.pasteUndoRedoMenu = Gio.Menu.new();
         this.pasteUndoRedoMenu.append(_("Paste"), "app.doPaste");
