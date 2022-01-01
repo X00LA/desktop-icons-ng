@@ -37,7 +37,7 @@ var TemplatesScriptsManager = class {
         this.gioMenu = null;
         this.scriptManagerActionName = appname;
         this.menuSimpleAction = Gio.SimpleAction.new(`${this.scriptManagerActionName}`, GLib.VariantType.new("s"));
-        this.menuSimpleAction.connect("activate", (action,parameter) => {this._callback.bind(this, parameter.recursiveUnpack())});
+        this.menuSimpleAction.connect("activate", (action,parameter) => this._callback(parameter.recursiveUnpack()));
         this._mainApp.add_action(this.menuSimpleAction);
 
         if (this._entriesDir == GLib.get_home_dir()) {
