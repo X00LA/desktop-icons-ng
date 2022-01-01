@@ -47,7 +47,10 @@ var FileItemMenu = class {
         this.scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getScriptsDir(),
             this._onScriptClicked.bind(this),
-            this._scriptsDirSelectionFilter.bind(this));
+            this._scriptsDirSelectionFilter.bind(this),
+            this._desktopManager.mainApp,
+            "scriptapp"
+        );
     }
 
     _scriptsDirSelectionFilter(fileinfo) {

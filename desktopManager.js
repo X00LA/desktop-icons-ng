@@ -93,7 +93,10 @@ var DesktopManager = class {
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
             this._newDocument.bind(this),
-            this._templatesDirSelectionFilter.bind(this));
+            this._templatesDirSelectionFilter.bind(this),
+            this.mainApp,
+            "templateapp"
+        );
 
 
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');

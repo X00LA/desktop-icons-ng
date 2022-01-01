@@ -23,9 +23,10 @@ const DesktopIconsUtil = imports.desktopIconsUtil;
 
 var TemplatesScriptsManager = class {
 
-    constructor(baseFolder, callback, selectionfilter) {
+    constructor(baseFolder, callback, selectionfilter, mainApp, appname) {
         this._callback = callback;
         this._selectionFilter = selectionfilter;
+        this._mainApp = mainApp;
         this._entries = [];
         this._entriesEnumerateCancellable = null;
         this._readingEntries = false;
@@ -33,6 +34,11 @@ var TemplatesScriptsManager = class {
         this._entriesDirMonitors = [];
         this._entriesFolderChanged = false;
         this.menu = null;
+        this.gioMenu = null;
+        this.scriptManagerActionName = appname;
+        this.menuSimpleAction = Gio.SimpleAction.new(`${this.scriptManagerActionName}`, GLib.VariantType.new("s"));
+        this.menuSimpleAction.connect("activate", (action,parameter) => {this._callback.bind(this, parameter.recursive_unpack())});
+        this._mainApp.add_action(this.menuSimpleAction);
 
         if (this._entriesDir == GLib.get_home_dir()) {
             this._entriesDir = null;
@@ -78,7 +84,7 @@ var TemplatesScriptsManager = class {
             entriesList = await this._processDirectory(this._entriesDir);
         } while ((entriesList === null) || this._entriesFolderChanged);
 
-        [this._entries, this.menu] = (entriesList !== null) ? entriesList : [null, null];
+        [this._entries, this.gioMenu] = (entriesList !== null) ? entriesList : [null, null];
         this._readingEntries = false;
     }
 
@@ -92,7 +98,7 @@ var TemplatesScriptsManager = class {
             return null;
         }
         let output = [];
-        let menu = new Gtk.Menu;
+        let menu = new Gio.Menu;
         let menuhasentries = false;
         for (let file of files) {
             let menuItemName = file[0].get_name();
@@ -101,9 +107,9 @@ var TemplatesScriptsManager = class {
                 output.push(file);
                 menuItemName = this._selectionFilter(file[0]);
                 if (menuItemName) {
-                    let menuItem = new Gtk.MenuItem({label: menuItemName});
-                    menuItem.connect("activate", () => {this._callback(menuItemPath);});
-                    menu.add(menuItem);
+                    let menuItem = Gio.MenuItem.new(`${menuItemName}`, null);
+                    menuItem.set_action_and_target_value(`${this.scriptManagerActionName}`, GLib.Variant.new('s', `${menuItemPath}`));
+                    menu.append_item(menuItem);
                     menuhasentries = true;
                 }
                 continue;
@@ -123,9 +129,8 @@ var TemplatesScriptsManager = class {
                 output.push(file);
             }
             if (submenu) {
-                let menuItem = new Gtk.MenuItem({label: menuItemName});
-                menuItem.set_submenu(submenu);
-                menu.add(menuItem);
+                let menuItem = Gio.MenuItem.new_submenu(`${menuItemName}`, submenu);
+                menu.append_item(menuItem);
                 menuhasentries = true;
             }
         }
@@ -220,10 +225,10 @@ var TemplatesScriptsManager = class {
         return this._createTemplatesScriptsSubMenu(this._entries);
     }
 
-    getMenu() {
+    getGioMenu() {
         if (this.menu && this.menu.get_attach_widget()) {
             this.menu.detach();
         }
-        return this.menu;
+        return this.gioMenu;
     }
 }
