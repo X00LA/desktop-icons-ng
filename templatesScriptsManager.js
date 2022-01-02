@@ -33,7 +33,6 @@ var TemplatesScriptsManager = class {
         this._entriesDir = baseFolder;
         this._entriesDirMonitors = [];
         this._entriesFolderChanged = false;
-        this.menu = null;
         this.gioMenu = null;
         this.scriptManagerActionName = appname;
         this.menuSimpleAction = Gio.SimpleAction.new(`${this.scriptManagerActionName}`, GLib.VariantType.new("s"));

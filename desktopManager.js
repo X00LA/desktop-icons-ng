@@ -1075,8 +1075,8 @@ var DesktopManager = class {
         this.sortingRadioMenu.append(_("Sort by Size"), "app.arrangeorder::SIZE");
 
         this.sortingSubMenu = Gio.Menu.new();
+        this.keepArrangedMenuItem = Gio.MenuItem.new(_("Keep Arranged…"), "app.keep-arranged");
         if (! this.keepStacked) {
-            this.keepArrangedMenuItem = Gio.MenuItem.new(_("Keep Arranged…"), "app.keep-arranged");
             this.sortingSubMenu.append_item(this.keepArrangedMenuItem);
         }
         this.sortingSubMenu.append(_("Keep Stacked by Type…"), "app.keep-stacked");
@@ -1105,8 +1105,8 @@ var DesktopManager = class {
         this.desktopBackgroundGioMenu.append_section(null, this.selectAllMenu);
 
         this.sortingMenu = Gio.Menu.new();
+        this.cleanUpMenuItem = Gio.MenuItem.new( _("Arrange Icons"), "app.cleanUpIcons");
         if (! this.keepStacked) {
-            this.cleanUpMenuItem = Gio.MenuItem.new( _("Arrange Icons"), "app.cleanUpIcons")
             this.sortingMenu.append_item(this.cleanUpMenuItem);
         }
         this.arrangeSubMenuItem = Gio.MenuItem.new_submenu(_("Arrange By…"), this.sortingSubMenu)

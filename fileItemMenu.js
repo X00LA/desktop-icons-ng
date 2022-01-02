@@ -535,7 +535,4 @@ var FileItemMenu = class {
         environ.push(currentUri);
         DesktopIconsUtil.trySpawn(null, params, environ);
     }
-
-    _launchGraphics() {
-    }
 }
