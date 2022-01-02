@@ -651,6 +651,7 @@ var DesktopManager = class {
         if (button == 3) {
             this._prepareMenu();
             //this._menu.popup_at_pointer(event);
+            this._createDesktopBackgroundGioMenu();
             let popupmenu = Gtk.Popover.new_from_model(grid._eventBox, this.desktopBackgroundGioMenu)
             popupmenu.set_pointing_to(new Gdk.Rectangle({x:x,y:y,width:1,height:1}));
             popupmenu.popup();
@@ -1067,6 +1068,7 @@ var DesktopManager = class {
         this.mainApp.add_action(Prefs.desktopSettings.create_action("arrangeorder"));
     }
 
+
     _createDesktopBackgroundGioMenu() {
 
         this.sortingRadioMenu = Gio.Menu.new();
@@ -1077,8 +1079,10 @@ var DesktopManager = class {
         this.sortingRadioMenu.append(_("Sort by Size"), "app.arrangeorder::SIZE");
 
         this.sortingSubMenu = Gio.Menu.new();
-        this.keepArrangedMenuItem = Gio.MenuItem.new(_("Keep Arranged…"), "app.keep-arranged");
-        this.sortingSubMenu.append_item(this.keepArrangedMenuItem);
+        if (! this.keepStacked) {
+            this.keepArrangedMenuItem = Gio.MenuItem.new(_("Keep Arranged…"), "app.keep-arranged");
+            this.sortingSubMenu.append_item(this.keepArrangedMenuItem);
+        }
         this.sortingSubMenu.append(_("Keep Stacked by Type…"), "app.keep-stacked");
         this.sortingSubMenu.append(_("Sort Home/Drives/Trash…"), "app.sort-special-folders");
         this.sortingSubMenu.append_section(null, this.sortingRadioMenu);
@@ -1086,6 +1090,11 @@ var DesktopManager = class {
         this.desktopBackgroundGioMenu = Gio.Menu.new();
 
         this.desktopBackgroundGioMenu.append(_("New Folder"), "app.doNewFolder");
+
+        let templates = this.templatesMonitor.getGioMenu();
+        if ( ! (templates === null)) {
+            this.desktopBackgroundGioMenu.append_submenu(_("New Document"), templates);
+        }
 
         this.pasteUndoRedoMenu = Gio.Menu.new();
         this.pasteUndoRedoMenu.append(_("Paste"), "app.doPaste");
@@ -1100,8 +1109,10 @@ var DesktopManager = class {
         this.desktopBackgroundGioMenu.append_section(null, this.selectAllMenu);
 
         this.sortingMenu = Gio.Menu.new();
-        this.cleanUpMenuItem = Gio.MenuItem.new( _("Arrange Icons"), "app.cleanUpIcons")
-        this.sortingMenu.append_item(this.cleanUpMenuItem);
+        if (! this.keepStacked) {
+            this.cleanUpMenuItem = Gio.MenuItem.new( _("Arrange Icons"), "app.cleanUpIcons")
+            this.sortingMenu.append_item(this.cleanUpMenuItem);
+        }
         this.arrangeSubMenuItem = Gio.MenuItem.new_submenu(_("Arrange By…"), this.sortingSubMenu)
         this.sortingMenu.append_item(this.arrangeSubMenuItem);
         this.desktopBackgroundGioMenu.append_section(null, this.sortingMenu);
