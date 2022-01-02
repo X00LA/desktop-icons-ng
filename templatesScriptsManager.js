@@ -221,14 +221,11 @@ var TemplatesScriptsManager = class {
         return scriptSubMenu;
     }
 
-    createMenu() {
+    getGtkMenu() {
         return this._createTemplatesScriptsSubMenu(this._entries);
     }
 
     getGioMenu() {
-        if (this.menu && this.menu.get_attach_widget()) {
-            this.menu.detach();
-        }
         return this.gioMenu;
     }
 }

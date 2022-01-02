@@ -650,7 +650,6 @@ var DesktopManager = class {
         }
         if (button == 3) {
             this._prepareMenu();
-            //this._menu.popup_at_pointer(event);
             this._createDesktopBackgroundGioMenu();
             let popupmenu = Gtk.Popover.new_from_model(grid._eventBox, this.desktopBackgroundGioMenu)
             popupmenu.set_pointing_to(new Gdk.Rectangle({x:x,y:y,width:1,height:1}));
