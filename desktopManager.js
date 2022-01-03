@@ -207,7 +207,6 @@ var DesktopManager = class {
 
         this._configureSelectionColor();
         this._createMenuActionGroup();
-        this._createDesktopBackgroundGioMenu();
         this._createGridWindows();
 
         DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
@@ -1825,8 +1824,10 @@ var DesktopManager = class {
         if (! this.stackInitialCoordinates && ! this._allFileList) {
             this._allFileList = [];
             this._saveStackInitialCoordinates();
-            this.sortingSubMenu.remove(0);
-            this.sortingMenu.remove(0);
+            if (this.sortingSubMenu && this.sortingMenu) {
+                this.sortingSubMenu.remove(0);
+                this.sortingMenu.remove(0);
+            }
             restack = false;
         }
         this._sortAllFilesFromGridsByKindStacked(restack);
@@ -1839,8 +1840,10 @@ var DesktopManager = class {
             this._restoreStackInitialCoordinates();
             this._fileList = this._allFileList;
             this._allFileList = null;
-            this.sortingSubMenu.prepend_item(this.keepArrangedMenuItem);
-            this.sortingMenu.prepend_item(this.cleanUpMenuItem)
+            if (this.sortingSubMenu && this.sortingMenu) {
+                this.sortingSubMenu.prepend_item(this.keepArrangedMenuItem);
+                this.sortingMenu.prepend_item(this.cleanUpMenuItem)
+            }
             if (this.keepArranged) {
                 this.doSorts();
             } else {
