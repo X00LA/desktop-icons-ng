@@ -17,9 +17,7 @@
 
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
-const Gtk = imports.gi.Gtk;
 const Enums = imports.enums;
-const DesktopIconsUtil = imports.desktopIconsUtil;
 
 var TemplatesScriptsManager = class {
 
@@ -182,46 +180,6 @@ var TemplatesScriptsManager = class {
                 }
             );
         });
-    }
-
-    _createTemplatesScriptsSubMenu(scriptsList) {
-        if ((scriptsList == null) || (scriptsList.length == 0)) {
-            return null;
-        }
-        let scriptSubMenu = new Gtk.Menu();
-        let menuhasentries = false;
-        for (let fileItem of scriptsList) {
-            let menuItemName = fileItem[0].get_name();
-            let menuItemPath = fileItem[1].get_path();
-            let subDirs = fileItem[2];
-            if (subDirs === null) {
-                menuItemName = this._selectionFilter(fileItem[0]);
-                if (menuItemName) {
-                    let menuItem = new Gtk.MenuItem({label: menuItemName});
-                    menuItem.connect("activate", () => {this._callback(menuItemPath);});
-                    scriptSubMenu.add(menuItem);
-                    menuhasentries = true;
-                }
-            } else {
-                let subMenu = this._createTemplatesScriptsSubMenu(subDirs);
-                if (subMenu !== null) {
-                    let menuItem = new Gtk.MenuItem({label: menuItemName});
-                    menuItem.set_submenu(subMenu);
-                    scriptSubMenu.add(menuItem);
-                    menuhasentries = true;
-                }
-            }
-        }
-        if (menuhasentries) {
-            scriptSubMenu.show_all();
-        } else {
-            scriptSubMenu = null;
-        }
-        return scriptSubMenu;
-    }
-
-    getGtkMenu() {
-        return this._createTemplatesScriptsSubMenu(this._entries);
     }
 
     getGioMenu() {
