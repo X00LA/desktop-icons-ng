@@ -338,7 +338,9 @@ var FileItemMenu = class {
         }
 
         let popupmenu = Gtk.Popover.new_from_model(actor, this._menu);
-        popupmenu.popup()
+        this._desktopManager.popupmenuopen = true;
+        popupmenu.popup();
+        popupmenu.connect('closed', () => {this._desktopManager.popupmenuopen = false});
     }
 
     _onPropertiesClicked() {

@@ -743,6 +743,9 @@ var DesktopManager = class {
     }
 
     onKeyPress(event, grid) {
+        if (this.popupmenuopen) {
+            return true;
+        }
         let symbol = event.get_keyval()[1];
         let isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
         let isShift = (event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK) != 0;
