@@ -97,6 +97,7 @@ var DesktopGrid = class {
         });
 
         this._container = new Gtk.Fixed();
+        this.sizeContainer();
         this._window.add(this._container);
 
         this._eventKey = Gtk.EventControllerKey.new(this._window);
@@ -205,6 +206,13 @@ var DesktopGrid = class {
         this.gridGlobalRectangle.height = (this._height*this.scale) - this._marginTop - this._marginBottom;
     }
 
+    sizeContainer() {
+        this._container.margin_top = this._marginTop;
+        this._container.margin_bottom = this._marginBottom;
+        this._container.margin_start = this._marginLeft;
+        this._container.margin_end = this._marginRight;
+    }
+
     setGridStatus() {
         this._fileItems = {};
         this._gridStatus = {};
@@ -219,6 +227,7 @@ var DesktopGrid = class {
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
         this.updateGridRectangle();
+        this.sizeContainer();
         this.setGridStatus();
     }
 
