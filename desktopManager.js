@@ -708,7 +708,7 @@ var DesktopManager = class {
             this._isCut = is_cut;
             this._clipboardFiles = files;
         }
-        this._pasteMenuItem.set_sensitive(valid);
+        this.doPasteSimpleAction.set_enabled(valid);
     }
 
     _syncUndoRedo() {
@@ -743,9 +743,6 @@ var DesktopManager = class {
     }
 
     onKeyPress(event, grid) {
-        if (this.popupmenuopen) {
-            return true;
-        }
         let symbol = event.get_keyval()[1];
         let isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
         let isShift = (event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK) != 0;
@@ -790,6 +787,9 @@ var DesktopManager = class {
                 return true;
             }
         } else if ((selection) && symbol == Gdk.KEY_space) {
+                if (this.popupmenuopen) {
+                    return true;
+                }
                 // Support previewing other grids file items.
                 DBusUtils.RemoteFileOperations.ShowFileRemote(selection[0].uri, 0, true);
                 return true;
@@ -886,6 +886,9 @@ var DesktopManager = class {
             newItem.setSelected();
             return false;
         } else {
+            if (this.popupmenuopen) {
+                return true;
+            }
             if (this.ignoreKeys.includes(symbol)) {
                 return false;
             }
