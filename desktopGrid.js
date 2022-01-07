@@ -101,11 +101,11 @@ var DesktopGrid = class {
         this._window.add(this._container);
 
         this._eventKey = Gtk.EventControllerKey.new(this._window);
-        this._eventMotion = Gtk.EventControllerMotion.new(this._window)
+        this._eventMotion = Gtk.EventControllerMotion.new(this._window);
         this.setDropDestination(this._container);
 
         this._selectedList = null;
-        this._window.connect('draw', (widget, cr) => {
+        this._container.connect('draw', (widget, cr) => {
             this._doDrawRubberBand(cr);
             cr.$dispose();
         });
@@ -122,6 +122,8 @@ var DesktopGrid = class {
         this._window.connect('event', (actor, event) => {
             let type = event.get_event_type();
             let [a, x, y] = event.get_coords();
+            x = x - this._marginLeft;
+            y = y - this._marginTop;
             switch(type) {
             case Gdk.EventType.BUTTON_PRESS:
                 [x, y] = this._coordinatesLocalToGlobal(x, y);
