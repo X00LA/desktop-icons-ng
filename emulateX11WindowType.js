@@ -214,13 +214,16 @@ var EmulateX11WindowType = class {
     }
 
     enable() {
-        if (this._isX11) {
-            return;
-        }
         this._idMap = global.window_manager.connect_after('map', (obj, windowActor) => {
             let window = windowActor.get_meta_window();
             if (this._wayland_client && this._wayland_client.query_window_belongs_to(window)) {
                 this.addWindow(window);
+            }
+            if (this._isX11) {
+                let appid = window.get_gtk_application_id();
+                if (appid == 'com.rastersoft.ding') {
+                    this.addWindow(window);
+                }
             }
             this._refreshWindows(false);
         });
@@ -253,9 +256,6 @@ var EmulateX11WindowType = class {
     }
 
     disable() {
-        if (this._isX11) {
-            return;
-        }
         if (this._activate_window_ID) {
             GLib.source_remove(this._activate_window_ID);
             this._activate_window_ID = null;
@@ -289,9 +289,6 @@ var EmulateX11WindowType = class {
     }
 
     addWindow(window) {
-        if (this._isX11) {
-            return;
-        }
         if (window.get_meta_window) { // it is a MetaWindowActor
             window = window.get_meta_window();
         }
