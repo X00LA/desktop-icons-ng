@@ -100,8 +100,6 @@ var DesktopGrid = class {
         this.sizeContainer();
         this._window.add(this._container);
 
-        this._eventKey = Gtk.EventControllerKey.new(this._window);
-        this._eventMotion = Gtk.EventControllerMotion.new(this._window);
         this.setDropDestination(this._container);
 
         this._selectedList = null;
@@ -115,10 +113,22 @@ var DesktopGrid = class {
         this._window.show_all();
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.resize(this._windowWidth, this._windowHeight);
+
+        this._eventKey = Gtk.EventControllerKey.new(this._window);
+        this._eventMotion = Gtk.EventControllerMotion.new(this._window);
         this._window.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
                                   Gdk.EventMask.BUTTON_RELEASE_MASK |
                                   Gdk.EventMask.KEY_RELEASE_MASK);
+        this._eventKey.connect('key-pressed', (keyval, keycode, state) => {
+            this._desktopManager.onKeyPress(keycode, state, this);
+        });
+        this._eventMotion.connect('motion', (actor, x, y) => {
+                x = x - this._marginLeft;
+                y = y - this._marginTop;
+                [x, y] = this._coordinatesLocalToGlobal(x, y);
+                this._desktopManager.onMotion(x, y);
+        });
         this._window.connect('event', (actor, event) => {
             let type = event.get_event_type();
             let [a, x, y] = event.get_coords();
@@ -131,13 +141,6 @@ var DesktopGrid = class {
                 break;
             case Gdk.EventType.BUTTON_RELEASE:
                 this._desktopManager.onReleaseButton(this);
-                break;
-            case Gdk.EventType.MOTION_NOTIFY:
-                [x, y] = this._coordinatesLocalToGlobal(x, y);
-                this._desktopManager.onMotion(x, y)
-                break
-            case Gdk.EventType.KEY_PRESS:
-                this._desktopManager.onKeyPress(event, this);
                 break;
             }
         });
