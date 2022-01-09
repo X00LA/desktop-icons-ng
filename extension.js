@@ -533,6 +533,13 @@ var LaunchSubprocess = class {
         }
     }
 
+    query_pid_of_program() {
+        if (!this.process_running) {
+            return false;
+        }
+        return this.subprocess.get_identifier();
+    }
+
     show_in_window_list(window) {
         if (Meta.is_wayland_compositor() && this.process_running) {
             this._waylandClient.show_in_window_list(window);

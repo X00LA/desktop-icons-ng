@@ -221,7 +221,9 @@ var EmulateX11WindowType = class {
             }
             if (this._isX11) {
                 let appid = window.get_gtk_application_id();
-                if (appid == 'com.rastersoft.ding') {
+                let windowpid = window.get_pid();
+                let mypid = this._wayland_client.query_pid_of_program();
+                if ((windowappid == 'com.rastersoft.ding') && (windowpid == mypid)){
                     this.addWindow(window);
                 }
             }
