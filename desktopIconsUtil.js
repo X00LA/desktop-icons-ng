@@ -23,8 +23,17 @@ const Gdk = imports.gi.Gdk;
 const Prefs = imports.preferences;
 const Enums = imports.enums;
 const Gettext = imports.gettext.domain('ding');
+var applicationid = null;
 
 const _ = Gettext.gettext;
+
+function setApplicationId(appid) {
+    applicationid = appid;
+}
+
+function getApplicationID() {
+    return applicationid;
+}
 
 function getModifiersInDnD(context, modifiersToCheck) {
     let device = context.get_device();
@@ -230,29 +239,19 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
 }
 
 function windowHidePagerTaskbarModal(window, modal) {
-    let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
-    if (using_X11) {
-        window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
-        window.set_skip_taskbar_hint(true);
-        window.set_skip_pager_hint(true);
-    } else {
-        let title = window.get_title();
-        if (title == null) {
-            title = "";
-        }
-        if (modal) {
-            title = title + '  ';
-        } else {
-            title = title + ' ';
-        }
-        window.set_title(title);
+    window.set_application(applicationid);
+    let title = window.get_title();
+    if (title == null) {
+        title = "";
     }
     if (modal) {
-        window.connect('focus-out-event', () => {
-            window.set_keep_above(true);
-            window.stick();
-            window.grab_focus();
-        });
+        title = title + '  ';
+    } else {
+        title = title + ' ';
+    }
+    window.set_title(title);
+    if (modal) {
+        window.set_modal(true);
         window.grab_focus();
     }
 }

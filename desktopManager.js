@@ -49,6 +49,7 @@ var DesktopManager = class {
             this.mainApp.hold(); // Don't close the application if there are no desktops
             this._hold_active = true;
         }
+        DesktopIconsUtil.setApplicationId(mainApp);
         this._selectedFiles = null;
 
         this._premultiplied = false;
