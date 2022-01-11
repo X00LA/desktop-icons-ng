@@ -70,6 +70,7 @@ var DesktopManager = class {
             }
         }
         this._selectedFiles = null;
+        DesktopIconsUtil.setApplicationId(mainApp);
 
         this._premultiplied = false;
         try {
