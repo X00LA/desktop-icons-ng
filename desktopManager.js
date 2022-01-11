@@ -757,8 +757,11 @@ var DesktopManager = class {
             this.doNewFolder();
             return true;
         } else {
+            if (isCtrl || isAlt) {
+                return false;
+            }
             if (this.ignoreKeys.includes(symbol)) {
-                return;
+                return false;
             }
             let key = String.fromCharCode(Gdk.keyval_to_unicode(symbol));
             if (this.keypressTimeoutID && this.searchString) {
