@@ -16,14 +16,19 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+imports.gi.versions.GdkX11 = '3.0';
+
 const Gtk = imports.gi.Gtk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Gdk = imports.gi.Gdk;
+const GdkX11 = imports.gi.GdkX11;
 const Prefs = imports.preferences;
 const Enums = imports.enums;
 const Gettext = imports.gettext.domain('ding');
+
 var applicationid = null;
+var usingX11 = null;
 
 const _ = Gettext.gettext;
 
@@ -238,6 +243,14 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
     }
 }
 
+function hideX11windowTaskbar(window) {
+    window.connect('realize', (window) => {
+        let gdkWindow = window.get_window();
+        gdkWindow.set_skip_pager_hint(true);
+        gdkWindow.set_skip_taskbar_hint(true);
+    });
+}
+
 function windowHidePagerTaskbarModal(window, modal) {
     window.set_application(applicationid);
     let title = window.get_title();
@@ -250,6 +263,9 @@ function windowHidePagerTaskbarModal(window, modal) {
         title = title + ' ';
     }
     window.set_title(title);
+    if (usingX11) {
+        hideX11windowTaskbar(window);
+    }
     if (modal) {
         window.set_modal(true);
         window.grab_focus();
