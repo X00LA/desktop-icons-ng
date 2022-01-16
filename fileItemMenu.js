@@ -106,6 +106,12 @@ var FileItemMenu = class {
         graphicslaunch.connect('activate', () => {this.activeFileItem.doDiscreteGpu();});
         this._mainApp.add_action(graphicslaunch);
 
+        let runasaprogram = Gio.SimpleAction.new('runasaprogram', null);
+        runasaprogram.connect('activate', () => {
+            DesktopIconsUtil.spawnCommandLine(`"${this.activeFileItem.execLine}"`);
+        });
+        this._mainApp.add_action(runasaprogram);
+
         this._docut = Gio.SimpleAction.new('docut', null);
         this._docut.connect('activate', () => {this._desktopManager.doCut()});
         this._mainApp.add_action(this._docut);
@@ -221,14 +227,10 @@ var FileItemMenu = class {
                 this._menu.append_section(null, openWithMenu);
             }
 
-            addSeparator();
-
             if (fileItem.attributeCanExecute && !fileItem.isDirectory && !fileItem.isValidDesktopFile && fileItem.execLine && Gio.content_type_can_be_executable(fileItem.attributeContentType)) {
-                let execLine = fileItem.execLine;
-                addElementToMenu(_("Run as a program"), () => {
-                    DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
-                });
-                addSeparator();
+                let runAsProgram = Gio.Menu.new();
+                runAsProgram.append(_("Run as a Program"), "app.runasaprogram");
+                this._menu.append_section(null, runAsProgram);
             }
 
             let allowCutCopyTrash = this._desktopManager.checkIfSpecialFilesAreSelected();
