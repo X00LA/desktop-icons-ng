@@ -226,8 +226,7 @@ var desktopIconItem = class desktopIconItem {
         this._label.margin_end = margin;
         this._label.margin_bottom = margin;
         this._iconContainer.margin_top = margin;
-        this._calculateIconRectangle();
-        this._calculateLabelRectangle();
+        this._newPosition = true;
         this._checkForRename();
     }
 
@@ -276,6 +275,14 @@ var desktopIconItem = class desktopIconItem {
             if (this._desktopManager.newFolderDoRename == this.fileName) {
                 this._desktopManager.doRename(this, true);
             }
+        }
+    }
+
+    updatePositionRectangles() {
+        if (this._newPosition) {
+            this._calculateIconRectangle();
+            this._calculateLabelRectangle();
+            this._newPosition = false;
         }
     }
 
