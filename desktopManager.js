@@ -38,7 +38,6 @@ const DBusUtils = imports.dbusUtils;
 const AskRenamePopup = imports.askRenamePopup;
 const ShowErrorPopup = imports.showErrorPopup;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
-//const Thumbnails = imports.thumbnails;
 const FileItemMenu = imports.fileItemMenu;
 const AutoAr = imports.autoAr;
 
@@ -75,6 +74,10 @@ var DesktopManager = class {
         }
         this._selectedFiles = null;
         DesktopIconsUtil.setApplicationId(mainApp);
+        this._codePath = codePath;
+        this._asDesktop = asDesktop;
+
+        this._startThumbnailer();
 
         this._premultiplied = false;
         try {
@@ -107,9 +110,6 @@ var DesktopManager = class {
         this.pointerY = 0;
         this._dragList = null;
         this.dragItem = null;
-        //this.thumbnailLoader = new Thumbnails.ThumbnailLoader(codePath);
-        this._codePath = codePath;
-        this._asDesktop = asDesktop;
         this._desktopList = desktopList;
         this._desktops = [];
         this._desktopFilesChanged = false;
@@ -285,6 +285,9 @@ var DesktopManager = class {
                 if (this._desktopEnumerateCancellable) {
                     this._desktopEnumerateCancellable.cancel();
                 }
+                if (this.thumbnailLoader) {
+                    this.thumbnailLoader.send_signal(15);
+                }
                 if (this._hold_active) {
                     this.mainApp.release();
                     this._hold_active = false;
@@ -294,6 +297,51 @@ var DesktopManager = class {
         }
         if (this._asDesktop) {
             this._dbusAdvertiseUpdate();
+        }
+    }
+
+    terminateProgram() {
+        let updateFileList;
+        if (this._allFileList && (this._allFileList.length > 0)) {
+            updateFileList = this._allFileList;
+        } else {
+            updateFileList = this._fileList;
+        }
+        updateFileList.forEach(f => f.onDestroy());
+        for(let desktop of this._desktops) {
+            desktop.destroy();
+        }
+        this._desktops = [];
+        this._forcedExit = true;
+        if (this._desktopEnumerateCancellable) {
+            this._desktopEnumerateCancellable.cancel();
+        }
+        if (this.thumbnailLoader) {
+            this.thumbnailLoader.send_signal(15);
+        }
+    }
+
+    _startThumbnailer() {
+        let args = [];
+        args.push(GLib.build_filenamev([this._codePath, 'thumbnails.js']));
+        args.push(this._codePath);
+        if (this._asDesktop) {
+            args.push('asdesktop');
+        }
+        this.thumbnailLoader = new Gio.Subprocess({argv: args});
+        this.thumbnailLoader.init(null);
+        if (this._asDesktop) {
+            this.remoteThumbnailUpdate =  Gio.DBusActionGroup.get(
+                Gio.DBus.session,
+                'com.rastersoft.dingThumbnailer',
+                '/com/rastersoft/dingThumbnailer/actions'
+            );
+        } else {
+                this.remoteThumbnailUpdate =  Gio.DBusActionGroup.get(
+                Gio.DBus.session,
+                'com.rastersoft.dingTestThumbnailer',
+                '/com/rastersoft/dingTestThumbnailer/actions'
+            );
         }
     }
 
@@ -333,6 +381,13 @@ var DesktopManager = class {
         });
         updateGridWindows.connect('activate', (action, parameter) => {
             this.updateGridWindows(parameter.recursiveUnpack());
+        });
+        let updateThumbnail = new Gio.SimpleAction({
+            name: 'updateThumbnail',
+            parameter_type: new GLib.VariantType('as')
+        });
+        updateThumbnail.connect('activate', (action, parameter) => {
+            this.updateFileItemThumbnail(parameter.recursiveUnpack());
         });
         let actionGroup = new Gio.SimpleActionGroup();
         actionGroup.add_action(updateGridWindows);

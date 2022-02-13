@@ -79,6 +79,7 @@ var DesktopGrid = class {
                 return true;
             } else {
                 // Exit if this instance is working as an stand-alone window
+                this._desktopManager.terminateProgram();
                 return false;
             }
         });

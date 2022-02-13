@@ -52,6 +52,7 @@ var desktopIconItem = class desktopIconItem {
         this._savedCoordinates = null;
         this._dropCoordinates = null;
         this._destroyed = false;
+        this.thumbnailFile = null;
     }
 
     /***********************
@@ -424,6 +425,15 @@ var desktopIconItem = class desktopIconItem {
             let customIcon = this._fileInfo.get_attribute_as_string('metadata::custom-icon');
             if (customIcon && (customIcon != '')) {
                 let customIconFile = Gio.File.new_for_uri(customIcon);
+                if (customIconFile.query_exists(null)) {
+                    let loadedImage = await this._loadImageAsIcon(customIconFile);
+                    if (loadedImage | this._destroyed) {
+                        return;
+                    }
+                }
+            }
+            if (this.thumbnailFile && (this.thumbnailFile != '')) {
+                let customIconFile = Gio.File.new_for_path(this.thumbnailFile);
                 if (customIconFile.query_exists(null)) {
                     let loadedImage = await this._loadImageAsIcon(customIconFile);
                     if (loadedImage | this._destroyed) {
