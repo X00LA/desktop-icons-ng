@@ -194,7 +194,7 @@ var DesktopManager = class {
         this._fileList = [];
         this._forcedExit = false;
         this._updateDesktop().catch((e) => {
-                    print(`Exception while Initiating Desktop: ${e.message}\n${e.stack}`);
+            print(`Exception while Initiating Desktop: ${e.message}\n${e.stack}`);
         });
 
         this._scriptsList = [];
@@ -270,13 +270,18 @@ var DesktopManager = class {
             this._desktopList = newdesktoplist;
             this._createGridWindows();
             this._placeAllFilesOnGrids(true);
+            this._timedIconRefresh(); // to ensure that if the zoom has changed, the icons will be refreshed acordingly.
             return;
         }
         let monitorschanged= [];
         let gridschanged = [];
+        let zoomChanged = false;
         for(let index = 0; index < newdesktoplist.length; index++) {
             let area = newdesktoplist[index];
             let area2 = this._desktopList[index];
+            if (area.zoom != area2.zoom) {
+                zoomChanged = true;
+            }
             if ((area.x != area2.x) ||
                 (area.y != area2.y) ||
                 (area.width != area2.width) ||
@@ -309,6 +314,17 @@ var DesktopManager = class {
             this._desktopList = newdesktoplist;
             this._placeAllFilesOnGrids(true);
         }
+        if (zoomChanged) {
+             // to ensure that if the zoom has changed, the icons will be refreshed acordingly.
+            this._timedIconRefresh();
+        }
+    }
+
+    _timedIconRefresh() {
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, ()=> {
+            this._fileList.forEach(x => x.updateIcon());
+            return false;
+        });
     }
 
     _createGridWindows() {
