@@ -56,6 +56,26 @@ var FileItemMenu = class {
         this._createFileItemMenuActions();
     }
 
+    _getExtractionSupportedTypes() {
+        this._decompressibleTypes = [];
+        if (DBusUtils.GnomeArchiveManager.isAvailable) {
+            DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
+                (result, error) => {
+                    if (error) {
+                        print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.\n${error}.`);
+                        return;
+                    }
+                    for (let key of result.values()) {
+                        for (let type of key.values()) {
+                            this._decompressibleTypes.push(Object.values(type)[0]);
+                        }
+                    }
+                }
+            );
+		}
+	}
+
+
     _scriptsDirSelectionFilter(fileinfo) {
         let name = fileinfo.get_name();
         let hidden = (name.substring(0, 1) == '.');
@@ -481,24 +501,6 @@ var FileItemMenu = class {
         if (newFolder) {
             DBusUtils.RemoteFileOperations.MoveURIsRemote(newFolderFileItems, newFolder);
         }
-    }
-
-
-    _getExtractionSupportedTypes() {
-        this._decompressibleTypes = [];
-        DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
-            (result, error) => {
-                if (error) {
-                    print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.`);
-                    return;
-                }
-                for (let key of result.values()) {
-                    for (let type of key.values()) {
-                        this._decompressibleTypes.push(Object.values(type)[0]);
-                    }
-                }
-            }
-        );
     }
 
     _onScriptClicked(menuItemPath) {
