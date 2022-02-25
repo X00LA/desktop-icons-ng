@@ -486,7 +486,7 @@ var FileItemMenu = class {
 
     _getExtractionSupportedTypes() {
         this._decompressibleTypes = [];
-        DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
+        DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
             (result, error) => {
                 if (error) {
                     print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.`);
