@@ -81,7 +81,6 @@ var ThumbnailLoader = class {
             this._removeTimeout();
             try {
                 let thumbnailPixbuf = obj.generate_thumbnail_finish(res);
-                this._doCancel = new Gio.Cancellable();
                 this._thumbnailFactory.save_thumbnail_async(thumbnailPixbuf, file.uri, modifiedTime, this._doCancel, (obj, res) => {
                     obj.save_thumbnail_finish(res);
                     if (callback) {
