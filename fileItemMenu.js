@@ -221,14 +221,11 @@ var FileItemMenu = class {
                 this._menu.append_section(null, openWithMenu);
             }
 
-            addSeparator();
-
             if (fileItem.attributeCanExecute && !fileItem.isDirectory && !fileItem.isValidDesktopFile && fileItem.execLine && Gio.content_type_can_be_executable(fileItem.attributeContentType)) {
                 let execLine = fileItem.execLine;
                 addElementToMenu(_("Run as a program"), () => {
                     DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
                 });
-                addSeparator();
             }
 
             let allowCutCopyTrash = this._desktopManager.checkIfSpecialFilesAreSelected();
@@ -496,24 +493,6 @@ var FileItemMenu = class {
         if (newFolder) {
             DBusUtils.RemoteFileOperations.MoveURIsRemote(newFolderFileItems, newFolder);
         }
-    }
-
-
-    _getExtractionSupportedTypes() {
-        this._decompressibleTypes = [];
-        DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
-            (result, error) => {
-                if (error) {
-                    print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.`);
-                    return;
-                }
-                for (let key of result.values()) {
-                    for (let type of key.values()) {
-                        this._decompressibleTypes.push(Object.values(type)[0]);
-                    }
-                }
-            }
-        );
     }
 
     _onScriptClicked(menuItemPath) {
