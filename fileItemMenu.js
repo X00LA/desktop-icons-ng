@@ -502,24 +502,6 @@ var FileItemMenu = class {
         }
     }
 
-
-    _getExtractionSupportedTypes() {
-        this._decompressibleTypes = [];
-        DBusUtils.GnomeArchiveManagerProxy.GetSupportedTypesRemote('extract',
-            (result, error) => {
-                if (error) {
-                    print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.`);
-                    return;
-                }
-                for (let key of result.values()) {
-                    for (let type of key.values()) {
-                        this._decompressibleTypes.push(Object.values(type)[0]);
-                    }
-                }
-            }
-        );
-    }
-
     _onScriptClicked(menuItemPath) {
         let pathList = "NAUTILUS_SCRIPT_SELECTED_FILE_PATHS=";
         let uriList = "NAUTILUS_SCRIPT_SELECTED_URIS=";
