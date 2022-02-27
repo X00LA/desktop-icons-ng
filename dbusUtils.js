@@ -20,6 +20,7 @@ const { Gio, GLib, Gdk, Gtk } = imports.gi;
 const ByteArray = imports.byteArray;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;
+const GsConnect = imports.gsConnect;
 
 var NautilusFileOperations2 = null;
 var FreeDesktopFileManager = null;
@@ -28,11 +29,12 @@ var SwitcherooControl = null;
 var GnomeArchiveManager = null;
 var GtkVfsMetadata = null;
 var extensionControl = null;
-var GsConnectProxy;
+var GsConnectManager = null;
 
 var discreteGpuAvailable = false;
 var dbusManagerObject;
 var RemoteFileOperations;
+var RemoteSendFileOperations;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -984,6 +986,16 @@ function init() {
     );
 
     GsConnectProxy = new GsConnect.GsConnectProxyInterface();
+    GsConnectManager = new ProxyManager(
+        dbusManagerObject,
+        'org.gnome.Shell.Extensions.GSConnect',
+        '/org/gnome/Shell/Extensions/GSConnect',
+        'org.freedesktop.DBus.ObjectManager',
+        false,
+        'GsConnect Extension'
+    );
+
+    RemoteSendFileOperations = new GsConnect.GsConnectSendFileOperationsManager(GsConnectManager);
 
     return dbusManagerObject;
 }

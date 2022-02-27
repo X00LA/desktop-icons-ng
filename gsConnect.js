@@ -21,34 +21,33 @@
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 
-var GsConnectProxyInterface =  class {
-    constructor() {
+var GsConnectSendFileOperationsManager =  class {
+    constructor(GsConnectManager) {
         this.gsConnectDevices = {};
         this.gsConnectServiceName = 'org.gnome.Shell.Extensions.GSConnect';
         this.gsConnectServicePath = '/org/gnome/Shell/Extensions/GSConnect';
-        Gio.DBusProxy.new_for_bus(
-            Gio.BusType.SESSION,
-            Gio.DBusProxyFlags.DO_NOT_AUTO_START,
-            null,
-            this.gsConnectServiceName,
-            this.gsConnectServicePath,
-            'org.freedesktop.DBus.ObjectManager',
-            null,
-            this._startGsConnectService.bind(this),
-        );
-        this._createSendAction();
+        this.GsConnectManager = GsConnectManager;
+        this.GsConnectManager.connect('changed-status', () => {
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+                this._startGsConnectService();
+                return false;
+            });
+        });
+        this._startGsConnectService();
     }
 
-    _startGsConnectService(proxy, res) {
-        Gio.DBusProxy.new_for_bus_finish(res);
-        this.gsConnectProxy = proxy;
-        this.gsConnectProxy.connect('notify::g-name-owner', this._on_name_owner_changed.bind(this))
-        this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this))
+    _startGsConnectService() {
+        if(this.GsConnectManager.isAvailable) {
+            this.gsConnectProxy = this.GsConnectManager.proxy;
+            this.gsConnectProxy.connect('notify::g-name-owner', this._on_name_owner_changed.bind(this));
+            this._on_name_owner_changed();
+            this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this));
+        }
     }
 
     _on_g_signal(proxy, sender_name, signal_name, parameters) {
         // Wait until the service is ready
-        if (! this.gsConnectproxy.get_name_owner()) {
+        if (! this.gsConnectProxy.get_name_owner()) {
             return;
         }
         let objects = parameters.unpack();
@@ -69,7 +68,7 @@ var GsConnectProxyInterface =  class {
 
     _on_name_owner_changed(proxy, pspec) {
         // Wait until the service is ready
-        if (! this.gsConnectproxy.get_name_owner()) {
+        if (! this.gsConnectProxy.get_name_owner()) {
             this.gsConnectDevices = {};
         } else {
             this.gsConnectProxy.call('GetManagedObjects',
@@ -83,14 +82,16 @@ var GsConnectProxyInterface =  class {
     }
 
     _get_managed_objects(proxy, res) {
-        objects = this.gsConnectproxy.call_finish(res)[0];
-        for (let [object_path, props] of Object.entries(objects)) {
-            props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
-            if (! Object.keys(props).length > 0) {
-                continue;
+        let objects = this.gsConnectProxy.call_finish(res)[0];
+        if (objects) {
+            for (let [object_path, props] of Object.entries(objects)) {
+                props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
+                if (! Object.keys(props).length > 0) {
+                    continue;
+                }
+                let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), this.gsConnectServiceName, object_path);
+                this.gsConnectDevices[object_path] = [props['Name'], action];
             }
-            let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), this.gsConnectServiceName, object_path);
-            this.gsConnectDevices[object_path] = [props['Name'], action];
         }
     }
 
@@ -129,27 +130,20 @@ var GsConnectProxyInterface =  class {
         return true;
     }
 
-    _createSendAction() {
-        let sendfiles = new Gio.SimpleAction({
-            name: 'sendfiles',
-            parameter_type: new GLib.VariantType('s')
-        });
-        sendfiles.connect('activate', (action, parameter) => {
-            let device = parameter.recursive_unpack();
-            this._send_files(device);
-        });
-    }
-
     create_gsconnect_menu(files) {
         this.sendablefiles = files.map(f => f.file);
         if (this._sendable_file_items(this.sendablefiles) && this._get_devices()) {
-            let gsConnectMenu = new Gio.Menu();
+            this._menu = new Gtk.Menu();
+            this._menu.connect_after('selection-done', () => {
+                this._menu.destroy();
+                this._menu = null;
+            });
             for (let device of Object.keys(this.devices)) {
-                let menuitem = Gio.MenuItem.new(`${device}`, null);
-                menuitem.set_action_and_target_value('sendfiles', GLib.Variant('s', `${device}`));
-                gsConnectMenu.append_item(menuitem);
+                let menuitem = new Gtk.MenuItem({label: `${device}`});
+                menuitem.connect('activate', this._send_files.bind(this, `${device}`));
+                this._menu.add(menutiem);
             }
-            return gsConnectMenu;
+            return this._menu;
         } else {
             return null;
         }

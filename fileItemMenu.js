@@ -280,7 +280,7 @@ var FileItemMenu = class {
             }
 
             if (!this._desktopManager.checkIfDirectoryIsSelected()) {
-                let gsconnectsubmenu = DBusUtils.GsConnectProxy.create_gsconnect_menu(this._desktopManager.getCurrentSelection());
+                let gsconnectsubmenu = DBusUtils.RemoteSendFileOperations.create_gsconnect_menu(this._desktopManager.getCurrentSelection());
                 if (gsconnectsubmenu) {
                     let element = new Gtk.MenuItem({label: _('Send to Device')});
                     this._menu.add(element);
