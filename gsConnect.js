@@ -39,9 +39,14 @@ var GsConnectSendFileOperationsManager =  class {
     _startGsConnectService() {
         if(this.GsConnectManager.isAvailable) {
             this.gsConnectProxy = this.GsConnectManager.proxy;
-            this.gsConnectProxy.connect('notify::g-name-owner', this._on_name_owner_changed.bind(this));
+            this.signalID = this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this));
             this._on_name_owner_changed();
-            this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this));
+        } else {
+            this.gsConnectDevices = {};
+            if (this.signalID) {
+                this.gsConnectProxy.disconnect(this.signalID);
+                this.signalID = null;
+            }
         }
     }
 
