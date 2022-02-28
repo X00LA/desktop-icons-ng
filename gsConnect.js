@@ -55,7 +55,7 @@ var GsConnectSendFileOperationsManager =  class {
         if (! this.gsConnectProxy.get_name_owner()) {
             return;
         }
-        let objects = parameters.unpack();
+        let objects = parameters.recursiveUnpack();
         if (signal_name == 'InterfacesAdded') {
             for ( let [object_path, props] of Object.entries(objects)) {
                 props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
@@ -87,7 +87,7 @@ var GsConnectSendFileOperationsManager =  class {
     }
 
     _get_managed_objects(proxy, res) {
-        let objects = this.gsConnectProxy.call_finish(res)[0];
+        let objects = this.gsConnectProxy.call_finish(res).recursiveUnpack()[0];
         if (objects) {
             for (let [object_path, props] of Object.entries(objects)) {
                 props = props['org.gnome.Shell.Extensions.GSConnect.Device'];
