@@ -188,7 +188,9 @@ var DesktopManager = class {
         this._createGridWindows();
         this._dbusAdvertiseUpdate();
 
-        DBusUtils.RemoteFileOperations.fileOperationsManager?.connect('g-properties-changed', this._undoStatusChanged.bind(this));
+        try {
+            DBusUtils.RemoteFileOperations.fileOperationsManager.connect('g-properties-changed', this._undoStatusChanged.bind(this));
+        } catch (e) {}
         DBusUtils.GtkVfsMetadata.proxy.connectSignal('AttributeChanged', this._metadataChanged.bind(this));
         this._allFileList = null;
         this._fileList = [];
