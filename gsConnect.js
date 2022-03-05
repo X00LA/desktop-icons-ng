@@ -20,6 +20,7 @@
 
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
+const Gtk = imports.gi.Gtk;
 
 var GsConnectSendFileOperationsManager =  class {
     constructor(GsConnectManager) {
@@ -104,7 +105,7 @@ var GsConnectSendFileOperationsManager =  class {
         // send files to shareFile action in actiongroup for the devices actiongroup
         let action_group = this.devices[device];
         for ( let file of this.sendablefiles) {
-            let variant = GLib.Variant('(sb)', [file.get_uri(), false]);
+            let variant = GLib.Variant.new('(sb)', [file.get_uri(), false]);
             action_group.activate_action('shareFile', variant);
         }
     }
@@ -146,7 +147,7 @@ var GsConnectSendFileOperationsManager =  class {
             for (let device of Object.keys(this.devices)) {
                 let menuitem = new Gtk.MenuItem({label: `${device}`});
                 menuitem.connect('activate', this._send_files.bind(this, `${device}`));
-                this._menu.add(menutiem);
+                this._menu.add(menuitem);
             }
             return this._menu;
         } else {
