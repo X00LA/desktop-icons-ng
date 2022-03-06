@@ -25,6 +25,7 @@ const Gtk = imports.gi.Gtk;
 var GsConnectSendFileOperationsManager =  class {
     constructor(GsConnectManager) {
         this.gsConnectDevices = {};
+        this.devices = {};
         this.gsConnectServiceName = 'org.gnome.Shell.Extensions.GSConnect';
         this.gsConnectServicePath = '/org/gnome/Shell/Extensions/GSConnect';
         this.GsConnectManager = GsConnectManager;
@@ -44,6 +45,7 @@ var GsConnectSendFileOperationsManager =  class {
             this._on_name_owner_changed();
         } else {
             this.gsConnectDevices = {};
+            this.devices = {};
             if (this.signalID) {
                 this.gsConnectProxy.disconnect(this.signalID);
                 this.signalID = null;
@@ -70,6 +72,7 @@ var GsConnectSendFileOperationsManager =  class {
                 } catch(e) {}
             }
         }
+        this._update_devices();
     }
 
     _on_name_owner_changed(proxy, pspec) {
@@ -98,6 +101,7 @@ var GsConnectSendFileOperationsManager =  class {
                 let action = Gio.DBusActionGroup.get(this.gsConnectProxy.get_connection(), this.gsConnectServiceName, object_path);
                 this.gsConnectDevices[object_path] = [props['Name'], action];
             }
+            this._update_devices();
         }
     }
 
@@ -110,13 +114,16 @@ var GsConnectSendFileOperationsManager =  class {
         }
     }
 
-    _get_devices() {
+    _update_devices() {
         this.devices = {};
         for ( let [name, action_group] of Object.values(this.gsConnectDevices)) {
             if (action_group.get_action_enabled('shareFile')) {
                 this.devices[name] = action_group;
             }
         }
+    }
+
+    _get_devices() {
         // No capable devices
         if (! Object.keys(this.devices).length > 0) {
             return null;
@@ -138,6 +145,7 @@ var GsConnectSendFileOperationsManager =  class {
 
     create_gsconnect_menu(files) {
         this.sendablefiles = files.map(f => f.file);
+        this._update_devices();
         if (this._sendable_file_items(this.sendablefiles) && this._get_devices()) {
             this._menu = new Gtk.Menu();
             this._menu.connect_after('selection-done', () => {
