@@ -43,6 +43,7 @@ var GsConnectSendFileOperationsManager =  class {
             this.gsConnectProxy = this.GsConnectManager.proxy;
             if (! this.gsConnectProxy) {
                 this._stopService();
+                return;
             }
             this.signalID = this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this));
             this._on_name_owner_changed();

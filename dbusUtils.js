@@ -985,7 +985,6 @@ function init() {
         '/com/rastersoft/dingextension/control'
     );
 
-    GsConnectProxy = new GsConnect.GsConnectProxyInterface();
     GsConnectManager = new ProxyManager(
         dbusManagerObject,
         'org.gnome.Shell.Extensions.GSConnect',
