@@ -41,15 +41,22 @@ var GsConnectSendFileOperationsManager =  class {
     _startGsConnectService() {
         if(this.GsConnectManager.isAvailable) {
             this.gsConnectProxy = this.GsConnectManager.proxy;
+            if (! this.gsConnectProxy) {
+                this._stopService();
+            }
             this.signalID = this.gsConnectProxy.connect('g-signal', this._on_g_signal.bind(this));
             this._on_name_owner_changed();
         } else {
-            this.gsConnectDevices = {};
-            this.devices = {};
-            if (this.signalID) {
-                this.gsConnectProxy.disconnect(this.signalID);
-                this.signalID = null;
-            }
+            this._stopService();
+        }
+    }
+
+    _stopService() {
+        this.gsConnectDevices = {};
+        this.devices = {};
+        if (this.signalID) {
+            this.gsConnectProxy.disconnect(this.signalID);
+            this.signalID = null;
         }
     }
 
