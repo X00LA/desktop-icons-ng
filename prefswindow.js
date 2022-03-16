@@ -68,7 +68,9 @@ function preferencesFrame(_Gtk, desktopSettings, nautilusSettings, gtkSettings) 
 
 
     // Nautilus options
-    let nautilusFrame = new Gtk.Frame({ label: _("Settings shared with Nautilus") });
+    let frameLabel = new Gtk.Label( { label: "<b>" + _("Settings shared with Nautilus") + "</b>",
+                                      use_markup: true });
+    let nautilusFrame = new Gtk.Frame( { label_widget: frameLabel } );
     let nautilusBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL,
                                     margin_top: 5,
                                     margin_bottom: 5,
