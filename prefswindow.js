@@ -33,11 +33,12 @@ function get_schema(path, schema) {
 function preferencesFrame(_Gtk, desktopSettings, nautilusSettings, gtkSettings) {
 
     Gtk = _Gtk;
-    let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-    frame.set_spacing(10);
-    if (frame.set_border_width) {
-        frame.set_border_width(10);
-    }
+    let frame = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL,
+                              spacing: 10,
+                              margin_top: 10,
+                              margin_bottom: 10,
+                              margin_start: 10,
+                              margin_end: 10 });
     if (!frame.add) {
         frame.add = frame.append;
     }
@@ -115,6 +116,9 @@ function buildSwitcher(settings, key, labelText) {
     let hbox = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 10 });
     let label = new Gtk.Label({ label: labelText, xalign: 0 });
     let switcher = new Gtk.Switch({ active: settings.get_boolean(key) });
+    label.set_hexpand(true);
+    switcher.set_hexpand(false);
+    switcher.set_halign(Gtk.GTK_ALIGN_END);
     settings.bind(key, switcher, 'active', 3);
     if (hbox.pack_start) {
         hbox.pack_start(label, true, true, 0);
@@ -145,6 +149,9 @@ function buildSelector(settings, key, labelText, elements) {
     combo.pack_start (rendererText, false);
     combo.add_attribute (rendererText, 'text', 0);
     combo.set_id_column(1);
+    label.set_hexpand(true);
+    combo.set_hexpand(false);
+    combo.set_halign(Gtk.GTK_ALIGN_END);
     settings.bind(key, combo, 'active-id', 3);
     if (hbox.pack_start) {
         hbox.pack_start(label, true, true, 0);
