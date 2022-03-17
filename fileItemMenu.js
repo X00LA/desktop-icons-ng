@@ -127,7 +127,7 @@ var FileItemMenu = class {
             if (! fileItem.isSpecial && ! fileItem.isDirectory && ! fileItem.isValidDesktopFile) {
                 let unstackList = Prefs.getUnstackList();
                 let typeInList = unstackList.includes(fileItem.attributeContentType);
-                attributeContentType = fileItem.attributeContentType;
+                let attributeContentType = fileItem.attributeContentType;
                 addElementToMenu(
                     (typeInList) ? _("Stack This Type") : _("Unstack This Type"),
                     () => {this._desktopManager.onToggleStackUnstackThisTypeClicked(attributeContentType, typeInList, unstackList);}
