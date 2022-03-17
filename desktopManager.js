@@ -44,6 +44,7 @@ var DesktopManager = class {
     constructor(mainApp, desktopList, codePath, asDesktop, primaryIndex) {
 
         this.mainApp = mainApp;
+        this._selectedFiles = null;
 
         this._premultiplied = false;
         try {
@@ -1198,9 +1199,11 @@ var DesktopManager = class {
     }
 
     _drawDesktop(fileList) {
+        this._selectedFiles = this.getCurrentSelection(true);
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
         this._placeAllFilesOnGrids();
+        this._selectedFiles = null;
     }
 
     _placeAllFilesOnGrids(redisplay=false) {
@@ -1220,6 +1223,13 @@ var DesktopManager = class {
         let outOfDesktops = [];
         let notAssignedYet = [];
         // First, add those icons that fit in the current desktops
+        if (this._selectedFiles) {
+            for(let fileItem of fileList) {
+                if (this._selectedFiles.indexOf(fileItem.uri) != -1) {
+                    fileItem.setSelected();
+                }
+            }
+        }
         for(let fileItem of fileList) {
             if (fileItem.savedCoordinates == null) {
                 notAssignedYet.push(fileItem);
