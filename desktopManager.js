@@ -1467,8 +1467,17 @@ var DesktopManager = class {
         return count;
     }
 
+    getFileItemFromURI(uri) {
+        for (let item of this._fileList) {
+            if (uri == item.uri) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     doRename(fileItem, allowReturnOnSameName) {
-        if (!fileItem.canRename) {
+        if (!fileItem || !fileItem.canRename) {
             return;
         }
         this.unselectAll();
