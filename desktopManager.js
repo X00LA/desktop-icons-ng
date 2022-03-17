@@ -1222,7 +1222,8 @@ var DesktopManager = class {
     _addFilesToDesktop(fileList, storeMode) {
         let outOfDesktops = [];
         let notAssignedYet = [];
-        // First, add those icons that fit in the current desktops
+
+        // Select the files that were selected before the repaint
         if (this._selectedFiles) {
             for(let fileItem of fileList) {
                 if (this._selectedFiles.includes(fileItem.uri)) {
@@ -1230,6 +1231,8 @@ var DesktopManager = class {
                 }
             }
         }
+
+        // First, add those icons that fit in the current desktops
         for(let fileItem of fileList) {
             if (fileItem.savedCoordinates == null) {
                 notAssignedYet.push(fileItem);
