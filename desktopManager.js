@@ -1225,7 +1225,7 @@ var DesktopManager = class {
         // First, add those icons that fit in the current desktops
         if (this._selectedFiles) {
             for(let fileItem of fileList) {
-                if (this._selectedFiles.indexOf(fileItem.uri) != -1) {
+                if (this._selectedFiles.includes(fileItem.uri)) {
                     fileItem.setSelected();
                 }
             }
