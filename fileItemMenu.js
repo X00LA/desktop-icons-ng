@@ -267,8 +267,7 @@ var FileItemMenu = class {
             addElementToMenu(
                 Gettext.ngettext('New Folder with {0} item', 'New Folder with {0} items' , selectedItemsNum).replace('{0}', selectedItemsNum),
                 () => {
-                    let fileItem = this._desktopManager.getFileItemFromURI(this._currentURI);
-                    this._doNewFolderFromSelection(fileItem.savedCoordinates, fileItem);
+                    this._doNewFolderFromSelection(this._desktopManager.getFileItemFromURI(this._currentURI));
                 }
             );
 
@@ -427,7 +426,11 @@ var FileItemMenu = class {
         }
     }
 
-    _doNewFolderFromSelection(position, clickedItem) {
+    _doNewFolderFromSelection(clickedItem) {
+        if (!clickedItem) {
+            return;
+        }
+        let position = clickedItem.savedCoordinates;
         let newFolderFileItems = this._desktopManager.getCurrentSelection(true);
         this._desktopManager.unselectAll();
         clickedItem.removeFromGrid(true);
