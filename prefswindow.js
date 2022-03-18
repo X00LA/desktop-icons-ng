@@ -151,7 +151,7 @@ function buildSelector(settings, key, labelText, elements) {
     combo.set_id_column(1);
     label.set_hexpand(true);
     combo.set_hexpand(false);
-    switcher.set_halign(Gtk.Align.END);
+    combo.set_halign(Gtk.Align.END);
     settings.bind(key, combo, 'active-id', 3);
     if (hbox.pack_start) {
         hbox.pack_start(label, true, true, 0);
