@@ -33,6 +33,8 @@ const _ = Gettext.gettext;
 var FileItemMenu = class {
     constructor(desktopManager) {
         this._currentURI = null;
+        this._currentFileItem = null;
+        this._menu = null;
         this._desktopManager = desktopManager;
         DBusUtils.GnomeArchiveManager.connect('changed-status', () => {
             // wait a second to ensure that everything has settled
@@ -88,9 +90,21 @@ var FileItemMenu = class {
         DesktopIconsUtil.trySpawn(null, params, environ);
     }
 
+    refreshedIcons() {
+        if (!this._menu) {
+            return;
+        }
+        this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentURI);
+        if (!this._currentFileItem) {
+            this._menu.destroy();
+            this._menu = null;
+        }
+    }
+
     showMenu(fileItem, event) {
 
         this._currentURI = fileItem.uri;
+        this._currentFileItem = fileItem;
         let addElementToMenu = function(label, action = null) {
             let element = new Gtk.MenuItem({label: label});
             this._menu.add(element);
@@ -127,10 +141,9 @@ var FileItemMenu = class {
             if (! fileItem.isSpecial && ! fileItem.isDirectory && ! fileItem.isValidDesktopFile) {
                 let unstackList = Prefs.getUnstackList();
                 let typeInList = unstackList.includes(fileItem.attributeContentType);
-                let attributeContentType = fileItem.attributeContentType;
                 addElementToMenu(
                     (typeInList) ? _("Stack This Type") : _("Unstack This Type"),
-                    () => {this._desktopManager.onToggleStackUnstackThisTypeClicked(attributeContentType, typeInList, unstackList);}
+                    () => {this._desktopManager.onToggleStackUnstackThisTypeClicked(this._currentFileItem.attributeContentType, typeInList, unstackList);}
                 );
             }
         }
@@ -154,7 +167,7 @@ var FileItemMenu = class {
                 if (DBusUtils.discreteGpuAvailable && fileItem.trustedDesktopFile && (selectedItemsNum == 1)) {
                     addElementToMenu(
                         _('Launch using Dedicated Graphics Card'),
-                        () => {this._desktopManager.getFileItemFromURI(this._currentURI).doDiscreteGpu();}
+                        () => {this._currentFileItem.doDiscreteGpu();}
                     );
                 }
             }
@@ -183,7 +196,7 @@ var FileItemMenu = class {
             if (fileItem.canRename && (selectedItemsNum == 1)) {
                 addElementToMenu(
                     _('Rename…'),
-                    () => {this._desktopManager.doRename(this._desktopManager.getFileItemFromURI(this._currentURI), false);}
+                    () => {this._desktopManager.doRename(this._currentFileItem, false);}
                 );
             }
 
@@ -205,7 +218,7 @@ var FileItemMenu = class {
                 addSeparator();
                 addElementToMenu(
                     fileItem.trustedDesktopFile ? _("Don't Allow Launching") : _("Allow Launching"),
-                    () => {this._desktopManager.getFileItemFromURI(this._currentURI).onAllowDisallowLaunchingClicked();}
+                    () => {this._currentFileItem.onAllowDisallowLaunchingClicked();}
                 );
             }
         }
@@ -227,13 +240,13 @@ var FileItemMenu = class {
             if (fileItem.canEject) {
                 addElementToMenu(
                     _('Eject'),
-                    () => {this._desktopManager.getFileItemFromURI(this._currentURI).eject();}
+                    () => {this._currentFileItem.eject();}
                 );
             }
             if (fileItem.canUnmount) {
                 addElementToMenu(
                     _('Unmount'),
-                    () => {this._desktopManager.getFileItemFromURI(this._currentURI).unmount();}
+                    () => {this._currentFileItem.unmount();}
                 );
             }
         }
@@ -266,9 +279,7 @@ var FileItemMenu = class {
 
             addElementToMenu(
                 Gettext.ngettext('New Folder with {0} item', 'New Folder with {0} items' , selectedItemsNum).replace('{0}', selectedItemsNum),
-                () => {
-                    this._doNewFolderFromSelection(this._desktopManager.getFileItemFromURI(this._currentURI));
-                }
+                () => {this._doNewFolderFromSelection(this._currentFileItem);}
             );
 
             addSeparator();
@@ -289,10 +300,9 @@ var FileItemMenu = class {
         }
 
         if (fileItem.isDirectory && (fileItem.path != null) && (selectedItemsNum == 1)) {
-            let path = fileItem.path;
             addElementToMenu(
                 _('Open in Terminal'),
-                () => {DesktopIconsUtil.launchTerminal(path, null);}
+                () => {DesktopIconsUtil.launchTerminal(this._currentFileItem.path, null);}
             );
         }
 
@@ -342,14 +352,14 @@ var FileItemMenu = class {
             chooser.connect('close', () => {
                 chooser.response(Gtk.ResponseType.CANCEL);
             });
-            let fileList = [];
-            for (let item of fileItems) {
-                fileList.push(item.file);
-            }
             chooser.connect('response', (actor, retval) => {
                 if (retval == Gtk.ResponseType.OK) {
                     let appInfo = chooser.get_app_info();
                     if (appInfo) {
+                        let fileList = [];
+                        for (let item of fileItems) {
+                            fileList.push(item.file);
+                        }
                         appInfo.launch(fileList, context);
                     }
                 }

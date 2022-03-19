@@ -1203,6 +1203,7 @@ var DesktopManager = class {
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
         this._placeAllFilesOnGrids();
+        this.fileItemMenu.refreshedIcons();
         this._selectedFiles = null;
     }
 
