@@ -247,7 +247,10 @@ var FileItemMenu = class {
             let trashMenu = Gio.Menu.new();
             trashMenu.append(_('Move to Trash'), "app.movetotrash");
             this.moveToTrash.set_enabled(!allowCutCopyTrash);
-            trashMenu.append(_('Delete permanently'), "app.deletepermanantly");
+            if (Prefs.nautilusSettings.get_boolean('show-delete-permanently')) {
+                trashMenu.append(_('Delete permanently'), "app.deletepermanantly");
+                this.deletePermanantly.set_enabled(!allowCutCopyTrash);
+            }
             this.deletePermanantly.set_enabled(!allowCutCopyTrash);
             this._menu.append_section(null, trashMenu);
 
