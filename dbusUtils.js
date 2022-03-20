@@ -208,7 +208,7 @@ class DBusManager {
             '/org/freedesktop/DBus',
             null
         );
-        let ASCinSystemBus = (interfaceXML.indexOf('ActivatableServicesChanged') != -1);
+        let ASCinSystemBus = interfaceXML.includes('ActivatableServicesChanged');
 
         // Don't presume that both system and local have the same interface (just in case)
         interfaceXML = this.getInterface(
@@ -223,7 +223,7 @@ class DBusManager {
             '/org/freedesktop/DBus',
             null
         );
-        let ASCinLocalBus = (interfaceXML.indexOf('ActivatableServicesChanged') != -1);
+        let ASCinLocalBus = interfaceXML.includes('ActivatableServicesChanged');
 
         this._updateAllAvailabilities();
         this._dbusLocalProxy.connectSignal('NameOwnerChanged', () => {
@@ -352,7 +352,7 @@ class DBusManager {
             if (!tag.startsWith('interface ')) {
                 continue;
             }
-            if (-1 != tag.indexOf(interfaceName)) {
+            if (tag.includes(interfaceName)) {
                 break;
             }
         }
@@ -399,7 +399,7 @@ class DBusManager {
         if (data == null) {
             return null;
         }
-        if (data.indexOf("interface") == -1) {
+        if (!data.includes("interface")) {
             return null; // if it doesn't exist, return null
         }
         return data;
