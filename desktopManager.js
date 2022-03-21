@@ -1202,6 +1202,14 @@ var DesktopManager = class {
         this._selectedFiles = this.getCurrentSelection(true);
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
+        // Select the files that were selected before the repaint
+        if (this._selectedFiles) {
+            for(let fileItem of fileList) {
+                if (this._selectedFiles.includes(fileItem.uri)) {
+                    fileItem.setSelected();
+                }
+            }
+        }
         this._placeAllFilesOnGrids();
         this.fileItemMenu.refreshedIcons();
         this._selectedFiles = null;
@@ -1223,15 +1231,6 @@ var DesktopManager = class {
     _addFilesToDesktop(fileList, storeMode) {
         let outOfDesktops = [];
         let notAssignedYet = [];
-
-        // Select the files that were selected before the repaint
-        if (this._selectedFiles) {
-            for(let fileItem of fileList) {
-                if (this._selectedFiles.includes(fileItem.uri)) {
-                    fileItem.setSelected();
-                }
-            }
-        }
 
         // First, add those icons that fit in the current desktops
         for(let fileItem of fileList) {
