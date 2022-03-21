@@ -562,4 +562,8 @@ var DesktopGrid = class {
 
         return [resColumn, resRow];
     }
+
+    get container() {
+        return this._container;
+    }
 };

@@ -33,7 +33,7 @@ var AskRenamePopup = class {
         this._allowReturnOnSameName = allowReturnOnSameName;
         this._desktopPath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
         this._fileItem = fileItem;
-        this._popover = new Gtk.Popover({relative_to: fileItem.container,
+        this._popover = new Gtk.Popover({relative_to: fileItem._iconContainer,
                                          modal: true});
         let contentBox = new Gtk.Grid({row_spacing: 6,
                                        column_spacing: 6,
@@ -67,10 +67,18 @@ var AskRenamePopup = class {
         this._button.get_style_context().add_class("suggested-action");
         contentBox.show_all();
         this._popover.popup();
-        this._popover.set_relative_to(this._fileItem._iconContainer);
         this._validate();
         this._textArea.grab_focus_without_selecting();
         this._textArea.select_region(0, DesktopIconsUtil.getFileExtensionOffset(fileItem.fileName, fileItem.isDirectory));
+    }
+
+    updateFileItem(fileItem, alternateWidget = null) {
+        this._fileItem = fileItem;
+        if (fileItem) {
+            this._popover.set_relative_to(this._fileItem._iconContainer);
+        } else {
+            this._popover.set_relative_to(alternateWidget);
+        }
     }
 
     _validate() {

@@ -1200,6 +1200,15 @@ var DesktopManager = class {
 
     _drawDesktop(fileList) {
         this._selectedFiles = this.getCurrentSelection(true);
+        if (this.newFolderDoRename && this._renameWindow) {
+            // move temporarily the popover to the grid container
+            for (let file of this._fileList) {
+                if (file.fileName == this.newFolderDoRename) {
+                    this._renameWindow.updateFileItem(null, file.grid.container);
+                    break;
+                }
+            }
+        }
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
         // Select the files that were selected before the repaint
@@ -1207,6 +1216,15 @@ var DesktopManager = class {
             for(let fileItem of fileList) {
                 if (this._selectedFiles.includes(fileItem.uri)) {
                     fileItem.setSelected();
+                }
+            }
+        }
+        if (this.newFolderDoRename && this._renameWindow) {
+            // assign the popover to the new fileItem
+            for (let file of fileList) {
+                if (file.fileName == this.newFolderDoRename) {
+                    this._renameWindow.updateFileItem(file);
+                    break;
                 }
             }
         }
