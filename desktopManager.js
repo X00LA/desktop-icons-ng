@@ -1200,10 +1200,10 @@ var DesktopManager = class {
 
     _drawDesktop(fileList) {
         this._selectedFiles = this.getCurrentSelection(true);
-        if (this.newFolderDoRename && this._renameWindow) {
+        if (this._renamingFile && this._renameWindow) {
             // move temporarily the popover to the grid container
             for (let file of this._fileList) {
-                if (file.fileName == this.newFolderDoRename) {
+                if (file.fileName == this._renamingFile) {
                     this._renameWindow.updateFileItem(null, file.grid.container);
                     break;
                 }
@@ -1219,10 +1219,10 @@ var DesktopManager = class {
                 }
             }
         }
-        if (this.newFolderDoRename && this._renameWindow) {
+        if (this._renamingFile && this._renameWindow) {
             // assign the popover to the new fileItem
             for (let file of fileList) {
-                if (file.fileName == this.newFolderDoRename) {
+                if (file.fileName == this._renamingFile) {
                     this._renameWindow.updateFileItem(file);
                     break;
                 }
@@ -1503,9 +1503,11 @@ var DesktopManager = class {
         }
         this.unselectAll();
         if (!this._renameWindow) {
+            this._renamingFile = fileItem.fileName;
             this._renameWindow = new AskRenamePopup.AskRenamePopup(fileItem, allowReturnOnSameName, () => {
                 this._renameWindow = null;
                 this.newFolderDoRename = null;
+                this._renamingFile = null;
             });
         }
     }
