@@ -104,4 +104,9 @@ var AskRenamePopup = class {
             this._fileItem.file.get_uri(), this._textArea.text,
         );
     }
+
+    closeWindow() {
+        this._popover.popdown();
+        this._closeCB();
+    }
 };
