@@ -72,12 +72,12 @@ var AskRenamePopup = class {
         this._textArea.select_region(0, DesktopIconsUtil.getFileExtensionOffset(fileItem.fileName, fileItem.isDirectory));
     }
 
-    updateFileItem(fileItem, alternateWidget = null) {
+    updateFileItem(fileItem) {
         this._fileItem = fileItem;
         if (fileItem) {
             this._popover.set_relative_to(this._fileItem._iconContainer);
         } else {
-            this._popover.set_relative_to(alternateWidget);
+            this._popover.set_relative_to(null);
         }
     }
 

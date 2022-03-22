@@ -1204,7 +1204,7 @@ var DesktopManager = class {
             // move temporarily the popover to the grid container
             for (let file of this._fileList) {
                 if (file.fileName == this._renamingFile) {
-                    this._renameWindow.updateFileItem(null, file.grid.container);
+                    this._renameWindow.updateFileItem(null);
                     break;
                 }
             }
