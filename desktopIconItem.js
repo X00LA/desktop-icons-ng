@@ -738,9 +738,5 @@ var desktopIconItem = class desktopIconItem {
     set dropCoordinates(pos) {
         this._dropCoordinates = pos;
     }
-
-    get grid() {
-        return this._grid;
-    }
 }
 Signals.addSignalMethods(desktopIconItem.prototype);
