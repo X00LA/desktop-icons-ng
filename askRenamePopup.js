@@ -109,8 +109,20 @@ var AskRenamePopup = class {
         );
     }
 
-    closeWindow() {
+    close() {
         this._popover.popdown();
-        this._closeCB();
+        this.closeCB();
+    }
+
+    hide() {
+        this._currentCursorPosition = this._textArea.get_position();
+        this._popover.set_relative_to(null);
+    }
+
+    popupat(fileItem) {
+        this._fileItem = fileItem;
+        this._popover.set_relative_to(this._fileItem._iconContainer);
+        this._textArea.set_position(this._currentCursorPosition);
+        this._popover.popup();
     }
 };

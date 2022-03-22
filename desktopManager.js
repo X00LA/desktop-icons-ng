@@ -1339,10 +1339,8 @@ var DesktopManager = class {
 
     _drawDesktop(fileList) {
         this._selectedFiles = this.getCurrentSelection(true);
-        if (this._renameWindow) {
-            // disconnect the popup from the fileItem to avoid it being
-            // destroyed when the fileItem is removed from the desktop
-            this._renameWindow.updateFileItem(null);
+        if (this.newItemDoRename || this.fileItemMenu._menu) {
+            this._refreshMenus(fileList);
         }
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
@@ -1366,6 +1364,30 @@ var DesktopManager = class {
         this._placeAllFilesOnGrids();
         this.fileItemMenu.refreshedIcons();
         this._selectedFiles = null;
+    }
+
+    _refreshMenus(fileList) {
+        if (this.newItemDoRename) {
+            this._newFileListNames = fileList.map(f => f.fileName);
+            if (! this._newFileListNames.includes(this.newItemDoRename)) {
+                if (this._renameWindow) {
+                    this._renameWindow.close();
+                } else {
+                    this.newItemDoRename = null;
+                }
+            } else if (this._renameWindow) {
+                this._renameWindow.hide();
+            }
+        }
+        if (this.fileItemMenu._menu) {
+            let activeItem = fileList.filter(f => f.fileName == this.activeFileItem.fileName)[0];
+            if (activeItem) {
+                this.fileItemMenu.activeFileItem = this.activeFileItem = activeItem;
+            } else {
+                this.fileItemMenu._menu.destroy();
+                this.fileItemMenu._menu = null;
+            }
+        }
     }
 
     _placeAllFilesOnGrids(redisplay=false) {
@@ -1646,13 +1668,16 @@ var DesktopManager = class {
             return;
         }
         this.unselectAll();
-        if (!this._renameWindow) {
-            this._renamingFile = fileItem.fileName;
+        if (! this._renameWindow) {
+            if (! this.newItemDoRename) {
+                this.newItemDoRename = fileItem.fileName;
+            }
             this._renameWindow = new AskRenamePopup.AskRenamePopup(fileItem, allowReturnOnSameName, () => {
                 this._renameWindow = null;
-                this.newFolderDoRename = null;
-                this._renamingFile = null;
+                this.newItemDoRename = null;
             });
+        } else {
+            this._renameWindow.popupat(fileItem);
         }
     }
 
@@ -1680,7 +1705,7 @@ var DesktopManager = class {
                 info.set_attribute_string('metadata::nautilus-drop-position', `${X},${Y}`);
                 info.set_attribute_string('metadata::nautilus-icon-position', '');
                 dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-                this.newFolderDoRename = newName;
+                this.newItemDoRename = newName;
                 if (position) {
                     return dir.get_uri();
                 }
