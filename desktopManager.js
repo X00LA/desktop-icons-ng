@@ -1200,7 +1200,7 @@ var DesktopManager = class {
 
     _drawDesktop(fileList) {
         this._selectedFiles = this.getCurrentSelection(true);
-        if (this._renamingFile && this._renameWindow) {
+        if (this._renameWindow) {
             // move temporarily the popover to the grid container
             this._renameWindow.updateFileItem(null);
         }
@@ -1214,7 +1214,7 @@ var DesktopManager = class {
                 }
             }
         }
-        if (this._renamingFile && this._renameWindow) {
+        if (this._renameWindow) {
             // assign the popover to the new fileItem
             let found = false;
             for (let file of fileList) {
