@@ -1201,7 +1201,8 @@ var DesktopManager = class {
     _drawDesktop(fileList) {
         this._selectedFiles = this.getCurrentSelection(true);
         if (this._renameWindow) {
-            // move temporarily the popover to the grid container
+            // disconnect the popup from the fileItem to avoid it being
+            // destroyed when the fileItem is removed from the desktop
             this._renameWindow.updateFileItem(null);
         }
         this._removeAllFilesFromGrids();
