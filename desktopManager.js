@@ -232,6 +232,10 @@ var DesktopManager = class {
             });
         }
         this._dbusAdvertiseUpdate();
+        // ask for the current desktop sizes data to ensure that we don't miss
+        // any change happened between DING is launched and the DBus actions
+        // were enabled and ready
+        this._extensionControl.activate_action('sendDesktopSizes', null);
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -267,10 +271,6 @@ var DesktopManager = class {
             'com.rastersoft.dingextension',
             '/com/rastersoft/dingextension/control'
         );
-        // ask for the current desktop sizes data to ensure that we don't miss
-        // any change happened between DING is launched and the DBus actions
-        // were enabled and ready
-        this._extensionControl.activate_action('sendDesktopSizes', null);
     }
 
     updateGridWindows(newdesktoplist) {

@@ -137,12 +137,6 @@ function innerEnable(removeId) {
     if (data.launchDesktopId) {
         GLib.source_remove(data.launchDesktopId);
     }
-    launchDesktop();
-    data.remoteDingActions = Gio.DBusActionGroup.get(
-        Gio.DBus.session,
-        'com.rastersoft.ding',
-        '/com/rastersoft/ding/actions'
-    );
 
     /*
      * Due to a problem in the Clipboard API in Gtk3, it is not possible to do the CUT/COPY operation from
@@ -183,6 +177,12 @@ function innerEnable(removeId) {
             actionGroup
         );
     }, null);
+    launchDesktop();
+    data.remoteDingActions = Gio.DBusActionGroup.get(
+        Gio.DBus.session,
+        'com.rastersoft.ding',
+        '/com/rastersoft/ding/actions'
+    );
 }
 
 /*
