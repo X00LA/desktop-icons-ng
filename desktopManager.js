@@ -1202,12 +1202,7 @@ var DesktopManager = class {
         this._selectedFiles = this.getCurrentSelection(true);
         if (this._renameWindow) {
             // move temporarily the popover to the grid container
-            for (let file of this._fileList) {
-                if (file.fileName == this._renamingFile) {
-                    this._renameWindow.updateFileItem(null);
-                    break;
-                }
-            }
+            this._renameWindow.updateFileItem(null);
         }
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
