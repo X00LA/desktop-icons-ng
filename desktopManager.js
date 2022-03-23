@@ -192,7 +192,6 @@ var DesktopManager = class {
         this._configureSelectionColor();
         this._createDesktopBackgroundMenu();
         this._createGridWindows();
-        this._dbusAdvertiseUpdate();
 
         DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
         DBusUtils.GtkVfsMetadata.connectSignalToProxy('AttributeChanged', this._metadataChanged.bind(this));
@@ -232,7 +231,7 @@ var DesktopManager = class {
                 return false;
             });
         }
-
+        this._dbusAdvertiseUpdate();
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -268,6 +267,10 @@ var DesktopManager = class {
             'com.rastersoft.dingextension',
             '/com/rastersoft/dingextension/control'
         );
+        // ask for the current desktop sizes data to ensure that we don't miss
+        // any change happened between DING is launched and the DBus actions
+        // were enabled and ready
+        this._extensionControl.activate_action('sendDesktopSizes', null);
     }
 
     updateGridWindows(newdesktoplist) {
