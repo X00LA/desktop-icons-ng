@@ -44,7 +44,7 @@ function init() {
     data.isEnabled = false;
     data.launchDesktopId = 0;
     data.currentProcess = null;
-    data.dbusTimeoutId = 0;
+    data.reloadTime = 1000;
 
     data.GnomeShellOverride = null;
     data.GnomeShellVersion = parseInt(Config.PACKAGE_VERSION.split(".")[0]);
@@ -136,6 +136,19 @@ function innerEnable(removeId) {
     if (data.launchDesktopId) {
         GLib.source_remove(data.launchDesktopId);
     }
+    launchDesktop();
+
+    data.remoteDingActions = Gio.DBusActionGroup.get(
+        Gio.DBus.session,
+        'com.rastersoft.ding',
+        '/com/rastersoft/ding/actions'
+    );
+    data.remoteDingActionsEnabledId = data.remoteDingActions.connect('action-added', (group, action_name) => {
+        if (action_name == 'updateGridWindows') {
+            updateDesktopGeometry();
+        }
+    });
+    data.remoteDingActions.list_actions();
 
     /*
      * Due to a problem in the Clipboard API in Gtk3, it is not possible to do the CUT/COPY operation from
@@ -160,20 +173,15 @@ function innerEnable(removeId) {
             name: 'doCut',
             parameter_type: new GLib.VariantType('as')
         });
-        let desktopGeometry = Gio.SimpleAction.new_stateful('desktopGeometry', new GLib.VariantType('av'), getDesktopGeometry());
-        desktopGeometry.set_enabled(true);
         doCopy.connect('activate', manageCutCopy);
         doCut.connect('activate', manageCutCopy);
         data.actionGroup = new Gio.SimpleActionGroup();
         data.actionGroup.add_action(doCopy);
         data.actionGroup.add_action(doCut);
-        data.actionGroup.add_action(desktopGeometry);
-
         this._dbusConnectionGroupId = data.dbusConnection.export_action_group(
             '/com/rastersoft/dingextension/control',
             data.actionGroup
         );
-        launchDesktop();
     }, null);
 }
 
@@ -254,6 +262,11 @@ function disable() {
     data.visibleArea.disable();
 
     // disconnect signals only if connected
+    if (data.remoteDingActionsEnabledId) {
+        data.remoteDingActions.disconnect(data.remoteDingActionsEnabledId);
+        data.remoteDingActionsEnabledId = 0;
+    }
+
     if (this._dbusConnectionGroupId) {
         data.dbusConnection.unexport_action_group(this._dbusConnectionGroupId);
         this._dbusConnectionGroupId = 0;
@@ -279,19 +292,11 @@ function disable() {
         global.display.disconnect(data.workareasChangedId);
         data.workareasChangedId = 0;
     }
-    if (data.sizeChangedId) {
-        global.window_manager.disconnect(data.sizeChangedId);
-        data.sizeChangedId = 0;
-    }
-    if (data.dbusTimeoutId) {
-        GLib.source_remove(data.dbusTimeoutId);
-        data.dbusTimeoutId = 0;
-    }
 }
 
 function updateDesktopGeometry() {
-    if (data.actionGroup && (Main.layoutManager.monitors.length != 0)) {
-        data.actionGroup.change_action_state('desktopGeometry', getDesktopGeometry());
+    if (data.remoteDingActions && (Main.layoutManager.monitors.length != 0)) {
+        data.remoteDingActions.activate_action('updateGridWindows', getDesktopGeometry());
     }
 }
 
