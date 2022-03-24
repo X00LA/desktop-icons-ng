@@ -19,6 +19,7 @@ const GLib = imports.gi.GLib;
 const Shell = imports.gi.Shell;
 const Meta = imports.gi.Meta;
 const Main = imports.ui.main;
+const Signals = imports.signals;
 
 class ManageWindow {
     /* This class is added to each managed window, and it's used to
@@ -299,6 +300,8 @@ var EmulateX11WindowType = class {
             this._refreshWindows(true);
         });
         this._windowList.push(window);
+        global.log('emulate X11, emitting window mapped signal')
+        this.emit('window-mapped')
         window.customJS_ding.unmanagedID = window.connect("unmanaged", (window) => {
             this._clearWindow(window);
             this._windowList = this._windowList.filter(item => item !== window);
@@ -345,3 +348,4 @@ var EmulateX11WindowType = class {
         }
     }
 }
+Signals.addSignalMethods(EmulateX11WindowType.prototype);

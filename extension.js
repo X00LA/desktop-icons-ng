@@ -125,10 +125,12 @@ function innerEnable(removeId) {
         updateDesktopGeometry();
     });
 
-    /*
-     * This callback allows to detect a change in the working area (like when changing the Scale value)
-     */
     data.visibleAreaId = data.visibleArea.connect('updated-usable-area', () => {
+        updateDesktopGeometry();
+    });
+
+    data.X11ManagerId = data.x11Manager.connect('window-mapped', () => {
+        global.log("window mapped signal, updating desktop");
         updateDesktopGeometry();
     });
 
@@ -136,6 +138,13 @@ function innerEnable(removeId) {
     if (data.launchDesktopId) {
         GLib.source_remove(data.launchDesktopId);
     }
+    launchDesktop();
+
+    data.remoteDingActions = Gio.DBusActionGroup.get(
+        Gio.DBus.session,
+        'com.rastersoft.ding',
+        '/com/rastersoft/ding/actions'
+    );
 
     /*
      * Due to a problem in the Clipboard API in Gtk3, it is not possible to do the CUT/COPY operation from
@@ -160,20 +169,15 @@ function innerEnable(removeId) {
             name: 'doCut',
             parameter_type: new GLib.VariantType('as')
         });
-        let desktopGeometry = Gio.SimpleAction.new_stateful('desktopGeometry', new GLib.VariantType('av'), getDesktopGeometry());
-        desktopGeometry.set_enabled(true);
         doCopy.connect('activate', manageCutCopy);
         doCut.connect('activate', manageCutCopy);
         data.actionGroup = new Gio.SimpleActionGroup();
         data.actionGroup.add_action(doCopy);
         data.actionGroup.add_action(doCut);
-        data.actionGroup.add_action(desktopGeometry);
-
         this._dbusConnectionGroupId = data.dbusConnection.export_action_group(
             '/com/rastersoft/dingextension/control',
             data.actionGroup
         );
-        launchDesktop();
     }, null);
 }
 
@@ -267,6 +271,10 @@ function disable() {
         data.visibleArea.disconnect(data.visibleAreaId);
         data.visibleAreaId = 0;
     }
+    if (data.X11ManagerId) {
+        data.visibleArea.disconnect(data.X11ManagerId);
+        data.X11ManagerId = 0;
+    }
     if (data.startupPreparedId) {
         Main.layoutManager.disconnect(data.startupPreparedId);
         data.startupPreparedId = 0;
@@ -290,8 +298,8 @@ function disable() {
 }
 
 function updateDesktopGeometry() {
-    if (data.actionGroup && (Main.layoutManager.monitors.length != 0)) {
-        data.actionGroup.change_action_state('desktopGeometry', getDesktopGeometry());
+    if (data.remoteDingActions && (Main.layoutManager.monitors.length != 0)) {
+        data.remoteDingActions.activate_action('updateGridWindows', getDesktopGeometry());
     }
 }
 
