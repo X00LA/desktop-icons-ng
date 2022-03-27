@@ -274,10 +274,7 @@ function disable() {
 
 function updateDesktopGeometry() {
     if (data.actionGroup) {
-        global.log("Updating geometry");
         data.actionGroup.change_action_state('desktopGeometry', getDesktopGeometry());
-    } else {
-        global.log("Can't update geometry");
     }
 }
 
