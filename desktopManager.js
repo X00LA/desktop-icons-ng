@@ -259,6 +259,8 @@ var DesktopManager = class {
             }
         });
         GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+            // we need to wait to the DBus connection to be fully stablished.
+            // Until then, 'data' will read NULL.
             let data = this._extensionControl.get_action_state('desktopGeometry');
             if (data) {
                 this.updateGridWindows(data.recursiveUnpack());
