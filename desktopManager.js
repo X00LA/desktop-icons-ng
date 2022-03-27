@@ -254,7 +254,6 @@ var DesktopManager = class {
         );
 
         this._extensionControl.connect('action-state-changed', (actionGroup, actionName, data) => {
-            print(`Detected change in ${actionName}`);
             if (actionName == 'desktopGeometry') {
                 this.updateGridWindows(data.recursiveUnpack());
             }
@@ -262,7 +261,6 @@ var DesktopManager = class {
         GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
             let data = this._extensionControl.get_action_state('desktopGeometry');
             if (data) {
-                print("First update");
                 this.updateGridWindows(data.recursiveUnpack());
                 return false;
             } else {
