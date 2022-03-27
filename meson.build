@@ -39,6 +39,7 @@ install_data([
     'showErrorPopup.js',
     'stylesheet.css',
     'templatesScriptsManager.js',
+    'thumbnailapp.js',
     'thumbnails.js',
     'visibleArea.js'
   ],

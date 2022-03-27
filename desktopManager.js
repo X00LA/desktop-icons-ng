@@ -41,6 +41,12 @@ const TemplatesScriptsManager = imports.templatesScriptsManager;
 const FileItemMenu = imports.fileItemMenu;
 const AutoAr = imports.autoAr;
 
+var Thumbnails = null;
+try {
+     imports.gi.versions.GnomeDesktop = '4.0';
+     Thumbnails = imports.thumbnails;
+ } catch (e) {}
+
 const Gettext = imports.gettext.domain('ding');
 
 const _ = Gettext.gettext;
@@ -77,7 +83,14 @@ var DesktopManager = class {
         this._codePath = codePath;
         this._asDesktop = asDesktop;
 
-        this._startThumbnailer();
+        if (! Thumbnails) {
+            this._startThumbnailer();
+            this.thumbnailLoader = {};
+            this.thumbnailLoader._updateThumbnail = this._getRemoteIconThumbNail.bind(this);
+        } else {
+            this.thumbnailLoader = new Thumbnails.ThumbnailLoader(codePath);
+        }
+        this._dbusAdvertiseUpdate();
 
         this._premultiplied = false;
         try {
@@ -129,8 +142,6 @@ var DesktopManager = class {
             this.mainApp,
             "templateapp"
         );
-
-
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this.useNemo = Prefs.desktopSettings.get_boolean('use-nemo');
@@ -247,9 +258,6 @@ var DesktopManager = class {
         this._allFileList = null;
         this._fileList = [];
         this._forcedExit = false;
-        this._updateDesktop().catch((e) => {
-            print(`Exception while Initiating Desktop: ${e.message}\n${e.stack}`);
-        });
 
         this._scriptsList = [];
 
@@ -285,8 +293,8 @@ var DesktopManager = class {
                 if (this._desktopEnumerateCancellable) {
                     this._desktopEnumerateCancellable.cancel();
                 }
-                if (this.thumbnailLoader) {
-                    this.thumbnailLoader.send_signal(15);
+                if (this.thumbnailApp) {
+                    this.thumbnailApp.send_signal(15);
                 }
                 if (this._hold_active) {
                     this.mainApp.release();
@@ -295,9 +303,10 @@ var DesktopManager = class {
                 return false;
             });
         }
-        if (this._asDesktop) {
-            this._dbusAdvertiseUpdate();
-        }
+        this._updateDesktop().catch((e) => {
+            print(`Exception while Initiating Desktop: ${e.message}\n${e.stack}`);
+        });
+
     }
 
     terminateProgram() {
@@ -316,20 +325,20 @@ var DesktopManager = class {
         if (this._desktopEnumerateCancellable) {
             this._desktopEnumerateCancellable.cancel();
         }
-        if (this.thumbnailLoader) {
-            this.thumbnailLoader.send_signal(15);
+        if (this.thumbnailApp) {
+            this.thumbnailApp.send_signal(15);
         }
     }
 
     _startThumbnailer() {
         let args = [];
-        args.push(GLib.build_filenamev([this._codePath, 'thumbnails.js']));
+        args.push(GLib.build_filenamev([this._codePath, 'thumbnailapp.js']));
         args.push(this._codePath);
         if (this._asDesktop) {
             args.push('asdesktop');
         }
-        this.thumbnailLoader = new Gio.Subprocess({argv: args});
-        this.thumbnailLoader.init(null);
+        this.thumbnailApp = new Gio.Subprocess({argv: args});
+        this.thumbnailApp.init(null);
         if (this._asDesktop) {
             this.remoteThumbnailUpdate =  Gio.DBusActionGroup.get(
                 Gio.DBus.session,
@@ -343,6 +352,11 @@ var DesktopManager = class {
                 '/com/rastersoft/dingTestThumbnailer/actions'
             );
         }
+    }
+
+    _getRemoteIconThumbNail(fileItem) {
+        let thumbnailInfoVariant = new GLib.Variant('as', [fileItem._file.get_uri(), fileItem._file.get_path(), fileItem.attributeContentType, `${fileItem.modifiedTime}`]);
+        this.remoteThumbnailUpdate.activate_action('updateThumbnail', thumbnailInfoVariant);
     }
 
     _metadataChanged(proxy, nameOwner, args) {
