@@ -44,7 +44,7 @@ function init() {
     data.isEnabled = false;
     data.launchDesktopId = 0;
     data.currentProcess = null;
-    data.dbusTimeoutId = 0;
+    data.reloadTime = 1000;
 
     data.GnomeShellOverride = null;
     data.GnomeShellVersion = parseInt(Config.PACKAGE_VERSION.split(".")[0]);
@@ -286,14 +286,6 @@ function disable() {
     if (data.workareasChangedId) {
         global.display.disconnect(data.workareasChangedId);
         data.workareasChangedId = 0;
-    }
-    if (data.sizeChangedId) {
-        global.window_manager.disconnect(data.sizeChangedId);
-        data.sizeChangedId = 0;
-    }
-    if (data.dbusTimeoutId) {
-        GLib.source_remove(data.dbusTimeoutId);
-        data.dbusTimeoutId = 0;
     }
 }
 
