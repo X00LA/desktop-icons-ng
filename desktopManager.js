@@ -232,10 +232,6 @@ var DesktopManager = class {
             });
         }
         this._dbusAdvertiseUpdate();
-        // ask for the current desktop sizes data to ensure that we don't miss
-        // any change happened between DING is launched and the DBus actions
-        // were enabled and ready
-        this._extensionControl.activate_action('sendDesktopSizes', null);
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -251,26 +247,28 @@ var DesktopManager = class {
     }
 
     _dbusAdvertiseUpdate() {
-        let updateGridWindows = new Gio.SimpleAction({
-            name: 'updateGridWindows',
-            parameter_type: new GLib.VariantType('av')
-        });
-        updateGridWindows.connect('activate', (action, parameter) => {
-            this.updateGridWindows(parameter.recursiveUnpack());
-        });
-        let actionGroup = new Gio.SimpleActionGroup();
-        actionGroup.add_action(updateGridWindows);
-        let busname = this.mainApp.get_dbus_object_path();
-        this._connection = Gio.DBus.session;
-        this._dbusConnectionGroupId = this._connection.export_action_group(
-            `${busname}/actions`,
-            actionGroup
-        );
         this._extensionControl = Gio.DBusActionGroup.get(
             Gio.DBus.session,
             'com.rastersoft.dingextension',
             '/com/rastersoft/dingextension/control'
         );
+
+        this._extensionControl.connect('action-state-changed', (actionGroup, actionName, data) => {
+            print(`Detected change in ${actionName}`);
+            if (actionName == 'desktopGeometry') {
+                this.updateGridWindows(data.recursiveUnpack());
+            }
+        });
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+            let data = this._extensionControl.get_action_state('desktopGeometry');
+            if (data) {
+                print("First update");
+                this.updateGridWindows(data.recursiveUnpack());
+                return false;
+            } else {
+                return true;
+            }
+        });
     }
 
     updateGridWindows(newdesktoplist) {

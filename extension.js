@@ -116,21 +116,21 @@ function innerEnable(removeId) {
      * thus adapting to it on-the-fly.
      */
     data.monitorsChangedId = Main.layoutManager.connect('monitors-changed', () => {
-        reloadIfSizesChanged();
+        updateDesktopGeometry();
     });
     /*
      * Any change in the workareas must be detected too, for example if the used size
      * changes.
      */
     data.workareasChangedId = global.display.connect('workareas-changed', () => {
-        reloadIfSizesChanged();
+        updateDesktopGeometry();
     });
 
     /*
      * This callback allows to detect a change in the working area (like when changing the Scale value)
      */
     data.visibleAreaId = data.visibleArea.connect('updated-usable-area', () => {
-        reloadIfSizesChanged();
+        updateDesktopGeometry();
     });
 
     data.isEnabled = true;
@@ -161,28 +161,21 @@ function innerEnable(removeId) {
             name: 'doCut',
             parameter_type: new GLib.VariantType('as')
         });
-        let sendDesktopSizes = new Gio.SimpleAction({
-            name: 'sendDesktopSizes'
-        });
+        let desktopGeometry = Gio.SimpleAction.new_stateful('desktopGeometry', new GLib.VariantType('av'), getDesktopGeometry());
+        desktopGeometry.set_enabled(true);
         doCopy.connect('activate', manageCutCopy);
         doCut.connect('activate', manageCutCopy);
-        sendDesktopSizes.connect('activate', reloadIfSizesChanged);
-        let actionGroup = new Gio.SimpleActionGroup();
-        actionGroup.add_action(doCopy);
-        actionGroup.add_action(doCut);
-        actionGroup.add_action(sendDesktopSizes);
+        data.actionGroup = new Gio.SimpleActionGroup();
+        data.actionGroup.add_action(doCopy);
+        data.actionGroup.add_action(doCut);
+        data.actionGroup.add_action(desktopGeometry);
 
         this._dbusConnectionGroupId = data.dbusConnection.export_action_group(
             '/com/rastersoft/dingextension/control',
-            actionGroup
+            data.actionGroup
         );
+        launchDesktop();
     }, null);
-    launchDesktop();
-    data.remoteDingActions = Gio.DBusActionGroup.get(
-        Gio.DBus.session,
-        'com.rastersoft.ding',
-        '/com/rastersoft/ding/actions'
-    );
 }
 
 /*
@@ -279,7 +272,16 @@ function disable() {
     }
 }
 
-function reloadIfSizesChanged() {
+function updateDesktopGeometry() {
+    if (data.actionGroup) {
+        global.log("Updating geometry");
+        data.actionGroup.change_action_state('desktopGeometry', getDesktopGeometry());
+    } else {
+        global.log("Can't update geometry");
+    }
+}
+
+function getDesktopGeometry() {
     let desktopList = [];
     let ws = global.workspace_manager.get_workspace_by_index(0);
     for(let monitorIndex = 0; monitorIndex < Main.layoutManager.monitors.length; monitorIndex++) {
@@ -298,8 +300,7 @@ function reloadIfSizesChanged() {
         });
         desktopList.push(desktopListElement);
     }
-    let desktopListVariant = new GLib.Variant('av', desktopList);
-    data.remoteDingActions.activate_action('updateGridWindows', desktopListVariant);
+    return new GLib.Variant('av', desktopList);
 }
 
 /**
