@@ -252,17 +252,15 @@ var DesktopManager = class {
                 this.updateGridWindows(data.recursiveUnpack());
             }
         });
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
-            // we need to wait to the DBus connection to be fully stablished.
-            // Until then, 'data' will read NULL.
-            let data = DBusUtils.extensionControl.get_action_state('desktopGeometry');
-            if (data) {
+        DBusUtils.extensionControl.connect('action-added', (actionGroup, actionName) => {
+            // this signal allows us to know when the action is available and we can read the initial value
+            if (actionName == 'desktopGeometry') {
+                let data = DBusUtils.extensionControl.get_action_state('desktopGeometry');
                 this.updateGridWindows(data.recursiveUnpack());
-                return false;
-            } else {
-                return true;
             }
         });
+        // This is required to trigger the 'action-added' signal
+        DBusUtils.extensionControl.list_actions();
     }
 
     updateGridWindows(newdesktoplist) {
