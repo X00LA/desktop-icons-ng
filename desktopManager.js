@@ -1220,7 +1220,7 @@ var DesktopManager = class {
             let found = false;
             for (let file of fileList) {
                 if (file.fileName == this._renamingFile) {
-                    this._renameWindow.updateFileItem(file);
+                    file.setRenamePopup(this._renameWindow);
                     found = true;
                     break;
                 }
