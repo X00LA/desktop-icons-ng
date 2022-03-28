@@ -247,13 +247,7 @@ var DesktopManager = class {
     }
 
     _dbusAdvertiseUpdate() {
-        this._extensionControl = Gio.DBusActionGroup.get(
-            Gio.DBus.session,
-            'com.rastersoft.dingextension',
-            '/com/rastersoft/dingextension/control'
-        );
-
-        this._extensionControl.connect('action-state-changed', (actionGroup, actionName, data) => {
+        DBusUtils.extensionControl.connect('action-state-changed', (actionGroup, actionName, data) => {
             if (actionName == 'desktopGeometry') {
                 this.updateGridWindows(data.recursiveUnpack());
             }
@@ -261,7 +255,7 @@ var DesktopManager = class {
         GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
             // we need to wait to the DBus connection to be fully stablished.
             // Until then, 'data' will read NULL.
-            let data = this._extensionControl.get_action_state('desktopGeometry');
+            let data = DBusUtils.extensionControl.get_action_state('desktopGeometry');
             if (data) {
                 this.updateGridWindows(data.recursiveUnpack());
                 return false;
@@ -1386,11 +1380,11 @@ var DesktopManager = class {
      * with a GLib.SimpleAction.
      */
     doCopy() {
-        this._extensionControl.activate_action('doCopy', this._getClipboardText());
+        DBusUtils.extensionControl.activate_action('doCopy', this._getClipboardText());
     }
 
     doCut() {
-        this._extensionControl.activate_action('doCut', this._getClipboardText());
+        DBusUtils.extensionControl.activate_action('doCut', this._getClipboardText());
     }
 
     doTrash() {
