@@ -1217,15 +1217,10 @@ var DesktopManager = class {
         }
         if (this._renameWindow) {
             // assign the popover to the new fileItem
-            let found = false;
-            for (let file of fileList) {
-                if (file.fileName == this._renamingFile) {
-                    file.setRenamePopup(this._renameWindow);
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) {
+            let file = fileList.filter(f => f.fileName == this._renamingFile)[0];
+            if (file) {
+                file.setRenamePopup(this._renameWindow);
+            } else {
                 this._renameWindow.closeWindow();
             }
         }
