@@ -32,7 +32,6 @@ const _ = Gettext.gettext;
 
 var FileItemMenu = class {
     constructor(desktopManager) {
-        this._currentURI = null;
         this._currentFileItem = null;
         this._menu = null;
         this._desktopManager = desktopManager;
@@ -94,7 +93,7 @@ var FileItemMenu = class {
         if (!this._menu) {
             return;
         }
-        this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentURI);
+        this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentFileItem.uri);
         if (!this._currentFileItem) {
             this._menu.destroy();
             this._menu = null;
@@ -103,7 +102,6 @@ var FileItemMenu = class {
 
     showMenu(fileItem, event) {
 
-        this._currentURI = fileItem.uri;
         this._currentFileItem = fileItem;
         let addElementToMenu = function(label, action = null) {
             let element = new Gtk.MenuItem({label: label});
