@@ -115,6 +115,9 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     }
 
     setRenamePopup(renameWindow) {
+        if (this._realizeId) {
+            this.container.disconnect(this._realizeId);
+        }
         this._realizeId = this.container.connect('realize', () => {
             renameWindow.updateFileItem(this);
             this.container.disconnect(this._realizeId);
