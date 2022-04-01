@@ -77,7 +77,9 @@ var AskRenamePopup = class {
         if (fileItem) {
             this._popover.set_relative_to(this._fileItem._iconContainer);
             this._popover.modal = true;
+            this._textArea.set_position(this._cursorPosition);
         } else {
+            this._cursorPosition = this._textArea.get_position();
             this._popover.modal = false;
             this._popover.set_relative_to(null);
         }

@@ -118,7 +118,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         if (this._realizeId) {
             this.container.disconnect(this._realizeId);
         }
-        this._realizeId = this.container.connect('realize', () => {
+        this._realizeId = this.container.connect_after('realize', () => {
             renameWindow.updateFileItem(this);
             this.container.disconnect(this._realizeId);
             this._realizeId = 0;
