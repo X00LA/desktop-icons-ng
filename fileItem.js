@@ -174,11 +174,19 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     }
 
     _checkForRename() {
-        if (this._desktopManager.newFolderDoRename) {
-            if (this._desktopManager.newFolderDoRename == this.fileName) {
+        if (this._desktopManager.newItemDoRename) {
+            if (this._desktopManager.newItemDoRename == this.fileName) {
                 this.setSelected();
                 this._desktopManager.doRename(this, true);
             }
+        }
+        if (this._desktopManager._selectedFiles) {
+            if (this._desktopManager._selectedFiles.includes(this.uri)) {
+                this.setSelected();
+            }
+        }
+        if (this._desktopManager.fileItemMenu.popupmenuopen && (this._desktopManager.activeFileItem.uri == this.uri)) {
+            this._desktopManager.fileItemMenu.popupmenu.set_pointing_to(this.iconRectangle);
         }
     }
 

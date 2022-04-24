@@ -1613,9 +1613,50 @@ var DesktopManager = class {
     }
 
     _drawDesktop(fileList) {
+        this._selectedFiles = this.getCurrentSelection(true);
+        if (this.newItemDoRename || this.fileItemMenu.popupmenuopen || this.activeFileItem) {
+            this._refreshMenus(fileList);
+        }
         this._removeAllFilesFromGrids();
         this._fileList = fileList;
         this._placeAllFilesOnGrids();
+    }
+
+    _refreshMenus(fileList) {
+        let activeItem = null;
+        let newItemDoRename = false;
+        fileList.forEach(f => {
+            if (this.activeFileItem && (f.fileName == this.activeFileItem.fileName)) {
+                this.fileItemMenu.activeFileItem = this.activeFileItem = activeItem = f;
+            }
+            if (this.newItemDoRename && (f.fileName == this.newItemDoRename)) {
+                newItemDoRename = f.fileName;
+            }
+        });
+        if (this.newItemDoRename) {
+            if (! newItemDoRename) {
+                if (this._renameWindow) {
+                    this._renameWindow.close();
+                } else {
+                    this.newItemDoRename = null;
+                }
+            }
+        }
+        if (this.fileItemMenu.popupmenuopen) {
+            if (activeItem) {
+                return;
+            }
+            if (this.activeFileItem.isStackMarker) {
+                this.keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
+                if (this.keepStacked){
+                    let attributeExists = fileList.filter(f => f.attributeContentType == this.activeFileItem.attributeContentType);
+                    if (attributeExists.length > 1) {
+                        return;
+                    }
+                }
+            }
+            this.fileItemMenu.popupmenu.popdown();
+        }
     }
 
     _placeAllFilesOnGrids(redisplay=false) {
@@ -1924,15 +1965,19 @@ var DesktopManager = class {
         if (!fileItem.canRename) {
             return;
         }
-        this.unselectAll();
-        if (!this._renameWindow) {
+        if (! this._renameWindow) {
             this.textEntryAccelsTurnOff();
+            if (! this.newItemDoRename) {
+                this.newItemDoRename = fileItem.fileName;
+            }
             this._renameWindow = new AskRenamePopup.AskRenamePopup(fileItem, allowReturnOnSameName, () => {
                 this.mainApp.get_active_window().grab_focus();
                 this.textEntryAccelsTurnOn();
                 this._renameWindow = null;
-                this.newFolderDoRename = null;
+                this.newItemDoRename = null;
             });
+        } else {
+            this._renameWindow.popupat(fileItem);
         }
     }
 
@@ -1975,13 +2020,9 @@ var DesktopManager = class {
                 info.set_attribute_string('metadata::nautilus-drop-position', `${position.join(',')}`);
                 info.set_attribute_string('metadata::nautilus-icon-position', '');
                 dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-            } catch(e) {
-                logError(e, `Failed to create folder`);
-                const header = _("Folder Creation Failed");
-                const text = _("Error while trying to create a Folder");
-                this.dbusManager.doNotify(header, text);
-                if (position || suggestedName) {
-                    return null;
+                this.newItemDoRename = newName;
+                if (position) {
+                    return dir.get_uri();
                 }
                 return;
             }
