@@ -409,12 +409,16 @@ var DesktopManager = class {
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), this._cssProviderSelection, 600);
     }
 
-    clearFileCoordinates(fileList, dropCoordinates) {
+    clearFileCoordinates(fileList, dropCoordinates, destination=null, doCopy=false) {
+        let gioDestination = Gio.File.new_for_uri(destination);
         for(let element of fileList) {
             let file = Gio.File.new_for_uri(element);
-            if (!file.is_native() || !file.query_exists(null)) {
+            if (!file.is_native() || !file.query_exists(null) || doCopy) {
                 if (dropCoordinates != null) {
-                    this._pendingDropFiles[file.get_basename()] = dropCoordinates;
+                    let copylinkGio = Gio.File.new_for_commandline_arg(GLib.build_filenamev([gioDestination.get_path(), file.get_basename()]));
+                    if (! copylinkGio.query_exists(null)) {
+                        this._pendingDropFiles[file.get_basename()] = dropCoordinates;
+                    }
                 }
                 continue;
             }
@@ -532,13 +536,15 @@ var DesktopManager = class {
         case Enums.DndTargetInfo.GNOME_ICON_LIST:
         case Enums.DndTargetInfo.URI_LIST:
             if (fileList.length != 0) {
-                this.clearFileCoordinates(fileList, [xDestination, yDestination]);
+                let destination = "file://" + GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                 let id_fs = data.get_attribute_string('id::filesystem');
                 if ((this.desktopFsId == id_fs) && (!forceCopy)) {
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination], destination);
                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, "file://" + GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP));
                     Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
                 } else {
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination], destination, true);
                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, "file://" + GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP));
                     Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
                 }
