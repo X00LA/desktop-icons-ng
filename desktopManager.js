@@ -860,6 +860,8 @@ var DesktopManager = class {
             this.popupmenuopen = true;
             this.popupmenu.popup();
             this.popupmenu.connect('closed', async () => {
+                await DesktopIconsUtil.waitDelayMs(50);
+                this.popupmenu.unparent();
                 this.popupmenuopen = false;
             });
         }
@@ -943,7 +945,7 @@ var DesktopManager = class {
                 this._setClipboardContent(text);
                 resolve(false);
             }
-    });
+        });
     }
 
     _setClipboardContent(text) {
