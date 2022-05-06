@@ -222,7 +222,7 @@ var FileItemMenu = class {
                 let openWithMenu = Gio.Menu.new();
                 openWithMenu.append(selectedItemsNum > 1 ? _("Open All With Other Application...") : _("Open With Other Application"), "app.doopenwith");
                 if (DBusUtils.discreteGpuAvailable && fileItem.trustedDesktopFile) {
-                    this._openWithMenu.append(_('Launch using Dedicated Graphics Card'), "app.graphicslaunch");
+                    openWithMenu.append(_('Launch using Dedicated Graphics Card'), "app.graphicslaunch");
                 }
                 this._menu.append_section(null, openWithMenu);
             }
