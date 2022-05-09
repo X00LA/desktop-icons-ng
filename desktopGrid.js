@@ -249,13 +249,24 @@ var DesktopGrid = class {
         dropDestination.drag_dest_set_target_list(targets);
         dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
             this.receiveMotion(x, y);
-            Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
+            let returnaction;
+            if (this._using_X11) {
+                returnaction = context.get_suggested_action();
+            } else {
+                returnaction = context.get_selected_action();
+            };
+            Gdk.drag_status(context, returnaction, time);
         });
         this._eventBox.connect('drag-leave', (widget, context, time) => {
             this.receiveLeave();
         });
         dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-            let action = context.get_suggested_action();
+            let action;
+            if (this._using_X11) {
+                action = context.get_suggested_action();
+            } else {
+                action = context.get_selected_action();
+            };
             this.receiveDrop(context, x, y, selection, info, false, action);
         });
     }
