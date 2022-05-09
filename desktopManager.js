@@ -544,6 +544,9 @@ var DesktopManager = class {
                     this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
                     Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
+                } else if ((this.desktopFsId == id_fs) && (action == Gdk.DragAction.ASK)) {
+                        this.askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath);
+                        Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
                 } else {
                     this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
@@ -566,6 +569,64 @@ var DesktopManager = class {
         default:
             Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
             break;
+        }
+    }
+
+   askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath) {
+        let grid = this._desktops.filter(f => f._coordinatesBelongToThisGrid(xDestination, yDestination));
+        this._askWhatToDoWindow = new Gtk.Dialog({use_header_bar: false,
+                                       resizable: false});
+        this._askWhatToDoWindow.add_button(_("Move"), 1)
+        this._askWhatToDoWindow.add_button(_("Copy"), 2)
+        this._askWhatToDoWindow.add_button(_("Link"), 3);
+        this._askWhatToDoWindow.add_button(_("Cancel"), Gtk.ResponseType.CLOSE);
+        this._askWhatToDoWindow.set_modal(true);
+        this._askWhatToDoWindow.set_transient_for(grid[0]._window);
+        this._askWhatToDoWindow.set_title(_('Choose Action for Files'));
+        DesktopIconsUtil.windowHidePagerTaskbarModal(this._askWhatToDoWindow, true);
+        this._askWhatToDoWindow.show();
+        this._askWhatToDoWindow.connect('close', () => {
+            this._askWhatToDoWindow.response(Gtk.ResponseType.CANCEL);
+        })
+        this._askWhatToDoWindow.connect('response', (actor, retval) => {
+            switch(retval) {
+                case 1:
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
+                    DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
+                    break;
+                case 2:
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
+                    DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
+                    break;
+                case 3:
+                    this.makeLinks(fileList, destinationuri, xDestination, yDestination);
+                    break;
+            }
+            this._askWhatToDoWindow.destroy();
+            this._askWhatToDoWindow = null;
+        });
+    }
+
+    makeLinks(fileList, destination, xDestination, yDestination) {
+        let gioDestination = Gio.File.new_for_uri(destination);
+        for (let file of fileList) {
+            let fileGio = Gio.File.new_for_uri(file);
+            let i = 0;
+            let baseName = fileGio.get_basename();
+            let newSymlinkName = baseName;
+            while (  0 < this._fileList.filter(f => f.fileName == newSymlinkName).length) {
+                i += 1;
+                newSymlinkName = baseName + "(" + i + ")";
+            }
+            let symlinkGio = Gio.File.new_for_commandline_arg(GLib.build_filenamev([gioDestination.get_path() , newSymlinkName]));
+            try {
+                if (symlinkGio.make_symbolic_link(GLib.build_filenamev([fileGio.get_path()]), null)) {
+                    let info = new Gio.FileInfo();
+                    info.set_attribute_string('metadata::nautilus-drop-position', `${xDestination},${yDestination}`);
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    symlinkGio.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                }
+            } catch(e) {}
         }
     }
 
