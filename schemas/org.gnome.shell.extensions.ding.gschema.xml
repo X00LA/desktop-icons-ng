@@ -100,5 +100,10 @@
         <summary>Use black for label text</summary>
         <description>Paint the label text in black instead of white. Useful when using light backgrounds.</description>
     </key>
+    <key type="b" name="workaround-cut-one-pixel">
+        <default>false</default>
+        <summary>Workaround for black desktop</summary>
+        <description></description>
+    </key>
     </schema>
 </schemalist>

@@ -111,8 +111,9 @@ var DesktopGrid = class {
         this.setGridStatus();
 
         this._window.show_all();
-        this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
+        let subHeight = this._desktopManager.workaround_one_pixel ? 1 : 0;
+        this._window.set_size_request(this._windowWidth, this._windowHeight - subHeight);
+        this._window.resize(this._windowWidth, this._windowHeight - subHeight);
 
         this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
@@ -169,8 +170,9 @@ var DesktopGrid = class {
             this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
         }
         this._window.set_title(this._desktopName);
-        this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
+        let subHeight = this._desktopManager.workaround_one_pixel ? 1 : 0;
+        this._window.set_size_request(this._windowWidth, this._windowHeight - subHeight);
+        this._window.resize(this._windowWidth, this._windowHeight - subHeight);
         this.scale = this._window.get_scale_factor();
     }
 

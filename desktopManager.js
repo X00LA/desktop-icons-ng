@@ -88,12 +88,19 @@ var DesktopManager = class {
 
         this.fileItemMenu = new FileItemMenu.FileItemMenu(this);
 
+        this.workaround_one_pixel = Prefs.desktopSettings.get_boolean('workaround-cut-one-pixel');
         this._showHidden = Prefs.gtkSettings.get_boolean('show-hidden');
         this.showDropPlace = Prefs.desktopSettings.get_boolean('show-drop-place');
         this.useNemo = Prefs.desktopSettings.get_boolean('use-nemo');
         this.showLinkEmblem = Prefs.desktopSettings.get_boolean('show-link-emblem');
         this.darkText = Prefs.desktopSettings.get_boolean('dark-text-in-labels');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
+            if (key == 'workaround-cut-one-pixel') {
+                this.workaround_one_pixel = Prefs.desktopSettings.get_boolean('workaround-cut-one-pixel');
+                let data = DBusUtils.extensionControl.get_action_state('desktopGeometry');
+                this.updateGridWindows(data.recursiveUnpack(), true);
+                return;
+            }
             if (key == 'dark-text-in-labels')  {
                 this.darkText = Prefs.desktopSettings.get_boolean('dark-text-in-labels');
                 this._updateDesktop().catch((e) => {
@@ -257,22 +264,22 @@ var DesktopManager = class {
     _dbusAdvertiseUpdate() {
         DBusUtils.extensionControl.connect('action-state-changed', (actionGroup, actionName, data) => {
             if (actionName == 'desktopGeometry') {
-                this.updateGridWindows(data.recursiveUnpack());
+                this.updateGridWindows(data.recursiveUnpack(), false);
             }
         });
         DBusUtils.extensionControl.connect('action-added', (actionGroup, actionName) => {
             // this signal allows us to know when the action is available and we can read the initial value
             if (actionName == 'desktopGeometry') {
                 let data = DBusUtils.extensionControl.get_action_state('desktopGeometry');
-                this.updateGridWindows(data.recursiveUnpack());
+                this.updateGridWindows(data.recursiveUnpack(), false);
             }
         });
         // This is required to trigger the 'action-added' signal
         DBusUtils.extensionControl.list_actions();
     }
 
-    updateGridWindows(newdesktoplist) {
-        if (newdesktoplist.length != this._desktopList.length) {
+    updateGridWindows(newdesktoplist, doForce) {
+        if ((newdesktoplist.length != this._desktopList.length) || doForce) {
             this._fileList.forEach(x => x.removeFromGrid());
             this._desktopList = newdesktoplist;
             this._createGridWindows();
