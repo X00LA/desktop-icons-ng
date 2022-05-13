@@ -573,7 +573,6 @@ var DesktopManager = class {
     }
 
    askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath) {
-        let grid = this._desktops.filter(f => f._coordinatesBelongToThisGrid(xDestination, yDestination));
         this._askWhatToDoWindow = new Gtk.Dialog({use_header_bar: false,
                                        resizable: false});
         this._askWhatToDoWindow.add_button(_("Move"), 1)
@@ -581,7 +580,6 @@ var DesktopManager = class {
         this._askWhatToDoWindow.add_button(_("Link"), 3);
         this._askWhatToDoWindow.add_button(_("Cancel"), Gtk.ResponseType.CLOSE);
         this._askWhatToDoWindow.set_modal(true);
-        this._askWhatToDoWindow.set_transient_for(grid[0]._window);
         this._askWhatToDoWindow.set_title(_('Choose Action for Files'));
         DesktopIconsUtil.windowHidePagerTaskbarModal(this._askWhatToDoWindow, true);
         this._askWhatToDoWindow.show();
