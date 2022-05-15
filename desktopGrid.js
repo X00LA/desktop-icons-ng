@@ -236,7 +236,7 @@ var DesktopGrid = class {
     }
 
     setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.ASK);
+        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION|Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.ASK);
         let targets = new Gtk.TargetList(null);
         targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP,
             Enums.DndTargetInfo.DING_ICON_LIST);
@@ -253,7 +253,7 @@ var DesktopGrid = class {
             if (this._using_X11) {
                 returnaction = context.get_suggested_action();
             } else {
-                returnaction = context.get_selected_action();
+                returnaction = Gdk.DragAction.MOVE;
             };
             Gdk.drag_status(context, returnaction, time);
         });
@@ -261,12 +261,7 @@ var DesktopGrid = class {
             this.receiveLeave();
         });
         dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-            let action;
-            if (this._using_X11) {
-                action = context.get_suggested_action();
-            } else {
-                action = context.get_selected_action();
-            };
+            let action = context.get_selected_action();
             this.receiveDrop(context, x, y, selection, info, false, action);
         });
     }

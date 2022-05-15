@@ -411,8 +411,8 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      ***********************/
 
     _setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null,
-            Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
+        let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.ASK);
         if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
             (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
             (this._fileExtra != Enums.FileType.EXTERNAL_DRIVE) ||
@@ -421,14 +421,23 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0, 1);
                 targets.add(Gdk.atom_intern('text/uri-list', false), 0, 2);
                 dropDestination.drag_dest_set_target_list(targets);
+                dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
+                    let returnaction;
+                    if (using_X11) {
+                        returnaction = context.get_suggested_action();
+                    } else {
+                        returnaction = Gdk.DragAction.COPY;
+                    };
+                    Gdk.drag_status(context, returnaction, time);
+                });
                 dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-                    const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
+                    let action = context.get_selected_action();
                     if (info === Enums.DndTargetInfo.GNOME_ICON_LIST ||
                         info === Enums.DndTargetInfo.URI_LIST) {
                         let fileList = DesktopIconsUtil.getFilesFromNautilusDnD(selection, info);
                         if (fileList.length != 0) {
                             if (this._hasToRouteDragToGrid()) {
-                                this._grid.receiveDrop(context, this._x1 + x, this._y1 + y, selection, info, true, forceCopy);
+                                this._grid.receiveDrop(context, this._x1 + x, this._y1 + y, selection, info, true, action);
                                 return;
                             }
                             if (this._desktopManager.dragItem && ((this._desktopManager.dragItem.uri == this._file.get_uri()) || !(this._isValidDesktopFile || this.isDirectory))) {
@@ -445,9 +454,8 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                             if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
                                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                                 let id_fs = data.get_attribute_string('id::filesystem');
-                                if ((this._desktopManager.desktopFsId == id_fs) && (!forceCopy)) {
+                                if ((this._desktopManager.desktopFsId == id_fs) && (action == Gdk.DragAction.MOVE)) {
                                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, this._file.get_uri());
-                                    Gtk.drag_finish(context, true, true, time);
                                 } else {
                                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, this._file.get_uri());
                                     Gtk.drag_finish(context, true, false, time);
