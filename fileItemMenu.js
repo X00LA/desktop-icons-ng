@@ -85,7 +85,18 @@ var FileItemMenu = class {
             );
         }
     }
- 
+
+    refreshedIcons() {
+        if (!this._menu || this._currentFileItem) {
+            return;
+        }
+        this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentFileItem.uri);
+        if (!this._currentFileItem) {
+            this._menu.destroy();
+            this._menu = null;
+        }
+    }
+
     _createFileItemMenuActions() {
 
         let openItem = Gio.SimpleAction.new('openitem', null);
