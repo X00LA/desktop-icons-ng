@@ -840,6 +840,9 @@ var DesktopManager = class {
             if (!selection) {
                 return false;
             }
+            if (this.popupmenuopen) {
+                return true;
+            }
             let selected = selection[0];
             let selectedCoordinates = selected.getCoordinates();
             this.unselectAll();
