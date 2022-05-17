@@ -442,7 +442,7 @@ var desktopIconItem = class desktopIconItem {
     }
 
     _setDragSource(widget) {
-        widget.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, null, Gdk.DragAction.MOVE | Gdk.DragAction.COPY);
+        widget.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.ASK);
         let targets = new Gtk.TargetList(null);
         targets.add(Gdk.atom_intern('x-special/ding-icon-list', false),
             Gtk.TargetFlags.SAME_APP, Enums.DndTargetInfo.DING_ICON_LIST);
