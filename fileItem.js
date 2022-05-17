@@ -424,9 +424,9 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
                     let returnaction;
                     if (using_X11) {
-                        returnaction = context.get_suggested_action();
+                        returnaction = DesktopIconsUtil.getModifiersInDnD(context);
                     } else {
-                        returnaction = Gdk.DragAction.COPY;
+                        returnaction = Gdk.DragAction.MOVE;
                     };
                     Gdk.drag_status(context, returnaction, time);
                 });

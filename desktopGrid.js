@@ -251,7 +251,7 @@ var DesktopGrid = class {
             this.receiveMotion(x, y);
             let returnaction;
             if (this._using_X11) {
-                returnaction = context.get_suggested_action();
+                returnaction = DesktopIconsUtil.getModifiersInDnD(context);
             } else {
                 returnaction = Gdk.DragAction.MOVE;
             };

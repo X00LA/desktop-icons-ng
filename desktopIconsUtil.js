@@ -26,6 +26,24 @@ const Gettext = imports.gettext.domain('ding');
 
 const _ = Gettext.gettext;
 
+function getModifiersInDnD(context) {
+    let device = context.get_device();
+    let display = device.get_display();
+    let keymap = Gdk.Keymap.get_for_display(display);
+    let modifiers = keymap.get_modifier_state();
+    let returnaction;
+    if ((modifiers & Gdk.ModifierType.CONTROL_MASK) != 0) {
+        returnaction = Gdk.DragAction.COPY;
+    } else if ((modifiers & Gdk.ModifierType.SHIFT_MASK) != 0) {
+        returnaction = Gdk.DragAction.MOVE;
+    } else if ((modifiers & Gdk.ModifierType.MOD1_MASK) != 0) {
+        returnaction = Gdk.DragAction.ASK;
+    } else {
+        returnaction = Gdk.DragAction.MOVE;
+    }
+    return returnaction;
+}
+
 function getDesktopDir() {
     let desktopPath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
     return Gio.File.new_for_commandline_arg(desktopPath);
