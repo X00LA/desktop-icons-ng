@@ -35,20 +35,26 @@ var elementSpacing = 2;
 
 var DesktopGrid = class {
 
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop, premultiplied) {
-        this._destroying = false;
+    constructor(desktopManager, desktopIndex, desktopDescription, asDesktop, premultiplied) {
         this._desktopManager = desktopManager;
-        this._desktopName = desktopName;
+        this._desktopIndex = desktopIndex;
+        this._desktopDescription = desktopDescription;
         this._asDesktop = asDesktop;
         this._premultiplied = premultiplied;
-        this._asDesktop = asDesktop;
-        this._desktopDescription = desktopDescription;
-        this._using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
-        this.updateWindowGeometry();
-        this.updateUnscaledHeightWidthMargins();
-        this.createGrids();
 
-        this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, "title": desktopName});
+        this._using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
+        this._destroying = false;
+        this._selectedList = null;
+        this._gridGlobalRectangle = new Gdk.Rectangle();
+        this._eventBox = new Gtk.EventBox({ visible: true });
+        this._container = new Gtk.Fixed();
+
+        this._updateWindowGeometry();
+        this._createGrids();
+
+        this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp,
+                                                  title: this._getWindowTitle()});
+
         this._windowContext = this._window.get_style_context();
         if (this._asDesktop) {
             this._window.set_decorated(false);
@@ -72,6 +78,7 @@ var DesktopGrid = class {
             // Opaque black test window
             this._windowContext.add_class("testwindow");
         }
+
         this._window.set_resizable(false);
         this._window.connect('delete-event', () => {
             if (this._destroying) {
@@ -86,33 +93,22 @@ var DesktopGrid = class {
             }
         });
 
-        this.scale = this._window.get_scale_factor();
-        this.gridGlobalRectangle = new Gdk.Rectangle({
-            'x':this._x + this._marginLeft,
-            'y':this._y + this._marginTop,
-            'width':(this._width*this.scale) - this._marginLeft - this._marginRight,
-            'height':(this._height*this.scale) - this._marginTop - this._marginBottom
-        });
+        this._updateGridRectangle();
+        this._sizeEventBox();
 
-        this._eventBox = new Gtk.EventBox({ visible: true });
-        this.sizeEventBox();
         this._window.add(this._eventBox);
-        this._container = new Gtk.Fixed();
         this._eventBox.add(this._container);
+        this._setDropDestination(this._eventBox);
 
-        this.setDropDestination(this._eventBox);
-
-        this._selectedList = null;
         this._container.connect('draw', (widget, cr) => {
             this._doDrawRubberBand(cr);
             cr.$dispose();
         });
 
-        this.setGridStatus();
+        this._setGridStatus();
 
         this._window.show_all();
-        this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
+        this._resizeWindow();
 
         this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
@@ -139,11 +135,34 @@ var DesktopGrid = class {
 
     }
 
-    updateGridDescription(desktopDescription) {
+    updateGridDescription(desktopDescription, doResizeWindow) {
         this._desktopDescription = desktopDescription;
+        this._updateWindowGeometry();
+        if (doResizeWindow) {
+            this._resizeWindow();
+        }
+        this.resizeGrid();
     }
 
-    updateWindowGeometry() {
+    _getWindowTitle() {
+        if (this._asDesktop) {
+            return `@!${this._x},${this._y};BDHF`;
+        } else {
+            return `DING ${this._desktopIndex}`;
+        }
+    }
+
+    _resizeWindow() {
+        let desktopName = this._getWindowTitle();
+        if (this._using_X11){
+            this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
+        }
+        this._window.set_title(desktopName);
+        this._window.set_size_request(this._windowWidth, this._windowHeight);
+        this._window.resize(this._windowWidth, this._windowHeight);
+    }
+
+    _updateWindowGeometry() {
         this._zoom = this._desktopDescription.zoom;
         this._x = this._desktopDescription.x;
         this._y = this._desktopDescription.y;
@@ -162,56 +181,42 @@ var DesktopGrid = class {
         this._windowHeight = Math.floor(this._desktopDescription.height / this._size_divisor);
     }
 
-    resizeWindow() {
-        this.updateWindowGeometry();
-        this._desktopName = `@!${this._x},${this._y};BDHF`;
-        if (this._using_X11){
-            this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
-        }
-        this._window.set_title(this._desktopName);
-        this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
-        this.scale = this._window.get_scale_factor();
-    }
+    _createGrids() {
+        let marginTop = this._desktopDescription.marginTop;
+        let marginBottom = this._desktopDescription.marginBottom;
+        let marginLeft = this._desktopDescription.marginLeft;
+        let marginRight = this._desktopDescription.marginRight;
+        let width = this._desktopDescription.width - marginLeft - marginRight;
+        let height = this._desktopDescription.height - marginTop - marginBottom;
 
-    updateUnscaledHeightWidthMargins() {
-        this._marginTop = this._desktopDescription.marginTop;
-        this._marginBottom = this._desktopDescription.marginBottom;
-        this._marginLeft = this._desktopDescription.marginLeft;
-        this._marginRight = this._desktopDescription.marginRight;
-        this._width = this._desktopDescription.width - this._marginLeft - this._marginRight;
-        this._height = this._desktopDescription.height - this._marginTop - this._marginBottom;
-    }
-
-    createGrids() {
-        this._width = Math.floor( this._width / this._size_divisor);
-        this._height = Math.floor(this._height / this._size_divisor);
-        this._marginTop = Math.floor(this._marginTop / this._size_divisor);
-        this._marginBottom = Math.floor(this._marginBottom / this._size_divisor);
-        this._marginLeft = Math.floor(this._marginLeft / this._size_divisor);
-        this._marginRight = Math.floor(this._marginRight / this._size_divisor);
+        this._width = Math.floor(width / this._size_divisor);
+        this._height = Math.floor(height / this._size_divisor);
+        this._marginTop = Math.floor(marginTop / this._size_divisor);
+        this._marginBottom = Math.floor(marginBottom / this._size_divisor);
+        this._marginLeft = Math.floor(marginLeft / this._size_divisor);
+        this._marginRight = Math.floor(marginRight / this._size_divisor);
         this._maxColumns = Math.floor(this._width / (Prefs.get_desired_width() + 4 * elementSpacing));
         this._maxRows =  Math.floor(this._height / (Prefs.get_desired_height() + 4 * elementSpacing));
         this._elementWidth = Math.floor(this._width / this._maxColumns);
         this._elementHeight = Math.floor(this._height / this._maxRows);
     }
 
-    updateGridRectangle() {
-        this.scale = this._window.get_scale_factor();
-        this.gridGlobalRectangle.x = this._x + this._marginLeft;
-        this.gridGlobalRectangle.y = this._y + this._marginTop;
-        this.gridGlobalRectangle.width = (this._width*this.scale) - this._marginLeft - this._marginRight;
-        this.gridGlobalRectangle.height = (this._height*this.scale) - this._marginTop - this._marginBottom;
+    _updateGridRectangle() {
+        let scale = this._window.get_scale_factor();
+        this._gridGlobalRectangle.x = this._x + this._marginLeft;
+        this._gridGlobalRectangle.y = this._y + this._marginTop;
+        this._gridGlobalRectangle.width = (this._width * scale) - this._marginLeft - this._marginRight;
+        this._gridGlobalRectangle.height = (this._height * scale) - this._marginTop - this._marginBottom;
     }
 
-    sizeEventBox() {
+    _sizeEventBox() {
         this._eventBox.margin_top = this._marginTop;
         this._eventBox.margin_bottom = this._marginBottom;
         this._eventBox.margin_start = this._marginLeft;
         this._eventBox.margin_end = this._marginRight;
     }
 
-    setGridStatus() {
+    _setGridStatus() {
         this._fileItems = {};
         this._gridStatus = {};
         for (let y=0; y<this._maxRows; y++) {
@@ -222,11 +227,10 @@ var DesktopGrid = class {
     }
 
     resizeGrid() {
-        this.updateUnscaledHeightWidthMargins();
-        this.createGrids();
-        this.updateGridRectangle();
-        this.sizeEventBox();
-        this.setGridStatus();
+        this._createGrids();
+        this._updateGridRectangle();
+        this._sizeEventBox();
+        this._setGridStatus();
     }
 
     destroy() {
@@ -234,7 +238,7 @@ var DesktopGrid = class {
         this._window.destroy();
     }
 
-    setDropDestination(dropDestination) {
+    _setDropDestination(dropDestination) {
         dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.DEFAULT);
         let targets = new Gtk.TargetList(null);
         targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP, 0);
@@ -296,12 +300,12 @@ var DesktopGrid = class {
         return [placeX, placeY];
     }
 
-    gridInUse(x, y) {
+    _gridInUse(x, y) {
         let [placeX, placeY] = this._getGridCoordinates(x, y);
         return !this._isEmptyAt(placeX, placeY);
     }
 
-    getGridLocalCoordinates(x, y) {
+    _getGridLocalCoordinates(x, y) {
         let [column, row] = this._getGridCoordinates(x, y);
         let localX = Math.floor(this._width * column / this._maxColumns);
         let localY = Math.floor(this._height * row / this._maxRows);
@@ -326,7 +330,7 @@ var DesktopGrid = class {
             x += ox;
             y += oy;
             let r = this.getGridAt(x, y);
-            if ((r !== null) && ((!this.gridInUse(r[0],r[1])) || this._fileAt(r[0],r[1]).isSelected)) {
+            if ((r !== null) && ((!this._gridInUse(r[0],r[1])) || this._fileAt(r[0],r[1]).isSelected)) {
                 newSelectedList.push(r);
             }
         }
@@ -352,7 +356,7 @@ var DesktopGrid = class {
 
     _doDrawRubberBand(cr) {
         if (this._desktopManager.rubberBand && this._desktopManager.selectionRectangle) {
-            if (! this.gridGlobalRectangle.intersect(this._desktopManager.selectionRectangle)[0]) {
+            if (! this._gridGlobalRectangle.intersect(this._desktopManager.selectionRectangle)[0]) {
                 return;
             }
             let [xInit, yInit] = this._coordinatesGlobalToLocal(this._desktopManager.x1, this._desktopManager.y1);
@@ -494,7 +498,7 @@ var DesktopGrid = class {
                 [x, y] = this._coordinatesLocalToGlobal(x, y);
                 return [x, y];
             } else {
-                return this.getGridLocalCoordinates(x, y);
+                return this._getGridLocalCoordinates(x, y);
             }
         } else {
             return null;

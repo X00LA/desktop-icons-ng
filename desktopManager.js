@@ -322,11 +322,8 @@ var DesktopManager = class {
             this._fileList.forEach(x => x.removeFromGrid());
             for (let gridindex of gridschanged) {
                 let desktop = this._desktops[gridindex];
-                desktop.updateGridDescription(newdesktoplist[gridindex]);
-                if (monitorschanged.includes(gridindex)) {
-                    desktop.resizeWindow();
-                }
-                desktop.resizeGrid();
+                desktop.updateGridDescription(newdesktoplist[gridindex],
+                                              monitorschanged.includes(gridindex));
             }
             this._desktopList = newdesktoplist;
             this._placeAllFilesOnGrids(true);
@@ -345,12 +342,7 @@ var DesktopManager = class {
         this._desktops = [];
         for(let desktopIndex in this._desktopList) {
             let desktop = this._desktopList[desktopIndex];
-            if (this._asDesktop) {
-                var desktopName = `@!${desktop.x},${desktop.y};BDHF`;
-            } else {
-                var desktopName = `DING ${desktopIndex}`;
-            }
-            this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopName, desktop, this._asDesktop, this._premultiplied));
+            this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopIndex, desktop, this._asDesktop, this._premultiplied));
         }
     }
 
