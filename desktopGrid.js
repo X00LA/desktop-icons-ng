@@ -249,12 +249,7 @@ var DesktopGrid = class {
         dropDestination.drag_dest_set_target_list(targets);
         dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
             this.receiveMotion(x, y);
-            let returnaction;
-            if (this._using_X11) {
-                returnaction = DesktopIconsUtil.getModifiersInDnD(context);
-            } else {
-                returnaction = Gdk.DragAction.MOVE;
-            };
+            let returnaction = DesktopIconsUtil.getModifiersInDnD(context);
             Gdk.drag_status(context, returnaction, time);
         });
         this._eventBox.connect('drag-leave', (widget, context, time) => {

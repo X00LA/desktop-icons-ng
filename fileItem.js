@@ -411,7 +411,6 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      ***********************/
 
     _setDropDestination(dropDestination) {
-        let using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.ASK);
         if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
             (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
@@ -422,12 +421,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 targets.add(Gdk.atom_intern('text/uri-list', false), 0, 2);
                 dropDestination.drag_dest_set_target_list(targets);
                 dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
-                    let returnaction;
-                    if (using_X11) {
-                        returnaction = DesktopIconsUtil.getModifiersInDnD(context);
-                    } else {
-                        returnaction = Gdk.DragAction.MOVE;
-                    };
+                    let returnaction = DesktopIconsUtil.getModifiersInDnD(context);
                     Gdk.drag_status(context, returnaction, time);
                 });
                 dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
