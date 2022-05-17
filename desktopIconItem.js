@@ -493,6 +493,7 @@ var desktopIconItem = class desktopIconItem {
                 let list = ByteArray.fromString(dragData[1]);
                 data.set(dragData[0], 8, list);
             }
+            Gdk.drag_status(context, DesktopIconsUtil.getModifiersInDnD(context), time);
         });
         widget.connect('drag-end', (widget, context) => {
             this._desktopManager.onDragEnd();
