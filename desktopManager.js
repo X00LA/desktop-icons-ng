@@ -891,6 +891,7 @@ var DesktopManager = class {
 
     unselectAll() {
         this._fileList.map(f => f.unsetSelected());
+        this.activeFileItem = this.fileItemMenu.activeFileItem = null;
     }
 
     findFiles(text) {
@@ -1267,7 +1268,11 @@ var DesktopManager = class {
     _selectFileItemInDirection(symbol) {
         let selection = this.getCurrentSelection(false);
         if (!selection) {
-            selection = this._fileList;
+            if (this.activeFileItem && this.activeFileItem.isStackMarker) {
+                selection = [this.activeFileItem];
+            } else {
+                selection = this._fileList;
+            }
         }
         if (!selection) {
             return false;
@@ -1324,6 +1329,10 @@ var DesktopManager = class {
             newItem = selected;
         }
         newItem.setSelected();
+        if (newItem.isStackMarker) {
+            newItem.keyboardSelected();
+        }
+        this.activeFileItem = this.fileItemMenu.activeFileItem = newItem;
     }
 
     _menuKeyPressed() {
@@ -2010,7 +2019,7 @@ var DesktopManager = class {
         }
     }
 
-    onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
+    onToggleStackUnstackThisTypeClicked(type, typeInList=null, unstackList=null) {
         if (!unstackList) {
             unstackList = Prefs.getUnstackList();
             typeInList = unstackList.includes(type);
