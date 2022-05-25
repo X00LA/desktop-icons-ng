@@ -1,5 +1,6 @@
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
+ * Gtk4 Port Copyright (C) 2022 Sundeep Mediratta (smedius@gmail.com)
  * Copyright (C) 2019 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
  *
@@ -15,16 +16,20 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-'use strict';
+
+imports.gi.versions.Gdk = '4.0';
+imports.gi.versions.Gtk = '4.0';
+
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
-
+const GObject = imports.gi.GObject;
 const Prefs = imports.preferences;
 const Enums = imports.enums;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const Signals = imports.signals;
+const ByteArray = imports.byteArray;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -43,6 +48,7 @@ var DesktopGrid = class {
         this._premultiplied = premultiplied;
         this._asDesktop = asDesktop;
         this._desktopDescription = desktopDescription;
+        this._using_X11 = DesktopIconsUtil.usingX11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         this.updateWindowGeometry();
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
@@ -52,20 +58,10 @@ var DesktopGrid = class {
         if (this._asDesktop) {
             this._window.set_decorated(false);
             this._window.set_deletable(false);
-            // For Wayland Transparent background, but only if this instance is working as desktop
+            // Transparent Background only if this instance is working as a desktop
             this._windowContext.add_class("desktopwindow");
-            // If we are under X11, Transparent background and everything else from here as well
-            if (this._desktopManager.using_X11) {
-                let screen = this._window.get_screen();
-                let visual = screen.get_rgba_visual();
-                if (visual && screen.is_composited()) {
-                    this._window.set_visual(visual);
-                } else {
-                    print('Unable to set Transparency under X11!');
-                }
-                this._window.set_type_hint(Gdk.WindowTypeHint.DESKTOP);
-                this._window.stick();
-                this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
+            if (this._using_X11) {
+                DesktopIconsUtil.hideX11windowTaskbar(this._window);
             } else { // Wayland
                 this._window.maximize();
             }
@@ -74,7 +70,7 @@ var DesktopGrid = class {
             this._windowContext.add_class("testwindow");
         }
         this._window.set_resizable(false);
-        this._window.connect('delete-event', () => {
+        this._window.connect('close-request', () => {
             if (this._destroying) {
                 return false;
             }
@@ -96,53 +92,85 @@ var DesktopGrid = class {
         });
 
         this._container = new Gtk.Fixed();
-        this.sizeContainer();
-        this._window.add(this._container);
-
-        this.setDropDestination(this._container);
+        this.sizeContainer(this._container);
+        this._overlay = new Gtk.Overlay();
+        this._overlay.set_child(this._container);
+        this._window.set_child(this._overlay);
 
         this._selectedList = null;
-        this._container.connect('draw', (widget, cr) => {
-            this._doDrawRubberBand(cr);
-            cr.$dispose();
-        });
 
         this.setGridStatus();
 
-        this._window.show_all();
+        this._window.show();
         this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
 
-        this._eventKey = Gtk.EventControllerKey.new(this._window);
-        this._eventMotion = Gtk.EventControllerMotion.new(this._window);
-        this._window.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
-                                  Gdk.EventMask.BUTTON_PRESS_MASK |
-                                  Gdk.EventMask.BUTTON_RELEASE_MASK |
-                                  Gdk.EventMask.KEY_RELEASE_MASK);
+        this._drawArea = new Gtk.DrawingArea();
+        this._drawArea.set_content_height(this._windowHeight);
+        this._drawArea.set_content_width(this._windowWidth);
+        this.sizeContainer(this._drawArea);
+        this._drawArea.set_draw_func(this._doDrawRubberBand.bind(this));
+        this._overlay.add_overlay(this._drawArea);
+        this._drawArea.set_can_target(false);
+
+        this._eventKey = Gtk.EventControllerKey.new();
+        this._window.add_controller(this._eventKey);
+        this._eventMotion = Gtk.EventControllerMotion.new();
+        this._eventMotion.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this._container.add_controller(this._eventMotion);
         this._eventKey.connect('key-pressed', (keyval, keycode, state) => {
             this._desktopManager.onKeyPress(keycode, state, this);
         });
         this._eventMotion.connect('motion', (actor, x, y) => {
-                x = x - this._marginLeft;
-                y = y - this._marginTop;
-                [x, y] = this._coordinatesLocalToGlobal(x, y);
-                this._desktopManager.onMotion(x, y);
+            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            this._desktopManager.onMotion(X, Y);
         });
-        this._window.connect('event', (actor, event) => {
-            let type = event.get_event_type();
-            let [a, x, y] = event.get_coords();
-            x = x - this._marginLeft;
-            y = y - this._marginTop;
-            switch(type) {
-            case Gdk.EventType.BUTTON_PRESS:
-                [x, y] = this._coordinatesLocalToGlobal(x, y);
-                this._desktopManager.onPressButton(x, y, event, this);
-                break;
-            case Gdk.EventType.BUTTON_RELEASE:
-                this._desktopManager.onReleaseButton(this);
-                break;
+        this._buttonClick = Gtk.GestureClick.new();
+        this._buttonClick.set_button(0);
+        this._buttonClick.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this._container.add_controller(this._buttonClick);
+        this._buttonClick.connect('pressed', (actor, n_press, x, y) => {
+            let button = actor.get_current_button();
+            let state = this._buttonClick.get_current_event_state();
+            let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+            let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let clickItem = this._fileAt(x, y);
+            if (clickItem) {
+                let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
+                if ((clickRectangle.intersect(clickItem.iconRectangle)[0]) || (clickRectangle.intersect(clickItem.labelRectangle)[0])) {
+                    clickItem._onPressButton(actor, X, Y, x, y, isShift, isCtrl);
+                    return;
+                }
             }
+            this._desktopManager.onPressButton(X, Y, x, y, button, isShift, isCtrl, this);
+       });
+
+       this._buttonClick.connect('released', (actor, n_press, x, y) => {
+            let state = this._buttonClick.get_current_event_state();
+            let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+            let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let clickItem = this._fileAt(x, y);
+            if (clickItem && ! this._desktopManager.rubberBand) {
+                let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
+                if ((clickRectangle.intersect(clickItem.iconRectangle)[0]) || (clickRectangle.intersect(clickItem.labelRectangle)[0])) {
+                    clickItem._onReleaseButton(actor, X, Y, x, y, isShift, isCtrl);
+                    return;
+                }
+            }
+            this._desktopManager.onReleaseButton(this);
+       });
+
+        this.setDropDestination(this._container);
+        this.setDragSource(this._container);
+        let stateChangeSignalID = GObject.signal_lookup('state-flags-changed', this._container.constructor.$gtype);
+        GObject.signal_override_class_closure(stateChangeSignalID, this._container, () => {
+            this._container.unset_state_flags(Gtk.StateFlags.DROP_ACTIVE);
+            GObject.signal_stop_emission_by_name(this._container, 'state-flags-changed')
+            return false;
         });
+
+
     }
 
     updateGridDescription(desktopDescription) {
@@ -175,6 +203,8 @@ var DesktopGrid = class {
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this.scale = this._window.get_scale_factor();
+        this._drawArea.set_content_height(this._windowHeight);
+        this._drawArea.set_content_width(this._windowWidth);
     }
 
     updateUnscaledHeightWidthMargins() {
@@ -206,11 +236,11 @@ var DesktopGrid = class {
         this.gridGlobalRectangle.height = this._height;
     }
 
-    sizeContainer() {
-        this._container.margin_top = this._marginTop;
-        this._container.margin_bottom = this._marginBottom;
-        this._container.margin_start = this._marginLeft;
-        this._container.margin_end = this._marginRight;
+    sizeContainer(widget) {
+        widget.margin_top = this._marginTop;
+        widget.margin_bottom = this._marginBottom;
+        widget.margin_start = this._marginLeft;
+        widget.margin_end = this._marginRight;
     }
 
     setGridStatus() {
@@ -227,7 +257,8 @@ var DesktopGrid = class {
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
         this.updateGridRectangle();
-        this.sizeContainer();
+        this.sizeContainer(this._container);
+        this.sizeContainer(this._drawArea);
         this.setGridStatus();
     }
 
@@ -236,33 +267,158 @@ var DesktopGrid = class {
         this._window.destroy();
     }
 
-    setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE|Gdk.DragAction.COPY|Gdk.DragAction.DEFAULT);
-        let targets = new Gtk.TargetList(null);
-        targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP,
-            Enums.DndTargetInfo.DING_ICON_LIST);
-        targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0,
-            Enums.DndTargetInfo.GNOME_ICON_LIST);
-        targets.add(Gdk.atom_intern('text/uri-list', false), 0,
-            Enums.DndTargetInfo.URI_LIST);
-        targets.add(Gdk.atom_intern('text/plain', false), 0,
-            Enums.DndTargetInfo.TEXT_PLAIN);
-        dropDestination.drag_dest_set_target_list(targets);
-        dropDestination.connect('drag-motion', (widget, context, x, y, time) => {
-            this.receiveMotion(x, y);
-
-            if (DesktopIconsUtil.getModifiersInDnD(context, Gdk.ModifierType.CONTROL_MASK))
-                Gdk.drag_status(context, Gdk.DragAction.COPY, time);
-            else
-                Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
+    setDropDestination(widget) {
+        this.gridDropController = new Gtk.DropTargetAsync();
+        this.gridDropController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY);
+        let formats = Gdk.ContentFormats.new(Enums.DndTargetInfo.MIME_TYPES);
+        this.gridDropController.set_formats(formats);
+        let dropformats;
+        let info;
+        let selection;
+        this.gridDropController.connect('accept', (actor, drop) => {
+            if (drop.get_formats().match(formats)) {
+                dropformats = drop.get_formats().to_string();
+                if (dropformats.includes(Enums.DndTargetInfo.DING_ICON_LIST)) {
+                    info = Enums.DndTargetInfo.DING_ICON_LIST;
+                } else if (dropformats.includes(Enums.DndTargetInfo.GNOME_ICON_LIST)) {
+                    info = Enums.DndTargetInfo.GNOME_ICON_LIST;
+                } else if (dropformats.includes(Enums.DndTargetInfo.TEXT_PLAIN)) {
+                    info = Enums.DndTargetInfo.TEXT_PLAIN;
+                }
+                return true;
+            }
         });
-        this._container.connect('drag-leave', (widget, context, time) => {
+        this.gridDropController.connect('drag-enter', (actor, drop, x, y) => {
+            return Gdk.DragAction.MOVE;
+        });
+        this.gridDropController.connect('drag-motion', (actor, drop, x, y) => {
+            let clickItem = this._fileAt(x, y);
+            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
+            this.receiveMotion(x, y, false);
+            if (clickItem && ! clickItem.dropCapable()) {
+                if (this._desktopManager.showDropPlace) {
+                    return false;
+                } else if ((clickRectangle.intersect(clickItem.iconRectangle)[0]) || (clickRectangle.intersect(clickItem.labelRectangle)[0])) {
+                    return false;
+                }
+            }
+            if (clickItem && clickItem.dropCapable && (clickItem._fileExtra !== Enums.FileType.EXTERNAL_DRIVE)) {
+                return Gdk.DragAction.MOVE;
+            }
+            if (clickItem && (clickItem._fileExtra == Enums.FileType.EXTERNAL_DRIVE)) {
+                return Gdk.DragAction.COPY;
+            }
+            return Gdk.DragAction.MOVE;
+        });
+        this.gridDropController.connect('drag-leave', (actor, drop, x, y) => {
             this.receiveLeave();
         });
-        dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-            const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
-            this.receiveDrop(context, x, y, selection, info, false, forceCopy);
+        this.gridDropController.connect('drop', (actor, drop, x, y) => {
+            drop.read_value_async(String.$gtype, GLib.PRIORITY_DEFAULT, null, (dropactor, task) => {
+                selection = dropactor.read_value_finish(task);
+                if (selection && info) {
+                    let gdkDropAction = drop.get_actions();
+                    let clickItem = this._fileAt(x, y);
+                    let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                    let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
+                    if (clickItem && ! clickItem._hasToRouteDragToGrid()) {
+                        if (this._desktopManager.showDropPlace) {
+                            clickItem.recieveDrop(x, y, selection, info, gdkDropAction);
+                            drop.finish(gdkDropAction);
+                            return true;
+                        } else if ((clickRectangle.intersect(clickItem.iconRectangle)[0]) || (clickRectangle.intersect(clickItem.labelRectangle)[0])) {
+                            clickItem.recieveDrop(x, y, selection, info, gdkDropAction);
+                            drop.finish(gdkDropAction);
+                            return true;
+                        }
+                    }
+                    this.receiveDrop(x, y, selection, info, gdkDropAction);
+                    drop.finish(gdkDropAction);
+                    if (this._using_X11) {
+                        this._container.set_state_flags(Gtk.StateFlags.NORMAL, true);
+                        this.receiveLeave();
+                    }
+                    return true;
+                } else {
+                    if (this._using_X11) {
+                        this._container.set_state_flags(Gtk.StateFlags.NORMAL, true);
+                        this.receiveLeave();
+                    }
+                    return false;
+                }
+            });
         });
+        widget.add_controller(this.gridDropController);
+
+        this.gridDropControllerMotion = new Gtk.DropControllerMotion();
+        this.gridDropControllerMotion.connect('motion', (actor, x, y) => {
+            if ( ! this.gridDropControllerMotion.is_pointer) {
+                let clickItem = this._fileAt(x, y);
+                let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
+                if (clickItem && clickItem.dropCapable()) {
+                    this._desktopManager.unHighLightDropTarget();
+                    if (this._desktopManager.showDropPlace) {
+                        clickItem.highLightDropTarget(x, y);
+                    } else if ((clickRectangle.intersect(clickItem.iconRectangle)[0]) || (clickRectangle.intersect(clickItem.labelRectangle)[0])) {
+                        clickItem.highLightDropTarget(x, y);
+                    }
+                }
+            } else {
+                this._desktopManager.unHighLightDropTarget();
+            }
+        });
+        widget.add_controller(this.gridDropControllerMotion);
+    }
+
+    setDragSource(widget) {
+        let widgetDragController = Gtk.DragSource.new();
+        let clickItem
+        widgetDragController.set_actions(Gdk.DragAction.MOVE|Gdk.DragAction.COPY);
+        widgetDragController.connect('prepare', (actor, x, y) => {
+            let draggedItem = this._fileAt(x, y);
+            if (draggedItem && ! this._desktopManager.rubberBand) {
+                clickItem = draggedItem;
+                let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                let [a, b] = clickItem._calculateOffset(X, Y);
+                widgetDragController.set_icon(clickItem.dragIcon, a, b);
+                this._loadDragData(clickItem);
+                if (this.contentProvider) {
+                    return this.contentProvider;
+                }
+            }
+        });
+        widgetDragController.connect('drag-begin', (actor, drag) => {
+            this._desktopManager.onReleaseButton(this);
+            this._desktopManager.onDragBegin(clickItem);
+        });
+        widgetDragController.connect('drag-end', (actor, drag, delete_data) => {
+            this._desktopManager.onDragEnd();
+        });
+        widget.add_controller(widgetDragController);
+    }
+
+    _loadDragData(clickItem) {
+        let dingdragData = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.DING_ICON_LIST);
+        let dingcontentProvider;
+        if (dingdragData != null) {
+            dingcontentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.DING_ICON_LIST, ByteArray.toGBytes(ByteArray.fromString(dingdragData)));
+        } else {
+            this.contentProvider = null;
+            return;
+        }
+        let textlistdragData = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN);
+        let textlistcontentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN, ByteArray.toGBytes(ByteArray.fromString(textlistdragData)));
+        if ((clickItem._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) &&
+            (clickItem._fileExtra != Enums.FileType.USER_DIRECTORY_HOME) &&
+            (clickItem._fileExtra != Enums.FileType.EXTERNAL_DRIVE)) {
+                let gnomedragData = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.GNOME_ICON_LIST);
+                let gnomecontentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.GNOME_ICON_LIST, ByteArray.toGBytes(ByteArray.fromString(gnomedragData)));
+                this.contentProvider = Gdk.ContentProvider.new_union([dingcontentProvider, gnomecontentProvider, textlistcontentProvider]);
+        } else {
+            this.contentProvider = Gdk.ContentProvider.new_union([dingcontentProvider, textlistcontentProvider]);
+        }
     }
 
     receiveLeave() {
@@ -270,21 +426,21 @@ var DesktopGrid = class {
     }
 
     receiveMotion(x, y, global) {
+        let X;
+        let Y;
         if (! global) {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
             y = this._elementHeight * Math.floor(y / this._elementHeight);
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
+            [X, Y] = this._coordinatesLocalToGlobal(x, y);
         }
-        this._desktopManager.onDragMotion(x, y);
+        this._desktopManager.onDragMotion(X, Y);
     }
 
-    receiveDrop(context, x, y, selection, info, forceLocal, forceCopy) {
-        if (! forceLocal) {
-            x = this._elementWidth * Math.floor(x / this._elementWidth);
-            y = this._elementHeight * Math.floor(y / this._elementHeight);
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
-        }
-        this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
+    receiveDrop(x, y, selection, info, gdkDropAction) {
+        x = this._elementWidth * Math.floor(x / this._elementWidth);
+        y = this._elementHeight * Math.floor(y / this._elementHeight);
+        let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+        this._desktopManager.onDragDataReceived(X, Y, x, y, selection, info, gdkDropAction);
         this._window.queue_draw();
     }
 
@@ -327,7 +483,7 @@ var DesktopGrid = class {
     refreshDrag(selectedList, ox, oy) {
         if (selectedList === null) {
             this._selectedList = null;
-            this._window.queue_draw();
+            this._drawArea.queue_draw();
             return;
         }
         let newSelectedList = [];
@@ -344,7 +500,7 @@ var DesktopGrid = class {
         if (newSelectedList.length == 0) {
             if (this._selectedList !== null) {
                 this._selectedList = null;
-                this._window.queue_draw();
+                this._drawArea.queue_draw();
             }
             return;
         }
@@ -354,14 +510,14 @@ var DesktopGrid = class {
             }
         }
         this._selectedList = newSelectedList;
-        this._window.queue_draw();
+        this._drawArea.queue_draw();
     }
 
     queue_draw() {
-        this._window.queue_draw();
+        this._drawArea.queue_draw();
     }
 
-    _doDrawRubberBand(cr) {
+    _doDrawRubberBand(actor, cr, width, height) {
         if (this._desktopManager.rubberBand && this._desktopManager.selectionRectangle) {
             if (! this.gridGlobalRectangle.intersect(this._desktopManager.selectionRectangle)[0]) {
                 return;
@@ -441,12 +597,9 @@ var DesktopGrid = class {
         return [x, y];
     }
 
-    coordinatesLocalToGlobal(x, y, widget=null) {
-        if (! widget) {
-            widget = this._eventBox;
-        }
-        let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
-        return [X + this._x, Y + this._y];
+    _coordinatesLocalToGlobal(x, y) {
+        let [X, Y] = [x * this._zoom + this._x, y * this._zoom + this._y];
+        return [X, Y];
     }
 
     _addFileItemTo(fileItem, column, row, coordinatesAction) {

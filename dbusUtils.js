@@ -15,8 +15,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-'use strict';
-const { Gio, GLib, Gdk, Gtk } = imports.gi;
+
+imports.gi.versions.GdkX11 = '4.0';
+imports.gi.versions.Gdk = '4.0';
+imports.gi.versions.GdkWayland = '4.0';
+
+const { Gdk, Gio, GLib, Gtk, GdkX11, GdkWayland} = imports.gi;
 const ByteArray = imports.byteArray;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;
@@ -27,11 +31,10 @@ var GnomeNautilusPreview = null;
 var SwitcherooControl = null;
 var GnomeArchiveManager = null;
 var GtkVfsMetadata = null;
-var extensionControl = null;
-
 var discreteGpuAvailable = false;
 var dbusManagerObject;
 var RemoteFileOperations;
+var applicationid;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -542,47 +545,76 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
     }
 
     _createPlatformData() {
-        this.platformData = this.fileOperationsManager.platformData = () => {
-            let parentWindow = Gtk.get_current_event()?.get_window();
 
+        this.freePlatformData = this.fileOperationsManager.freePlatformData = () => {
+            let parentWindow = applicationid.get_active_window();
+            const topLevel = parentWindow.get_surface();
+            if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype) {
+                topLevel.unexport_handle();
+            }
+        }
+
+        this.getWaylandParentHandle = this.fileOperationsManager.getWaylandParentHandle = (topLevel) => {
+            return new Promise( (resolve, reject) => {
+                try {
+                    topLevel.export_handle((actor, handle) => {
+                        if (handle) {
+                            resolve(handle);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                } catch(e) {
+                    print(`Failed with "${e.message}" while getting wayland parent handle, WaylandHandle`);
+                    resolve(false);
+                }
+            });
+        }
+
+        this.platformData = this.fileOperationsManager.platformData = async () => {
+            let parentWindow = applicationid.get_active_window();
             let parentHandle = '';
+            let windowPosition = 'center';
+            const topLevel = parentWindow.get_surface();
+            let timestamp = Gdk.CURRENT_TIME;
+
             if (parentWindow) {
                 try {
-                    imports.gi.versions.GdkX11 = '3.0';
-                    const { GdkX11 } = imports.gi;
-                    const topLevel = parentWindow.get_effective_toplevel();
-
-                    if (topLevel.constructor.$gtype === GdkX11.X11Window.$gtype) {
+                    if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype) {
+                        let handle = await this.getWaylandParentHandle(topLevel);
+                        if (handle) {
+                            parentHandle = `wayland:${handle}`;
+                        }
+                    }
+                    if (topLevel.constructor.$gtype === GdkX11.X11Surface.$gtype) {
                         const xid = GdkX11.X11Window.prototype.get_xid.call(topLevel);
                         parentHandle = `x11:${xid}`;
-                    } /* else if (topLevel instanceof GdkWayland.Toplevel) {
-                        FIXME: Need Gtk4 to use GdkWayland
-                        const handle = GdkWayland.Toplevel.prototype.export_handle.call(topLevel);
-                        parentHandle = `wayland:${handle}`;
-                    } */
-                    } catch (e) {
-                        logError(e, 'Impossible to determine the parent window');
+                    }
+                } catch (e) {
+                    print(`Failed with "${e.message}" while getting parent window handle`);
+                }
+
+                return {
+                  'parent-handle': new GLib.Variant('s', parentHandle),
+                  'timestamp': new GLib.Variant('u', timestamp),
+                  'window-position': new GLib.Variant('s', windowPosition),
                 }
             }
-
-            return {
-                'parent-handle': new GLib.Variant('s', parentHandle),
-                'timestamp': new GLib.Variant('u', Gtk.get_current_event_time()),
-                'window-position': new GLib.Variant('s', 'center'),
-            };
         }
     }
 
-    MoveURIsRemote(fileList, uri, callback) {
+    async MoveURIsRemote(fileList, uri, callback) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.MoveURIsRemote(
             fileList,
             uri,
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
@@ -593,16 +625,18 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    CopyURIsRemote(fileList, uri, callback=null) {
+    async CopyURIsRemote(fileList, uri, callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.CopyURIsRemote(
             fileList,
             uri,
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
@@ -613,16 +647,18 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    RenameURIRemote(fileList, uri, callback=null) {
+    async RenameURIRemote(fileList, uri, callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.RenameURIRemote(
             fileList,
             uri,
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
@@ -633,34 +669,38 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    TrashURIsRemote(fileList, callback=null) {
+    async TrashURIsRemote(fileList, callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.TrashURIsRemote(
             fileList,
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
                 if (error) {
-                    log('Error moving files: ' + error.message);
+                    log('Error Trashing files: ' + error.message);
                 }
             }
         );
     }
 
-    DeleteURIsRemote(fileList, callback=null) {
+    async DeleteURIsRemote(fileList, callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.DeleteURIsRemote(
             fileList,
-            this.platformData(),
+            platformData,
             (source, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(source, error);
                 }
@@ -671,15 +711,17 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    EmptyTrashRemote(askConfirmation, callback=null) {
+    async EmptyTrashRemote(askConfirmation, callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.EmptyTrashRemote(
             askConfirmation,
-            this.platformData(),
+            platformData,
             (source, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(source, error);
                 }
@@ -690,14 +732,16 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    UndoRemote(callback=null) {
+    async UndoRemote(callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.UndoRemote(
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
@@ -708,14 +752,16 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
         );
     }
 
-    RedoRemote(callback=null) {
+    async RedoRemote(callback=null) {
         if (! this.fileOperationsManager.proxy) {
             this._sendNoProxyError(callback);
             return;
         }
+        let platformData = await this.platformData();
         this.fileOperationsManager.proxy.RedoRemote(
-            this.platformData(),
+            platformData,
             (result, error) => {
+                this.freePlatformData();
                 if (callback) {
                     callback(result, error);
                 }
@@ -889,8 +935,9 @@ class LegacyRemoteFileOperationsManager extends DbusOperationsManager {
 }
 
 
-function init() {
+function init(mainapp) {
 
+    applicationid = mainapp;
     dbusManagerObject = new DBusManager();
 
     let data = dbusManagerObject.getIntrospectionData(
@@ -975,12 +1022,6 @@ function init() {
     } else {
         RemoteFileOperations = new LegacyRemoteFileOperationsManager(NautilusFileOperations2, FreeDesktopFileManager, GnomeNautilusPreview, GnomeArchiveManager);
     }
-
-    extensionControl = Gio.DBusActionGroup.get(
-        Gio.DBus.session,
-        'com.rastersoft.dingextension',
-        '/com/rastersoft/dingextension/control'
-    );
 
     return dbusManagerObject;
 }

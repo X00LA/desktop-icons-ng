@@ -1,5 +1,6 @@
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
+ * Gtk4 Port Copyright (C) 2022 Sundeep Mediratta (smedius@gmail.com)
  * Copyright (C) 2019 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
  * SwitcherooControl code based on code original from Marsch84
@@ -22,9 +23,6 @@ const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
-const Pango = imports.gi.Pango;
-const GdkPixbuf = imports.gi.GdkPixbuf;
-const Cairo = imports.gi.cairo;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const desktopIconItem = imports.desktopIconItem;
 const ShowErrorPopup = imports.showErrorPopup;
@@ -33,7 +31,6 @@ const Prefs = imports.preferences;
 const Enums = imports.enums;
 const DBusUtils = imports.dbusUtils;
 
-const ByteArray = imports.byteArray;
 const Signals = imports.signals;
 const Gettext = imports.gettext.domain('ding');
 
@@ -171,6 +168,20 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         return null;
     }
 
+    _doIconSizeAllocated() {
+        super._doIconSizeAllocated();
+        this._checkForRename();
+    }
+
+    _checkForRename() {
+        if (this._desktopManager.newFolderDoRename) {
+            if (this._desktopManager.newFolderDoRename == this.fileName) {
+                this.setSelected();
+                this._desktopManager.doRename(this, true);
+            }
+        }
+    }
+
     _refreshMetadataAsync(rebuild) {
         if (this._destroyed) {
             return;
@@ -258,15 +269,19 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             fileList = [] ;
         }
         if (this._isBrokenSymlink) {
-            log(`Error: Can’t open ${this.file.get_uri()} because it is a broken symlink.`);
-            let title = _('Broken Link');
-            let error = _('Can not open this File because it is a Broken Symlink');
-            this._showerrorpopup(title, error);
+            try {
+                log(`Error: Can’t open ${this.file.get_uri()} because it is a broken symlink.`);
+                let title = _('Broken Link');
+                let error = _('Can not open this File because it is a Broken Symlink');
+                this._showerrorpopup(title, error);
+            } catch(e) {}
             return;
         }
 
         if (this._isDesktopFile) {
-            this._launchDesktopFile(context, fileList);
+            try {
+                this._launchDesktopFile(context, fileList);
+            } catch(e) {}
             return;
         }
 
@@ -297,11 +312,21 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         );
     }
 
+    _textEntryAccelsTurnOff() {
+        this._desktopManager.textEntryAccelsTurnOff();
+    }
+
+    _textEntryAccelsTurnOn() {
+        this._desktopManager.textEntryAccelsTurnOn();
+    }
+
     _showerrorpopup(title, error) {
         new ShowErrorPopup.ShowErrorPopup(
             title,
             error,
-            true
+            true,
+            this._textEntryAccelsTurnOff.bind(this),
+            this._textEntryAccelsTurnOn.bind(this)
         );
     }
 
@@ -355,20 +380,18 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      * Button Clicks *
      ***********************/
 
-    _doButtonOnePressed(event, shiftPressed, controlPressed) {
-        super._doButtonOnePressed(event, shiftPressed, controlPressed);
+    _doButtonOnePressed(button, X, Y, x, y, shiftPressed, controlPressed) {
+        super._doButtonOnePressed(button, X, Y, x, y, shiftPressed, controlPressed);
         if (this.getClickCount() == 2 && !Prefs.CLICK_POLICY_SINGLE) {
             this.doOpen();
         }
     }
 
-    _doButtonOneReleased(event) {
+    _doButtonOneReleased(button, X, Y, x, y, shiftPressed, controlPressed) {
         // primaryButtonPressed is TRUE only if the user has pressed the button
         // over an icon, and if (s)he has not started a drag&drop operation
         if (this._primaryButtonPressed) {
             this._primaryButtonPressed = false;
-            let shiftPressed = !!(event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK);
-            let controlPressed = !!(event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK);
             if (!shiftPressed && !controlPressed) {
                 this._desktopManager.selected(this, Enums.Selection.RELEASE);
                 if (Prefs.CLICK_POLICY_SINGLE) {
@@ -382,62 +405,58 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      * Drag and Drop *
      ***********************/
 
-    _setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null,
-            Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
+    recieveDrop(x, y, selection, info, gdkDropAction) {
         if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
             (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
             (this._fileExtra != Enums.FileType.EXTERNAL_DRIVE) ||
             (this._isDirectory)) {
-                let targets = new Gtk.TargetList(null);
-                targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0, 1);
-                targets.add(Gdk.atom_intern('text/uri-list', false), 0, 2);
-                dropDestination.drag_dest_set_target_list(targets);
-                dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-                    const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
-                    if (info === Enums.DndTargetInfo.GNOME_ICON_LIST ||
-                        info === Enums.DndTargetInfo.URI_LIST) {
-                        let fileList = DesktopIconsUtil.getFilesFromNautilusDnD(selection, info);
-                        if (fileList.length != 0) {
-                            if (this._hasToRouteDragToGrid()) {
-                                this._grid.receiveDrop(context, this._x1 + x, this._y1 + y, selection, info, true, forceCopy);
-                                return;
-                            }
-                            if (this._desktopManager.dragItem && ((this._desktopManager.dragItem.uri == this._file.get_uri()) || !(this._isValidDesktopFile || this.isDirectory))) {
-                                // Dragging a file/folder over itself or over another file will do nothing, allow drag to directory or validdesktop file
-                                Gtk.drag_finish(context, false, false, time);
-                                return;
-                            }
-                            if ( this._isValidDesktopFile ) {
-                                // open the desktopfile with these dropped files as the arguments
-                                this.doOpen(fileList);
-                                Gtk.drag_finish(context, true, false, time);
-                                return;
-                            }
-                            if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
-                                let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
-                                let id_fs = data.get_attribute_string('id::filesystem');
-                                if ((this._desktopManager.desktopFsId == id_fs) && (!forceCopy)) {
+                if ((info === Enums.DndTargetInfo.GNOME_ICON_LIST) || (info === Enums.DndTargetInfo.DING_ICON_LIST)) {
+                    let fileList = selection.split('\r\n')
+                    if (fileList.length >= 2) {
+                        fileList.splice(-1, 1);
+                    }
+                    if (fileList.length != 0) {
+                        if (this._desktopManager.dragItem && ((this._desktopManager.dragItem.uri == this._file.get_uri()) || !(this._isValidDesktopFile || this.isDirectory))) {
+                            // Dragging a file/folder over itself or over another file will do nothing, allow drag to directory or validdesktop file
+                            return;
+                        }
+                        if ( this._isValidDesktopFile ) {
+                            // open the desktopfile with these dropped files as the arguments
+                            this.doOpen(fileList);
+                            return;
+                        }
+                        if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
+                            let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
+                            let id_fs = data.get_attribute_string('id::filesystem');
+                            if ((this._desktopManager.desktopFsId == id_fs) && (gdkDropAction == Gdk.DragAction.MOVE)) {
                                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, this._file.get_uri());
                                     Gtk.drag_finish(context, true, true, time);
                                 } else {
                                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, this._file.get_uri());
-                                    Gtk.drag_finish(context, true, false, time);
                                 }
-                            } else {
+                        } else {
                                 DBusUtils.RemoteFileOperations.TrashURIsRemote(fileList);
-                                Gtk.drag_finish(context, true, true, time);
-                            }
                         }
-                    } else {
-                        Gtk.drag_finish(context, false, false, time);
                     }
-                });
+                }
         }
+    return true;
     }
 
     _hasToRouteDragToGrid() {
-        return this._isSelected && (this._desktopManager.dragItem !== null) && (this._desktopManager.dragItem.uri !== this._file.get_uri());
+        return this._isSelected && (this._desktopManager.dragItem) && (this._desktopManager.dragItem.uri !== this._file.get_uri());
+    }
+
+    dropCapable() {
+        if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
+            (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
+            (this._isDirectory) ||
+            (this._isValidDesktopFile) ||
+            (this._hasToRouteDragToGrid())) {
+                return true;
+        } else {
+            return false;
+        }
     }
 
      /***********************

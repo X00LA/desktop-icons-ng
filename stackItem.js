@@ -1,7 +1,7 @@
 
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
- * Copyright (C) 2021 Sundeep Mediratta (smedius@gmail.com)
+ * Copyright (C) 2021, Gtk4 port 2022 Sundeep Mediratta (smedius@gmail.com)
  * Copyright (C) 2019 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
  * SwitcherooControl code based on code original from Marsch84
@@ -59,17 +59,16 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
 
     _createStackTopIcon() {
         const scale = this._icon.get_scale_factor();
-        let pixbuf;
+        let iconPaintable;
         let folder = 'folder';
         if (Prefs.getUnstackList().includes(this._attributeContentType)) {
             folder = 'folder-open';
         }
-        pixbuf = this._createEmblemedIcon(null, `${folder}`);
-        let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-        this._icon.set_from_surface(surface);
+        iconPaintable = this._createEmblemedIcon(null, `${folder}`);
+        this._icon.set_paintable(iconPaintable);
     }
 
-    _doButtonOnePressed(event, shiftPressed, controlPressed) {
+    _doButtonOnePressed(button, X, Y, x, y, shiftPressed, controlPressed) {
         this._desktopManager.onToggleStackUnstackThisTypeClicked(this.attributeContentType);
     }
 

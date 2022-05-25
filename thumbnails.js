@@ -16,6 +16,7 @@
  */
 'use strict';
 imports.gi.versions.GnomeDesktop = '3.0';
+
 const GnomeDesktop = imports.gi.GnomeDesktop;
 const GLib = imports.gi.GLib;
 const Gio = imports.gi.Gio;

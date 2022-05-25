@@ -1,5 +1,6 @@
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
+ * Gtk4 Port Copyright (C) 2022 Sundeep Mediratta (smedius@gmail.com)
  * Copyright (C) 2021 Sergio Costas (rastersoft@gmail.com)
  *
  * This program is free software: you can redistribute it and/or modify
@@ -86,9 +87,20 @@ var FileItemMenu = class {
 
     _createFileItemMenuActions() {
 
-        let openItem = Gio.SimpleAction.new('openitem', null);
-        openItem.connect('activate', this._doMultiOpen.bind(this, null));
-        this._mainApp.add_action(openItem);
+        let openMultipleFileAction = Gio.SimpleAction.new('openMultipleFileAction', null);
+        openMultipleFileAction.connect('activate', () => {
+            this._doMultiOpen();
+        });
+        this._mainApp.add_action(openMultipleFileAction);
+
+        let openOneFileAction = Gio.SimpleAction.new('openOneFileAction', null);
+        openOneFileAction.connect('activate', () => {
+            if (this.activeFileItem) {
+                this.activeFileItem.doOpen();
+            }
+        });
+        this._mainApp.add_action(openOneFileAction);
+        this._mainApp.set_accels_for_action('app.openOneFileAction', ['Return'])
 
         let stackunstack = Gio.SimpleAction.new('stackunstack', GLib.VariantType.new("s"));
         stackunstack.connect('activate', (action, paramenter) => {
@@ -111,24 +123,39 @@ var FileItemMenu = class {
         this._mainApp.add_action(runasaprogram);
 
         this._docut = Gio.SimpleAction.new('docut', null);
-        this._docut.connect('activate', () => {this._desktopManager.doCut()});
+        this._docut.connect('activate', () => {
+            this._desktopManager.doCut();
+        });
         this._mainApp.add_action(this._docut);
+        this._mainApp.set_accels_for_action('app.docut', ['<Control>X'])
 
         this._docopy = Gio.SimpleAction.new('docopy', null);
-        this._docopy.connect('activate',  () => {this._desktopManager.doCopy();});
+        this._docopy.connect('activate',  () => {
+            this._desktopManager.doCopy();
+        });
         this._mainApp.add_action(this._docopy);
+        this._mainApp.set_accels_for_action('app.docopy', ['<Control>C'])
 
         let dorename = Gio.SimpleAction.new('dorename', null);
-        dorename.connect('activate', () => {this._desktopManager.doRename(this.activeFileItem, false);});
+        dorename.connect('activate', () => {
+            this._desktopManager.doRename(this.activeFileItem, false);
+        });
         this._mainApp.add_action(dorename);
+        this._mainApp.set_accels_for_action('app.dorename', ['F2'])
 
         this.moveToTrash = Gio.SimpleAction.new('movetotrash', null);
-        this.moveToTrash.connect('activate', () => {this._desktopManager.doTrash();});
+        this.moveToTrash.connect('activate', () => {
+            this._desktopManager.doTrash();
+        });
         this._mainApp.add_action(this.moveToTrash);
+        this._mainApp.set_accels_for_action('app.movetotrash', ['Delete']);
 
         this.deletePermanantly = Gio.SimpleAction.new('deletepermanantly', null);
-        this.deletePermanantly.connect('activate', () => {this._desktopManager.doDeletePermanently();});
+        this.deletePermanantly.connect('activate', () => {
+            this._desktopManager.doDeletePermanently();
+        });
         this._mainApp.add_action(this.deletePermanantly);
+        this._mainApp.set_accels_for_action('app.deletepermanantly', ['<Shift>Delete'])
 
         let emptytrash = Gio.SimpleAction.new('emptytrash', null);
         emptytrash.connect('activate', () => {this._desktopManager.doEmptyTrash();});
@@ -172,8 +199,11 @@ var FileItemMenu = class {
         this._mainApp.add_action(newfolderfromselection);
 
         let properties = Gio.SimpleAction.new('properties', null);
-        properties.connect('activate', this._onPropertiesClicked.bind(this, null));
+        properties.connect('activate', () => {
+            this._onPropertiesClicked();
+        });
         this._mainApp.add_action(properties);
+        this._mainApp.set_accels_for_action('app.properties', ['<Control>I','<Alt>Return'])
 
         let showinfiles = Gio.SimpleAction.new('showinfiles', null);
         showinfiles.connect('activate', this._onShowInFilesClicked.bind(this, null));
@@ -184,16 +214,20 @@ var FileItemMenu = class {
         this._mainApp.add_action(openinterminal);
     }
 
-    showMenu(fileItem, event, actor) {
+    showMenu(fileItem, button, X, Y, x, y, shiftSelected, controlSelected) {
 
-        this.activeFileItem = fileItem;
+        this.activeFileItem = this._desktopManager.activeFileItem = fileItem;
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
         let scriptsSubmenu = this.scriptsMonitor.getGioMenu();
 
         this._menu = Gio.Menu.new();
 
         if (! this.activeFileItem.isStackMarker) {
-            this._menu.append(selectedItemsNum > 1 ? _("Open All...") : _("Open"), "app.openitem");
+            if (selectedItemsNum > 1) {
+                this._menu.append( _("Open All..."), "app.openMultipleFileAction");
+            } else {
+                this._menu.append(_("Open"), "app.openOneFileAction");
+            }
         }
 
         let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
@@ -338,11 +372,14 @@ var FileItemMenu = class {
             openInTerminalMenu.append(_('Open in Terminal'), "app.openinterminal");
             this._menu.append_section(null, openInTerminalMenu);
         }
-
-        let popupmenu = Gtk.Popover.new_from_model(actor, this._menu);
-        this._desktopManager.popupmenuopen = true;
-        popupmenu.popup();
-        popupmenu.connect('closed', () => {this._desktopManager.popupmenuopen = false});
+        this.popupmenu = Gtk.PopoverMenu.new_from_model(this._menu);
+        this.popupmenu.set_parent(fileItem._grid._container);
+        this.popupmenu.set_pointing_to(new Gdk.Rectangle({x:x,y:y,width:1,height:1}));
+        fileItem._desktopManager.popupmenuopen = true;
+        this.popupmenu.popup();
+        this.popupmenu.connect('closed', () => {
+            this._desktopManager.popupmenuopen = false;
+        });
     }
 
     _onPropertiesClicked() {
@@ -383,7 +420,9 @@ var FileItemMenu = class {
             let chooser = Gtk.AppChooserDialog.new_for_content_type(null,
                                                                     Gtk.DialogFlags.MODAL + Gtk.DialogFlags.USE_HEADER_BAR,
                                                                     mimetype);
-            chooser.show_all();
+            this._desktopManager.textEntryAccelsTurnOff();
+            chooser.show();
+            chooser.present_with_time(Gdk.CURRENT_TIME);
             chooser.connect('close', () => {
                 chooser.response(Gtk.ResponseType.CANCEL);
             });
@@ -398,7 +437,9 @@ var FileItemMenu = class {
                         appInfo.launch(fileList, context);
                     }
                 }
+                this._desktopManager.textEntryAccelsTurnOn();
                 chooser.hide();
+                chooser.destroy();
             });
         }
     }
@@ -419,38 +460,33 @@ var FileItemMenu = class {
         }
 
         if (extractHere) {
-            extractFolderName = DesktopIconsUtil.getFileExtensionOffset(extractFolderName).basename;
-            const targetURI = this._desktopManager.doNewFolder(position, extractFolderName, {rename: false});
-            if (targetURI) {
-                DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItemURI, targetURI, true);
-            } else {
-                this._desktopManager.DBusManager.doNotify(header, text);
-            }
-            return;
-        }
-
-        const dialog = new Gtk.FileChooserDialog({title: _('Select Extract Destination')});
-        dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
-        dialog.set_create_folders(true);
-        dialog.set_current_folder_uri(DesktopIconsUtil.getDesktopDir().get_uri());
-        dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
-        dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
-        DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
-        dialog.show_all();
-        dialog.connect('close', () => {
-            dialog.response(Gtk.ResponseType.CANCEL);
-        });
-        dialog.connect('response', (actor, response) => {
-            if (response === Gtk.ResponseType.ACCEPT) {
-                const folder = dialog.get_uri();
-                if (folder) {
-                    DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItemURI, folder, true);
-                } else {
-                    this._desktopManager.DBusManager.doNotify(header, text);
+            folder = DesktopIconsUtil.getDesktopDir().get_uri();
+            DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItem, folder, true);
+        } else {
+            let dialog = new Gtk.FileChooserDialog({title: _('Select Extract Destination')});
+            dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
+            dialog.set_create_folders(true);
+            dialog.set_current_folder(DesktopIconsUtil.getDesktopDir());
+            dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
+            dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
+            DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
+            this._desktopManager.textEntryAccelsTurnOff();
+            dialog.show();
+            dialog.present_with_time(Gdk.CURRENT_TIME);
+            dialog.connect('close', () => {
+                dialog.response(Gtk.ResponseType.CANCEL);
+            });
+            dialog.connect('response', (actor, response) => {
+                if (response === Gtk.ResponseType.ACCEPT) {
+                    folder = dialog.get_file().get_uri();
+                    if (folder) {
+                        DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItem, folder, true);
+                    }
                 }
-            }
-            dialog.destroy();
-        });
+                this._desktopManager.textEntryAccelsTurnOn();
+                dialog.destroy();
+            });
+        }
     }
 
     _getExtractableAutoAr() {
@@ -476,7 +512,9 @@ var FileItemMenu = class {
         if (this._desktopManager.checkIfDirectoryIsSelected()) {
             let WindowError = new ShowErrorPopup.ShowErrorPopup(_("Can not email a Directory"),
                                                                 _("Selection includes a Directory, compress the directory to a file first."),
-                                                                false);
+                                                                false,
+                                                                this._textEntryAccelsTurnOff.bind(this),
+                                                                this._textEntryAccelsTurnOn.bind(this));
             WindowError.run();
             return;
         }
@@ -532,5 +570,13 @@ var FileItemMenu = class {
         environ.push(uriList);
         environ.push(currentUri);
         DesktopIconsUtil.trySpawn(null, params, environ);
+    }
+
+    _textEntryAccelsTurnOff() {
+        this._desktopManager.textEntryAccelsTurnOff();
+    }
+
+    _textEntryAccelsTurnOn() {
+        this._desktopManager.textEntryAccelsTurnOn();
     }
 }
