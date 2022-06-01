@@ -619,7 +619,7 @@ var DesktopManager = class {
             let newSymlinkName = baseName;
             while (  0 < this._fileList.filter(f => f.fileName == newSymlinkName).length) {
                 i += 1;
-                newSymlinkName = baseName + "(" + i + ")";
+                newSymlinkName = `${baseName} (${i})`;
             }
             let symlinkGio = Gio.File.new_for_commandline_arg(GLib.build_filenamev([gioDestination.get_path() , newSymlinkName]));
             try {
