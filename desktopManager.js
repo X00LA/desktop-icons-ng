@@ -537,7 +537,7 @@ var DesktopManager = class {
         case Enums.DndTargetInfo.URI_LIST:
             if (fileList.length != 0) {
                 let desktoppath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
-                let destinationuri = "file://" + desktoppath;
+                let destinationuri = `file://${desktoppath}`;
                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                 let id_fs = data.get_attribute_string('id::filesystem');
                 if ((this.desktopFsId == id_fs) && (action === Gdk.DragAction.MOVE)) {

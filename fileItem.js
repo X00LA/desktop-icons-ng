@@ -448,8 +448,10 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                             if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
                                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                                 let id_fs = data.get_attribute_string('id::filesystem');
-                                if ((this._desktopManager.desktopFsId == id_fs) && (action == Gdk.DragAction.MOVE)) {
+                                if ((this._desktopManager.desktopFsId == id_fs) && (action === Gdk.DragAction.MOVE)) {
                                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, this._file.get_uri());
+                                } else if (action === Gdk.DragAction.ASK){
+                                    this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(), [this._x1, this._y1], this._file.get_path());
                                 } else {
                                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, this._file.get_uri());
                                     Gtk.drag_finish(context, true, false, time);
