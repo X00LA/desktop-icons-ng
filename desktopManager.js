@@ -617,7 +617,7 @@ var DesktopManager = class {
             let i = 0;
             let baseName = fileGio.get_basename();
             let newSymlinkName = baseName;
-            while (  0 < this._fileList.filter(f => f.fileName == newSymlinkName).length) {
+            while (this._fileList.map(f => f.fileName).includes(newSymlinkName)) {
                 i += 1;
                 newSymlinkName = `${baseName} (${i})`;
             }
