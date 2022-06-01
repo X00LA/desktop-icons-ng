@@ -575,9 +575,14 @@ var DesktopManager = class {
    askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath) {
         this._askWhatToDoWindow = new Gtk.Dialog({use_header_bar: false,
                                        resizable: false});
-        this._askWhatToDoWindow.add_button(_("Move"), 1)
-        this._askWhatToDoWindow.add_button(_("Copy"), 2)
-        this._askWhatToDoWindow.add_button(_("Link"), 3);
+        const Action = {
+            MOVE: 1,
+            COPY: 2,
+            LINK: 3
+        };
+        this._askWhatToDoWindow.add_button(_("Move"), Action.MOVE)
+        this._askWhatToDoWindow.add_button(_("Copy"), Action.COPY)
+        this._askWhatToDoWindow.add_button(_("Link"), Action.LINK);
         this._askWhatToDoWindow.add_button(_("Cancel"), Gtk.ResponseType.CLOSE);
         this._askWhatToDoWindow.set_modal(true);
         this._askWhatToDoWindow.set_title(_('Choose Action for Files'));
@@ -588,15 +593,15 @@ var DesktopManager = class {
         })
         this._askWhatToDoWindow.connect('response', (actor, retval) => {
             switch(retval) {
-                case 1:
+                case Action.MOVE:
                     this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
                     break;
-                case 2:
+                case Action.COPY:
                     this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
                     break;
-                case 3:
+                case Action.LINK:
                     this.makeLinks(fileList, destinationuri, xDestination, yDestination);
                     break;
             }
