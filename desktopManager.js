@@ -572,7 +572,7 @@ var DesktopManager = class {
         }
     }
 
-   askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath, desktopLinks=true) {
+   askWhatToDoWithFiles(fileList, destinationuri, [xDestination, yDestination], desktoppath, desktopactions=true) {
         this._askWhatToDoWindow = new Gtk.Dialog({use_header_bar: false,
                                        resizable: false});
         const Action = {
@@ -594,15 +594,19 @@ var DesktopManager = class {
         this._askWhatToDoWindow.connect('response', (actor, retval) => {
             switch(retval) {
                 case Action.MOVE:
-                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
+                    if (desktopactions) {
+                        this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
+                    }
                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
                     break;
                 case Action.COPY:
-                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
+                    if (desktopactions) {
+                        this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
+                    }
                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
                     break;
                 case Action.LINK:
-                    if (desktopLinks) {
+                    if (desktopactions) {
                         this.makeLinks(fileList, destinationuri, xDestination, yDestination);
                     } else {
                         this.makeFileSystemLinks(fileList, destinationuri, xDestination, yDestination);
