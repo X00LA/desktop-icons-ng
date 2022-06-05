@@ -451,7 +451,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                                 if ((this._desktopManager.desktopFsId == id_fs) && (action === Gdk.DragAction.MOVE)) {
                                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, this._file.get_uri());
                                 } else if (action === Gdk.DragAction.ASK){
-                                    this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(), [this._x1, this._y1], this._file.get_path());
+                                    this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(), [this._x1, this._y1], this._file.get_path(), false);
                                 } else {
                                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, this._file.get_uri());
                                     Gtk.drag_finish(context, true, false, time);
