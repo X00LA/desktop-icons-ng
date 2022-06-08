@@ -87,12 +87,11 @@ var FileItemMenu = class {
     }
 
     refreshedIcons() {
-        if (!this._menu || this._currentFileItem) {
+        if (!this._menu || !this._currentFileItem) {
             return;
         }
-        this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentFileItem.uri);
+        this.activeFileItem = this._currentFileItem = this._desktopManager.getFileItemFromURI(this._currentFileItem.uri);
         if (!this._currentFileItem) {
-            this._menu.destroy();
             this._menu = null;
         }
     }
@@ -199,7 +198,7 @@ var FileItemMenu = class {
 
     showMenu(fileItem, event, actor) {
 
-        this.activeFileItem = fileItem;
+        this.activeFileItem = this._currentFileItem = fileItem;
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
         let scriptsSubmenu = this.scriptsMonitor.getGioMenu();
 
