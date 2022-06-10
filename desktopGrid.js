@@ -421,13 +421,13 @@ var DesktopGrid = class {
     }
 
     _coordinatesGlobalToLocal(x, y) {
-        x = DesktopIconsUtil.clamp(Math.floor((x - this._x) / this._zoom), 0, this._width - 1);
-        y = DesktopIconsUtil.clamp(Math.floor((y - this._y) / this._zoom), 0, this._height - 1);
+        x = DesktopIconsUtil.clamp(Math.floor((x - this._x - this._marginLeft) / this._zoom), 0, this._width - 1);
+        y = DesktopIconsUtil.clamp(Math.floor((y - this._y - this._marginTop) / this._zoom), 0, this._height - 1);
         return [x, y];
     }
 
     _coordinatesLocalToGlobal(x, y) {
-        return [x * this._zoom + this._x, y * this._zoom + this._y];
+        return [x * this._zoom + this._x + this._marginLeft, y * this._zoom + this._y + this._marginTop];
     }
 
     _addFileItemTo(fileItem, column, row, coordinatesAction) {
