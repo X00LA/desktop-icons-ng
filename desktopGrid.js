@@ -259,8 +259,8 @@ var DesktopGrid = class {
             this.receiveLeave();
         });
         dropDestination.connect('drag-data-received', (widget, context, x, y, selection, info, time) => {
-            const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
-            this.receiveDrop(context, x, y, selection, info, false, forceCopy);
+            let action = context.get_suggested_action();
+            this.receiveDrop(context, x, y, selection, info, false, action);
         });
     }
 
@@ -277,13 +277,13 @@ var DesktopGrid = class {
         this._desktopManager.onDragMotion(x, y);
     }
 
-    receiveDrop(context, x, y, selection, info, forceLocal, forceCopy) {
+    receiveDrop(context, x, y, selection, info, forceLocal, action) {
         if (! forceLocal) {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
             y = this._elementHeight * Math.floor(y / this._elementHeight);
             [x, y] = this._coordinatesLocalToGlobal(x, y);
         }
-        this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
+        this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, action);
         this._window.queue_draw();
     }
 

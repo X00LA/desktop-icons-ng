@@ -519,7 +519,7 @@ var DesktopManager = class {
         this.dragItem = null;
     }
 
-    onDragDataReceived(context, xDestination, yDestination, selection, info, forceLocal, forceCopy) {
+    onDragDataReceived(context, xDestination, yDestination, selection, info, forceLocal, action) {
         this.onDragLeave();
         let fileList = DesktopIconsUtil.getFilesFromNautilusDnD(selection, info);
         if (forceLocal) {
@@ -540,12 +540,12 @@ var DesktopManager = class {
                 let destinationuri = "file://" + desktoppath;
                 let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
                 let id_fs = data.get_attribute_string('id::filesystem');
-                if ((this.desktopFsId == id_fs) && (!forceCopy)) {
+                if ((this.desktopFsId == id_fs) && (action === Gdk.DragAction.MOVE)) {
                     this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath);
                     DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
                     Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
                 } else {
-                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, forceCopy);
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination], desktoppath, true);
                     DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
                     Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
                 }
