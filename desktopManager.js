@@ -1083,11 +1083,17 @@ var DesktopManager = class {
         if (this._clipboardFiles === null) {
             return;
         }
-
         let desktopDir = this._desktopDir.get_uri();
+        let desktoppath = this._desktopDir.get_path();
         if (this._isCut) {
+            if (this._clickX != 0) {
+                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY], desktoppath);
+            }
             DBusUtils.RemoteFileOperations.MoveURIsRemote(this._clipboardFiles, desktopDir);
         } else {
+            if (this._clickX != 0) {
+                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY], desktoppath, true)
+            }
             DBusUtils.RemoteFileOperations.CopyURIsRemote(this._clipboardFiles, desktopDir);
         }
     }
