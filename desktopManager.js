@@ -636,51 +636,82 @@ var DesktopManager = class {
             this._newDocumentItem.show_all();
         }
         this._syncUndoRedo();
+        // only update the PASTE option in the menu
+        this._updateClipboard(([valid, isCut, files]) => {
+            this._pasteMenuItem.set_sensitive(valid);
+        });
+    }
+
+    _updateClipboard(cb) {
         let atom = Gdk.Atom.intern('CLIPBOARD', false);
         let atom2 = Gdk.Atom.intern('x-special/gnome-copied-files', false);
         let clipboard = Gtk.Clipboard.get(atom);
         this._isCut = false;
-        this._clipboardFiles = null;
         /*
-            * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
-            * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
-            * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
-            *
-            *     x-special/nautilus-clipboard
-            *     OPERATION
-            *     FILE_URI
-            *     [FILE_URI]
-            *     [...]
-            *
-            * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
-            * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
-            * shared.
-            *
-            * To maintain compatibility, we first check if there's binary data in that atom, and if not, we check if
-            * there is text data in the old format.
-            */
+         * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
+         * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
+         * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
+         *
+         *     x-special/nautilus-clipboard
+         *     OPERATION
+         *     FILE_URI
+         *     [FILE_URI]
+         *     [...]
+         *
+         * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
+         * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
+         * shared.
+         *
+         * To maintain compatibility, we first check if there's binary data in that atom, and if not, we check if
+         * there is text data in the old format.
+         */
+
         if (clipboard.wait_is_target_available(atom2)) {
             clipboard.request_contents(atom2, (clip2, data) => {
                 let text = 'x-special/nautilus-clipboard\n' + ByteArray.toString(data.get_data()) + '\n';
-                this._setClipboardContent(text);
+                cb(this._parseClipboardText(text));
             });
         } else {
             clipboard.request_text((clipboard, text) => {
                 if (text && !text.endsWith('\n')) {
                     text += '\n';
                 }
-                this._setClipboardContent(text);
+                cb(this._parseClipboardText(text));
             });
         }
     }
 
-    _setClipboardContent(text) {
-        let [valid, is_cut, files] = this._parseClipboardText(text);
+    _doPaste(valid, isCut, files) {
         if (valid) {
-            this._isCut = is_cut;
-            this._clipboardFiles = files;
+            let desktopDir = this._desktopDir.get_uri();
+            if (isCut) {
+                DBusUtils.RemoteFileOperations.MoveURIsRemote(files, desktopDir);
+            } else {
+                DBusUtils.RemoteFileOperations.CopyURIsRemote(files, desktopDir);
+            }
         }
-        this._pasteMenuItem.set_sensitive(valid);
+    }
+
+    _parseClipboardText(text) {
+        if (text === null)
+            return [false, false, null];
+
+        let lines = text.split('\n');
+        let [mime, action, ...files] = lines;
+
+        if (mime != 'x-special/nautilus-clipboard')
+            return [false, false, null];
+        if (!(['copy', 'cut'].includes(action)))
+            return [false, false, null];
+        let isCut = action == 'cut';
+
+        /* Last line is empty due to the split */
+        if (files.length <= 1)
+            return [false, false, null];
+        /* Remove last line */
+        files.pop();
+
+        return [true, isCut, files];
     }
 
     _syncUndoRedo() {
@@ -733,7 +764,9 @@ var DesktopManager = class {
             this.doCut();
             return true;
         } else if (isCtrl && ((symbol == Gdk.KEY_V) || (symbol == Gdk.KEY_v))) {
-            this._doPaste();
+            this._updateClipboard(([valid, isCut, files]) => {
+                this._doPaste(valid, isCut, files);
+            });
             return true;
         } else if (isAlt && (symbol == Gdk.KEY_Return)) {
             let selection = this.getCurrentSelection(true);
@@ -983,7 +1016,11 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._pasteMenuItem = new Gtk.MenuItem({label: _("Paste")});
-        this._pasteMenuItem.connect("activate", () => this._doPaste());
+        this._pasteMenuItem.connect("activate", () => {
+            this._updateClipboard(([valid, isCut, files]) => {
+                this._doPaste(valid, isCut, files);
+            });
+        });
         this._menu.add(this._pasteMenuItem);
 
         this._undoMenuItem = new Gtk.MenuItem({label: _("Undo")});
@@ -1067,41 +1104,6 @@ var DesktopManager = class {
     _onOpenTerminalClicked() {
         let desktopPath = this._desktopDir.get_path();
         DesktopIconsUtil.launchTerminal(desktopPath, null);
-    }
-
-    _doPaste() {
-        if (this._clipboardFiles == null) {
-            return;
-        }
-
-        let desktopDir = this._desktopDir.get_uri();
-        if (this._isCut) {
-            DBusUtils.RemoteFileOperations.MoveURIsRemote(this._clipboardFiles, desktopDir);
-        } else {
-            DBusUtils.RemoteFileOperations.CopyURIsRemote(this._clipboardFiles, desktopDir);
-        }
-    }
-
-    _parseClipboardText(text) {
-        if (text === null)
-            return [false, false, null];
-
-        let lines = text.split('\n');
-        let [mime, action, ...files] = lines;
-
-        if (mime != 'x-special/nautilus-clipboard')
-            return [false, false, null];
-        if (!(['copy', 'cut'].includes(action)))
-            return [false, false, null];
-        let isCut = action == 'cut';
-
-        /* Last line is empty due to the split */
-        if (files.length <= 1)
-            return [false, false, null];
-        /* Remove last line */
-        files.pop();
-
-        return [true, isCut, files];
     }
 
     onMotion(x, y) {
