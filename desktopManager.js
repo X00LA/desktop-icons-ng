@@ -207,8 +207,17 @@ var DesktopManager = class {
         this._createDesktopBackgroundMenu();
         this._createGridWindows();
 
-        DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
-        this._syncUndoRedo();
+        DBusUtils.RemoteFileOperations.fileOperationsManager.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
+        DBusUtils.RemoteFileOperations.fileOperationsManager.connect('changed-status', (actor, available) => {
+            if (available) {
+                this._syncUndoRedo();
+            } else {
+                this._syncUndoRedo(true);
+            }
+        });
+        if (DBusUtils.RemoteFileOperations.fileOperationsManager.isAvailable) {
+            this._syncUndoRedo();
+        }
         DBusUtils.GtkVfsMetadata.connectSignalToProxy('AttributeChanged', this._metadataChanged.bind(this));
         this._allFileList = null;
         this._fileList = [];
@@ -692,7 +701,12 @@ var DesktopManager = class {
         this._pasteMenuItem.set_sensitive(valid);
     }
 
-    _syncUndoRedo() {
+    _syncUndoRedo(hide=false) {
+        if (hide) {
+            this._undoMenuItem.hide();
+            this._redoMenuItem.hide();
+            return;
+        }
         switch (DBusUtils.RemoteFileOperations.UndoStatus()) {
             case Enums.UndoStatus.UNDO:
                 this._undoMenuItem.show();
