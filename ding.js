@@ -30,6 +30,8 @@ let errorFound = false;
 let asDesktop = false;
 let primaryIndex = 0;
 
+print("Launching DING");
+
 function print_usage() {
     print("Desktop Icons NG");
     print("Usage:");

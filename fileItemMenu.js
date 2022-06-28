@@ -42,7 +42,7 @@ var FileItemMenu = class {
                 return false;
             });
         });
-        this._getExtractionSupportedTypes();
+        this._askedSupportedTypes = false;
         this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getScriptsDir(),
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
@@ -52,20 +52,25 @@ var FileItemMenu = class {
 
     _getExtractionSupportedTypes() {
         this._decompressibleTypes = [];
-        if (DBusUtils.GnomeArchiveManager.isAvailable) {
-            DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
-                (result, error) => {
-                    if (error) {
-                        print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.\n${error}.`);
-                        return;
-                    }
-                    for (let key of result.values()) {
-                        for (let type of key.values()) {
-                            this._decompressibleTypes.push(Object.values(type)[0]);
+        try {
+            if (DBusUtils.GnomeArchiveManager.isAvailable) {
+                DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
+                    (result, error) => {
+                        if (error) {
+                            print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.\n${error}.`);
+                            return;
+                        }
+                        for (let key of result.values()) {
+                            for (let type of key.values()) {
+                                this._decompressibleTypes.push(Object.values(type)[0]);
+                            }
                         }
                     }
-                }
-            );
+                );
+            }
+            this._askedSupportedTypes = true;
+        } catch (e) {
+            print(`Error while getting supported types: ${e.message}\n${e.stack}`);
         }
     }
 
@@ -106,6 +111,9 @@ var FileItemMenu = class {
 
     showMenu(fileItem, event, atWidget=false) {
 
+        if (!this._askedSupportedTypes) {
+            this._getExtractionSupportedTypes();
+        }
         this._currentFileItem = fileItem;
         let addElementToMenu = function(label, action = null) {
             let element = new Gtk.MenuItem({label: label});
