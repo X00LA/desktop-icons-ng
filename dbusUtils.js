@@ -147,10 +147,10 @@ class ProxyManager {
                             }
                             this._available = true;
                             this._proxy = proxy;
-                            print(`DBus interface for ${this._programNeeded[2]} is now available.`);
+                            print(`DBus interface for ${this._programNeeded[2]} (${this._interfaceName}) is now available.`);
                             this.emit('changed-status', true);
                         } else {
-                            print(`Error creating proxy, ${this._programNeeded[0]}: ${error}`);
+                            print(`Error creating proxy, ${this._programNeeded[2]} (${this._interfaceName}): ${error.message}\n`);
                         }
                     }
                 );
