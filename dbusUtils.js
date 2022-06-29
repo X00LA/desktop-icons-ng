@@ -20,6 +20,7 @@ const { Gio, GLib, Gdk, Gtk } = imports.gi;
 const ByteArray = imports.byteArray;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;
+const DesktopIconsUtil = imports.desktopIconsUtil;
 
 var NautilusFileOperations2 = null;
 var FreeDesktopFileManager = null;
@@ -124,7 +125,10 @@ class ProxyManager {
         }
     }
 
-    makeNewProxy() {
+    async makeNewProxy(delay = 0) {
+        if (delay !== 0) {
+            await DesktopIconsUtil.waitDelayMs(delay);
+        }
         if (this._beingLaunched) {
             return;
         }
@@ -150,7 +154,8 @@ class ProxyManager {
                             print(`DBus interface for ${this._programNeeded[2]} (${this._interfaceName}) is now available.`);
                             this.emit('changed-status', true);
                         } else {
-                            print(`Error creating proxy, ${this._programNeeded[2]} (${this._interfaceName}): ${error.message}\n`);
+                            print(`Error creating proxy, ${this._programNeeded[2]} (${this._interfaceName}): ${error.message}\nRelaunching.`);
+                            this.makeNewProxy(1000);
                         }
                     }
                 );
