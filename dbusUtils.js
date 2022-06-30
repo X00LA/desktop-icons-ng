@@ -128,6 +128,9 @@ class ProxyManager {
     async makeNewProxy(delay = 0) {
         if (delay !== 0) {
             await DesktopIconsUtil.waitDelayMs(delay);
+            if (!this._dbusManager.checkIsAvailable(this._serviceName, this._inSystemBus)) {
+                return;
+            }
         }
         if (this._beingLaunched) {
             return;
@@ -161,6 +164,8 @@ class ProxyManager {
                 );
             } catch(e) {
                 print(`Error creating proxy, ${this._programNeeded[0]}: ${e.message}\n${e.stack}`);
+                this._beingLaunched = false;
+                this.makeNewProxy(1000);
             }
         }
     }
