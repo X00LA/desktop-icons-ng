@@ -243,8 +243,17 @@ var DesktopManager = class {
         this._createMenuActionGroup();
         this._createGridWindows();
 
-        DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
-        this._syncUndoRedo();
+        DBusUtils.RemoteFileOperations.fileOperationsManager.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
+        DBusUtils.RemoteFileOperations.fileOperationsManager.connect('changed-status', (actor, available) => {
+            if (available) {
+                this._syncUndoRedo();
+            } else {
+                this._syncUndoRedo(true);
+            }
+        });
+        if (DBusUtils.RemoteFileOperations.fileOperationsManager.isAvailable) {
+            this._syncUndoRedo();
+        }
         DBusUtils.GtkVfsMetadata.connectSignalToProxy('AttributeChanged', this._metadataChanged.bind(this));
         this._allFileList = null;
         this._fileList = [];
@@ -378,8 +387,14 @@ var DesktopManager = class {
     _metadataChanged(proxy, nameOwner, args) {
         let filepath = GLib.build_filenamev([GLib.get_home_dir(), args[1]]);
         if (this._desktopDir.get_path() === GLib.path_get_dirname(filepath)) {
-            for (let fileItem of this.updateFileList()) {
-                if (fileItem.path == filepath) {
+            let updateFileList;
+            if (this._allFileList && (this._allFileList.length > 0)) {
+                updateFileList = this._allFileList;
+            } else {
+                updateFileList = this._fileList;
+            }
+            for (let fileItem of updateFileList) {
+                if (fileItem.path === filepath) {
                     fileItem.updatedMetadata();
                     break;
                 }
@@ -897,7 +912,7 @@ var DesktopManager = class {
         }
 
         if (button == 3) {
-            await this._updateClipboard();
+            await this._updateClipboard().catch((error) => {});
             this._createDesktopBackgroundGioMenu();
             this.popupmenu = Gtk.PopoverMenu.new_from_model(this.desktopBackgroundGioMenu);
             this.popupmenu.set_parent(grid._container);
@@ -1003,7 +1018,12 @@ var DesktopManager = class {
         this.doPasteSimpleAction.set_enabled(valid);
     }
 
-    _syncUndoRedo() {
+    _syncUndoRedo(hide=false) {
+        if (hide) {
+            this._undoMenuItem.hide();
+            this._redoMenuItem.hide();
+            return;
+        }
         switch (DBusUtils.RemoteFileOperations.UndoStatus()) {
             case Enums.UndoStatus.UNDO:
                 this.doUndoSimpleAction.set_enabled(true);
