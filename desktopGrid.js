@@ -84,19 +84,12 @@ var DesktopGrid = class {
             }
         });
 
-        this.scale = this._window.get_scale_factor();
-        this.gridGlobalRectangle = new Gdk.Rectangle({
-            'x':this._x + this._marginLeft,
-            'y':this._y + this._marginTop,
-            'width': Math.floor(this._width*this.scale),
-            'height': Math.floor(this._height*this.scale),
-        });
-
         this._container = new Gtk.Fixed();
         this.sizeContainer(this._container);
         this._overlay = new Gtk.Overlay();
         this._overlay.set_child(this._container);
         this._window.set_child(this._overlay);
+        this.gridGlobalRectangle = new Gdk.Rectangle();
 
         this._selectedList = null;
 
@@ -122,7 +115,7 @@ var DesktopGrid = class {
             this._desktopManager.onKeyPress(keyval, keycode, state, this);
         });
         this._eventMotion.connect('motion', (actor, x, y) => {
-            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let [X, Y] = this.coordinatesLocalToGlobal(x, y);
             this._desktopManager.onMotion(X, Y);
         });
         this._buttonClick = Gtk.GestureClick.new();
@@ -134,7 +127,7 @@ var DesktopGrid = class {
             let state = this._buttonClick.get_current_event_state();
             let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
             let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
-            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let [X, Y] = this.coordinatesLocalToGlobal(x, y);
             let clickItem = this._fileAt(x, y);
             if (clickItem) {
                 let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
@@ -150,7 +143,7 @@ var DesktopGrid = class {
             let state = this._buttonClick.get_current_event_state();
             let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
             let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
-            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let [X, Y] = this.coordinatesLocalToGlobal(x, y);
             let clickItem = this._fileAt(x, y);
             if (clickItem && ! this._desktopManager.rubberBand) {
                 let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
@@ -171,6 +164,7 @@ var DesktopGrid = class {
             return false;
         });
 
+        this.updateGridRectangle();
 
     }
 
@@ -231,8 +225,9 @@ var DesktopGrid = class {
     }
 
     updateGridRectangle() {
-        this.gridGlobalRectangle.x = this._x + this._marginLeft;
-        this.gridGlobalRectangle.y = this._y + this._marginTop;
+        let [x, y] = this.coordinatesLocalToGlobal(0, 0);
+        this.gridGlobalRectangle.x = x;
+        this.gridGlobalRectangle.y = y;
         this.gridGlobalRectangle.width = this._width;
         this.gridGlobalRectangle.height = this._height;
     }
@@ -294,7 +289,7 @@ var DesktopGrid = class {
         });
         this.gridDropController.connect('drag-motion', (actor, drop, x, y) => {
             let clickItem = this._fileAt(x, y);
-            let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            let [X, Y] = this.coordinatesLocalToGlobal(x, y);
             let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
             this.receiveMotion(x, y, false);
             if (clickItem && ! clickItem.dropCapable()) {
@@ -327,7 +322,7 @@ var DesktopGrid = class {
                         gdkDropReturnAction = gdkDropAction;
                     }
                     let clickItem = this._fileAt(x, y);
-                    let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                    let [X, Y] = this.coordinatesLocalToGlobal(x, y);
                     let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
                     if (clickItem && ! clickItem._hasToRouteDragToGrid()) {
                         if (this._desktopManager.showDropPlace) {
@@ -364,7 +359,7 @@ var DesktopGrid = class {
         this.gridDropControllerMotion.connect('motion', (actor, x, y) => {
             if ( ! this.gridDropControllerMotion.is_pointer) {
                 let clickItem = this._fileAt(x, y);
-                let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                let [X, Y] = this.coordinatesLocalToGlobal(x, y);
                 let clickRectangle = new Gdk.Rectangle({x:X,y:Y,width:1,height:1});
                 if (clickItem && clickItem.dropCapable()) {
                     this._desktopManager.unHighLightDropTarget();
@@ -389,7 +384,7 @@ var DesktopGrid = class {
             let draggedItem = this._fileAt(x, y);
             if (draggedItem && ! this._desktopManager.rubberBand) {
                 clickItem = draggedItem;
-                let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+                let [X, Y] = this.coordinatesLocalToGlobal(x, y);
                 let [a, b] = clickItem._calculateOffset(X, Y);
                 widgetDragController.set_icon(clickItem.dragIcon, a, b);
                 this._loadDragData(clickItem);
@@ -440,7 +435,7 @@ var DesktopGrid = class {
         if (! global) {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
             y = this._elementHeight * Math.floor(y / this._elementHeight);
-            [X, Y] = this._coordinatesLocalToGlobal(x, y);
+            [X, Y] = this.coordinatesLocalToGlobal(x, y);
         }
         this._desktopManager.onDragMotion(X, Y);
     }
@@ -448,7 +443,7 @@ var DesktopGrid = class {
     receiveDrop(x, y, selection, info, gdkDropAction) {
         x = this._elementWidth * Math.floor(x / this._elementWidth);
         y = this._elementHeight * Math.floor(y / this._elementHeight);
-        let [X, Y] = this._coordinatesLocalToGlobal(x, y);
+        let [X, Y] = this.coordinatesLocalToGlobal(x, y);
         this._desktopManager.onDragDataReceived(X, Y, x, y, selection, info, gdkDropAction);
         this._window.queue_draw();
     }
@@ -590,7 +585,7 @@ var DesktopGrid = class {
          if (!isFree) {
              return -1;
          }
-         if (this._coordinatesBelongToThisGrid(x, y)) {
+         if (this._coordinatesBelongToThisWindow(x, y)) {
              return 0;
          }
          return Math.pow(x - (this._x + this._windowWidth * this._zoom / 2), 2) + Math.pow(x - (this._y + this._windowHeight * this._zoom / 2), 2);
@@ -600,15 +595,18 @@ var DesktopGrid = class {
         X -= this._x;
         Y -= this._y;
         if (! widget) {
-            widget = this._eventBox;
+            widget = this._container;
         }
         let [belong, x, y] = this._window.translate_coordinates(widget, X, Y);
         return [x, y];
     }
 
-    _coordinatesLocalToGlobal(x, y) {
-        let [X, Y] = [x * this._zoom + this._x, y * this._zoom + this._y];
-        return [X, Y];
+    coordinatesLocalToGlobal(x, y, widget=null) {
+        if (! widget) {
+            widget = this._container;
+        }
+        let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
+        return [X + this._x, Y + this._y];
     }
 
     _addFileItemTo(fileItem, column, row, coordinatesAction) {
@@ -682,8 +680,15 @@ var DesktopGrid = class {
     }
 
     _coordinatesBelongToThisGrid(X, Y) {
-         let checkRectangle = new Gdk.Rectangle({ x: X, y: Y, width: 1, height: 1 });
-         return this.gridGlobalRectangle.intersect(checkRectangle)[0];
+        X -= this._x;
+        Y -= this._y;
+        return this._window.translate_coordinates(this._container, X, Y)[0];
+    }
+
+    _coordinatesBelongToThisWindow(X, Y) {
+        X -= this._x;
+        Y -= this._y;
+        return this._window.translate_coordinates(this._window, X, Y)[0];
     }
 
     _getEmptyPlaceClosestTo(x, y, coordinatesAction, reverseHorizontal) {
