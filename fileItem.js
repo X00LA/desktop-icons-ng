@@ -26,6 +26,7 @@ const GLib = imports.gi.GLib;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const desktopIconItem = imports.desktopIconItem;
 const ShowErrorPopup = imports.showErrorPopup;
+const PromiseUtils = imports.promiseUtils;
 
 const Prefs = imports.preferences;
 const Enums = imports.enums;
@@ -47,6 +48,21 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this.isStackTop = false;
         this.stackUnique = false;
 
+        if (imports.system.version < 17200 &&
+            this._file.constructor.prototype !== Gio._LocalFilePrototype) {
+            /* Older gjs may need specific implementations for special files */
+            PromiseUtils._promisify({},
+                this._file.constructor.prototype, 'query_info_async');
+        }
+
+        if (this._custom) {
+            /* gjs doesn't handle well some virtual implementations */
+            PromiseUtils._promisify({}, this._custom.constructor.prototype,
+                'eject_with_operation');
+            PromiseUtils._promisify({}, this._custom.constructor.prototype,
+                'unmount_with_operation');
+        }
+
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
 
@@ -56,9 +72,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         /* Set the metadata and update relevant UI */
         this._updateMetadataFromFileInfo(fileInfo);
 
-        this._updateIcon().catch((e) => {
-            print(`Exception while updating an icon: ${e.message}\n${e.stack}`);
-        });
+        this.updateIcon();
 
         if (this._attributeCanExecute && !this._isValidDesktopFile) {
             this._execLine = this.file.get_path();
@@ -86,12 +100,12 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                                 this._queryTrashInfoCancellable = null;
                             }
                             this._scheduleTrashRefreshId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
-                                this._refreshTrashIcon();
+                                this._refreshTrashIcon().catch(e => logError(e));
                                 this._scheduleTrashRefreshId = 0;
                                 return GLib.SOURCE_REMOVE;
                             });
                         } else {
-                            this._refreshTrashIcon();
+                            this._refreshTrashIcon().catch(e => logError(e));
                             // after a refresh, don't allow more refreshes until 200ms after, to coalesce extra events
                             this._scheduleTrashRefreshId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
                                 this._scheduleTrashRefreshId = 0;
@@ -103,7 +117,6 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             });
         } else {
             this._monitorTrashId = 0;
-            this._getIconThumbNail();
         }
         this._updateName();
         if (this._dropCoordinates) {
@@ -123,8 +136,23 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             this._monitorTrashDir.cancel();
             this._monitorTrashId = 0;
         }
+        if (this._queryFileInfoCancellable) {
+            this._queryFileInfoCancellable.cancel();
+        }
         if (this._queryTrashInfoCancellable) {
             this._queryTrashInfoCancellable.cancel();
+        }
+        if (this._umountCancellable) {
+            this._umountCancellable.cancel();
+        }
+        if (this._ejectCancellable) {
+            this._ejectCancellable.cancel();
+        }
+        if (this._savedCoordinatesCancellable) {
+            this._savedCoordinatesCancellable.cancel();
+        }
+        if (this._dropCoordinatesCancellable) {
+            this._dropCoordinatesCancellable.cancel();
         }
         if (this._scheduleTrashRefreshId) {
             GLib.source_remove(this._scheduleTrashRefreshId);
@@ -176,7 +204,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
 
     _checkForRename() {
         if (this._desktopManager.newItemDoRename) {
-            if (this._desktopManager.newItemDoRename == this.fileName) {
+            if (this._desktopManager.newItemDoRename === this.fileName) {
                 this.setSelected();
                 this._desktopManager.doRename(this, true);
             }
@@ -186,45 +214,48 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 this.setSelected();
             }
         }
-        if (this._desktopManager.fileItemMenu.popupmenuopen && (this._desktopManager.activeFileItem.uri == this.uri)) {
+        if (this._desktopManager.fileItemMenu.popupmenuopen &&
+                this._desktopManager.activeFileItem &&(this._desktopManager.activeFileItem.uri == this.uri)) {
             this._desktopManager.fileItemMenu.popupmenu.set_pointing_to(this.iconRectangle);
         }
     }
 
-    _refreshMetadataAsync(rebuild) {
-        return new Promise((resolve, reject) => {
-            if (this._destroyed) {
-                reject(false);
-            }
+    async _refreshMetadataAsync(rebuild, cancellable) {
+        if (this._destroyed) {
+            return;
+        }
 
-            if (this._queryFileInfoCancellable)
-                this._queryFileInfoCancellable.cancel();
-            this._queryFileInfoCancellable = new Gio.Cancellable();
-            this._file.query_info_async(Enums.DEFAULT_ATTRIBUTES,
-                                        Gio.FileQueryInfoFlags.NONE,
-                                        GLib.PRIORITY_DEFAULT,
-                                        this._queryFileInfoCancellable,
-                (source, result) => {
-                    try {
-                        this._queryFileInfoCancellable = null;
-                        let newFileInfo = source.query_info_finish(result);
-                        this._updateMetadataFromFileInfo(newFileInfo);
-                        if (rebuild) {
-                            this._updateIcon().catch((e) => {
-                                print(`Exception while updating the icon after a metadata update: ${e.message}\n${e.stack}`);
-                            });
-                        }
-                        this._updateName();
-                        resolve(true);
-                    } catch(error) {
-                        if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
-                            print("Error getting the file info: " + error);
-                        }
-                        reject(false);
-                    }
-                }
-            );
-        });
+        if (this._queryFileInfoCancellable)
+            this._queryFileInfoCancellable.cancel();
+
+        if (!cancellable)
+            cancellable = new Gio.Cancellable();
+        this._queryFileInfoCancellable = cancellable;
+
+        try {
+            const newFileInfo =
+                await this._file.query_info_async(Enums.DEFAULT_ATTRIBUTES,
+                                                  Gio.FileQueryInfoFlags.NONE,
+                                                  GLib.PRIORITY_DEFAULT,
+                                                  cancellable);
+            this._updateMetadataFromFileInfo(newFileInfo);
+            this._updateName();
+            if (rebuild) {
+                try {
+                    await this._updateIcon(cancellable);
+                } catch (e) {
+                    if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        throw e;
+                    logError(e, `Exception while updating the icon after a metadata update: ${e.message}`);
+                };
+            }
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Error getting file info: ${e.message}`);
+        } finally {
+            if (this._queryFileInfoCancellable === cancellable)
+                this._queryFileInfoCancellable = null;
+        }
     }
 
     _updateMetadataFromFileInfo(fileInfo) {
@@ -317,16 +348,13 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             this._desktopManager.autoAr.extractFile(this.fileName);
             return;
         }
-        Gio.AppInfo.launch_default_for_uri_async(this.file.get_uri(),
-            null, null,
-            (source, result) => {
-                try {
-                    Gio.AppInfo.launch_default_for_uri_finish(result);
-                } catch (e) {
-                    log('Error opening file ' + this.file.get_uri() + ': ' + e.message);
-                }
-            }
-        );
+
+        try {
+            await Gio.AppInfo.launch_default_for_uri_async(this.file.get_uri(),
+                null, null);
+        } catch (e) {
+            logError(e, `Error opening file ${this.file.get_uri()}: ${e.message}`);
+        }
     }
 
     _textEntryAccelsTurnOff() {
@@ -422,42 +450,60 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      * Drag and Drop *
      ***********************/
 
-    recieveDrop(X, Y, x, y, selection, info, gdkDropAction) {
-        if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
-            (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
-            (this._fileExtra != Enums.FileType.EXTERNAL_DRIVE) ||
-            (this._isDirectory)) {
-                if ((info === Enums.DndTargetInfo.GNOME_ICON_LIST) || (info === Enums.DndTargetInfo.DING_ICON_LIST)) {
-                    let fileList = selection.split('\r\n')
-                    if (fileList.length >= 2) {
-                        fileList.splice(-1, 1);
-                    }
-                    if (fileList.length != 0) {
-                        if (this._desktopManager.dragItem && ((this._desktopManager.dragItem.uri == this._file.get_uri()) || !(this._isValidDesktopFile || this.isDirectory))) {
-                            // Dragging a file/folder over itself or over another file will do nothing, allow drag to directory or validdesktop file
-                            return;
-                        }
-                        if ( this._isValidDesktopFile ) {
-                            // open the desktopfile with these dropped files as the arguments
-                            this.doOpen(fileList);
-                            return;
-                        }
-                        if (this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) {
-                            let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
-                            let id_fs = data.get_attribute_string('id::filesystem');
-                            if ((this._desktopManager.desktopFsId == id_fs) && (gdkDropAction == Gdk.DragAction.MOVE)) {
-                                    DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, this._file.get_uri());
-                                } else if ((gdkDropAction != Gdk.DragAction.MOVE) && (gdkDropAction != Gdk.DragAction.COPY)){
-                                    this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(), this._file.get_path(), X, Y, x, y, false);
-                                }else {
-                                    DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, this._file.get_uri());
-                                }
-                        } else {
-                                DBusUtils.RemoteFileOperations.TrashURIsRemote(fileList);
-                        }
-                    }
-                }
+    async recieveDrop(X, Y, x, y, selection, info, gdkDropAction, event, dragItem) {
+
+        if (! this.dropCapable) {
+            return;
         }
+
+        if (info !== Enums.DndTargetInfo.GNOME_ICON_LIST &&
+            info !== Enums.DndTargetInfo.URI_LIST &&
+            info !== Enums.DndTargetInfo.DING_ICON_LIST) {
+            return;
+        }
+
+        const fileList = selection.split('\r\n');
+        if (fileList.length >= 2) {
+            fileList.splice(-1, 1);
+        }
+
+        if (!fileList.length) {
+            return;
+        }
+
+        if (dragItem && (dragItem.uri == this._file.get_uri() ||
+            !(this._isValidDesktopFile || this.isDirectory))) {
+            // Dragging a file/folder over itself or over another file will do nothing,
+            // allow drag to directory or valid desktop file
+            return;
+        }
+
+        if (this._isValidDesktopFile) {
+            // open the desktop file with these dropped files as the arguments
+            this.doOpen(fileList);
+            return;
+        }
+
+        if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
+            DBusUtils.RemoteFileOperations.pushEvent(event);
+            DBusUtils.RemoteFileOperations.TrashURIsRemote(fileList);
+            return;
+        }
+
+        const forceCopy = gdkDropAction === Gdk.DragAction.COPY;
+
+        if (gdkDropAction === Gdk.DragAction.MOVE || gdkDropAction === Gdk.DragAction.COPY) {
+            try {
+                const doneAction = await this._desktopManager.copyOrMoveUris(fileList,
+                    this._file.get_uri(), event, { forceCopy });
+            } catch (e) {
+                logError(e);
+            }
+        } else {
+            this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(),
+                X, Y, x, y, event, false);
+        }
+
     return true;
     }
 
@@ -481,37 +527,40 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      * Icon Rendering *
      ***********************/
 
-    _refreshTrashIcon() {
+    async _refreshTrashIcon() {
         if (this._queryTrashInfoCancellable) {
             this._queryTrashInfoCancellable.cancel();
             this._queryTrashInfoCancellable = null;
         }
-        if (! this._file.query_exists(null)) {
-            return false;
+
+        const cancellable = new Gio.Cancellable();
+        this._queryTrashInfoCancellable = cancellable;
+
+        try {
+            this._fileInfo =
+                await this._file.query_info_async(Enums.DEFAULT_ATTRIBUTES,
+                                                  Gio.FileQueryInfoFlags.NONE,
+                                                  GLib.PRIORITY_DEFAULT,
+                                                  cancellable);
+            try {
+                await this._updateIcon(cancellable);
+            } catch (e) {
+                if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                    throw e;
+                logError(e, `Exception while updating the trash icon: ${e.message}`);
+            }
+        } catch (e) {
+            if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
+                return false;
+
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Error getting the number of files in the trash: ${error.message}`);
+        } finally {
+            if (cancellable === this._queryTrashInfoCancellable)
+                this._queryTrashInfoCancellable = null;
         }
-        this._queryTrashInfoCancellable = new Gio.Cancellable();
 
-        this._file.query_info_async(Enums.DEFAULT_ATTRIBUTES,
-                                    Gio.FileQueryInfoFlags.NONE,
-                                    GLib.PRIORITY_DEFAULT,
-                                    this._queryTrashInfoCancellable,
-            (source, result) => {
-                try {
-                    this._queryTrashInfoCancellable = null;
-                    this._fileInfo = source.query_info_finish(result);
-                    this._updateIcon().catch((e) => {
-                        print(`Exception while updating the trash icon: ${e.message}\n${e.stack}`);
-                    });
-                } catch(error) {
-                    if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                        print(`Error getting the number of files in the trash: ${error.message}\n${error.stack}`);
-                }
-            });
         return false;
-    }
-
-    _getIconThumbNail() {
-        this._desktopManager.thumbnailLoader._updateThumbnail(this);
     }
 
     /***********************
@@ -536,19 +585,35 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this._refreshMetadataAsync(false).catch(e => logError(e));
     }
 
-    eject() {
-        if (this._custom) {
-            this._custom.eject_with_operation(Gio.MountUnmountFlags.NONE, null, null, (obj, res) => {
-                obj.eject_with_operation_finish(res);
-            });
+    async eject(atWidget) {
+        if (!this._custom || this._ejectCancellable)
+            return;
+
+        const parentWidget =  atWidget ?? this._grid._window ;
+        const mountOp = new Gtk.MountOperation();
+        mountOp.set_parent(parentWidget);
+        this._ejectCancellable = new Gio.Cancellable();
+        try {
+            await this._custom.eject_with_operation(Gio.MountUnmountFlags.NONE,
+                mountOp, this._ejectCancellable);
+        } finally {
+            this._ejectCancellable = null;
         }
     }
 
-    unmount() {
-        if (this._custom) {
-            this._custom.unmount_with_operation(Gio.MountUnmountFlags.NONE, null, null, (obj, res) => {
-                obj.unmount_with_operation_finish(res);
-            });
+    async unmount(atWidget) {
+        if (!this._custom || this._umountCancellable)
+            return;
+
+        const parentWidget = atWidget ?? this._grid._window ;
+        const mountOp = new Gtk.MountOperation();
+        mountOp.set_parent(parentWidget);
+        this._umountCancellable = new Gio.Cancellable();
+        try {
+            await this._custom.unmount_with_operation(Gio.MountUnmountFlags.NONE,
+                mountOp, this._umountCancellable);
+        } finally {
+            this._umountCancellable = null;
         }
     }
 
@@ -556,10 +621,10 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         if (! fileList ) {
             fileList = [] ;
         }
-        this._doOpenContext(null, fileList);
+        this._doOpenContext(null, fileList).catch(e => logError(e));
     }
 
-    onAllowDisallowLaunchingClicked() {
+    async onAllowDisallowLaunchingClicked() {
         this.metadataTrusted = !this.trustedDesktopFile;
 
         /*
@@ -571,17 +636,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             let info = new Gio.FileInfo();
             let newUnixMode = this._unixmode | Enums.S_IXUSR;
             info.set_attribute_uint32(Gio.FILE_ATTRIBUTE_UNIX_MODE, newUnixMode);
-            this._file.set_attributes_async(info,
-                Gio.FileQueryInfoFlags.NONE,
-                GLib.PRIORITY_LOW,
-                null,
-                (source, result) => {
-                    try {
-                        source.set_attributes_finish(result);
-                    } catch(error) {
-                        log(`Failed to set execution flag: ${error.message}`);
-                    }
-            });
+            await this._setFileAttributes(info);
         }
         this._updateName();
     }
@@ -614,7 +669,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             for (let i = 0; i < env_s.length; i=i+2) {
                 context.setenv(env_s[i], env_s[i+1]);
             }
-            this._doOpenContext(context, null);
+            this._doOpenContext(context, null).catch(e => logError(e));
             return;
         }
         log('Could not find discrete GPU data in switcheroo-control');
@@ -622,6 +677,30 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
 
     _onOpenTerminalClicked () {
         DesktopIconsUtil.launchTerminal(this.file.get_path(), null);
+    }
+
+    async _setFileAttributes(fileInfo, cancellable = null, opts = { refresh: true }) {
+        await this._file.set_attributes_async(fileInfo,
+            Gio.FileQueryInfoFlags.NONE,
+            GLib.PRIORITY_LOW,
+            cancellable);
+
+        if (cancellable.is_cancelled()) {
+            throw new GLib.Error(Gio.IOErrorEnum,
+                Gio.IOErrorEnum.CANCELLED,
+                'Operation was cancelled');
+        }
+
+        if (opts.refresh)
+            await this._refreshMetadataAsync(true, cancellable);
+    }
+
+    async _storeCoordinates(name, coords, cancellable = null) {
+        const info = new Gio.FileInfo();
+        info.set_attribute_string(`metadata::${name}`,
+            `${coords ? coords.join(',') : ''}`);
+
+        await this._setFileAttributes(info, cancellable, { refresh: false });
     }
 
     /***********************
@@ -668,19 +747,26 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     }
 
     set dropCoordinates(pos) {
-        try {
-            let info = new Gio.FileInfo();
-            if (pos != null) {
-                this._dropCoordinates = [pos[0], pos[1]];
-                info.set_attribute_string('metadata::nautilus-drop-position', `${pos[0]},${pos[1]}`);
-            } else {
-                this._dropCoordinates = null;
-                info.set_attribute_string('metadata::nautilus-drop-position', '');
-            }
-            this.file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch(e) {
-            print(`Failed to store the desktop coordinates for ${this.uri}: ${e}`);
-        }
+        if (DesktopIconsUtil.coordinatesEqual(this._dropCoordinates, pos))
+            return;
+
+        const oldPos = this._dropCoordinates;
+        this._dropCoordinates = pos;
+
+        if (this._dropCoordinatesCancellable)
+            this._dropCoordinatesCancellable.cancel();
+
+        const cancellable = new Gio.Cancellable();
+        this._dropCoordinatesCancellable = cancellable;
+
+        this._storeCoordinates('nautilus-drop-position', pos, cancellable).catch(e => {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Failed to store the desktop coordinates for ${this.uri}: ${e.message}`);
+            this._dropCoordinates = oldPos;
+        }).finally(() => {
+            if (this._dropCoordinatesCancellable === cancellable)
+                this._dropCoordinatesCancellable = null;
+        });
     }
 
     get execLine() {
@@ -725,24 +811,20 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         if (this._setMetadataTrustedCancellable) {
             this._setMetadataTrustedCancellable.cancel();
         }
-        this._setMetadataTrustedCancellable = new Gio.Cancellable()
+
+        const cancellable = new Gio.Cancellable();
+        this._setMetadataTrustedCancellable = cancellable;
+
         let info = new Gio.FileInfo();
         info.set_attribute_string('metadata::trusted',
                                   value ? 'true' : 'false');
-        this._file.set_attributes_async(info,
-                                        Gio.FileQueryInfoFlags.NONE,
-                                        GLib.PRIORITY_LOW,
-                                        this._setMetadataTrustedCancellable,
-            (source, result) => {
-                try {
-                    this._setMetadataTrustedCancellable = null;
-                    source.set_attributes_finish(result);
-                    this._refreshMetadataAsync(true).catch(e => logError(e));
-                } catch(error) {
-                    if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
-                        log(`Failed to set metadata::trusted: ${error.message}`);
-                    }
-                }
+
+        this._setFileAttributes(info, cancellable).catch(e => {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Failed to set metadata::trusted: ${e.message}`);
+        }).finally(() => {
+            if (cancellable === this._setMetadataTrustedCancellable)
+                this._setMetadataTrustedCancellable = null;
         });
     }
 
@@ -759,19 +841,26 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     }
 
     set savedCoordinates(pos) {
-        try {
-            let info = new Gio.FileInfo();
-            if (pos != null) {
-                this._savedCoordinates = [pos[0], pos[1]];
-                info.set_attribute_string('metadata::nautilus-icon-position', `${pos[0]},${pos[1]}`);
-            } else {
-                this._savedCoordinates = null;
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-            }
-            this.file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch(e) {
-            print(`Failed to store the desktop coordinates for ${this.uri}: ${e}`);
-        }
+        if (DesktopIconsUtil.coordinatesEqual(this._savedCoordinates, pos))
+            return;
+
+        const oldPos = this._savedCoordinates;
+        this._savedCoordinates = pos;
+
+        if (this._savedCoordinatesCancellable)
+            this._savedCoordinatesCancellable.cancel();
+
+        const cancellable = new Gio.Cancellable();
+        this._savedCoordinatesCancellable = cancellable;
+
+        this._storeCoordinates('nautilus-icon-position', pos, cancellable).catch(e => {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Failed to store the desktop coordinates for ${this.uri}: ${e.message}`);
+            this._savedCoordinates = oldPos;
+        }).finally(() => {
+            if (this._savedCoordinatesCancellable === cancellable)
+                this._savedCoordinatesCancellable = null;
+        });
     }
 
     get trustedDesktopFile() {

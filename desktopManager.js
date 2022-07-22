@@ -28,6 +28,7 @@ const Gio = imports.gi.Gio;
 const ByteArray = imports.byteArray;
 
 const FileItem = imports.fileItem;
+const FileUtils = imports.fileUtils;
 const stackItem = imports.stackItem;
 const DesktopGrid = imports.desktopGrid;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -40,6 +41,7 @@ const ShowErrorPopup = imports.showErrorPopup;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const FileItemMenu = imports.fileItemMenu;
 const AutoAr = imports.autoAr;
+const PromiseUtils = imports.promiseUtils;
 
 var Thumbnails = null;
 try {
@@ -119,11 +121,11 @@ var DesktopManager = class {
         this._desktopFilesChanged = false;
         this._readingDesktopFiles = false;
         this._desktopDir = DesktopIconsUtil.getDesktopDir();
-        this.desktopFsId = this._desktopDir.query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null).get_attribute_string('id::filesystem');
-        this._updateWritableByOthers();
+        this._updateWritableByOthers().catch(e => logError(e));
         this._monitorDesktopDir = this._desktopDir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._monitorDesktopDir.set_rate_limit(1000);
-        this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
+        this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) =>
+            this._updateDesktopIfChanged(file, otherFile, eventType).catch(e => logError(e)));
 
         this.fileItemMenu = new FileItemMenu.FileItemMenu(this);
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
@@ -228,10 +230,12 @@ var DesktopManager = class {
                 print(`Exception while updating Desktop after mount added: ${e.message}\n${e.stack}`);
             });
         });
-        this._volumeMonitor.connect('mount-removed', () => { this._updateDesktop().catch((e) => {
+        this._volumeMonitor.connect('mount-removed', () => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+            this._updateDesktop().catch((e) => {
                 print(`Exception while updating Desktop after mount removed: ${e.message}\n${e.stack}`);
             });
-        });
+            return GLib.SOURCE_REMOVE;
+        }));
 
         this.rubberBand = false;
 
@@ -289,7 +293,7 @@ var DesktopManager = class {
         if (! Thumbnails) {
             this._startThumbnailer();
             this.thumbnailLoader = {};
-            this.thumbnailLoader._updateThumbnail = this._getRemoteIconThumbNail.bind(this);
+            this.thumbnailLoader.canThumbnail = this._getRemoteIconThumbNail.bind(this);
         } else {
             this.thumbnailLoader = new Thumbnails.ThumbnailLoader(codePath);
             this._updateDesktop().catch((e) => {
@@ -368,24 +372,29 @@ var DesktopManager = class {
     _getRemoteIconThumbNail(fileItem) {
         let thumbnailInfoVariant = new GLib.Variant('as', [fileItem._file.get_uri(), fileItem._file.get_path(), fileItem.attributeContentType, `${fileItem.modifiedTime}`]);
         this.remoteThumbnailUpdate.activate_action('updateThumbnail', thumbnailInfoVariant);
+        return false;
     }
 
     _metadataChanged(proxy, nameOwner, args) {
         let filepath = GLib.build_filenamev([GLib.get_home_dir(), args[1]]);
         if (this._desktopDir.get_path() === GLib.path_get_dirname(filepath)) {
-            let updateFileList;
-            if (this._allFileList && (this._allFileList.length > 0)) {
-                updateFileList = this._allFileList;
-            } else {
-                updateFileList = this._fileList;
-            }
-            for (let fileItem of updateFileList) {
+            for (let fileItem of this.updateFileList()) {
                 if (fileItem.path === filepath) {
                     fileItem.updatedMetadata();
                     break;
                 }
             }
         }
+    }
+
+    updateFileList() {
+        let updateFileList;
+        if (this._allFileList && (this._allFileList.length > 0)) {
+            updateFileList = this._allFileList;
+        } else {
+            updateFileList = this._fileList;
+        }
+        return updateFileList;
     }
 
     _templatesDirSelectionFilter(fileinfo) {
@@ -448,13 +457,7 @@ var DesktopManager = class {
     updateFileItemThumbnail(thumbnailinfo) {
         let fileuri = thumbnailinfo[0];
         let thumbnailFile = thumbnailinfo[1];
-        let updateFileList;
-        if (this._allFileList && (this._allFileList.length > 0)) {
-            updateFileList = this._allFileList;
-        } else {
-            updateFileList = this._fileList;
-        }
-        updateFileList.forEach(f => {
+        this.updateFileList().forEach(f => {
             if (f.uri == fileuri) {
                 f.thumbnailFile = thumbnailFile;
                 f.updateIcon();
@@ -569,33 +572,44 @@ var DesktopManager = class {
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), this._cssProviderSelection, 600);
     }
 
-    clearFileCoordinates(fileList, dropCoordinates, desktoppath=null, doCopy=false) {
+    _setPendingDropCoordinates(file, dropCoordinates) {
+        if (dropCoordinates) {
+            const basename = file.get_basename();
+            if (this.updateFileList().map(f => f.fileName).includes(basename)) {
+                this._pendingDropFiles[`${basename}COPYEXPECTED`] = dropCoordinates;
+            } else {
+                this._pendingDropFiles[basename] = dropCoordinates;
+            }
+        }
+    }
+
+    async clearFileCoordinates(fileList, dropCoordinates, doCopy=false) {
         if (this.keepArranged || this.keepStacked) {
             return;
         }
-        for(let element of fileList) {
+
+        await Promise.all(fileList.map(async element => {
             let file = Gio.File.new_for_uri(element);
-            if (!file.is_native() || !file.query_exists(null) || doCopy) {
-                if (dropCoordinates != null) {
-                    let basename = file.get_basename();
-                    let copytargetGio = Gio.File.new_for_path(GLib.build_filenamev([desktoppath, basename]));
-                    if (! copytargetGio.query_exists(null)) {
-                        this._pendingDropFiles[basename] = dropCoordinates;
-                    } else {
-                        this._pendingDropFiles[`${basename}COPYEXPECTED`] = dropCoordinates;
-                    }
-                }
-                continue;
+            if (!file.is_native()) {
+                this._setPendingDropCoordinates(file, dropCoordinates);
+                return;
             }
             let info = new Gio.FileInfo();
             info.set_attribute_string('metadata::nautilus-icon-position', '');
-            if (dropCoordinates != null) {
+            if (dropCoordinates != null && ! doCopy) {
                 info.set_attribute_string('metadata::nautilus-drop-position', `${dropCoordinates[0]},${dropCoordinates[1]}`);
             }
             try {
-                file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-            } catch(e) {}
-        }
+                await file.set_attributes_async(info,
+                    Gio.FileQueryInfoFlags.NONE,
+                    GLib.PRIORITY_LOW,
+                    null);
+            } catch(e) {
+                if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
+                    this._setPendingDropCoordinates(file, dropCoordinates);
+            }
+            this._setPendingDropCoordinates(file, dropCoordinates);
+        }));
     }
 
     doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
@@ -684,54 +698,48 @@ var DesktopManager = class {
         this.dragItem = null;
     }
 
-    onDragDataReceived(xGlobalDestination, yGlobalDestination, xlocalDestination, ylocalDestination, selection, info, gdkDropAction) {
+    async onDragDataReceived(xGlobalDestination, yGlobalDestination, xlocalDestination, ylocalDestination, selection, info, gdkDropAction, event, dragItem) {
 
         this.onDragLeave();
-        let fileList;
+        
+        const fileList = selection.split('\r\n');
+        if (fileList.length >= 2) {
+            fileList.splice(-1, 1);
+        }
+        const forceCopy = gdkDropAction === Gdk.DragAction.COPY;
+
+        if (! fileList.length) {
+            return;
+        }
 
         switch(info) {
-            case Enums.DndTargetInfo.DING_ICON_LIST:
-                fileList = selection.split('\r\n')
-                if (fileList.length >= 2) {
-                    fileList.splice(-1, 1);
+        case Enums.DndTargetInfo.DING_ICON_LIST:
+            let [xOrigin, yOrigin, a, b, c] = dragItem.getCoordinates();
+            this.doMoveWithDragAndDrop(xOrigin, yOrigin, xGlobalDestination, yGlobalDestination);
+            break;
+        case Enums.DndTargetInfo.URI_LIST:
+        case Enums.DndTargetInfo.GNOME_ICON_LIST:
+            if (gdkDropAction === Gdk.DragAction.MOVE || gdkDropAction === Gdk.DragAction.COPY) {
+                try {
+                    await this.clearFileCoordinates(fileList, [xGlobalDestination, yGlobalDestination], forceCopy);
+                    const doneAction = await this.copyOrMoveUris(fileList,
+                        this._desktopDir.get_uri(), event, { forceCopy });
+                } catch (e) {
+                    logError(e);
                 }
-                if (fileList.length != 0) {
-                    let [xOrigin, yOrigin, a, b, c] = this.dragItem.getCoordinates();
-                    this.doMoveWithDragAndDrop(xOrigin, yOrigin, xGlobalDestination, yGlobalDestination);
-                }
-                break;
-            case Enums.DndTargetInfo.URI_LIST:
-            case Enums.DndTargetInfo.GNOME_ICON_LIST:
-                fileList = selection.split('\r\n')
-                if (fileList.length >= 2) {
-                    fileList.splice(-1, 1);
-                }
-                let desktoppath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
-                let destinationuri = `file://${desktoppath}`;
-                if (fileList.length != 0) {
-                    let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
-                    let id_fs = data.get_attribute_string('id::filesystem');
-                    if ((this.desktopFsId == id_fs) && (gdkDropAction == Gdk.DragAction.MOVE)) {
-                        this.clearFileCoordinates(fileList, [xGlobalDestination, yGlobalDestination], desktoppath);
-                        DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
-                    } else if ((this.desktopFsId == id_fs) && ((gdkDropAction != Gdk.DragAction.MOVE) && (gdkDropAction != Gdk.DragAction.COPY))) {
-                        this.askWhatToDoWithFiles(fileList, destinationuri, desktoppath, xGlobalDestination, yGlobalDestination, xlocalDestination, ylocalDestination);
-                    } else {
-                        this.clearFileCoordinates(fileList, [xGlobalDestination, yGlobalDestination], desktoppath, true);
-                        DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
-                    }
-                }
-                break;
-            case Enums.DndTargetInfo.TEXT_PLAIN:
-                if (selection.length != 0 ) {
-                    let dropCoordinates = [ xGlobalDestination, yGlobalDestination ];
-                    this.detectURLorText(selection, dropCoordinates);
-                }
-                break;
+            } else {
+                this.askWhatToDoWithFiles(fileList, this._desktopDir.get_uri(),
+                    xGlobalDestination, yGlobalDestination, xlocalDestination, ylocalDestination, event);
+            }
+            break;
+        case Enums.DndTargetInfo.TEXT_PLAIN:
+            let dropCoordinates = [ xGlobalDestination, yGlobalDestination ];
+            this.detectURLorText(selection, dropCoordinates);
+            break;
         }
     }
 
-    askWhatToDoWithFiles(fileList, destinationuri, destinationpath, X, Y, x, y, desktopactions=true) {
+    askWhatToDoWithFiles(fileList, destinationuri, X, Y, x, y, event, desktopactions=true) {
         this._askWhatToDoWindow = new Gtk.Dialog({use_header_bar: false,
                                        resizable: false});
         let headerbar = Gtk.HeaderBar.new();
@@ -754,27 +762,37 @@ var DesktopManager = class {
         this._askWhatToDoWindow.connect('close', () => {
             this._askWhatToDoWindow.response(Gtk.ResponseType.CANCEL);
         })
-        this._askWhatToDoWindow.connect('response', (actor, retval) => {
+        this._askWhatToDoWindow.connect('response', async (actor, retval) => {
             switch(retval) {
-                case Action.MOVE:
+            case Action.MOVE:
+                try {
                     if (desktopactions) {
-                        this.clearFileCoordinates(fileList, [X, Y], destinationpath);
+                        await this.clearFileCoordinates(fileList, [X, Y]);
                     }
-                    DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, destinationuri);
-                    break;
-                case Action.COPY:
+                    let forceCopy = false;
+                    let doneAction = await this.copyOrMoveUris(fileList,
+                            destinationuri, event, { forceCopy });
+                    } catch {logError("Error Moing Files")}
+                break;
+            case Action.COPY:
+                try {
                     if (desktopactions) {
-                        this.clearFileCoordinates(fileList, [X, Y], destinationpath, true);
+                        await this.clearFileCoordinates(fileList, [X, Y], true);
                     }
-                    DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, destinationuri);
-                    break;
-                case Action.LINK:
+                    let forceCopy = true;
+                    let doneAction = await this.copyOrMoveUris(fileList,
+                            destinationuri, event, { forceCopy });
+                    } catch {logError("Error Copying Files")}
+                break;
+            case Action.LINK:
+                try {
                     if (desktopactions) {
-                        this.makeLinks(fileList, destinationuri, X, Y, x, y);
+                        await this.makeLinks(fileList, destinationuri, X, Y, x, y);
                     } else {
-                        this.makeFileSystemLinks(fileList, destinationuri, X, Y, x, y);
+                        await this.makeFileSystemLinks(fileList, destinationuri, X, Y, x, y);
                     }
-                    break;
+                   } catch {logError("Error making Links")}
+                break;
             }
             this.textEntryAccelsTurnOn();
             this._askWhatToDoWindow.destroy();
@@ -782,9 +800,9 @@ var DesktopManager = class {
         });
     }
 
-    makeFileSystemLinks(fileList, destination, X, Y, x, y) {
+    async makeFileSystemLinks(fileList, destination, X, Y, x, y) {
         let gioDestination = Gio.File.new_for_uri(destination);
-        for (let file of fileList) {
+        await Promise.all(fileList.map(async file => {
             let fileGio = Gio.File.new_for_uri(file);
             let i = 0;
             let baseName = fileGio.get_basename();
@@ -792,27 +810,27 @@ var DesktopManager = class {
             let checkSymlinkGio;
             do {
                 checkSymlinkGio = Gio.File.new_for_commandline_arg(GLib.build_filenamev([gioDestination.get_path() , newSymlinkName]));
-                if (checkSymlinkGio.query_exists(null)) {
+                if (await FileUtils.queryExists(checkSymlinkGio)) {
                     i += 1;
                     newSymlinkName = `${baseName} (${i})`;
                 } else {
                     try {
                         checkSymlinkGio.make_symbolic_link(GLib.build_filenamev([fileGio.get_path()]), null);
-                    } catch(e) {}
+                    } catch {logError("Error making Desktop Symbolic Links")}
                     break;
                 }
             } while (true)
-        }
+       }));
     }
 
-    makeLinks(fileList, destination, X, Y, x, y) {
+    async makeLinks(fileList, destination, X, Y, x, y) {
         let gioDestination = Gio.File.new_for_uri(destination);
-        for (let file of fileList) {
+        await Promise.all(fileList.map(async file => {
             let fileGio = Gio.File.new_for_uri(file);
             let i = 0;
             let baseName = fileGio.get_basename();
             let newSymlinkName = baseName;
-            while (this._fileList.map(f => f.fileName).includes(newSymlinkName)) {
+            while (this.updateFileList().map(f => f.fileName).includes(newSymlinkName)) {
                 i += 1;
                 newSymlinkName = `${baseName} (${i})`;
             }
@@ -822,13 +840,61 @@ var DesktopManager = class {
                     let info = new Gio.FileInfo();
                     info.set_attribute_string('metadata::nautilus-drop-position', `${X},${Y}`);
                     info.set_attribute_string('metadata::nautilus-icon-position', '');
-                    symlinkGio.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                    try {
+                        await symlinkGio.set_attributes_async(info,
+                        Gio.FileQueryInfoFlags.NONE,
+                        GLib.PRIORITY_LOW,
+                        null);
+                    } catch(e) {logError(e)}
                 }
-            } catch(e) {}
-        }
+            } catch {logError("Error making Filesystem Links")}
+        }));
     }
 
-    detectURLorText(fileList, dropCoordinates) {
+    async _getFsId(file) {
+        const info = await file.query_info_async('id::filesystem',
+            Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null);
+        return info.get_attribute_string('id::filesystem');
+    }
+
+    async desktopFsId() {
+        if (this._desktopFsId === undefined)
+            this._desktopFsId = await this._getFsId(this._desktopDir);
+
+        return this._desktopFsId;
+    }
+
+    async copyOrMoveUris(uriList, destinationUri, event, params={}) {
+        if (params.forceCopy) {
+            DBusUtils.RemoteFileOperations.pushEvent(event);
+            DBusUtils.RemoteFileOperations.CopyURIsRemote(uriList, destinationUri);
+            return Gdk.DragAction.COPY;
+        }
+
+        const moveFiles = [];
+        const copyFiles = [];
+        await Promise.all(uriList.map(async uri => {
+            const f = Gio.File.new_for_uri(uri);
+            if (await this.desktopFsId() === await this._getFsId(f))
+                moveFiles.push(uri);
+            else
+                copyFiles.push(uri);
+        }));
+
+        if (moveFiles.length) {
+            DBusUtils.RemoteFileOperations.pushEvent(event);
+            DBusUtils.RemoteFileOperations.MoveURIsRemote(moveFiles, destinationUri);
+        }
+
+        if (copyFiles.length) {
+            DBusUtils.RemoteFileOperations.pushEvent(event);
+            DBusUtils.RemoteFileOperations.CopyURIsRemote(copyFiles, destinationUri);
+        }
+
+        return moveFiles.length ? Gdk.DragAction.MOVE : Gdk.DragAction.COPY;
+    }
+
+    async detectURLorText(fileList, dropCoordinates) {
         function isValidURL(str) {
             var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?'+ 
             '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+
@@ -840,30 +906,32 @@ var DesktopManager = class {
         }
         let text = fileList.toString();
         if (isValidURL(text)) {
-            this.writeURLlinktoDesktop(text, dropCoordinates);
+            await this.writeURLlinktoDesktop(text, dropCoordinates);
         } else {
             let filename = "Dragged Text";
             let now = Date().valueOf().split(" ").join("").replace( /:/g , '-');
             filename = filename + "-" + now;
-            DesktopIconsUtil.writeTextFileToDesktop(text, filename, dropCoordinates);
+            await DesktopIconsUtil.writeTextFileToPath(text, this._desktopDir,
+                filename, dropCoordinates);
         }
     }
 
-    writeURLlinktoDesktop(link, dropCoordinates) {
+    async writeURLlinktoDesktop(link, dropCoordinates) {
         let filename = link.split("?")[0];
         filename = filename.split("//")[1];
         filename = filename.split("/")[0] ;
         let now = Date().valueOf().split(" ").join("").replace( /:/g , '-' );
         filename = filename + "-" + now ;
-        this.writeHTMLTypeLink(filename, link, dropCoordinates);
+        await this.writeHTMLTypeLink(filename, link, dropCoordinates);
     }
 
 
-    writeHTMLTypeLink(filename, link, dropCoordinates) {
+    async writeHTMLTypeLink(filename, link, dropCoordinates) {
         filename = filename + ".html";
         let body = [ '<html>', '<head>', '<meta http-equiv="refresh" content="0; url=' + link + '" />', '</head>', '<body>', '</body>', '</html>' ];
         body = body.join('\n');
-        DesktopIconsUtil.writeTextFileToDesktop(body, filename, dropCoordinates);
+        await DesktopIconsUtil.writeTextFileToPath(body, this._desktopDir,
+            filename, dropCoordinates);
     }
 
     fillDragDataGet(info) {
@@ -1098,8 +1166,10 @@ var DesktopManager = class {
     }
 
     findFiles(text) {
-        this._findFileWindow = new Gtk.Dialog({use_header_bar: true,
-                                       resizable: false});
+        this._findFileWindow = new Gtk.Dialog({
+            use_header_bar: true,
+            resizable: false,
+        });
         this._findFileButton = this._findFileWindow.add_button(_("OK"), Gtk.ResponseType.OK);
         this._findFileButton.sensitive = false;
         this._findFileWindow.add_button(_("Cancel"), Gtk.ResponseType.CANCEL);
@@ -1178,7 +1248,7 @@ var DesktopManager = class {
 
         let newFolder = Gio.SimpleAction.new('doNewFolder', null);
         newFolder.connect('activate', () => {
-            this.doNewFolder();
+            this.doNewFolder().catch(e => logError(e));
         });
         this.mainApp.add_action(newFolder);
         this.mainApp.set_accels_for_action('app.doNewFolder', ['<Control><Shift>N'])
@@ -1434,20 +1504,15 @@ var DesktopManager = class {
         }
     }
 
-    _onOpenDesktopInFilesClicked() {
+    async _onOpenDesktopInFilesClicked() {
         const context = Gdk.Display.get_default().get_app_launch_context();
         context.set_timestamp(Gdk.CURRENT_TIME);
-        // Fix me, context in the following causes a crash;
-        Gio.AppInfo.launch_default_for_uri_async(this._desktopDir.get_uri(),
-            null, null,
-            (source, result) => {
-                try {
-                    Gio.AppInfo.launch_default_for_uri_finish(result);
-                } catch (e) {
-                   log('Error opening Desktop in Files: ' + e.message);
-                }
-            }
-        );
+        try {
+            await Gio.AppInfo.launch_default_for_uri_async(
+                this._desktopDir.get_uri(), context, null);
+        } catch (e) {
+            logError(e, `Error opening Desktop in Files: ${e.message}`);
+        }
     }
 
     _showPreferences() {
@@ -1482,18 +1547,28 @@ var DesktopManager = class {
         }
         let selected = selection[0];
         let selectedCoordinates = selected.getCoordinates();
-        this.unselectAll();
+        if (!this.isShift)
+            this.unselectAll();
         if (selection.length > 1) {
             for (let item of selection) {
                 let itemCoordinates = item.getCoordinates();
                 if (itemCoordinates[0] > selectedCoordinates[0]) {
                     continue;
                 }
-                if ((itemCoordinates[0] < selectedCoordinates[0]) ||
-                    (itemCoordinates[1] < selectedCoordinates[1])) {
+                if (symbol == Gdk.KEY_Down || symbol == Gdk.KEY_Right) {
+                    if ((itemCoordinates[0] > selectedCoordinates[0]) ||
+                        (itemCoordinates[1] > selectedCoordinates[1])) {
                         selected = item;
                         selectedCoordinates = itemCoordinates;
                         continue;
+                    }
+                } else {
+                    if ((itemCoordinates[0] < selectedCoordinates[0]) ||
+                        (itemCoordinates[1] < selectedCoordinates[1])) {
+                            selected = item;
+                            selectedCoordinates = itemCoordinates;
+                            continue;
+                    }
                 }
             }
         }
@@ -1559,12 +1634,12 @@ var DesktopManager = class {
         let desktoppath = this._desktopDir.get_path();
         if (this._isCut) {
             if (this._clickX != 0) {
-                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY], desktoppath);
+                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY]);
             }
             DBusUtils.RemoteFileOperations.MoveURIsRemote(this._clipboardFiles, desktopDir);
         } else {
             if (this._clickX != 0) {
-                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY], desktoppath, true)
+                this.clearFileCoordinates(this._clipboardFiles, [this._clickX, this._clickY], true)
             }
             DBusUtils.RemoteFileOperations.CopyURIsRemote(this._clipboardFiles, desktopDir);
         }
@@ -1712,11 +1787,16 @@ var DesktopManager = class {
         let fileList;
         while(true) {
             this._desktopFilesChanged = false;
-            if (! this._desktopDir.query_exists(null)) {
-                fileList = [];
-                break;
+            try {
+                fileList = await this._doReadAsync();
+            } catch (e) {
+                if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
+                    fileList = [];
+                    break;
+                }
+
+                throw e;
             }
-            fileList = await this._doReadAsync();
             if (this._forcedExit) {
                 return;
             }
@@ -1741,82 +1821,103 @@ var DesktopManager = class {
         this._drawDesktop(fileList);
     }
 
-    _doReadAsync() {
+    async _doReadAsync() {
         if (this._desktopEnumerateCancellable) {
             this._desktopEnumerateCancellable.cancel();
         }
-        this._desktopEnumerateCancellable = new Gio.Cancellable();
-        return new Promise ((resolve, reject) => {
-            this._desktopDir.enumerate_children_async(
-                Enums.DEFAULT_ATTRIBUTES,
-                Gio.FileQueryInfoFlags.NONE,
-                GLib.PRIORITY_DEFAULT,
-                this._desktopEnumerateCancellable,
-                (source, result) => {
-                    this._desktopEnumerateCancellable = null;
-                    try {
-                        let fileEnum = source.enumerate_children_finish(result);
-                        if (this._desktopFilesChanged && ! this._forceDraw) {
-                            resolve(null);
-                            return;
+
+        const cancellable = new Gio.Cancellable();
+        this._desktopEnumerateCancellable = cancellable;
+
+        try {
+            const fileList = [];
+
+            const extraFoldersItems = DesktopIconsUtil.getExtraFolders().map(async ([newFolder, extras]) => {
+                try {
+                    if (imports.system.version < 17200) {
+                        PromiseUtils._promisify({},
+                            newFolder.constructor.prototype, 'query_info_async');
+                    }
+                    const newFolderInfo = await newFolder.query_info_async(
+                        Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE,
+                        GLib.PRIORITY_DEFAULT, cancellable);
+                    fileList.push(new FileItem.FileItem(this,
+                        newFolder,
+                        newFolderInfo,
+                        extras,
+                        null));
+                } catch (e) {
+                    if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        throw e;
+                    logError(e, `Failed with ${e.message} while adding extra folder ${newFolder.get_uri()}`);
+                }
+            });
+
+            const getLocalFilesInfos = async () => {
+                const childrenInfo = await FileUtils.enumerateDir(this._desktopDir,
+                    cancellable, GLib.PRIORITY_DEFAULT, Enums.DEFAULT_ATTRIBUTES);
+
+                childrenInfo.forEach(info => {
+                    const fileItem = new FileItem.FileItem(this,
+                        this._desktopDir.get_child(info.get_name()),
+                        info,
+                        Enums.FileType.NONE,
+                        null);
+                    if (fileItem.isHidden && !this._showHidden) {
+                        /* if there are hidden files in the desktop and the user doesn't want to
+                            show them, remove the coordinates. This ensures that if the user enables
+                            showing them, they won't fight with other icons for the same place
+                        */
+                        if (fileItem.savedCoordinates) {
+                            // only overwrite them if needed
+                            fileItem.savedCoordinates = null;
                         }
-                        let fileList = [];
-                        for (let [newFolder, extras] of DesktopIconsUtil.getExtraFolders()) {
-                            try {
-                                fileList.push(new FileItem.FileItem(this,
-                                                                    newFolder,
-                                                                    newFolder.query_info(Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE, null),
-                                                                    extras,
-                                                                    null));
-                            } catch (e) {
-                                print(`Failed with ${e.message} while adding extra folder ${newFolder.get_uri()}\n${e.stack}`);
-                            }
-                        }
-                        let info;
-                        while ((info = fileEnum.next_file(null))) {
-                            let fileItem = new FileItem.FileItem(this,
-                                                                 fileEnum.get_child(info),
-                                                                 info,
-                                                                 Enums.FileType.NONE,
-                                                                 null);
-                            if (fileItem.isHidden && !this._showHidden) {
-                                /* if there are hidden files in the desktop and the user doesn't want to
-                                    show them, remove the coordinates. This ensures that if the user enables
-                                    showing them, they won't fight with other icons for the same place
-                                */
-                                if (fileItem.savedCoordinates) {
-                                    // only overwrite them if needed
-                                    fileItem.savedCoordinates = null;
-                                }
-                                continue;
-                            }
-                            fileList.push(fileItem);
-                            if (fileItem.dropCoordinates == null) {
-                                let basename = fileItem.file.get_basename();
-                                this._checkBasenameInPending(fileItem, basename);
-                            }
-                        }
-                        this._clearPendingDropFiles();
-                        for (let [newFolder, extras, volume] of DesktopIconsUtil.getMounts(this._volumeMonitor)) {
-                            try {
-                                fileList.push(new FileItem.FileItem(this,
-                                                                    newFolder,
-                                                                    newFolder.query_info(Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE, null),
-                                                                    extras,
-                                                                    volume));
-                            } catch (e) {
-                                print(`Failed with ${e} while adding volume ${newFolder}`);
-                            }
-                        }
-                        resolve(fileList);
-                        return;
-                    } catch(e) {
-                        resolve(null);
                         return;
                     }
+
+                    fileList.push(fileItem);
+                    if (fileItem.dropCoordinates == null) {
+                        const basename = fileItem.file.get_basename();
+                        this._checkBasenameInPending(fileItem, basename);
+                    }
+                });
+            }
+
+            const mountsItems = DesktopIconsUtil.getMounts(this._volumeMonitor).map(async ([newFolder, extras, volume]) => {
+                try {
+                    if (imports.system.version < 17200) {
+                        PromiseUtils._promisify({},
+                            newFolder.constructor.prototype, 'query_info_async');
+                    }
+                    const newFolderInfo = await newFolder.query_info_async(
+                        Enums.DEFAULT_ATTRIBUTES, Gio.FileQueryInfoFlags.NONE,
+                        GLib.PRIORITY_DEFAULT, cancellable);
+                    fileList.push(new FileItem.FileItem(this,
+                        newFolder,
+                        newFolderInfo,
+                        extras,
+                        volume));
+                } catch (e) {
+                    if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        throw e;
+                    logError(e, `Failed with ${e.message} while adding volume ${newFolder}`);
                 }
-            );
-        });
+            });
+
+            await Promise.all([getLocalFilesInfos(), ...extraFoldersItems, ...mountsItems]);
+
+            if (this._desktopFilesChanged && !this._forceDraw)
+                return null;
+
+            return fileList;
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                logError(e, `Failed to read contents of ${this._desktopDir.get_path()}`);
+            return null;
+        } finally {
+            if (cancellable === this._desktopEnumerateCancellable)
+                this._desktopEnumerateCancellable = null;
+        }
     }
 
     _checkBasenameInPending(fileItem, basename) {
@@ -1999,10 +2100,9 @@ var DesktopManager = class {
         }
     }
 
-    _updateWritableByOthers() {
-        let info = this._desktopDir.query_info(Gio.FILE_ATTRIBUTE_UNIX_MODE,
-                                               Gio.FileQueryInfoFlags.NONE,
-                                               null);
+    async _updateWritableByOthers() {
+        const info = await this._desktopDir.query_info_async(Gio.FILE_ATTRIBUTE_UNIX_MODE,
+            Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_LOW, null);
         this.unixMode = info.get_attribute_uint32(Gio.FILE_ATTRIBUTE_UNIX_MODE);
         let writableByOthers = (this.unixMode & Enums.S_IWOTH) != 0;
         if (writableByOthers != this.writableByOthers) {
@@ -2016,7 +2116,7 @@ var DesktopManager = class {
         }
     }
 
-    _updateDesktopIfChanged(file, otherFile, eventType) {
+    async _updateDesktopIfChanged(file, otherFile, eventType) {
         if (eventType == Gio.FileMonitorEvent.CHANGED) {
             // use only CHANGES_DONE_HINT
             return;
@@ -2037,24 +2137,29 @@ var DesktopManager = class {
                 try {
                     let info = new Gio.FileInfo();
                     info.set_attribute_string('metadata::nautilus-icon-position', '');
-                    file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                    file.set_attributes_async(info, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_LOW, null);
                 } catch (e) {} // can happen if a file is created and deleted very fast
                 break;
             case Gio.FileMonitorEvent.ATTRIBUTE_CHANGED:
                 /* The desktop is what changed, and not a file inside it */
                 if (file.get_uri() == this._desktopDir.get_uri()) {
-                    if (this._updateWritableByOthers()) {
-                        this._updateDesktop().catch((e) => {
-                            print(`Exception while updating Desktop from Directory Monitor Attribute Change: ${e.message}\n${e.stack}`);
-                        });
+                    if (await this._updateWritableByOthers()) {
+                        try {
+                            await this._updateDesktop();
+                        } catch (e) {
+                            logError(e, `Exception while updating Desktop from Directory Monitor Attribute Change: ${e.message}`);
+                        }
                     }
                     return;
                 }
                 break;
         }
-        this._updateDesktop().catch((e) => {
-                print(`Exception while updating Desktop from Directory Monitor: ${e.message}\n${e.stack}`);
-        });
+
+        try {
+            await this._updateDesktop();
+        } catch (e) {
+            logError(e, `Exception while updating Desktop from Directory Monitor: ${e.message}`);
+        }
     }
 
      /*
@@ -2203,9 +2308,7 @@ var DesktopManager = class {
         }
         if (! this._renameWindow) {
             this.textEntryAccelsTurnOff();
-            if (! this.newItemDoRename) {
-                this.newItemDoRename = fileItem.fileName;
-            }
+            this.newItemDoRename = fileItem.fileName;
             this._renameWindow = new AskRenamePopup.AskRenamePopup(fileItem, allowReturnOnSameName, () => {
                 this.mainApp.get_active_window().grab_focus();
                 this.textEntryAccelsTurnOn();
@@ -2217,10 +2320,11 @@ var DesktopManager = class {
         }
     }
 
-    fileExistsOnDesktop(searchName) {
-        const listOfFileNamesOnDesktop = this.updateFileList().map(f => f.fileName);
-        if (listOfFileNamesOnDesktop.includes(searchName)) {
-            return true;
+    async doNewFolder(position) {
+        let X;
+        let Y;
+        if (position) {
+            [X, Y] = position;
         } else {
             return false;
         }
@@ -2229,9 +2333,9 @@ var DesktopManager = class {
     getDesktopUniqueFileName(fileName) {
         let fileParts = DesktopIconsUtil.getFileExtensionOffset(fileName);
         let i = 0;
-        let newName = fileName;
-
-        while(this.fileExistsOnDesktop(newName)) {
+        let baseName = _("New Folder");
+        let newName = baseName;
+        while (this.updateFileList().map(f => f.fileName).includes(newName)) {
             i += 1;
             newName = `${fileParts.basename} ${i}${fileParts.extension}`;
         }
@@ -2249,18 +2353,31 @@ var DesktopManager = class {
         let newName = this.getDesktopUniqueFileName(baseName);
 
         if (newName) {
-            let dir = DesktopIconsUtil.getDesktopDir().get_child(newName);
+            const dir = DesktopIconsUtil.getDesktopDir().get_child(newName);
             try {
-                dir.make_directory(null);
+                await dir.make_directory_async(GLib.PRIORITY_DEFAULT, null);
+
                 const info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-drop-position', `${position.join(',')}`);
+                info.set_attribute_string('metadata::nautilus-drop-position', `${X},${Y}`);
                 info.set_attribute_string('metadata::nautilus-icon-position', '');
-                dir.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                info.set_attribute_uint32(Gio.FILE_ATTRIBUTE_UNIX_MODE, 0o700);
+
+                try {
+                    await dir.set_attributes_async(info,
+                        Gio.FileQueryInfoFlags.NONE,
+                        GLib.PRIORITY_LOW,
+                        null);
+                } catch (e) {
+                    logError(e, `Failed to set attributes to ${dir.get_path()}`)
+                }
+
                 this.newItemDoRename = newName;
+
                 if (position) {
                     return dir.get_uri();
                 }
-                return;
+            } catch (e) {
+                logError(e, `Failed to create folder ${e.message}`);
             }
             if (opts.rename) {
                 this.newFolderDoRename = newName;
@@ -2271,28 +2388,40 @@ var DesktopManager = class {
         }
     }
 
-    _newDocument(template) {
-        const file = Gio.File.new_for_path(template);
-        if ((file == null) || (!file.query_exists(null))) {
+    async _newDocument(template) {
+        if (!template)
             return;
-        }
 
-        const fullName = file.get_basename();
-        const finalName = this.getDesktopUniqueFileName(fullName);
+        const file = Gio.File.new_for_path(template);
+        let counter = 0;
+        let fullName = file.get_basename();
+        let offset = DesktopIconsUtil.getFileExtensionOffset(fullName, false);
+        let name = fullName.substring(0, offset);
+        let extension = fullName.substring(offset);
 
-        let destination = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), finalName]));
+        let finalName = `${name}${extension}`;
+        let destination;
+        do {
+            destination = this._desktopDir.get_child(finalName);
+            counter++;
+            finalName = `${name} (${counter})${extension}`
+        } while (await FileUtils.queryExists(destination));
 
         try {
-            file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
-            const info = new Gio.FileInfo();
-            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-            info.set_attribute_string('metadata::nautilus-icon-position', '');
-            destination.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+            await file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
         } catch(e) {
             logError(e, `Failed to create template ${e.message}`);
-            const header = _("Template Creation Failed");
-            const text = _("Error while trying to create a Document");
-            this.dbusManager.doNotify(header, text);
+        }
+
+        try {
+            let info = new Gio.FileInfo();
+            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
+            info.set_attribute_string('metadata::nautilus-icon-position', '');
+            info.set_attribute_uint32(Gio.FILE_ATTRIBUTE_UNIX_MODE, 0o600);
+            await destination.set_attributes_async(info, Gio.FileQueryInfoFlags.NONE,
+                GLib.PRIORITY_DEFAULT, null);
+        } catch (e) {
+            logError(e, `Failed to set template attributes: ${e.message}`);
         }
     }
 

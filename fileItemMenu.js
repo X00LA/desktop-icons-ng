@@ -176,15 +176,21 @@ var FileItemMenu = class {
         this._mainApp.add_action(emptytrash);
 
         let allowdisallowlaunching = Gio.SimpleAction.new('allowdisallowlaunching', null);
-        allowdisallowlaunching.connect('activate', () => {this.activeFileItem.onAllowDisallowLaunchingClicked();});
+        allowdisallowlaunching.connect('activate', () => {
+            this.activeFileItem.onAllowDisallowLaunchingClicked().catch(e => logError(e));
+        });
         this._mainApp.add_action(allowdisallowlaunching);
 
         let eject = Gio.SimpleAction.new('eject', null);
-        eject.connect('activate', () => {this.activeFileItem.eject();});
+        eject.connect('activate', () => {
+            this.activeFileItem.eject().catch(e => logError(e));
+        });
         this._mainApp.add_action(eject);
 
         let unmount = Gio.SimpleAction.new('unmount', null);
-        eject.connect('activate', () => {this.activeFileItem.unmount();});
+        unmount.connect('activate', () => {
+            this.activeFileItem.unmount().catch(e => logError(e));
+        });
         this._mainApp.add_action(unmount);
 
         let extractautoar = Gio.SimpleAction.new('extractautoar', null);
@@ -209,7 +215,13 @@ var FileItemMenu = class {
         this._mainApp.add_action(compressfiles);
 
         let newfolderfromselection = Gio.SimpleAction.new('newfolderfromselection', null);
-        newfolderfromselection.connect('activate', () => {this._doNewFolderFromSelection(this.activeFileItem.savedCoordinates, this.activeFileItem);});
+        newfolderfromselection.connect('activate', () => {
+            const event = {
+                "parentWindow": this.activeFileItem._grid._window,
+                "timestamp" : Gdk.CURRENT_TIME
+            };
+            this._doNewFolderFromSelection(this.activeFileItem.savedCoordinates, this.activeFileItem, event).catch(e => logError(e));
+        });
         this._mainApp.add_action(newfolderfromselection);
 
         let properties = Gio.SimpleAction.new('properties', null);
@@ -558,12 +570,17 @@ var FileItemMenu = class {
         this._desktopManager.unselectAll();
     }
 
-    _doNewFolderFromSelection(position, clickedItem) {
+    async _doNewFolderFromSelection(assignedposition=null, clickedItem, event) {
+        if (!clickedItem) {
+            return;
+        }
+        let position = assignedposition ? assignedposition  : clickedItem.savedCoordinates;
         let newFolderFileItems = this._desktopManager.getCurrentSelection(true);
         this._desktopManager.unselectAll();
-        clickedItem.removeFromGrid(true);
-        let newFolder = this._desktopManager.doNewFolder(position);
+        clickedItem.removeFromGrid(false);
+        const newFolder = await this._desktopManager.doNewFolder(position);
         if (newFolder) {
+            DBusUtils.RemoteFileOperations.pushEvent(event);
             DBusUtils.RemoteFileOperations.MoveURIsRemote(newFolderFileItems, newFolder);
         }
     }

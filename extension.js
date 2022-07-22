@@ -31,6 +31,23 @@ const Me = ExtensionUtils.getCurrentExtension();
 const EmulateX11 = Me.imports.emulateX11WindowType;
 const VisibleArea = Me.imports.visibleArea;
 const GnomeShellOverride = Me.imports.gnomeShellOverride;
+const PromiseUtils = Me.imports.promiseUtils;
+const FileUtils = Me.imports.fileUtils;
+
+PromiseUtils._promisify({ keepOriginal: true },
+    Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
+PromiseUtils._promisify({ keepOriginal: true },
+    Gio.Subprocess.prototype, 'wait_async');
+
+const fileProto = imports.system.version >= 17200 ?
+    Gio.File.prototype : Gio._LocalFilePrototype;
+
+PromiseUtils._promisify({ keepOriginal: true },
+    fileProto, 'enumerate_children_async');
+PromiseUtils._promisify({ keepOriginal: true },
+    Gio.FileEnumerator.prototype, 'close_async');
+PromiseUtils._promisify({ keepOriginal: true },
+    Gio.FileEnumerator.prototype, 'next_files_async');
 
 // This object will contain all the global variables
 let data = {};
@@ -61,7 +78,8 @@ function init() {
      * and not in enable() or disable() (disable already guarantees that
      * the current instance is killed).
      */
-    doKillAllOldDesktopProcesses();
+    data.killingProcess = true;
+    doKillAllOldDesktopProcesses().catch(e => logError(e)).finally(() => (data.killingProcess = false));
 }
 
 
@@ -92,6 +110,17 @@ function enable() {
  * The true code that configures everything and launches the desktop program
  */
 function innerEnable(removeId) {
+    if (data.killingProcess) {
+        data.startupProcessKillWaitId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            if (data.killingProcess)
+                return GLib.SOURCE_CONTINUE;
+
+            data.startupProcessKillWaitId = 0;
+            innerEnable();
+            return GLib.SOURCE_REMOVE;
+        });
+        return
+    }
 
     if (removeId) {
         Main.layoutManager.disconnect(data.startupPreparedId);
@@ -130,7 +159,7 @@ function innerEnable(removeId) {
     if (data.launchDesktopId) {
         GLib.source_remove(data.launchDesktopId);
     }
-    launchDesktop();
+    launchDesktop().catch(e => logError(e));
 
     data.remoteDingActions = Gio.DBusActionGroup.get(
         Gio.DBus.session,
@@ -174,6 +203,11 @@ function disable() {
     data.GnomeShellOverride.disable();
     data.x11Manager.disable();
     data.visibleArea.disable();
+
+    if (data.startupProcessKillWaitId) {
+        GLib.source_remove(data.startupProcessKillWaitId);
+        data.startupProcessKillWaitId = 0;
+    }
 
     // disconnect signals only if connected
     if (data.remoteGeometryUpdateRequestedId) {
@@ -237,42 +271,44 @@ function getDesktopGeometry() {
  * doesn't fail if it doesn't exist.
  */
 
-function doKillAllOldDesktopProcesses() {
+async function doKillAllOldDesktopProcesses() {
+    const procFolder = Gio.File.new_for_path('/proc');
+    const processes = await FileUtils.enumerateDir(procFolder);
+    const thisPath = 'gjs ' + GLib.build_filenamev([
+        ExtensionUtils.getCurrentExtension().path,
+        'ding.js'
+    ]);
 
-    let procFolder = Gio.File.new_for_path('/proc');
-    if (!procFolder.query_exists(null)) {
-        return;
-    }
+    const killPromises = processes.map(async info => {
+        const filename = info.get_name();
+        const processPath = GLib.build_filenamev(['/proc', filename, 'cmdline']);
+        const processUser = Gio.File.new_for_path(processPath);
 
-    let fileEnum = procFolder.enumerate_children('standard::*', Gio.FileQueryInfoFlags.NONE, null);
-    let info;
-    while ((info = fileEnum.next_file(null))) {
-        let filename = info.get_name();
-        if (!filename) {
-            break;
-        }
-        let processPath = GLib.build_filenamev(['/proc', filename, 'cmdline']);
-        let processUser = Gio.File.new_for_path(processPath);
-        if (!processUser.query_exists(null)) {
-            continue;
-        }
-        let [binaryData, etag] = processUser.load_bytes(null);
-        let contents = '';
-        let readData = binaryData.get_data();
-        for (let i = 0; i < readData.length; i++) {
-            if (readData[i] < 32) {
-                contents += ' ';
-            } else {
-                contents += String.fromCharCode(readData[i]);
+        try {
+            const [binaryData] = await processUser.load_bytes_async_promise(null);
+            const readData = binaryData.get_data();
+            let contents = '';
+
+            for (let i = 0; i < readData.length; i++) {
+                if (readData[i] < 32) {
+                    contents += ' ';
+                } else {
+                    contents += String.fromCharCode(readData[i]);
+                }
             }
+
+            if (contents.startsWith(thisPath)) {
+                let proc = new Gio.Subprocess({ argv: ['/bin/kill', filename] });
+                proc.init(null);
+                print(`Killing old DING process ${filename}`);
+                await proc.wait_async_promise(null);
+            }
+        } catch (e) {
+            return;
         }
-        let path = 'gjs ' + GLib.build_filenamev([ExtensionUtils.getCurrentExtension().path, 'ding.js']);
-        if (contents.startsWith(path)) {
-            let proc = new Gio.Subprocess({argv: ['/bin/kill', filename]});
-            proc.init(null);
-            proc.wait(null);
-        }
-    }
+    });
+
+    await Promise.all(killPromises);
 }
 
 function doRelaunch(reloadTime) {
@@ -284,7 +320,7 @@ function doRelaunch(reloadTime) {
         }
         data.launchDesktopId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, reloadTime, () => {
             data.launchDesktopId = 0;
-            launchDesktop();
+            launchDesktop().catch(e => logError(e));
             return false;
         });
     }
@@ -296,7 +332,7 @@ function doRelaunch(reloadTime) {
  * killed. Finally, it reads STDOUT and STDERR and redirects them to the journal, to help to
  * debug it.
  */
-function launchDesktop() {
+async function launchDesktop() {
 
     global.log("Launching DING process");
     let argv = [];
@@ -312,36 +348,44 @@ function launchDesktop() {
 
     data.currentProcess = new LaunchSubprocess(0, "DING");
     data.currentProcess.set_cwd(GLib.get_home_dir());
-    if (null === data.currentProcess.spawnv(argv)) {
-        doRelaunch(1000);
+    data.x11Manager.set_wayland_client(data.currentProcess);
+
+    const launchTime = GLib.get_monotonic_time();
+    let subprocess;
+
+    try {
+        subprocess = await data.currentProcess.spawnv(argv);
+    } catch (e) {
+        if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
+            logError(e, `Error while trying to launch DING process: ${e.message}`);
+            doRelaunch(1000);
+        }
         return;
     }
-    data.x11Manager.set_wayland_client(data.currentProcess);
-    data.launchTime = GLib.get_monotonic_time();
 
     /*
      * If the desktop process dies, wait 100ms and relaunch it, unless the exit status is different than
      * zero, in which case it will wait one second. This is done this way to avoid relaunching the desktop
      * too fast if it has a bug that makes it fail continuously, avoiding filling the journal too fast.
      */
-    data.currentProcess.subprocess.wait_async(null, (obj, res) => {
-        let delta = GLib.get_monotonic_time() - data.launchTime;
-        if (delta < 1000000) {
-            // If the process is dying over and over again, ensure that it isn't respawn faster than once per second
-            var reloadTime = 1000;
-        } else {
-            // but if the process just died after having run for at least one second, reload it ASAP
-            var reloadTime = 1;
-        }
-        obj.wait_finish(res);
-        if (!data.currentProcess || obj !== data.currentProcess.subprocess) {
-            return;
-        }
-        if (obj.get_if_exited()) {
-            obj.get_exit_status();
-        }
-        doRelaunch(reloadTime);
-    });
+    const delta = GLib.get_monotonic_time() - launchTime;
+    let reloadTime;
+    if (delta < 1000000) {
+        // If the process is dying over and over again, ensure that it isn't respawn faster than once per second
+        reloadTime = 1000;
+    } else {
+        // but if the process just died after having run for at least one second, reload it ASAP
+        reloadTime = 1;
+    }
+
+    if (!data.currentProcess || subprocess !== data.currentProcess.subprocess) {
+        return;
+    }
+
+    if (subprocess.get_if_exited())
+        subprocess.get_exit_status();
+
+    doRelaunch(reloadTime);
 }
 
 /**
@@ -357,7 +401,6 @@ var LaunchSubprocess = class {
 
     constructor(flags, process_id) {
         this._process_id = process_id;
-        this.cancellable = new Gio.Cancellable();
         this._launcher = new Gio.SubprocessLauncher({flags: flags | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE});
         if (Meta.is_wayland_compositor()) {
             this._waylandClient = Meta.WaylandClient.new(this._launcher);
@@ -372,7 +415,7 @@ var LaunchSubprocess = class {
         this._waiting_for_windows = 0;
     }
 
-    spawnv(argv) {
+    async spawnv(argv) {
         try {
             if (Meta.is_wayland_compositor()) {
                 this.subprocess = this._waylandClient.spawnv(global.display, argv);
@@ -381,24 +424,37 @@ var LaunchSubprocess = class {
             }
         } catch (e) {
             this.subprocess = null;
-            global.log(`Error while trying to launch DING process: ${e.message}\n${e.stack}`);
+            throw e;
         }
+
+        if (this.cancellable)
+            this.cancellable.cancel();
+
+        const cancellable = new Gio.Cancellable();
+        this.cancellable = cancellable;
+
         // This is for GLib 2.68 or greater
         if (this._launcher.close) {
             this._launcher.close();
         }
         this._launcher = null;
-        if (this.subprocess) {
-                /*
-                 * It reads STDOUT and STDERR and sends it to the journal using global.log(). This allows to
-                 * have any error from the desktop app in the same journal than other extensions. Every line from
-                 * the desktop program is prepended with the "process_id" parameter sent in the constructor.
-                 */
-            this._dataInputStream = Gio.DataInputStream.new(this.subprocess.get_stdout_pipe());
-            this.read_output();
-            this.subprocess.wait_async(this.cancellable, () => {
-                this.process_running = false;
-                this._dataInputStream = null;
+
+        /*
+         * It reads STDOUT and STDERR and sends it to the journal using global.log(). This allows to
+         * have any error from the desktop app in the same journal than other extensions. Every line from
+         * the desktop program is prepended with the "process_id" parameter sent in the constructor.
+         */
+        const dataInputStream = Gio.DataInputStream.new(this.subprocess.get_stdout_pipe());
+        this.readOutput(dataInputStream, cancellable).catch(e => logError(e));
+
+        try {
+            this.process_running = true;
+            await this.subprocess.wait_async_promise(cancellable);
+        } finally {
+            cancellable.cancel();
+            this.process_running = false;
+
+            if (this.cancellable === cancellable)
                 this.cancellable = null;
                 if (this._launch_timer != 0) {
                     GLib.source_remove(this._launch_timer);
@@ -433,24 +489,20 @@ var LaunchSubprocess = class {
         this._launcher.set_cwd (cwd);
     }
 
-    read_output() {
-        if (!this._dataInputStream) {
-            return;
+    async readOutput(dataInputStream, cancellable) {
+        try {
+            const [output, length] = await dataInputStream.read_line_async_promise(
+                GLib.PRIORITY_DEFAULT, cancellable);
+            if (length)
+                print(`${this._process_id}: ${ByteArray.toString(output)}`);
+        } catch (e) {
+            if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                return;
+
+            logError(e, `${this._process_id}_Error`);
         }
-        this._dataInputStream.read_line_async(GLib.PRIORITY_DEFAULT, this.cancellable, (object, res) => {
-            try {
-                const [output, length] = object.read_line_finish_utf8(res);
-                if (length)
-                    print(`${this._process_id}: ${output}`);
-            } catch (e) {
-                if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    return;
 
-                logError(e, `${this._process_id}_Error`);
-            }
-
-            this.read_output();
-        });
+        await this.readOutput(dataInputStream, cancellable);
     }
 
     /**
