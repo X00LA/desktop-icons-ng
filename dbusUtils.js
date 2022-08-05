@@ -157,13 +157,13 @@ class ProxyManager {
                             print(`DBus interface for ${this._programNeeded[2]} (${this._interfaceName}) is now available.`);
                             this.emit('changed-status', true);
                         } else {
-                            print(`Error creating proxy, ${this._programNeeded[2]} (${this._interfaceName}): ${error.message}\nRelaunching.`);
+                            logError(error, `Error creating proxy, ${this._programNeeded[2]} (${this._interfaceName}); relaunching.\n`);
                             this.makeNewProxy(1000);
                         }
                     }
                 );
             } catch(e) {
-                print(`Error creating proxy, ${this._programNeeded[0]}: ${e.message}\n${e.stack}`);
+                logError(e, `Error creating proxy, ${this._programNeeded[0]}`);
                 this._beingLaunched = false;
                 this.makeNewProxy(1000);
             }
@@ -417,7 +417,7 @@ class DBusManager {
         try {
             data = wraper.IntrospectSync()[0];
         } catch(e) {
-            print(`Error getting introspection data over Dbus: ${e.message}\n${e.stack}`);
+            logError(e, `Error getting introspection data over Dbus.`);
         }
         if (data == null) {
             return null;

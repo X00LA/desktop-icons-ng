@@ -57,7 +57,7 @@ var FileItemMenu = class {
                 DBusUtils.GnomeArchiveManager.proxy.GetSupportedTypesRemote('extract',
                     (result, error) => {
                         if (error) {
-                            print(`Can't get the extractable types: ${error.message}. Ensure that File-Roller is installed.\n${error}.`);
+                            logError(error, "Can't get the extractable types; ensure that File-Roller is installed.\n");
                             return;
                         }
                         for (let key of result.values()) {
@@ -70,7 +70,7 @@ var FileItemMenu = class {
             }
             this._askedSupportedTypes = true;
         } catch (e) {
-            print(`Error while getting supported types: ${e.message}\n${e.stack}`);
+            logError(e, `Error while getting supported types.`);
         }
     }
 
@@ -357,7 +357,7 @@ var FileItemMenu = class {
                 }
                 return;
             } catch(err) {
-                log(`Error trying to launch Nemo: ${err.message}\n${err}`);
+                logError(err, `Error trying to launch Nemo.`);
             }
         }
         const timestamp = Gtk.get_current_event_time();
