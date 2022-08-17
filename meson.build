@@ -34,6 +34,7 @@ install_data([
     'notifyX11UnderWayland.js',
     'prefs.js',
     'preferences.js',
+    'preferencesFrame.js',
     'promiseUtils.js',
     'stackItem.js',
     'showErrorPopup.js',
