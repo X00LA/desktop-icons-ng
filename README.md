@@ -38,6 +38,7 @@ Other than using the Gtk4 toolkit, it in addition it has several new features, f
 
 - [x] For Gnome 42, allow use of 'unlock-dialog' in session mode for the extension, so that it is not relaunched every time.
 
+- [x] Re-organization, New Folder structure to avoid confusion and facilitate review.
 
 **EXPERIMENTAL FEATURES**
 
