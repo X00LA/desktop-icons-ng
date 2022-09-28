@@ -456,7 +456,15 @@ var DesktopManager = class {
     updateGridWindows(newdesktoplist) {
         if ((newdesktoplist.length > 0) && ('primaryMonitor' in newdesktoplist[0]))
             this._primaryIndex = newdesktoplist[0].primaryMonitor;
-
+		log(newdesktoplist);
+		newdesktoplist.forEach(area => {
+			log(area.x);
+			log(area.y);
+			log(area.width);
+			log(area.height);
+			log(area.zoom);
+			log(area.monitorIndex);
+		});
         if (newdesktoplist.length !== this._desktopList.length) {
             this._fileList.forEach(x => x.removeFromGrid());
             this._desktopList = newdesktoplist;
@@ -642,10 +650,10 @@ var DesktopManager = class {
         this.dragItem = item;
     }
 
-    onDragMotion(x, y) {
+    onDragMotion(X, Y) {
         if (this.dragItem === null) {
             for (let desktop of this._desktops)
-                desktop.refreshDrag([[0, 0]], x, y);
+                desktop.refreshDrag([[0, 0]], X, Y);
 
             return;
         }
@@ -664,7 +672,7 @@ var DesktopManager = class {
             }
         }
         for (let desktop of this._desktops)
-            desktop.refreshDrag(this._dragList, x, y);
+            desktop.refreshDrag(this._dragList, X, Y);
     }
 
     onDragLeave() {
