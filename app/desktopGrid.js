@@ -230,12 +230,12 @@ var DesktopGrid = class {
     }
 
     updateGridRectangle() {
-        let [x, y] = this.coordinatesLocalToGlobal(0, 0);
-        this.gridGlobalRectangle.x = x;
-        log('recangle'); log(x); log(y); log(this._width); log(this._height);
-        this.gridGlobalRectangle.y = y;
+        //let [x, y] = this.coordinatesLocalToGlobal(0, 0, this._container);
+        this.gridGlobalRectangle.x = this._x + this._marginLeft;
+        this.gridGlobalRectangle.y = this._y + this._marginTop;
         this.gridGlobalRectangle.width = this._width;
         this.gridGlobalRectangle.height = this._height;
+        log('rectangle'); log(this.gridGlobalRectangle.x); log(this.gridGlobalRectangle.y); log(this._width); log(this._height);
     }
 
     sizeContainer(widget) {
@@ -257,9 +257,9 @@ var DesktopGrid = class {
     resizeGrid() {
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
-        this.updateGridRectangle();
         this.sizeContainer(this._container);
         this.sizeContainer(this._drawArea);
+        this.updateGridRectangle();
         this.setGridStatus();
     }
 
