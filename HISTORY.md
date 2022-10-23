@@ -8,10 +8,6 @@
   * Added an Ubuntu installer (Sergio Costas)
   * Fixed rubberband bug in the borders when there is a dock or bar (Sergio Costas and Sundeep Mediratta)
   * Now doesn't fail the desktop detection when returning from lock screen (Sergio Costas)
-  * Fix paste operation when using the keyboard (Sundeep Mediratta)
-  * Fix to avoid Gnome Shell hang when using two screens with different zoom (Daniel Van Vugt)
-  * DnD fixes (Marco Trevisan)
-  * Several fixes to AutoAR operations (Sundeep Mediratta)
 
 * Version 46
   * Fix the relaunching of the desktop process to avoid high CPU usage if it fails (Sergio Costas)
