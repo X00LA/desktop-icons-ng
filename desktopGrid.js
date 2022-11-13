@@ -42,12 +42,12 @@ var DesktopGrid = class {
         this._asDesktop = asDesktop;
         this._premultiplied = premultiplied;
         this._asDesktop = asDesktop;
-        this._desktopDescription = desktopDescription;
+        this.updateGridDescription(desktopDescription);
         this.updateWindowGeometry();
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
-
         this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, "title": desktopName});
+        this.resizeWindow();
         this._windowContext = this._window.get_style_context();
         if (this._asDesktop) {
             this._window.set_decorated(false);
@@ -142,6 +142,11 @@ var DesktopGrid = class {
 
     updateGridDescription(desktopDescription) {
         this._desktopDescription = desktopDescription;
+        if (this._desktopDescription.monitorIndex == this._desktopDescription.primaryMonitor) {
+            this._desktopDescription.y += this._desktopDescription.marginTop;;
+            this._desktopDescription.height -= this._desktopDescription.marginTop;
+            this._desktopDescription.marginTop = 0;
+        }
     }
 
     updateWindowGeometry() {
