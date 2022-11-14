@@ -86,7 +86,7 @@ class ManageWindow {
         if (this._moveIntoPlaceID) {
             GLib.source_remove(this._moveIntoPlaceID);
         }
-        this._moveIntoPlaceID = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+        this._moveIntoPlaceID = GLib.timeout_add(GLib.PRIORITY_LOW, 250, () => {
             if (this._fixed && (this._x !== null) && (this._y !== null)) {
                 this._window.move_frame(true, this._x, this._y);
             }
