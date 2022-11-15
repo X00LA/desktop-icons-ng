@@ -54,6 +54,7 @@ var DesktopGrid = class {
             if (this._using_X11) {
                 this.DesktopIconsUtil.hideX11windowTaskbar(this._window);
             } else { // Wayland
+                // There is an error in Meta Window Manager at high resolution that hangs the compositor till window mapped unless-
                 this._window.maximize();
             }
         } else {

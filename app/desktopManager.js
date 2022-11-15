@@ -470,7 +470,19 @@ var DesktopManager = class {
         this._connection.emit_signal(null, `${this._busname}/geometrycontrol`, 'com.desktop.ding.geometrycontrol', 'updategeometry', variant);
     }
 
+    makeDesktopGridWindowsUnmaximized() {
+        // Compositer hang on some high resolution requires all windows be maximized to map and display initially.
+        // However this creates an error where the window can be moved by the user by dragging down on top panel.
+        // So we unmaximize all windows on the first update that is automatically done on initiation by _dbusAdvertiseUpdate
+        // Needs to be done only once unless new windows are created when monitors are added.
+        if (!this.allGridWindowsUnmaximized) {
+            this._desktops.forEach(d => d._window.unmaximize());
+            this.allGridWindowsUnmaximized = true;
+        }
+    }
+
     updateGridWindows(newdesktoplist) {
+        this.makeDesktopGridWindowsUnmaximized();
         let newPrimaryIndex;
         let indexChanged = false;
         if ((newdesktoplist.length > 0) && ('primaryMonitor' in newdesktoplist[0]))
@@ -490,6 +502,8 @@ var DesktopManager = class {
 
             this._createGridWindows();
             this._placeAllFilesOnGrids({ redisplay: true });
+            this.allGridWindowsUnmaximized = false;
+            this.makeDesktopGridWindowsUnmaximized();
             return;
         }
 
