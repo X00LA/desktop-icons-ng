@@ -27,7 +27,7 @@ int main() {
         Gtk.EventControllerKey eventKey = new Gtk.EventControllerKey();
         eventKey.key_pressed.connect((keyval, keycode, state) => {
             print("%u %u\n", keyval, keycode);
-            print("Key Pressed");
+            print("Key Pressed\n");
             return true;
         });
         menubutton.add_controller(eventKey);
