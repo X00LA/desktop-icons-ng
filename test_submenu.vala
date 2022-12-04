@@ -9,26 +9,26 @@ int main() {
     application.activate.connect(() => {
         var window = new Gtk.ApplicationWindow(application);
         var menubutton = new Gtk.Button.from_icon_name("open-menu-symbolic");
-        var action1 = new SimpleAction("actiona", null);
+        GLib.SimpleAction action1 = new GLib.SimpleAction("actiona", null);
         action1.activate.connect(()=>{print("Action1\n");});
         action1.set_enabled(true);
         application.add_action(action1);
         string[] key1 = {"a"};
         application.set_accels_for_action("actiona", key1);
 
-        var action2 = new SimpleAction("actionb", null);
+        GLib.SimpleAction action2 = new GLib.SimpleAction("actionb", null);
         action2.activate.connect(()=>{print("Action2\n");});
         action2.set_enabled(true);
         application.add_action(action2);
         string[] key2 = {"b"};
         application.set_accels_for_action("actionb", key2);
 
-        var popupmenu = new Menu();
-        var submenu = new Menu();
+        GLib.Menu popupmenu = new GLib.Menu();
+        GLib.Menu submenu = new GLib.Menu();
         popupmenu.append("Action 1", "actiona");
-        submenu.append("Action2", "actionb");
+        submenu.append("Sub Menu Action 2", "actionb");
         popupmenu.append_submenu("submenu", submenu);
-        var popup = new Gtk.PopoverMenu.from_model(popupmenu);
+        Gtk.PopoverMenu popup = new Gtk.PopoverMenu.from_model(popupmenu);
         popup.set_parent(window);
         menubutton.clicked.connect(() => {
             popup.popup();
