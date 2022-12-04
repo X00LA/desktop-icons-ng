@@ -14,20 +14,20 @@ int main() {
         action1.set_enabled(true);
         application.add_action(action1);
         string[] key1 = {"a"};
-        application.set_accels_for_action("actiona", key1);
+        application.set_accels_for_action("app.actiona", key1);
 
         GLib.SimpleAction action2 = new GLib.SimpleAction("actionb", null);
         action2.activate.connect(()=>{print("Action2\n");});
         action2.set_enabled(true);
         application.add_action(action2);
         string[] key2 = {"b"};
-        application.set_accels_for_action("actionb", key2);
+        application.set_accels_for_action("app.actionb", key2);
 
         GLib.Menu popupmenu = new GLib.Menu();
         GLib.Menu submenu = new GLib.Menu();
-        GLib.MenuItem item1 = new GLib.MenuItem("Action 1", "actiona");
+        GLib.MenuItem item1 = new GLib.MenuItem("Action 1", "app.actiona");
         popupmenu.append_item(item1);
-        GLib.MenuItem item2 = new GLib.MenuItem("Sub Menu Action 2", "actionb");
+        GLib.MenuItem item2 = new GLib.MenuItem("Sub Menu Action 2", "app.actionb");
         submenu.append_item(item2);
         popupmenu.append_submenu("submenu", submenu);
         Gtk.PopoverMenu popup = new Gtk.PopoverMenu.from_model(popupmenu);
