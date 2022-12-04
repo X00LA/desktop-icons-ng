@@ -1,5 +1,6 @@
 using Gtk;
-//using GIO
+//using Gio - compile with valac --pkg gtk4 --pkg gio-2.0 test_submenu.vala
+
 
 int main() {
     var application = new Gtk.Application("com.rastersoft.menutest", GLib.ApplicationFlags.FLAGS_NONE);
