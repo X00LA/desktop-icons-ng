@@ -25,11 +25,13 @@ int main() {
 
         GLib.Menu popupmenu = new GLib.Menu();
         GLib.Menu submenu = new GLib.Menu();
-        popupmenu.append("Action 1", "actiona");
-        submenu.append("Sub Menu Action 2", "actionb");
+        GLib.MenuItem item1 = new GLib.MenuItem("Action 1", "actiona");
+        popupmenu.append_item(item1);
+        GLib.MenuItem item2 = new GLib.MenuItem("Sub Menu Action 2", "actionb");
+        submenu.append_item(item2);
         popupmenu.append_submenu("submenu", submenu);
         Gtk.PopoverMenu popup = new Gtk.PopoverMenu.from_model(popupmenu);
-        popup.set_parent(window);
+        popup.set_parent(menubutton);
         menubutton.clicked.connect(() => {
             popup.popup();
         });
