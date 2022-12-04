@@ -3,12 +3,16 @@ using Gtk;
 
 
 int main() {
-    var application = new Gtk.Application("com.rastersoft.menutest", GLib.ApplicationFlags.FLAGS_NONE);
+
+    Gtk.Application application = new Gtk.Application("com.rastersoft.menutest", GLib.ApplicationFlags.FLAGS_NONE);
+
     application.startup.connect(() => {
     });
+
     application.activate.connect(() => {
-        var window = new Gtk.ApplicationWindow(application);
-        var menubutton = new Gtk.Button.from_icon_name("open-menu-symbolic");
+        Gtk.ApplicationWindow window = new Gtk.ApplicationWindow(application);
+        Gtk.Button menubutton = new Gtk.Button.from_icon_name("open-menu-symbolic");
+
         GLib.SimpleAction action1 = new GLib.SimpleAction("actiona", null);
         action1.activate.connect(()=>{print("Action1\n");});
         action1.set_enabled(true);
@@ -30,7 +34,7 @@ int main() {
             print("Key Pressed\n");
             return true;
         });
-        menubutton.add_controller(eventKey);
+        (window as Gtk.Widget).add_controller(eventKey);
 
         GLib.Menu popupmenu = new GLib.Menu();
         GLib.Menu submenu = new GLib.Menu();
@@ -39,14 +43,17 @@ int main() {
         GLib.MenuItem item2 = new GLib.MenuItem("Sub Menu Action 2", "app.actionb");
         submenu.append_item(item2);
         popupmenu.append_submenu("submenu", submenu);
+
         Gtk.PopoverMenu popup = new Gtk.PopoverMenu.from_model(popupmenu);
         popup.set_parent(menubutton);
         menubutton.clicked.connect(() => {
             popup.popup();
         });
-        window.child = menubutton;
+        window.set_child(menubutton);
         window.show();
     });
+
     application.run();
+
     return 0;
 }
