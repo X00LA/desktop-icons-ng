@@ -636,7 +636,7 @@ var DesktopManager = class {
         }));
     }
 
-    doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination) {
+    doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination, fileList) {
         let keepArranged = this.keepArranged || this.keepStacked;
         if (this.sortSpecialFolders && keepArranged)
             return;
@@ -644,23 +644,21 @@ var DesktopManager = class {
         let deltaX = xDestination - xOrigin;
         let deltaY = yDestination - yOrigin;
         let fileItems = [];
-        for (let item of this._fileList) {
-            if (item.isSelected) {
-                if (keepArranged) {
-                    if (item.isSpecial) {
-                        fileItems.push(item);
-                        item.removeFromGrid({ callOnDestroy: false });
-                        let [x, y] = item.getCoordinates().slice(0, 3);
-                        item.temporarySavedPosition = [x + deltaX, y + deltaY];
-                    } else {
-                        continue;
-                    }
-                } else {
+        for (let item of fileList) {
+            if (keepArranged) {
+                if (item.isSpecial) {
                     fileItems.push(item);
                     item.removeFromGrid({ callOnDestroy: false });
                     let [x, y] = item.getCoordinates().slice(0, 3);
                     item.temporarySavedPosition = [x + deltaX, y + deltaY];
+                } else {
+                    continue;
                 }
+            } else {
+                fileItems.push(item);
+                item.removeFromGrid({ callOnDestroy: false });
+                let [x, y] = item.getCoordinates().slice(0, 3);
+                item.temporarySavedPosition = [x + deltaX, y + deltaY];
             }
         }
         // force to store the new coordinates
@@ -722,7 +720,7 @@ var DesktopManager = class {
         if (acceptFormat === this.Enums.DndTargetInfo.GNOME_ICON_LIST)
             fileList = GLib.Uri.list_extract_uris(dropData);
         else if(acceptFormat === this.Enums.DndTargetInfo.DING_ICON_LIST)
-            fileList = dropData.get_files();
+            fileList = dropData.get_files().map(f => f.get_uri());
         else
             fileList = dropData.slice(1).split(' /').map(f => `file:///${f}`);
 
@@ -813,7 +811,8 @@ var DesktopManager = class {
         switch (acceptFormat) {
         case this.Enums.DndTargetInfo.DING_ICON_LIST:
             [xOrigin, yOrigin] = dragItem.getCoordinates().slice(0, 3);
-            this.doMoveWithDragAndDrop(xOrigin, yOrigin, xGlobalDestination, yGlobalDestination);
+            let movefileList = this._fileList.filter(f => fileList.includes(f.uri));
+            this.doMoveWithDragAndDrop(xOrigin, yOrigin, xGlobalDestination, yGlobalDestination, movefileList);
             break;
         case this.Enums.DndTargetInfo.GNOME_ICON_LIST:
         case this.Enums.DndTargetInfo.URI_LIST:
