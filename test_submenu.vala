@@ -23,12 +23,14 @@ int main() {
         string[] key2 = {"b"};
         application.set_accels_for_action("app.actionb", key2);
 
+
         Gtk.EventControllerKey eventKey = new Gtk.EventControllerKey();
-        eventKey.connect("key_pressed", (keyval, keycode, state) => {
-            print(keyval, keycode);
+        eventKey.key_pressed.connect((keyval, keycode, state) => {
+            print("%u %u\n", keyval, keycode);
             print("Key Pressed");
+            return true;
         });
-        window.add_controller(eventKey);
+        menubutton.add_controller(eventKey);
 
         GLib.Menu popupmenu = new GLib.Menu();
         GLib.Menu submenu = new GLib.Menu();
