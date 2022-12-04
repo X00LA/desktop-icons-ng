@@ -20,8 +20,8 @@ int main() {
         string[] key2 = {"b"};
         application.set_accels_for_action("actionb", key2);
 
-        var popupmenu = new GLib.Menu();
-        var submenu = new GLib.Menu();
+        var popupmenu = new Menu();
+        var submenu = new Menu();
         popupmenu.append("Action 1", "actiona");
         popupmenu.append_submenu("submenu", submenu);
         submenu.append("Action2", "actionb");
