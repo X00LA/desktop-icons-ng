@@ -58,13 +58,11 @@ class ImageViewerWindow: Object {
             string[] types = {"text/uri-list"};
             dropv.read_async.begin(types, GLib.Priority.DEFAULT, null, (dropactor, result) => {
                 string type; 
-
                 try {
                     var success = dropv.read_async.end(result, out type);
                     print("%s\n", type);
-                    uint8[] chars = new uint8[] {};
-                    var count = success.read(chars, null);
-                    print(@"$((string) chars)\n");
+                    var bytes = success.read_bytes(8192, null);
+                    print("Read Success");
                 } catch (Error e) {
                     print("Exception while reading drop: %s", e.message);
                 }
