@@ -61,11 +61,13 @@ var ThumbnailLoader = class {
         this._timeoutValue = 5000;
         this._codePath = codePath;
         this._thumbnailFactory = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.LARGE);
-        this._thumbnailFactoryNormal = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.NORMAL);
         if (useAsyncAPI)
             print('Detected async api for thumbnails');
         else
             print('Failed to detected async api for thumbnails');
+        this.Enums = {
+            THUMBNAILS_DIR: '.cache/thumbnails',
+        };
     }
 
     async _generateThumbnail(file, cancellable) {
@@ -168,6 +170,39 @@ var ThumbnailLoader = class {
         return false;
     }
 
+    /*
+     * ExtraCode to find thumbnail in the thumbnail Folder
+     * Was Used to find GIMP thumbnails, however ThumbnailFactoryNormal can now find it.
+     * However to do that you have to start two ThumbnailFactories, this is simpler and lighter
+     * Can be used to search arbitrary folders for thumbnails in Futre if necessary, not just Subfolders
+    */
+
+    _findThumbnail(file, subFolders) {
+        let md5FileUriHash = this._getMD5Hash(file.uri);
+        if (!md5FileUriHash)
+            return;
+        let thumbnailMD5Name = `${md5FileUriHash}.png`;
+        for (const subfolder of subFolders) {
+            let thumbnailFile = GLib.build_filenamev([GLib.get_home_dir(), this.Enums.THUMBNAILS_DIR, subfolder, thumbnailMD5Name]);
+            if (Gio.File.new_for_path(thumbnailFile).query_exists(null)) {
+                this.thumbnailFile = thumbnailFile;
+                break;
+            }
+        }
+    }
+
+    _getMD5Hash(string) {
+        let hashString = null;
+        const md5Hasher = GLib.Checksum.new(GLib.ChecksumType.MD5);
+        if (md5Hasher) {
+            let textCoder = new TextEncoder();
+            md5Hasher.update(textCoder.encode(string));
+            hashString = md5Hasher.get_string();
+            md5Hasher.free();
+        }
+        return hashString;
+    }
+
     canThumbnail(file) {
         return this._thumbnailFactory.can_thumbnail(file.uri,
             file.attributeContentType,
@@ -178,7 +213,8 @@ var ThumbnailLoader = class {
         let thumbnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
         if (thumbnail)
             return thumbnail;
-        thumbnail = this._thumbnailFactoryNormal.lookup(file.uri, file.modifiedTime);
+        const subfoldersToSearch = ['normal'];
+        thumbnail = this._findThumbnail(file, subfoldersToSearch);
         return thumbnail;
     }
 

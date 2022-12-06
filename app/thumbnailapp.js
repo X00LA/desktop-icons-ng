@@ -80,7 +80,7 @@ var ThumbnailApp = class extends Thumbnail.ThumbnailLoader {
                 'attributeContentType': fileAttributeContentType,
                 'modifiedTime': fileModifiedTime,
             };
-            if (this.canThumbnail(file)) {
+            if (this.canThumbnail(file) || this.hasThumbnail(file)) {
                 const cancellable = new Gio.Cancellable();
                 const thumbnail = await this.getThumbnail(file, cancellable);
                 if (thumbnail !== null)
