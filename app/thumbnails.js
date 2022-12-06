@@ -180,15 +180,17 @@ var ThumbnailLoader = class {
     _findThumbnail(file, subFolders) {
         let md5FileUriHash = this._getMD5Hash(file.uri);
         if (!md5FileUriHash)
-            return;
+            return null;
         let thumbnailMD5Name = `${md5FileUriHash}.png`;
+        let thumbnailFilePath = null;
         for (const subfolder of subFolders) {
             let thumbnailFile = GLib.build_filenamev([GLib.get_home_dir(), this.Enums.THUMBNAILS_DIR, subfolder, thumbnailMD5Name]);
             if (Gio.File.new_for_path(thumbnailFile).query_exists(null)) {
-                this.thumbnailFile = thumbnailFile;
+                thumbnailFilePath = thumbnailFile;
                 break;
             }
         }
+        return thumbnailFilePath;
     }
 
     _getMD5Hash(string) {
@@ -209,12 +211,16 @@ var ThumbnailLoader = class {
             file.modifiedTime);
     }
 
-    _lookupThumbnail(file) {
-        let thumbnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
+    async _lookupThumbnail(file) {
+        let thumbnail = null
+        thumbnail = await this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
         if (thumbnail)
             return thumbnail;
         const subfoldersToSearch = ['normal'];
+        log('searching');
         thumbnail = this._findThumbnail(file, subfoldersToSearch);
+        if (thumbnail)
+            return thumbnail;
         return thumbnail;
     }
 
