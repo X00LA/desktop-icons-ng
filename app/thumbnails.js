@@ -65,9 +65,8 @@ var ThumbnailLoader = class {
             print('Detected async api for thumbnails');
         else
             print('Failed to detected async api for thumbnails');
-        this.Enums = {
-            THUMBNAILS_DIR: '.cache/thumbnails',
-        };
+        this.standardThumbnailsFolder = GLib.build_filenamev([GLib.get_home_dir(), '.cache/thumbnails']);
+        this.standardThumbnailSubFolders = ['normal'];
         this.md5Hasher = GLib.Checksum.new(GLib.ChecksumType.MD5);
         this.textCoder = new TextEncoder();
     }
@@ -179,19 +178,32 @@ var ThumbnailLoader = class {
      * Can be used to search arbitrary folders for thumbnails in Futre if necessary, not just Subfolders
     */
 
-    _findThumbnail(file, subFolders) {
+    _findThumbnail(file, basePath, subFolders = null) {
+        if (!basePath)
+            return null;
+
         let md5FileUriHash = this._getMD5Hash(file.uri);
         if (!md5FileUriHash)
             return null;
+
         let thumbnailMD5Name = `${md5FileUriHash}.png`;
         let thumbnailFilePath = null;
-        for (const subfolder of subFolders) {
-            let thumbnailFile = GLib.build_filenamev([GLib.get_home_dir(), this.Enums.THUMBNAILS_DIR, subfolder, thumbnailMD5Name]);
-            if (Gio.File.new_for_path(thumbnailFile).query_exists(null)) {
-                thumbnailFilePath = thumbnailFile;
-                break;
+        let thumbnailFileSearchPath = null;
+
+        if (subFolders) {
+            for (const subfolder of subFolders) {
+                thumbnailFileSearchPath = GLib.build_filenamev([basePath, subfolder, thumbnailMD5Name]);
+                if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(null)) {
+                    thumbnailFilePath = thumbnailFileSearchPath;
+                    break;
+                }
             }
+            return thumbnailFilePath;
         }
+
+        thumbnailFileSearchPath = GLib.build_filenamev([basePath, thumbnailMD5Name]);
+        if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(null))
+            thumbnailFilePath = thumbnailFileSearchPath;
         return thumbnailFilePath;
     }
 
@@ -209,16 +221,17 @@ var ThumbnailLoader = class {
             file.modifiedTime);
     }
 
-    async _lookupThumbnail(file) {
-        let thumbnail = null
-        thumbnail = await this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
-        if (thumbnail)
-            return thumbnail;
-        const subfoldersToSearch = ['normal'];
-        log('searching');
-        thumbnail = this._findThumbnail(file, subfoldersToSearch);
-        if (thumbnail)
-            return thumbnail;
+    _lookupThumbnail(file) {
+        let thumbnail = null;
+        // do searches for only special cases to conserve resources //
+        if (file.attributeContentType === 'image/x-xcf') {
+            // lets do a local search in thumbnails dir
+            thumbnail = this._findThumbnail(file, this.standardThumbnailsFolder, this.standardThumbnailSubFolders);
+            if (thumbnail)
+                return thumbnail;
+
+            // we can now search far and wide in snaps and flatpacks if we want.
+        }
         return thumbnail;
     }
 
@@ -231,10 +244,12 @@ var ThumbnailLoader = class {
 
     async getThumbnail(file, cancellable) {
         try {
-            let thumbnail = this._lookupThumbnail(file);
-            if (thumbnail === null)
+            let thumbnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
+            if (thumbnail === null && this.canThumbnail(file))
                 thumbnail = await this._generateThumbnail(file, cancellable);
 
+            if (thumbnail === null)
+                thumbnail = this._lookupThumbnail(file);
             return thumbnail;
         } catch (error) {
             print(`Error when asking for a thumbnail for ${file.displayName}: ${error.message}\n${error.stack}`);
