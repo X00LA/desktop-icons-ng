@@ -68,6 +68,8 @@ var ThumbnailLoader = class {
         this.Enums = {
             THUMBNAILS_DIR: '.cache/thumbnails',
         };
+        this.md5Hasher = GLib.Checksum.new(GLib.ChecksumType.MD5);
+        this.textCoder = new TextEncoder();
     }
 
     async _generateThumbnail(file, cancellable) {
@@ -195,13 +197,9 @@ var ThumbnailLoader = class {
 
     _getMD5Hash(string) {
         let hashString = null;
-        const md5Hasher = GLib.Checksum.new(GLib.ChecksumType.MD5);
-        if (md5Hasher) {
-            let textCoder = new TextEncoder();
-            md5Hasher.update(textCoder.encode(string));
-            hashString = md5Hasher.get_string();
-            md5Hasher.free();
-        }
+        this.md5Hasher.update(this.textCoder.encode(string));
+        hashString = this.md5Hasher.get_string();
+        this.md5Hasher.reset();
         return hashString;
     }
 
