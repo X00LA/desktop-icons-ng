@@ -66,7 +66,9 @@ var ThumbnailLoader = class {
         else
             print('Failed to detected async api for thumbnails');
         this.standardThumbnailsFolder = GLib.build_filenamev([GLib.get_home_dir(), '.cache/thumbnails']);
-        this.standardThumbnailSubFolders = ['normal'];
+        this.standardThumbnailSubFolders = ['large', 'normal'];
+        this.gimpSnapThumbnailsFolder = GLib.build_filenamev([GLib.get_home_dir(), 'snap/common/gimp', '.cache/thumbnails']);
+        this.gimpFlatPackThumbnailsFolder = GLib.build_filenamev([GLib.get_home_dir(), '.var/app/org.gimp.GIMP', 'cache/thumbnails']);
         this.md5Hasher = GLib.Checksum.new(GLib.ChecksumType.MD5);
         this.textCoder = new TextEncoder();
     }
@@ -225,12 +227,16 @@ var ThumbnailLoader = class {
         let thumbnail = null;
         // do searches for only special cases to conserve resources //
         if (file.attributeContentType === 'image/x-xcf') {
-            // lets do a local search in thumbnails dir
-            thumbnail = this._findThumbnail(file, this.standardThumbnailsFolder, this.standardThumbnailSubFolders);
+            // lets do a local search in thumbnails dir, look only in normal subfolder as we already searched large
+            thumbnail = this._findThumbnail(file, this.standardThumbnailsFolder, ['normal']);
             if (thumbnail)
                 return thumbnail;
 
             // we can now search far and wide in snaps and flatpacks if we want.
+            thumbnail = this._findThumbnail(file, this.gimpSnapThumbnailsFolder, this.standardThumbnailsSubFolders);
+            if (!thumbnail)
+                thumbnail = this._findThumbnail(file, this.gimpFlatPackThumbnailsFolder, this.standardThumbnailsSubFolders);
+            return thumbnail;
         }
         return thumbnail;
     }
