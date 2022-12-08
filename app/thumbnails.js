@@ -242,6 +242,9 @@ var ThumbnailLoader = class {
     }
 
     hasThumbnail(file) {
+        let thumnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
+        if (thumbnail)
+            return true;
         if (this._lookupThumbnail(file))
             return true;
         else
