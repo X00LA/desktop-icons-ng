@@ -233,9 +233,9 @@ var ThumbnailLoader = class {
                 return thumbnail;
 
             // we can now search far and wide in snaps and flatpacks if we want.
-            thumbnail = this._findThumbnail(file, this.gimpSnapThumbnailsFolder, this.standardThumbnailsSubFolders, cancellable);
+            thumbnail = this._findThumbnail(file, this.gimpSnapThumbnailsFolder, this.standardThumbnailSubFolders, cancellable);
             if (!thumbnail)
-                thumbnail = this._findThumbnail(file, this.gimpFlatPackThumbnailsFolder, this.standardThumbnailsSubFolders, cancellable);
+                thumbnail = this._findThumbnail(file, this.gimpFlatPackThumbnailsFolder, this.standardThumbnailSubFolders, cancellable);
             return thumbnail;
         }
         return thumbnail;
