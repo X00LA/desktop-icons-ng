@@ -180,7 +180,7 @@ var ThumbnailLoader = class {
      * Can be used to search arbitrary folders for thumbnails in Futre if necessary, not just Subfolders
     */
 
-    _findThumbnail(file, basePath, subFolders = null) {
+    _findThumbnail(file, basePath, subFolders = null, cancellable) {
         if (!basePath)
             return null;
 
@@ -195,7 +195,7 @@ var ThumbnailLoader = class {
         if (subFolders) {
             for (const subfolder of subFolders) {
                 thumbnailFileSearchPath = GLib.build_filenamev([basePath, subfolder, thumbnailMD5Name]);
-                if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(null)) {
+                if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(cancellable)) {
                     thumbnailFilePath = thumbnailFileSearchPath;
                     break;
                 }
@@ -204,7 +204,7 @@ var ThumbnailLoader = class {
         }
 
         thumbnailFileSearchPath = GLib.build_filenamev([basePath, thumbnailMD5Name]);
-        if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(null))
+        if (Gio.File.new_for_path(thumbnailFileSearchPath).query_exists(cancellable))
             thumbnailFilePath = thumbnailFileSearchPath;
         return thumbnailFilePath;
     }
@@ -223,42 +223,40 @@ var ThumbnailLoader = class {
             file.modifiedTime);
     }
 
-    _lookupThumbnail(file) {
+    _lookupThumbnail(file, cancellable) {
         let thumbnail = null;
         // do searches for only special cases to conserve resources //
         if (file.attributeContentType === 'image/x-xcf') {
             // lets do a local search in thumbnails dir, look only in normal subfolder as we already searched large
-            thumbnail = this._findThumbnail(file, this.standardThumbnailsFolder, ['normal']);
+            thumbnail = this._findThumbnail(file, this.standardThumbnailsFolder, ['normal'], cancellable);
             if (thumbnail)
                 return thumbnail;
 
             // we can now search far and wide in snaps and flatpacks if we want.
-            thumbnail = this._findThumbnail(file, this.gimpSnapThumbnailsFolder, this.standardThumbnailsSubFolders);
+            thumbnail = this._findThumbnail(file, this.gimpSnapThumbnailsFolder, this.standardThumbnailsSubFolders, cancellable);
             if (!thumbnail)
-                thumbnail = this._findThumbnail(file, this.gimpFlatPackThumbnailsFolder, this.standardThumbnailsSubFolders);
+                thumbnail = this._findThumbnail(file, this.gimpFlatPackThumbnailsFolder, this.standardThumbnailsSubFolders, cancellable);
             return thumbnail;
         }
         return thumbnail;
     }
 
-    hasThumbnail(file) {
-        let thumnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
+    hasThumbnail(file, cancellable) {
+        let thumbnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
         if (thumbnail)
-            return true;
-        if (this._lookupThumbnail(file))
-            return true;
+            return thumbnail;
+        thumbnail = this._lookupThumbnail(file, cancellable);
+        if (thumbnail)
+            return thumbnail;
         else
-            return false;
+            return null;
     }
 
     async getThumbnail(file, cancellable) {
         try {
-            let thumbnail = this._thumbnailFactory.lookup(file.uri, file.modifiedTime);
-            if (thumbnail === null && this.canThumbnail(file))
+            let thumbnail = this.hasThumbnail(file, cancellable);
+            if (!thumbnail && this.canThumbnail(file))
                 thumbnail = await this._generateThumbnail(file, cancellable);
-
-            if (thumbnail === null)
-                thumbnail = this._lookupThumbnail(file);
             return thumbnail;
         } catch (error) {
             print(`Error when asking for a thumbnail for ${file.displayName}: ${error.message}\n${error.stack}`);
