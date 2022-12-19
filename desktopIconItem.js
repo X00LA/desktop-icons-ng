@@ -87,6 +87,7 @@ var desktopIconItem = class desktopIconItem {
         for(let [object, signalId] of this._signalIds) {
             object.disconnect(signalId);
         }
+        this._signalIds = [];
         this.container.destroy();
         this.container = null;
         this._eventBox = null;
@@ -108,6 +109,7 @@ var desktopIconItem = class desktopIconItem {
     _connectSignal(object, signal, callback) {
         this._signalIds.push([object, object.connect(signal, callback)]);
     }
+
     /***********************
      * Creators *
      ***********************/
