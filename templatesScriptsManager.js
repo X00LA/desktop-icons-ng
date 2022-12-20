@@ -70,7 +70,7 @@ var TemplatesScriptsManager = class {
         let entriesList = null;
 
         do {
-            this._entriesDirMonitors.map(f => {
+            this._entriesDirMonitors.forEach(f => {
                 f[0].disconnect(f[1]);
                 f[0].cancel();
             });
