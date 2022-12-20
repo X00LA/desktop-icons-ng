@@ -157,7 +157,9 @@ var TemplatesScriptsManager = class {
                         if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
                             resolve(null);
                         } else {
-                            reject('file-read-error');
+                            reject(new GLib.Error(Gio.IOErrorEnum,
+                                Gio.IOErrorEnum.FAILED,
+                                'file-read-error'));
                         }
                         return;
                     }
