@@ -110,11 +110,10 @@ var desktopIconItem = class desktopIconItem {
 
         this._label = new Gtk.Label();
         this._labelContainer = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER });
-        let labelStyleContext = this._label.get_style_context();
         if (this.Prefs.darkText)
-            labelStyleContext.add_class('file-label-dark');
+            this._label.add_css_class('file-label-dark');
         else
-            labelStyleContext.add_class('file-label');
+            this._label.add_css_class('file-label');
 
         this._label.set_ellipsize(Pango.EllipsizeMode.END);
         this._label.set_wrap(true);
