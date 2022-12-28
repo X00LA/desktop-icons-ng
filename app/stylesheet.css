@@ -21,11 +21,11 @@
     color: rgb(255, 0, 0);
 }
 
-window.desktopwindow {
+window.background.desktopwindow {
     background-color: rgba(0, 0, 0, 0);
 }
 
-window.testwindow {
+window.background.testwindow {
     background-color: rgba(0, 0, 0, 100);
 }
 
