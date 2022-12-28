@@ -126,10 +126,8 @@ var desktopIconItem = class desktopIconItem {
         this.container.append(this._iconContainer);
         this.container.append(this._labelContainer);
 
-        this._styleContext = this._iconContainer.get_style_context();
-        this._labelStyleContext = this._labelContainer.get_style_context();
-        this._styleContext.add_class('file-item');
-        this._labelStyleContext.add_class('file-item');
+        this._iconContainer.add_css_class('file-item');
+        this._labelContainer.add_css_class('file-item');
 
         this.iconRectangle = new Gdk.Rectangle();
         this.iconLocalWindowRectangle = new Gdk.Rectangle();
@@ -328,10 +326,7 @@ var desktopIconItem = class desktopIconItem {
      ***********************/
 
     _onEnter() {
-        if (!this._styleContext.has_class('file-item-hover')) {
-            this._styleContext.add_class('file-item-hover');
-            this._labelStyleContext.add_class('file-item-hover');
-        }
+        this.setHovered();
         if (this.Prefs.CLICK_POLICY_SINGLE) {
             let window = this._grid._window;
             if (window)
@@ -341,11 +336,8 @@ var desktopIconItem = class desktopIconItem {
     }
 
     _onLeave() {
+        this.setUnHovered();
         this._primaryButtonPressed = false;
-        if (this._styleContext.has_class('file-item-hover')) {
-            this._styleContext.remove_class('file-item-hover');
-            this._labelStyleContext.remove_class('file-item-hover');
-        }
         if (this.Prefs.CLICK_POLICY_SINGLE) {
             let window = this._grid._window;
             if (window)
@@ -366,6 +358,20 @@ var desktopIconItem = class desktopIconItem {
             Gdk.drag_status(context, Gdk.DragAction.COPY, time);
         else
             Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
+    }
+
+    setHovered() {
+        if (!this._iconContainer.get_css_classes().includes('file-item-hover'))
+            this._iconContainer.add_css_class('file-item-hover');
+        if (!this._labelContainer.get_css_classes().includes('file-item-hover'))
+            this._labelContainer.add_css_class('file-item-hover');
+    }
+
+    setUnHovered() {
+        if (this._iconContainer.get_css_classes().includes('file-item-hover'));
+            this._iconContainer.remove_css_class('file-item-hover');
+        if (this._labelContainer.get_css_classes().includes('file-item-hover'))
+            this._labelContainer.remove_css_class('file-item-hover');
     }
 
     highLightDropTarget() {
