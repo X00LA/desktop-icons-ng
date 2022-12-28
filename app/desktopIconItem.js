@@ -368,10 +368,24 @@ var desktopIconItem = class desktopIconItem {
     }
 
     setUnHovered() {
-        if (this._iconContainer.get_css_classes().includes('file-item-hover'));
+        if (this._iconContainer.get_css_classes().includes('file-item-hover'))
             this._iconContainer.remove_css_class('file-item-hover');
         if (this._labelContainer.get_css_classes().includes('file-item-hover'))
             this._labelContainer.remove_css_class('file-item-hover');
+    }
+
+    setHightLighted() {
+        if (!this._iconContainer.get_css_classes().includes('desktop-icons-selected'))
+            this._iconContainer.add_css_class('desktop-icons-selected');
+        if (!this._labelContainer.get_css_classes().includes('desktop-icons-selected'))
+            this._labelContainer.add_css_class('desktop-icons-selected');
+    }
+
+    setUnHighLighted() {
+        if (this._iconContainer.get_css_classes().includes('desktop-icons-selected'))
+            this._iconContainer.remove_css_class('desktop-icons-selected');
+        if (this._labelContainer.get_css_classes().includes('desktop-icons-selected'))
+            this._labelContainer.remove_css_class('desktop-icons-selected');
     }
 
     highLightDropTarget() {
@@ -379,10 +393,7 @@ var desktopIconItem = class desktopIconItem {
             this._grid.receiveMotion(this._x1, this._y1, true);
             return;
         }
-        if (!this._styleContext.has_class('desktop-icons-selected')) {
-            this._styleContext.add_class('desktop-icons-selected');
-            this._labelStyleContext.add_class('desktop-icons-selected');
-        }
+        this.setHightLighted();
         this._grid.highLightGridAt(this._x1, this._y1);
     }
 
@@ -391,10 +402,7 @@ var desktopIconItem = class desktopIconItem {
             this._grid.receiveLeave();
             return;
         }
-        if (!this._isSelected && this._styleContext.has_class('desktop-icons-selected')) {
-            this._styleContext.remove_class('desktop-icons-selected');
-            this._labelStyleContext.remove_class('desktop-icons-selected');
-        }
+        this.setUnHighLighted();
         this._grid.unHighLightGrids();
     }
 
@@ -414,14 +422,10 @@ var desktopIconItem = class desktopIconItem {
     }
 
     _setSelectedStatus() {
-        if (this._isSelected && !this._styleContext.has_class('desktop-icons-selected')) {
-            this._styleContext.add_class('desktop-icons-selected');
-            this._labelStyleContext.add_class('desktop-icons-selected');
-        }
-        if (!this._isSelected && this._styleContext.has_class('desktop-icons-selected')) {
-            this._styleContext.remove_class('desktop-icons-selected');
-            this._labelStyleContext.remove_class('desktop-icons-selected');
-        }
+        if (this._isSelected)
+            this.setHightLighted();
+        if (!this._isSelected)
+            this.setUnHighLighted();
     }
 
     _calculateOffset(X, Y) {
