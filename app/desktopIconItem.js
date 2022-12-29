@@ -70,7 +70,6 @@ var desktopIconItem = class desktopIconItem {
         if (this._queryFileInfoCancellable)
             this._queryFileInfoCancellable.cancel();
 
-
         /* Icons update */
         if (this._updateIconCancellable)
             this._updateIconCancellable.cancel();
@@ -83,6 +82,12 @@ var desktopIconItem = class desktopIconItem {
         /* DragItem */
         if (this.dragIconSignal)
             this.dragIcon.disconnect(this.dragIconSignal);
+
+        if (this._iconSateFlag)
+            this._iconContainer.disconnect(this._iconStateFlag);
+
+        if (this._labelStateFlag)
+            this._labelContainer.disconnect(this._labelStateFlag);
     }
 
     onDestroy() {
@@ -144,6 +149,16 @@ var desktopIconItem = class desktopIconItem {
         this._labelEventController.connect('enter', () => this._onEnter());
         this._labelEventController.connect('leave', () => this._onLeave());
         this._labelContainer.add_controller(this._labelEventController);
+
+        this._iconStateFlag = this._iconContainer.connect('state-flags-changed', () => {
+            let stateFlags = this._iconContainer.get_state_flags();
+            this._labelContainer.set_state_flags(stateFlags, true);
+        });
+
+        this._labelStateFlag = this._labelContainer.connect('state-flags-changed', () => {
+            let stateFlags = this._labelContainer.get_state_flags();
+            this._iconContainer.set_state_flags(stateFlags, true);
+        });
 
         this.dragIcon = Gtk.WidgetPaintable.new(this.container);
         this.dragIconSignal = this.dragIcon.connect('invalidate-size', () => {
@@ -326,7 +341,6 @@ var desktopIconItem = class desktopIconItem {
      ***********************/
 
     _onEnter() {
-        this.setHovered();
         if (this.Prefs.CLICK_POLICY_SINGLE) {
             let window = this._grid._window;
             if (window)
@@ -336,7 +350,6 @@ var desktopIconItem = class desktopIconItem {
     }
 
     _onLeave() {
-        this.setUnHovered();
         this._primaryButtonPressed = false;
         if (this.Prefs.CLICK_POLICY_SINGLE) {
             let window = this._grid._window;
@@ -358,20 +371,6 @@ var desktopIconItem = class desktopIconItem {
             Gdk.drag_status(context, Gdk.DragAction.COPY, time);
         else
             Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
-    }
-
-    setHovered() {
-        if (!this._iconContainer.get_css_classes().includes('file-item-hover'))
-            this._iconContainer.add_css_class('file-item-hover');
-        if (!this._labelContainer.get_css_classes().includes('file-item-hover'))
-            this._labelContainer.add_css_class('file-item-hover');
-    }
-
-    setUnHovered() {
-        if (this._iconContainer.get_css_classes().includes('file-item-hover'))
-            this._iconContainer.remove_css_class('file-item-hover');
-        if (this._labelContainer.get_css_classes().includes('file-item-hover'))
-            this._labelContainer.remove_css_class('file-item-hover');
     }
 
     setHightLighted() {
