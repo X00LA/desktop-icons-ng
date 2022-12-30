@@ -21,6 +21,10 @@ box > #file-item.mimic-hovered {
    background-color: rgba(238, 238, 238, 0.2);
 }
 
+box > #file-item.desktop-icons-selected {
+    background-color: rgba(238, 238, 238, 0.5);
+}
+
 .not-found {
     color: rgb(255, 0, 0);
 }

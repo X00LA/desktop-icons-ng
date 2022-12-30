@@ -492,16 +492,16 @@ var DesktopManager = class {
     }
 
     _setSelectionColor() {
-        let [exists, color] = this._styleContext.lookup_color('theme_selected_bg_color');
-        if (exists)
-            this.selectColor = color;
-        else
-            this.selectColor = this._styleContext.get_color(); // just set to foreground color
+        //let [exists, color] = this._styleContext.lookup_color('theme_selected_bg_color');
+        //if (exists)
+            //this.selectColor = color;
+        //else
+            //this.selectColor = this._styleContext.get_color(); // just set to foreground color
 
-        let style = `.desktop-icons-selected {
-            background-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0.6);
-        }`;
-        this._cssProviderSelection.load_from_data(style);
+        //let style = `.desktop-icons-selected {
+            //background-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0.6);
+        //}`;
+        //this._cssProviderSelection.load_from_data(style);
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), this._cssProviderSelection, 600);
     }
 
