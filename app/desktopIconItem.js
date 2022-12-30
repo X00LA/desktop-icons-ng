@@ -137,26 +137,24 @@ var desktopIconItem = class desktopIconItem {
         this.iconLocalWindowRectangle = new Gdk.Rectangle();
         this.labelRectangle = new Gdk.Rectangle();
 
-        this._iconEventController = Gtk.EventControllerMotion.new();
-        this._iconEventController.set_propagation_phase(Gtk.PropagationPhase.TARGET);
-        this._iconEventController.connect('enter', () => this._onEnter());
-        this._iconEventController.connect('leave', () => this._onLeave());
-        this._iconContainer.add_controller(this._iconEventController);
-
-        this._labelEventController = Gtk.EventControllerMotion.new();
-        this._labelEventController.set_propagation_phase(Gtk.PropagationPhase.TARGET);
-        this._labelEventController.connect('enter', () => this._onEnter());
-        this._labelEventController.connect('leave', () => this._onLeave());
-        this._labelContainer.add_controller(this._labelEventController);
-
         this._iconStateFlag = this._iconContainer.connect('state-flags-changed', () => {
-            let stateFlags = this._iconContainer.get_state_flags();
-            this._labelContainer.set_state_flags(stateFlags, true);
+            if (this._checkHasHoveredPointer(this._iconContainer)) {
+                this._onEnter();
+                this._labelContainer.add_css_class('mimic-hovered');
+            } else {
+                this._onLeave();
+                this._labelContainer.remove_css_class('mimic-hovered');
+            }
         });
 
         this._labelStateFlag = this._labelContainer.connect('state-flags-changed', () => {
-            let stateFlags = this._labelContainer.get_state_flags();
-            this._iconContainer.set_state_flags(stateFlags, true);
+            if (this._checkHasHoveredPointer(this._labelContainer)) {
+                this._onEnter();
+                this._iconContainer.add_css_class('mimic-hovered');
+            } else {
+                this._onLeave();
+                this._iconContainer.remove_css_class('mimic-hovered');
+            }
         });
 
         this.dragIcon = Gtk.WidgetPaintable.new(this.container);
@@ -271,6 +269,14 @@ var desktopIconItem = class desktopIconItem {
     /** *********************
      * Button Clicks *
      ***********************/
+
+    _checkHasHoveredPointer(widget) {
+        let stateFlags = widget.get_state_flags();
+        if ((stateFlags & Gtk.StateFlags.PRELIGHT) == Gtk.StateFlags.PRELIGHT)
+            return true;
+        else
+            return false;
+    }
 
     _updateClickState(button, eventtime) {
         const settings = Gtk.Settings.get_default();
