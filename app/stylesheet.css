@@ -1,9 +1,9 @@
-.file-label, label.file-label:backdrop {
+box > label.file-label {
     text-shadow: 0px 0px 3px black;
     color: white;
 }
 
-.file-label-dark, label.file-label-dark:backdrop {
+box > label.file-label-dark {
     text-shadow: 0px 0px 3px white;
     color: black;
 }
