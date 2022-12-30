@@ -8,12 +8,12 @@ box > label.file-label-dark {
     color: black;
 }
 
-box.file-item {
+box > #file-item {
     padding: 2px;
     border-radius: 5px;
 }
 
-box.file-item:hover {
+box > #file-item:hover {
    background-color: rgba(238, 238, 238, 0.2);
 }
 

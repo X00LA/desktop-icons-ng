@@ -111,6 +111,7 @@ var desktopIconItem = class desktopIconItem {
         this._iconContainer.set_hexpand(false);
         this._iconContainer.set_halign(Gtk.Align.CENTER);
         this._iconContainer.set_baseline_position(Gtk.BaselinePosition.CENTER);
+        this._iconContainer.set_name('file-item');
         this._iconContainer.append(this._icon);
 
         this._label = new Gtk.Label();
@@ -126,13 +127,11 @@ var desktopIconItem = class desktopIconItem {
         this._label.set_yalign(0.0);
         this._label.set_justify(Gtk.Justification.CENTER);
         this._label.set_lines(2);
+        this._labelContainer.set_name('file-item');
         this._labelContainer.append(this._label);
 
         this.container.append(this._iconContainer);
         this.container.append(this._labelContainer);
-
-        this._iconContainer.add_css_class('file-item');
-        this._labelContainer.add_css_class('file-item');
 
         this.iconRectangle = new Gdk.Rectangle();
         this.iconLocalWindowRectangle = new Gdk.Rectangle();
