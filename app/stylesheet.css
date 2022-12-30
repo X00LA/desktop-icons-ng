@@ -21,12 +21,12 @@
     color: rgb(255, 0, 0);
 }
 
-window.background.desktopwindow {
+#desktopwindow.background {
     background-color: rgba(0, 0, 0, 0);
 }
 
-window.background.testwindow {
-    background-color: rgba(0, 0, 0, 100);
+#testwindow.background{
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .unhighlightdroptarget:drop(active) {

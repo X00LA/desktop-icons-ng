@@ -50,7 +50,7 @@ var DesktopGrid = class {
             this._window.set_decorated(false);
             this._window.set_deletable(false);
             // Transparent Background only if this instance is working as a desktop
-            this._window.add_class_class('desktopwindow');
+            this._window.set_name('desktopwindow');
             if (this._using_X11) {
                 this.DesktopIconsUtil.hideX11windowTaskbar(this._window);
             } else { // Wayland
@@ -62,7 +62,7 @@ var DesktopGrid = class {
             }
         } else {
             // Opaque black test window
-            this._window.add_css_class('testwindow');
+            this._window.set_name('testwindow');
         }
         this._window.set_resizable(false);
         this._window.connect('close-request', () => {
