@@ -83,7 +83,7 @@ var desktopIconItem = class desktopIconItem {
         if (this.dragIconSignal)
             this.dragIcon.disconnect(this.dragIconSignal);
 
-        if (this._iconSateFlag)
+        if (this._iconStateFlag)
             this._iconContainer.disconnect(this._iconStateFlag);
 
         if (this._labelStateFlag)
