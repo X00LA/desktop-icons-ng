@@ -235,7 +235,9 @@ var Preferences = class {
         this.schemaGnomeDarkSettings.connect('changed', (obj, key) => {
             if (key === 'color-scheme') {
                 this.darkMode = this.schemaGnomeDarkSettings.get_string('color-scheme') == 'prefer-dark';
-                log(this.darkMode);
+                let displayGtkSettings = Gtk.Settings.get_for_display(Gdk.Display.get_default());
+                displayGtkSettings.gtk_application_prefer_dark_theme = this.darkMode;
+                this._desktopManager.onGtkThemeChange();
             }
         });
 
