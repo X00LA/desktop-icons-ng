@@ -272,7 +272,7 @@ var desktopIconItem = class desktopIconItem {
 
     _checkHasHoveredPointer(widget) {
         let stateFlags = widget.get_state_flags();
-        if ((stateFlags & Gtk.StateFlags.PRELIGHT) == Gtk.StateFlags.PRELIGHT)
+        if ((stateFlags & Gtk.StateFlags.PRELIGHT) === Gtk.StateFlags.PRELIGHT)
             return true;
         else
             return false;
