@@ -6,7 +6,7 @@ Local file for to specify styles for desktop icons
 
 The above colors are set using javascript code in DesktopManager
 with sane fallbacks if theme_slected_colors do not exist,
-and then injected into displa css before this file is read in and added.
+and then injected into Gdk.Display css before this file is read in and added.
 */
 
 box > label.file-label {

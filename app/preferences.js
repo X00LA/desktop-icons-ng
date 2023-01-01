@@ -219,6 +219,12 @@ var Preferences = class {
             this._desktopManager.onGtkIconThemeChange();
         });
 
+        // Gtk Theme changes
+        this._gtkSettings = Gtk.Settings.get_for_display(Gdk.Display.get_default());
+        this._gtkSettings.connect('notify::gtk-theme-name', () => {
+            this._desktopManager.onGtkThemeChange();
+        });
+
         // Mutter settings
         this.mutterSettings.connect('changed', () => {
             this._desktopManager.onMutterSettingsChanged();
