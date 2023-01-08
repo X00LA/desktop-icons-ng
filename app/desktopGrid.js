@@ -47,6 +47,11 @@ var DesktopGrid = class {
         this.createGrids();
 
         this._window = new Adw.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
+        this._window.connect('map', () => {
+            this._windowMapped(true);
+            if (!this._using_X11)
+                this._window.unmaximize();
+        });
         if (this._asDesktop) {
             this._window.set_decorated(false);
             this._window.set_deletable(false);
@@ -58,8 +63,8 @@ var DesktopGrid = class {
                 // Compositer hang on some high resolution requires all windows be maximized to map and display initially.
                 this._window.maximize();
                 // However this creates an error where the window can be moved by the user by dragging down on top panel.
-                // So we unmaximize all windows after they are mapped as maximization is not needed anymore.
-                this._window.connect('map', () => this._window.unmaximize());
+                // So we unmaximize all windows after they are mapped as maximization is not needed anymore- as done above
+                // this._window.connect('map', () => this._window.unmaximize());
             }
         } else {
             // Opaque black test window
@@ -169,6 +174,10 @@ var DesktopGrid = class {
         this.setDragSource(this._container);
         this.updateGridRectangle();
     }
+
+    windowMapped = new Promise(resolve => {
+        this._windowMapped = resolve;
+    });
 
     updateGridDescription(desktopDescription) {
         this._desktopDescription = desktopDescription;

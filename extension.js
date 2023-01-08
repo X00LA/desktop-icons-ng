@@ -204,7 +204,13 @@ function innerEnable() {
         '/com/desktop/ding/geometrycontrol',
         null,
         Gio.DBusSignalFlags.NONE,
-        updateDesktopGeometry
+        (connection, sender, path, iface, signal, params) => {
+            const signalParams = params.recursiveUnpack();
+            if (signalParams[0] === 'updategeometry')
+                updateDesktopGeometry();
+            if (signalParams[0] === 'windowsmapped')
+                data.x11Manager.acquireWindows();
+        }
     );
 }
 
@@ -250,8 +256,10 @@ function onActiveChanged(connection, sender, path, iface, signal, params) {
             data.dbusConnectionId = 0;
             log(`${data.dbusConnectionName} DBus Name Relenquished`);
         }
-    } else if (!data.dbusConnectionId || !data.dbusConnectionName) {
-        data.dbusConnectionId = acquireDBusName();
+    } else {
+        if (!data.dbusConnectionId || !data.dbusConnectionName)
+            data.dbusConnectionId = acquireDBusName();
+        data.x11Manager.acquireWindows();
     }
 }
 

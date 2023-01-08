@@ -362,8 +362,8 @@ var DesktopManager = class {
             name: 'updateGridWindows',
             parameter_type: new GLib.VariantType('av'),
         });
-        updateGridWindows.connect('activate', (action, parameter) => {
-            this.updateGridWindows(parameter.recursiveUnpack());
+        updateGridWindows.connect('activate',  async (action, parameter) => {
+            await this.updateGridWindows(parameter.recursiveUnpack());
         });
         let updateThumbnail = new Gio.SimpleAction({
             name: 'updateThumbnail',
@@ -442,7 +442,12 @@ var DesktopManager = class {
         this._connection.emit_signal(null, `${this._busname}/geometrycontrol`, 'com.desktop.ding.geometrycontrol', 'updategeometry', variant);
     }
 
-    updateGridWindows(newdesktoplist) {
+    _windowsMapped() {
+        let variant = new GLib.Variant('(sb)', ['windowsmapped', true]);
+        this._connection.emit_signal(null, `${this._busname}/geometrycontrol`, 'com.desktop.ding.geometrycontrol', 'updategeometry', variant);
+    }
+
+    async updateGridWindows(newdesktoplist) {
         let newPrimaryIndex;
         let indexChanged = false;
         if ((newdesktoplist.length > 0) && ('primaryMonitor' in newdesktoplist[0]))
@@ -460,7 +465,7 @@ var DesktopManager = class {
             else
                 this._primaryScreen = null;
 
-            this._createGridWindows();
+            await this._createGridWindows();
             this._placeAllFilesOnGrids({ redisplay: true });
             return;
         }
@@ -511,7 +516,7 @@ var DesktopManager = class {
         }
     }
 
-    _createGridWindows() {
+    async _createGridWindows() {
         var desktopName;
         for (let desktop of this._desktops)
             desktop.destroy();
@@ -525,6 +530,15 @@ var DesktopManager = class {
                 desktopName = `DING ${desktopIndex}`;
 
             this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopName, desktop, this._asDesktop, this._premultiplied));
+        }
+        const windowsMapped = this._desktops.map(async desktop => {
+            await desktop.windowMapped;
+        });
+        try {
+            await Promise.all(windowsMapped);
+            this._windowsMapped();
+        } catch {
+            print('Error, All Windows were not mapped');
         }
     }
 
