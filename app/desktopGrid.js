@@ -203,14 +203,12 @@ var DesktopGrid = class {
         }
         this._windowWidth = Math.floor(this._width / this._sizer);
         this._windowHeight = Math.floor(this._height / this._sizer);
-        log(`x ${this._x}, y ${this._y}, width ${this._windowWidth}, height ${this._windowHeight}`);
     }
 
     resizeWindow() {
         this.updateWindowGeometry();
         this._desktopName = `@!${this._x},${this._y};BDHF`;
         this._window.set_title(this._desktopName);
-        log(this._desktopName);
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this.scale = this._window.get_scale_factor();
@@ -253,8 +251,7 @@ var DesktopGrid = class {
             this._marginRightHiddenObject = true;
             this._marginRight -= 1000;
         }
-        log(this._marginTop);
-        log(this._marginLeft);
+
         this._width = this._desktopDescription.width - this._marginLeft - this._marginRight;
         this._height = this._desktopDescription.height - this._marginTop - this._marginBottom;
     }
