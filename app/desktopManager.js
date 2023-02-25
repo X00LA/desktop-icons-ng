@@ -478,9 +478,8 @@ var DesktopManager = class {
                 (area.marginTop !== area2.marginTop) ||
                 (area.marginBottom !== area2.marginBottom) ||
                 (area.marginLeft !== area2.marginLeft) ||
-                (area.marginRight !== area2.marginRight)) {
-                    gridschanged.push(index);
-            }
+                (area.marginRight !== area2.marginRight))
+                gridschanged.push(index);
         }
         if (gridschanged.length || indexChanged) {
             this._fileList.forEach(x => x.removeFromGrid());
@@ -488,8 +487,8 @@ var DesktopManager = class {
                 for (let gridindex of gridschanged) {
                     let desktop = this._desktops[gridindex];
                     desktop.updateGridDescription(newdesktoplist[gridindex]);
-                        desktop.resizeWindow();
-                        desktop.resizeGrid();
+                    desktop.resizeWindow();
+                    desktop.resizeGrid();
                 }
             }
             if (indexChanged)

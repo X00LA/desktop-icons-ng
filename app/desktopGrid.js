@@ -45,7 +45,7 @@ var DesktopGrid = class {
         this.updateWindowGeometry();
         if (!desktopName)
             this._desktopName = `@!${this._x},${this._y};BDHF`;
-        else 
+        else
             this._desktopName = desktopName;
 
         this.createGrids();
@@ -269,8 +269,8 @@ var DesktopGrid = class {
     }
 
     updateGridRectangle() {
-        this.gridGlobalRectangle.x = this._x //+ this._marginLeft;
-        this.gridGlobalRectangle.y = this._y //+ this._marginTop;
+        this.gridGlobalRectangle.x = this._x;
+        this.gridGlobalRectangle.y = this._y;
         this.gridGlobalRectangle.width = this._width;
         this.gridGlobalRectangle.height = this._height;
     }
@@ -284,12 +284,12 @@ var DesktopGrid = class {
         // let marginRight = Math.floor(this._marginRight / this._sizer);
         //
         // Else margins are 0 as the container fits perfectly into the window
-        
-        let marginTop = 0
-        let marginBottom = 0
-        let marginLeft = 0
+
+        let marginTop = 0;
+        let marginBottom = 0;
+        let marginLeft = 0;
         let marginRight = 0;
-        
+
         widget.margin_top = marginTop;
         widget.margin_bottom = marginBottom;
         widget.margin_start = marginLeft;
