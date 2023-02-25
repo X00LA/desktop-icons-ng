@@ -465,7 +465,6 @@ var DesktopManager = class {
             return;
         }
 
-        let monitorschanged = [];
         let gridschanged = [];
         for (let index = 0; index < newdesktoplist.length; index++) {
             let area = newdesktoplist[index];
@@ -475,16 +474,11 @@ var DesktopManager = class {
                 (area.width !== area2.width) ||
                 (area.height !== area2.height) ||
                 (area.zoom !== area2.zoom) ||
-                (area.monitorIndex !== area2.monitorIndex)) {
-                monitorschanged.push(index);
-                gridschanged.push(index);
-                continue;
-            }
-            if ((area.marginTop !== area2.marginTop) ||
+                (area.monitorIndex !== area2.monitorIndex) ||
+                (area.marginTop !== area2.marginTop) ||
                 (area.marginBottom !== area2.marginBottom) ||
                 (area.marginLeft !== area2.marginLeft) ||
                 (area.marginRight !== area2.marginRight)) {
-                if (!gridschanged.includes(index))
                     gridschanged.push(index);
             }
         }
@@ -494,10 +488,8 @@ var DesktopManager = class {
                 for (let gridindex of gridschanged) {
                     let desktop = this._desktops[gridindex];
                     desktop.updateGridDescription(newdesktoplist[gridindex]);
-                    if (monitorschanged.includes(gridindex))
                         desktop.resizeWindow();
-
-                    desktop.resizeGrid();
+                        desktop.resizeGrid();
                 }
             }
             if (indexChanged)

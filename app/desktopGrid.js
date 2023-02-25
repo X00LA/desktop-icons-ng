@@ -218,6 +218,15 @@ var DesktopGrid = class {
         this._drawArea.set_content_width(this._windowWidth);
     }
 
+    resizeGrid() {
+        this.createGrids();
+        this.sizeContainer(this._container);
+        this.sizeContainer(this._drawArea);
+        this.updateGridRectangle();
+        this.setGridStatus();
+    }
+
+
     updateUnscaledHeightWidthMargins() {
         this._marginLeftHiddenObject = false;
         this._marginRightHiddenObject = false;
@@ -294,15 +303,6 @@ var DesktopGrid = class {
             for (let x = 0; x < this._maxColumns; x++)
                 this._setGridUse(x, y, false);
         }
-    }
-
-    resizeGrid() {
-        this.updateUnscaledHeightWidthMargins();
-        this.createGrids();
-        this.sizeContainer(this._container);
-        this.sizeContainer(this._drawArea);
-        this.updateGridRectangle();
-        this.setGridStatus();
     }
 
     destroy() {
