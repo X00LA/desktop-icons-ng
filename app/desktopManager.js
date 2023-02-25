@@ -520,7 +520,7 @@ var DesktopManager = class {
         for (let desktopIndex in this._desktopList) {
             let desktop = this._desktopList[desktopIndex];
             if (this._asDesktop)
-                desktopName = `@!${desktop.x},${desktop.y};BDHF`;
+                desktopName = null;
             else
                 desktopName = `DING ${desktopIndex}`;
 

@@ -43,7 +43,11 @@ var DesktopGrid = class {
         this._using_X11 = this.DesktopIconsUtil.usingX11();
         this.directoryOpenTimer = null;
         this.updateWindowGeometry();
-        this.updateUnscaledHeightWidthMargins();
+        if (!desktopName)
+            this._desktopName = `@!${this._x},${this._y};BDHF`;
+        else 
+            this._desktopName = desktopName;
+
         this.createGrids();
 
         this._window = new Adw.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
@@ -185,9 +189,10 @@ var DesktopGrid = class {
     }
 
     updateWindowGeometry() {
+        this.updateUnscaledHeightWidthMargins();
         this._zoom = this._desktopDescription.zoom;
-        this._x = this._desktopDescription.x;
-        this._y = this._desktopDescription.y;
+        this._x = this._desktopDescription.x + this._marginLeft;
+        this._y = this._desktopDescription.y + this._marginTop;
         this._monitor = this._desktopDescription.monitorIndex;
         this._sizer = this._zoom;
         if (this._asDesktop) {
@@ -196,14 +201,16 @@ var DesktopGrid = class {
             else if (this._premultiplied)
                 this._sizer = 1;
         }
-        this._windowWidth = Math.floor(this._desktopDescription.width / this._sizer);
-        this._windowHeight = Math.floor(this._desktopDescription.height / this._sizer);
+        this._windowWidth = Math.floor(this._width / this._sizer);
+        this._windowHeight = Math.floor(this._height / this._sizer);
+        log(`x ${this._x}, y ${this._y}, width ${this._windowWidth}, height ${this._windowHeight}`);
     }
 
     resizeWindow() {
         this.updateWindowGeometry();
         this._desktopName = `@!${this._x},${this._y};BDHF`;
         this._window.set_title(this._desktopName);
+        log(this._desktopName);
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this.scale = this._window.get_scale_factor();
@@ -237,7 +244,8 @@ var DesktopGrid = class {
             this._marginRightHiddenObject = true;
             this._marginRight -= 1000;
         }
-
+        log(this._marginTop);
+        log(this._marginLeft);
         this._width = this._desktopDescription.width - this._marginLeft - this._marginRight;
         this._height = this._desktopDescription.height - this._marginTop - this._marginBottom;
     }
@@ -245,10 +253,6 @@ var DesktopGrid = class {
     createGrids() {
         this._width = Math.floor(this._width / this._sizer);
         this._height = Math.floor(this._height / this._sizer);
-        this._marginTop = Math.floor(this._marginTop / this._sizer);
-        this._marginBottom = Math.floor(this._marginBottom / this._sizer);
-        this._marginLeft = Math.floor(this._marginLeft / this._sizer);
-        this._marginRight = Math.floor(this._marginRight / this._sizer);
         this._maxColumns = Math.floor(this._width / (this.Prefs.DesiredWidth + 4 * elementSpacing));
         this._maxRows =  Math.floor(this._height / (this.Prefs.DesiredHeight + 4 * elementSpacing));
         this._elementWidth = Math.floor(this._width / this._maxColumns);
@@ -256,17 +260,31 @@ var DesktopGrid = class {
     }
 
     updateGridRectangle() {
-        this.gridGlobalRectangle.x = this._x + this._marginLeft;
-        this.gridGlobalRectangle.y = this._y + this._marginTop;
+        this.gridGlobalRectangle.x = this._x //+ this._marginLeft;
+        this.gridGlobalRectangle.y = this._y //+ this._marginTop;
         this.gridGlobalRectangle.width = this._width;
         this.gridGlobalRectangle.height = this._height;
     }
 
     sizeContainer(widget) {
-        widget.margin_top = this._marginTop;
-        widget.margin_bottom = this._marginBottom;
-        widget.margin_start = this._marginLeft;
-        widget.margin_end = this._marginRight;
+        // If we create a grid smaller than the window then we need to resized the container smaller than the window
+        //
+        // let marginTop = Math.floor(this._marginTop / this._sizer);
+        // let marginBottom = Math.floor(this._marginBottom / this._sizer);
+        // let marginLeft = Math.floor(this._marginLeft / this._sizer);
+        // let marginRight = Math.floor(this._marginRight / this._sizer);
+        //
+        // Else margins are 0 as the container fits perfectly into the window
+        
+        let marginTop = 0
+        let marginBottom = 0
+        let marginLeft = 0
+        let marginRight = 0;
+        
+        widget.margin_top = marginTop;
+        widget.margin_bottom = marginBottom;
+        widget.margin_start = marginLeft;
+        widget.margin_end = marginRight;
     }
 
     setGridStatus() {
