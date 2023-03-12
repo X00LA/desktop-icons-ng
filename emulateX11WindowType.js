@@ -167,6 +167,10 @@ class ManageWindow {
         }
     }
 
+    refreshPosition() {
+        this._window.move_frame(true, this._x, this._y);
+    }
+
     moveToActiveWorkspace() {
         if (this._showInAllDesktops) {
             let currentWorkspace = global.workspace_manager.get_active_workspace();
@@ -317,9 +321,9 @@ var EmulateX11WindowType = class {
         window.customJS_ding = new ManageWindow(window, this._waylandClient, () => {
             this._onIdleRestackMoveWindow({ moveDesktopWindowToBottom: true });
         });
+        this._windowList.add(window);
         window.actor = windowActor;
         windowActor._delegate = new HandleDragActors(windowActor);
-        this._windowList.add(window);
         window.customJS_ding.unmanagedID = window.connect('unmanaged', win => {
             this._clearWindow(win);
             this._windowList.delete(window);
@@ -360,6 +364,7 @@ var EmulateX11WindowType = class {
                 }
             }
         }
+        return false;
     }
 
     _moveDesktopWindowToBottom() {
@@ -384,6 +389,7 @@ var EmulateX11WindowType = class {
                         this._activateTopWindowOnActiveWorkspace();
                     }
                 }
+
                 this._activate_window_ID = null;
                 return GLib.SOURCE_REMOVE;
             });

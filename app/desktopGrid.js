@@ -49,8 +49,7 @@ var DesktopGrid = class {
         this._window = new Adw.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
         this._window.connect('map', () => {
             this._windowMapped(true);
-            if (!this._using_X11)
-                this._window.unmaximize();
+            this._window.unmaximize();
         });
         if (this._asDesktop) {
             this._window.set_decorated(false);
