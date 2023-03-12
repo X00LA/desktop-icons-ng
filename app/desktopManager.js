@@ -517,6 +517,11 @@ var DesktopManager = class {
     }
 
     async _createGridWindows() {
+        if (this.createWindowsTimeoutID) {
+            GLib.Source.remove(this.createWindowsTimeoutID);
+            this.createWindowsTimeoutID = null;
+        }
+
         var desktopName;
         for (let desktop of this._desktops)
             desktop.destroy();
@@ -534,8 +539,16 @@ var DesktopManager = class {
         const windowsMapped = this._desktops.map(async desktop => {
             await desktop.windowMapped;
         });
+        this.createWindowsTimeoutID = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, async () => {
+            this._createGridWindows();
+            return true;
+        });
         try {
             await Promise.all(windowsMapped);
+            if (this.createWindowsTimeoutID) {
+                GLib.Source.remove(this.createWindowsTimeoutID);
+                this.createWindowsTimeoutID = null;
+            }
             this._windowsMapped();
         } catch {
             print('Error, All Windows were not mapped');
