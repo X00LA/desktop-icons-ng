@@ -264,6 +264,8 @@ var EmulateX11WindowType = class {
         this._hidingId = Main.overview.connect('hiding', () => {
             this._overviewHiding = true;
             this._onIdleRestackMoveWindow({ moveToActiveWorkspace: true });
+            if (this._isX11)
+                this.refreshDingWindowPosition();
         });
 
         /* If a window is lowered with shortcuts, detect and fix DING window */
@@ -370,6 +372,12 @@ var EmulateX11WindowType = class {
     _moveDesktopWindowToBottom() {
         for (let window of this._windowList)
             window.customJS_ding.moveDesktopWindowToBottom();
+    }
+
+
+    refreshDingWindowPosition() {
+        for (let window of this._windowList)
+            window.customJS_ding.refreshPosition();
     }
 
     _moveDesktopWindowToActiveWorkspace() {

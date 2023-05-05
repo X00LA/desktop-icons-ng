@@ -260,6 +260,7 @@ function onActiveChanged(connection, sender, path, iface, signal, params) {
         if (!data.dbusConnectionId || !data.dbusConnectionName)
             data.dbusConnectionId = acquireDBusName();
         data.x11Manager.acquireWindows();
+        data.x11Manager.refreshDingWindowPosition();
     }
 }
 
