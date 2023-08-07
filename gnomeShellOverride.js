@@ -129,20 +129,23 @@ function newCreateWindows() {
     const desktopActors = global.get_window_actors().filter(w =>
         w.meta_window.is_on_all_workspaces() && (w.meta_window.get_window_type() === Meta.WindowType.DESKTOP));
 
-    for (const desktopActor of desktopActors) {
+    for (const windowActor of desktopActors) {
         const geometry = global.display.get_monitor_geometry(this._monitor.index);
-        const [intersects] = desktopActor.meta_window.get_frame_rect().intersect(geometry);
+        const [intersects] = windowActor.meta_window.get_frame_rect().intersect(geometry);
         if (intersects && this._background) {
-            const desktopclone = new Clutter.Clone({
-                source: desktopActor,
-                x: desktopActor.x - this._monitor.x,
-                y: desktopActor.y - this._monitor.y,
+            const clone = new Clutter.Clone({
+                source: windowActor,
+                x: windowActor.x - this._monitor.x,
+                y: windowActor.y - this._monitor.y,
             });
-            this._background.add_child(desktopclone);
+            const record = { windowActor, clone };
+            this._background.add_child(clone);
 
-            desktopActor.connectObject('destroy', () => {
-                desktopclone.destroy();
+            windowActor.connectObject('destroy', () => {
+                clone.destroy();
             }, this);
+
+            this._windowRecords.push(record);
         }
     }
     replaceData.old__createWindows[0].apply(this, []);
