@@ -1,4 +1,11 @@
 # History of versions #
+* Gtk4 version 49
+  * Maintainence fix release for Gnome 44 and lower with fixes backported from the Gnome 45 branch
+  * Fix synthesize hover to deselect hover on actor if disabled. (Sundeep Mediratta)
+  * Fix tooltip popovers - destroy completely on popdown. (Sundeep Mediratta)
+  * Don't start gnome shell drop if extension control dbus not available, like when testing. Prevents errors. (Sundeep Mediratta)
+  * Update metadata.json, History.md. Version Bump to 49 to sync with EGO.
+
 * Gtk4 version 47
   * Makes DING windows Meta.WindowType.DESKTOP and is_on_all_workspacesso that it works perfectly with Gnome Shell without unlimited workspaces. Also works with auto-move-windows with no further modifications. Minimal overrides to gnome shell workspaceAnimation.js to support this, remove prior multiple overrides. (Sundeep Mediratta)
   * When doing drag and drop over the dock, synthesize a hover event to highlight the dock item correctly as well as to enable scrolling and insure visibility of the app icon when it is crolled out of view on the Dock. (Sundeep Mediratta)

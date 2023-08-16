@@ -20,7 +20,7 @@ const { Gtk, Gdk, GLib, Gio, GObject, Adw } = imports.gi;
 const Gettext = imports.gettext;
 var _ = Gettext.domain('gtk4-ding').gettext;
 
-const version = 47;
+const version = 49;
 
 const ListObject = GObject.registerClass({
     GTypeName: 'peferences-list',
