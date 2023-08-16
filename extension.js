@@ -711,6 +711,8 @@ var SynthesizeHover = class {
 
     disable() {
         this._cancelCurrentTimer();
+        if (this._hoveredActor)
+            this._hoveredActor.set_hover(false);
         this._hoveredActor = null;
     }
 
