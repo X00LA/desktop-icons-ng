@@ -17,14 +17,12 @@
  */
 /* exported GnomeShellOverride */
 'use strict';
-const Shell = imports.gi.Shell;
-const Meta = imports.gi.Meta;
-var WorkspaceAnimation = null;
-try {
-    WorkspaceAnimation = imports.ui.workspaceAnimation;
-} catch (err) {
-    log('Workspace Animation does not exist');
-}
+import Shell from 'gi://Shell'
+import Meta from 'gi://Meta'
+
+export {GnomeShellOverride};
+
+import * as WorkspaceAnimation from 'resource:///org/gnome/shell/ui/workspaceAnimation.js'
 
 var replaceData = {};
 

@@ -16,23 +16,21 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 'use strict';
-const Clutter = imports.gi.Clutter;
-const GLib = imports.gi.GLib;
-const Gio = imports.gi.Gio;
-const Meta = imports.gi.Meta;
-const Shell = imports.gi.Shell;
-const St = imports.gi.St;
+import Clutter from 'gi://Clutter'
+import GLib from 'gi://GLib'
+import Gio from 'gi://Gio'
+import Meta from 'gi://Meta'
+import St from 'gi://St'
 
-const Main = imports.ui.main;
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const ExtensionUtils = imports.misc.extensionUtils;
-const Config = imports.misc.config;
-const ByteArray = imports.byteArray;
+import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 
-const Me = ExtensionUtils.getCurrentExtension();
-const EmulateX11 = Me.imports.emulateX11WindowType;
-const VisibleArea = Me.imports.visibleArea;
-const GnomeShellOverride = Me.imports.gnomeShellOverride;
+import * as Config from 'resource:///org/gnome/shell/misc/config.js'
+
+import * as EmulateX11 from './emulateX11WindowType.js';
+import * as VisibleArea from './visibleArea.js';
+import * as GnomeShellOverride from './gnomeShellOverride.js';
 
 const Clipboard = St.Clipboard.get_default();
 const CLIPBOARD_TYPE = St.ClipboardType.CLIPBOARD;
@@ -42,10 +40,25 @@ let data = {};
 
 var DesktopIconsUsableArea = null;
 
+export default class DING extends Extension {
+    constructor(metadata) {
+        super(metadata);
+        console.log("called constructor");
+        init(this.path);
+    }
+    enable() {
+        enable();
+    }
+    disable() {
+        disable();
+    }
+}
+
 /**
  *
  */
-function init() {
+function init(path) {
+    data.path = path;
     data.isEnabled = false;
     data.launchDesktopId = 0;
     data.currentProcess = null;
@@ -241,7 +254,8 @@ function manageCutCopy(action, parameters) {
     if (data.GnomeShellVersion < 40) {
         Clipboard.set_text(CLIPBOARD_TYPE, `${content}\n`);
     } else {
-        Clipboard.set_content(CLIPBOARD_TYPE, 'x-special/gnome-copied-files', ByteArray.toGBytes(ByteArray.fromString(content)));
+        obj = new TextEncoder();
+        Clipboard.set_content(CLIPBOARD_TYPE, 'x-special/gnome-copied-files', new GLib.Bytes(obj.encode(content)));
     }
 }
 
@@ -412,7 +426,7 @@ function doKillAllOldDesktopProcesses() {
                 contents += String.fromCharCode(readData[i]);
             }
         }
-        let path = `gjs ${GLib.build_filenamev([ExtensionUtils.getCurrentExtension().path, 'ding.js'])}`;
+        let path = `gjs ${GLib.build_filenamev([data.path, 'ding.js'])}`;
         if (contents.startsWith(path)) {
             let proc = new Gio.Subprocess({argv: ['/bin/kill', filename]});
             proc.init(null);
@@ -447,14 +461,14 @@ function doRelaunch(reloadTime) {
  * debug it.
  */
 function launchDesktop() {
-    global.log('Launching DING process');
+    console.log('Launching DING process');
     let argv = [];
-    argv.push(GLib.build_filenamev([ExtensionUtils.getCurrentExtension().path, 'ding.js']));
+    argv.push(GLib.build_filenamev([data.path, 'ding.js']));
     // Specify that it must work as true desktop
     argv.push('-E');
     // The path. Allows the program to find translations, settings and modules.
     argv.push('-P');
-    argv.push(ExtensionUtils.getCurrentExtension().path);
+    argv.push(data.path);
 
     data.currentProcess = new LaunchSubprocess(0, 'DING');
     data.currentProcess.set_cwd(GLib.get_home_dir());
@@ -532,7 +546,7 @@ var LaunchSubprocess = class {
             }
         } catch (e) {
             this.subprocess = null;
-            global.log(`Error while trying to launch DING process: ${e.message}\n${e.stack}`);
+            console.log(`Error while trying to launch DING process: ${e.message}\n${e.stack}`);
         }
         // This is for GLib 2.68 or greater
         if (this._launcher.close) {
@@ -541,7 +555,7 @@ var LaunchSubprocess = class {
         this._launcher = null;
         if (this.subprocess) {
             /*
-                 * It reads STDOUT and STDERR and sends it to the journal using global.log(). This allows to
+                 * It reads STDOUT and STDERR and sends it to the journal using console.log(). This allows to
                  * have any error from the desktop app in the same journal than other extensions. Every line from
                  * the desktop program is prepended with the "process_id" parameter sent in the constructor.
                  */
@@ -620,7 +634,7 @@ var LaunchSubprocess = class {
         try {
             let ownsWindow = this._waylandClient.owns_window(window);
             if (ownsWindow && (this._launch_timer != 0) && (this._waiting_for_windows != 0)) {
-                global.log(`Received notification for window. ${this._waiting_for_windows - 1} notifications remaining.`);
+                console.log(`Received notification for window. ${this._waiting_for_windows - 1} notifications remaining.`);
                 this._waiting_for_windows--;
                 if (this._waiting_for_windows == 0) {
                     GLib.source_remove(this._launch_timer);
@@ -629,7 +643,7 @@ var LaunchSubprocess = class {
             }
             return ownsWindow;
         } catch (error) {
-            global.log(`Exception error: ${error.message}\n${error.stack}`);
+            console.log(`Exception error: ${error.message}\n${error.stack}`);
             return false;
         }
     }
