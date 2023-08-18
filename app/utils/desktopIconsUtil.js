@@ -22,8 +22,7 @@ import {Gettext} from 'gettext';
 
 export {DesktopIconsUtil};
 
-Gettext.domain('gtk4-ding');
-const _ = Gettext.gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 
 const DesktopIconsUtil = class {
     constructor(Data, Utils) {

@@ -15,11 +15,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {Gtk, Gdk, GLib, Gio, GObject, Adw} from 'Gi://';
+import {Gettext} from 'gettext';
+
 export {AdwPreferencesWindow};
 
-const {Gtk, Gdk, GLib, Gio, GObject, Adw} = imports.gi;
-const Gettext = imports.gettext;
-var _ = Gettext.domain('gtk4-ding').gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 
 const version = 50;
 

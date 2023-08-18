@@ -29,8 +29,7 @@ export {DBusUtils};
 
 const Signals = imports.signals;
 
-Gettext.domain('gtk4-ding');
-const _ = Gettext.gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 class ProxyManager {
     /*
     * This class manages a DBus object through a DBusProxy. Any access to the proxy when the
