@@ -15,19 +15,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {GLib, Gio, Gtk} from 'gi://';
+import {Gettext} from 'gettext';
+
 export {AutoAr};
 
-const {GLib, Gio, Gtk} = imports.gi;
-var GnomeAutoar = null;
-try {
-    GnomeAutoar = imports.gi.GnomeAutoar;
-} catch (e) {}
-
 const Signals = imports.signals;
+const GnomeAutoar = await import('gi://GnomeAutoar').then(module => module.default).catch(logError);
 
-const Gettext = imports.gettext.domain('gtk4-ding');
-
-const _ = Gettext.gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 
 var AutoAr = class {
     constructor(desktopManager) {
@@ -69,7 +65,7 @@ var AutoAr = class {
     }
 
     checkAutoAr() {
-        if (GnomeAutoar === null) {
+        if (!GnomeAutoar) {
             this._desktopManager.dbusManager.doNotify(_('AutoAr is not installed'),
                 _('To be able to work with compressed files, install file-roller and/or gir-1.2-gnomeAutoAr'));
         }
