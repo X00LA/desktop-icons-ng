@@ -20,7 +20,7 @@ import {Gio, GLib} from 'gi://';
 import {GdkX11} from 'gi://GdkX11?version=4.0';
 import {Gdk} from 'gi://Gdk?version=4.0';
 import {GdkWayland} from 'gi://GdkWayland?version=4.0';
-import Gettext from 'gettext';
+import {Gettext} from 'gettext';
 
 import * as DBusInterfaces from './dbusInterfaces.js';
 import * as GsConnect from './gsConnect.js';
@@ -29,7 +29,7 @@ export {DBusUtils};
 
 const Signals = imports.signals;
 
-Gettext.domain('gtk4-ding')
+Gettext.domain('gtk4-ding');
 const _ = Gettext.gettext;
 class ProxyManager {
     /*
