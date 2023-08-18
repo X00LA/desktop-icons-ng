@@ -19,14 +19,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {Gtk, Gdk, Gio, GLib, Pango, GdkPixbuf} from 'gi://';
+import {Gettext} from 'gettext';
+
 export {desktopIconItem};
 
-const {Gtk, Gdk, Gio, GLib, Pango, GdkPixbuf} = imports.gi;
 const Signals = imports.signals;
 
-const Gettext = imports.gettext.domain('gtk4-ding');
-
-const _ = Gettext.gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 
 const PIXBUF_CONTENT_TYPES = new Set();
 GdkPixbuf.Pixbuf.get_formats().forEach(f => PIXBUF_CONTENT_TYPES.add(...f.get_mime_types()));
