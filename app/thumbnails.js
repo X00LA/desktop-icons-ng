@@ -21,7 +21,7 @@
  */
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import GnomeDesktop from 'gi://GnomeDesktop';
+import GnomeDesktop from 'gi://GnomeDesktop?version=4.0';
 
 export {ThumbnailLoader};
 

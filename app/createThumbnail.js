@@ -17,7 +17,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import GnomeDesktop from 'gi://GnomeDesktop';
+import GnomeDesktop from 'gi://GnomeDesktop?version=4.0';
 import Gio from 'gi://Gio';
 
 export {CreateThumbnail};
