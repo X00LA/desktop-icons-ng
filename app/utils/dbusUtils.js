@@ -16,20 +16,20 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+import {Gio, GLib} from 'gi://';
+import {GdkX11} from 'gi://GdkX11?version=4.0';
+import {Gdk} from 'gi://Gdk?version=4.0';
+import {GdkWayland} from 'gi://GdkWayland?version=4.0';
+import Gettext from 'gettext';
+
 import * as DBusInterfaces from './dbusInterfaces.js';
 import * as GsConnect from './gsConnect.js';
 
 export {DBusUtils};
 
-imports.gi.versions.GdkX11 = '4.0';
-imports.gi.versions.Gdk = '4.0';
-imports.gi.versions.GdkWayland = '4.0';
-
-const {Gdk, Gio, GLib, GdkX11, GdkWayland} = imports.gi;
 const Signals = imports.signals;
 
-const Gettext = imports.gettext.domain('ding');
-
+Gettext.domain('gtk4-ding')
 const _ = Gettext.gettext;
 class ProxyManager {
     /*
