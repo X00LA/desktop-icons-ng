@@ -17,7 +17,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gio, GLib} from 'gi://';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 export {GsConnectSendFileOperationsManager};
 

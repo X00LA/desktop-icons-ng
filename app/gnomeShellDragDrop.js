@@ -14,8 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gdk, GLib, Gio} from 'gi://';
-import GetText from 'gettext';
+import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Gettext from 'gettext';
 
 export {GnomeShellDrag};
 

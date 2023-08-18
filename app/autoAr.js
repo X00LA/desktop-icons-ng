@@ -15,8 +15,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {GLib, Gio, Gtk} from 'gi://';
-import GetText from 'gettext';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk';
+import Gettext from 'gettext';
 
 export {AutoAr};
 

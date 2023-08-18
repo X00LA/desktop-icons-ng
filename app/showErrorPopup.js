@@ -16,8 +16,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gtk, Gdk} from 'gi://';
-import GetText from 'gettext';
+import Gtk from 'gi://Gtk';
+import Gdk from 'gi://Gdk';
+import Gettext from 'gettext';
 
 export {ShowErrorPopup};
 

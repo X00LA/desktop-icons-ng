@@ -15,8 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gtk, Gdk, GLib, Gio, GObject, Adw} from 'gi://';
-import GetText from 'gettext';
+import Gtk from 'gi://Gtk';
+import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import GObject from 'gi://GObject';
+import Adw from 'gi://Adw';
+import Gettext from 'gettext';
 
 export {AdwPreferencesWindow};
 

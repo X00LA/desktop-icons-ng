@@ -16,8 +16,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gtk, Gdk, GLib, Gio, Graphene, Gsk, Adw} from 'gi://';
-import GetText from 'gettext';
+import Gtk from 'gi://Gtk';
+import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Graphene from 'gi://Graphene';
+import Gsk from 'gi://Gsk';
+import Adw from 'gi://Adw';
+import Gettext from 'gettext';
 
 export {DesktopGrid};
 
