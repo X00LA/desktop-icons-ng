@@ -16,13 +16,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import {Gtk, Gdk} from 'gi://';
+import {Gettext} from 'gettext';
+
 export {ShowErrorPopup};
 
-const {Gtk, Gdk} = imports.gi;
-
-const Gettext = imports.gettext.domain('gtk4-ding');
-
-const _ = Gettext.gettext;
+const _ = Gettext.domain('gtk4-ding').gettext;
 
 const ShowErrorPopup = class {
     constructor(text, secondaryText, modal, textEntryAccelsTurnOff, textEntryAccelsTurnOn, DesktopIconsUtil) {
