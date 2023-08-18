@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import {GLib, Gdk, Gtk, Gio} from 'gi://';
-import {Gettext} from 'gettext';
+import GetText from 'gettext';
 
 export {FileItemMenu};
 

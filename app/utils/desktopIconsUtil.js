@@ -18,7 +18,7 @@
  */
 import {Gio, GLib} from 'gi://';
 import {Gdk} from 'gi://Gdk?version=4.0';
-import {Gettext} from 'gettext';
+import GetText from 'gettext';
 
 export {DesktopIconsUtil};
 

@@ -20,7 +20,7 @@ import {Gio, GLib} from 'gi://';
 import {GdkX11} from 'gi://GdkX11?version=4.0';
 import {Gdk} from 'gi://Gdk?version=4.0';
 import {GdkWayland} from 'gi://GdkWayland?version=4.0';
-import {Gettext} from 'gettext';
+import GetText from 'gettext';
 
 import * as DBusInterfaces from './dbusInterfaces.js';
 import * as GsConnect from './gsConnect.js';
