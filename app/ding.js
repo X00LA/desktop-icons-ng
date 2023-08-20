@@ -253,7 +253,7 @@ dingApp.connect('command-line', (app, commandLine) => {
 });
 
 if (!errorFound)
-    dingApp.run(ARGV);
+    dingApp.runAsync(ARGV);
 
 
 if (!errorFound)
