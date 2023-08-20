@@ -25,13 +25,14 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import GdkPixbuf from 'gi://GdkPixbuf';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {desktopIconItem};
 
 const Signals = imports.signals;
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const PIXBUF_CONTENT_TYPES = new Set();
 GdkPixbuf.Pixbuf.get_formats().forEach(f => PIXBUF_CONTENT_TYPES.add(...f.get_mime_types()));

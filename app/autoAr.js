@@ -18,14 +18,15 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk?version=4.0';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {AutoAr};
 
 const Signals = imports.signals;
 const GnomeAutoar = await import('gi://GnomeAutoar').then(module => module.default).catch(logError);
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 var AutoAr = class {
     constructor(desktopManager) {

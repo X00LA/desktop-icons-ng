@@ -19,11 +19,12 @@ import Gtk from 'gi://Gtk?version=4.0';
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {FileItemMenu};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const FileItemMenu = class {
     constructor(desktopManager) {

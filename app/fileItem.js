@@ -21,7 +21,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 import * as desktopIconItem from './desktopIconItem.js';
 
@@ -29,7 +29,8 @@ export {FileItem};
 
 const Signals = imports.signals;
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const FileItem = class extends desktopIconItem.desktopIconItem {
     constructor(desktopManager, file, fileInfo, fileExtra, custom) {

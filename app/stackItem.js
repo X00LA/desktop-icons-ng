@@ -18,7 +18,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 import * as desktopIconItem from './desktopIconItem.js';
 
@@ -26,7 +26,8 @@ export {stackItem};
 
 const Signals = imports.signals;
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const stackItem = class extends desktopIconItem.desktopIconItem {
     constructor(desktopManager, file, attributeContentType, fileExtra) {

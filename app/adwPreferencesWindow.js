@@ -21,11 +21,12 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Adw from 'gi://Adw';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {AdwPreferencesWindow};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const version = 50;
 

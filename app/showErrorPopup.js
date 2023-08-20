@@ -18,11 +18,12 @@
  */
 import Gtk from 'gi://Gtk?version=4.0';
 import Gdk from 'gi://Gdk?version=4.0';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {ShowErrorPopup};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const ShowErrorPopup = class {
     constructor(text, secondaryText, modal, textEntryAccelsTurnOff, textEntryAccelsTurnOn, DesktopIconsUtil) {

@@ -19,11 +19,12 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gdk from 'gi://Gdk?version=4.0';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {DesktopIconsUtil};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const DesktopIconsUtil = class {
     constructor(Data, Utils) {

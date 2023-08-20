@@ -20,7 +20,7 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Adw from 'gi://Adw';
-import Gettext from 'gettext';
+import * as Gettext from 'gettext';
 
 import * as Preferences from './preferences.js';
 import * as AdwPreferencesWindow from './adwPreferencesWindow.js';

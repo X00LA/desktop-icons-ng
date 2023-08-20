@@ -23,11 +23,12 @@ import Gio from 'gi://Gio';
 import Graphene from 'gi://Graphene';
 import Gsk from 'gi://Gsk';
 import Adw from 'gi://Adw';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {DesktopGrid};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 var elementSpacing = 2;
 

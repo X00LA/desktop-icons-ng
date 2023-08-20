@@ -19,11 +19,12 @@ import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Adw from 'gi://Adw';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {AppChooserDialog};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const AppChooserDialog = class {
     constructor(codepath, fileItems, activeFileItem = null, dbusUtils, desktopIconsUtil) {

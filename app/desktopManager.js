@@ -20,7 +20,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 import * as FileItem from './fileItem.js';
 import * as stackItem from './stackItem.js';
@@ -36,7 +36,8 @@ import * as Thumbnails from './thumbnails.js';
 
 export {DesktopManager};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const DesktopManager = class {
     constructor(Data, Utils, desktopList, codePath, asDesktop, primaryIndex, version) {

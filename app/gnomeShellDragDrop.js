@@ -17,11 +17,12 @@
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import Gettext from 'gettext';
+import {domain as gettextDomain} from 'gettext';
 
 export {GnomeShellDrag};
 
-const _ = Gettext.domain('gtk4-ding').gettext;
+const Gettext = gettextDomain('gtk4-ding');
+const _ = Gettext.gettext;
 
 const GnomeShellDrag = class {
     constructor(desktopManager) {
