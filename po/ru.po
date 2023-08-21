@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-06 17:13-0400\n"
+"POT-Creation-Date: 2023-08-20 21:57-0400\n"
 "PO-Revision-Date: 2023-07-17 10:55+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/gtk4-desktop-"
@@ -22,212 +22,212 @@ msgstr ""
 "%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 5.0-dev\n"
 
-#: app/adwPreferencesWindow.js:169 app/adwPreferencesWindow.js:170
+#: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
 msgstr "Рабочий стол"
 
-#: app/adwPreferencesWindow.js:174 app/adwPreferencesWindow.js:175
+#: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
 msgstr "Файлы"
 
-#: app/adwPreferencesWindow.js:179 app/adwPreferencesWindow.js:180
-#: app/adwPreferencesWindow.js:210
+#: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
+#: app/adwPreferencesWindow.js:212
 msgid "Tweaks"
 msgstr "Твики"
 
-#: app/adwPreferencesWindow.js:184 app/adwPreferencesWindow.js:185
+#: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
 msgid "About"
 msgstr "О"
 
-#: app/adwPreferencesWindow.js:195
+#: app/adwPreferencesWindow.js:197
 msgid "Desktop Settings"
 msgstr "Настройки рабочего стола"
 
-#: app/adwPreferencesWindow.js:196
+#: app/adwPreferencesWindow.js:198
 msgid "Settings for the Desktop Program"
 msgstr "Настройки настольной программы"
 
-#: app/adwPreferencesWindow.js:200
+#: app/adwPreferencesWindow.js:202
 msgid "Volumes"
 msgstr "Тома"
 
-#: app/adwPreferencesWindow.js:201
+#: app/adwPreferencesWindow.js:203
 msgid "Desktop volumes display"
 msgstr "Отображение томов на рабочем столе"
 
-#: app/adwPreferencesWindow.js:205
+#: app/adwPreferencesWindow.js:207
 msgid "Files Settings"
 msgstr "Настройки менеджера файлов"
 
-#: app/adwPreferencesWindow.js:206
+#: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
 msgstr "Настройки, общие с файловым менеджером Gnome"
 
-#: app/adwPreferencesWindow.js:211
+#: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
 msgstr "Разные настройки"
 
-#: app/adwPreferencesWindow.js:223
+#: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
 msgstr "Размер значков на рабочем столе"
 
-#: app/adwPreferencesWindow.js:225
+#: app/adwPreferencesWindow.js:226
 msgid "Tiny"
 msgstr "Крошечный"
 
-#: app/adwPreferencesWindow.js:226
+#: app/adwPreferencesWindow.js:227
 msgid "Small"
 msgstr "Маленький"
 
-#: app/adwPreferencesWindow.js:227
+#: app/adwPreferencesWindow.js:228
 msgid "Standard"
 msgstr "Стандартный"
 
-#: app/adwPreferencesWindow.js:228
+#: app/adwPreferencesWindow.js:229
 msgid "Large"
 msgstr "Большой"
 
-#: app/adwPreferencesWindow.js:233
+#: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
 msgstr "Выравнивание для новых значков"
 
-#: app/adwPreferencesWindow.js:235
+#: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
 msgstr "Верхний левый угол"
 
-#: app/adwPreferencesWindow.js:236
+#: app/adwPreferencesWindow.js:237
 msgid "Top right corner"
 msgstr "Верхний правый угол"
 
-#: app/adwPreferencesWindow.js:237
+#: app/adwPreferencesWindow.js:238
 msgid "Bottom left corner"
 msgstr "Нижний левый угол"
 
-#: app/adwPreferencesWindow.js:238
+#: app/adwPreferencesWindow.js:239
 msgid "Bottom right corner"
 msgstr "Нижний правый угол"
 
-#: app/adwPreferencesWindow.js:241
+#: app/adwPreferencesWindow.js:242
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
 "Сначала добавлять новые значки на вторичные мониторы, если они доступны"
 
-#: app/adwPreferencesWindow.js:243
+#: app/adwPreferencesWindow.js:244
 msgid "Show the personal folder on the desktop"
 msgstr "Показывать личную папку на рабочем столе"
 
-#: app/adwPreferencesWindow.js:244
+#: app/adwPreferencesWindow.js:245
 msgid "Show the trash icon on the desktop"
 msgstr "Показывать значок корзины на рабочем столе"
 
-#: app/adwPreferencesWindow.js:245
+#: app/adwPreferencesWindow.js:246
 msgid "Show external drives on the desktop"
 msgstr "Показывать внешние диски на рабочем столе"
 
-#: app/adwPreferencesWindow.js:246
+#: app/adwPreferencesWindow.js:247
 msgid "Show network drives on the desktop"
 msgstr "Показывать сетевые диски на рабочем столе"
 
-#: app/adwPreferencesWindow.js:247
+#: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "Добавлять новые диски на противоположную сторону рабочего стола"
 
-#: app/adwPreferencesWindow.js:249
+#: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
 msgstr "Выделять сетку перетаскивания во время перетаскивания"
 
-#: app/adwPreferencesWindow.js:250
+#: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 msgid "Use Nemo to open folders"
 msgstr "Использовать Nemo для открытия папок"
 
-#: app/adwPreferencesWindow.js:251
+#: app/adwPreferencesWindow.js:252
 msgid "Add an emblem to soft links"
 msgstr "Добавить эмблему к символическим ссылкам"
 
-#: app/adwPreferencesWindow.js:252
+#: app/adwPreferencesWindow.js:253
 msgid "Use dark text in icon labels"
 msgstr "Использовать тёмный текст в подписях к значкам"
 
-#: app/adwPreferencesWindow.js:256
+#: app/adwPreferencesWindow.js:257
 msgid "Action to Open Items"
 msgstr "Действие для открытия элементов"
 
-#: app/adwPreferencesWindow.js:258
+#: app/adwPreferencesWindow.js:259
 msgid "Single click"
 msgstr "Одинарный щелчок"
 
-#: app/adwPreferencesWindow.js:259
+#: app/adwPreferencesWindow.js:260
 msgid "Double click"
 msgstr "Двойной щелчок"
 
-#: app/adwPreferencesWindow.js:263
+#: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
 msgstr "Показывать миниатюры изображений"
 
-#: app/adwPreferencesWindow.js:265
+#: app/adwPreferencesWindow.js:266
 msgid "Always"
 msgstr "Всегда"
 
-#: app/adwPreferencesWindow.js:266
+#: app/adwPreferencesWindow.js:267
 msgid "On this computer only"
 msgstr "Только на этом компьютере"
 
-#: app/adwPreferencesWindow.js:267
+#: app/adwPreferencesWindow.js:268
 msgid "Never"
 msgstr "Никогда"
 
-#: app/adwPreferencesWindow.js:269
+#: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
 msgstr "Добавить пункт в контекстное меню «Удалить безвозвратно»"
 
-#: app/adwPreferencesWindow.js:270
+#: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
 msgstr "Показывать скрытые файлы"
 
-#: app/adwPreferencesWindow.js:271
+#: app/adwPreferencesWindow.js:272
 msgid "Open folders on drag hover"
 msgstr "Открывать папки при наведении курсора"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Website"
 msgstr "Веб-сайт"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Visit"
 msgstr "Посещать"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Issues"
 msgstr "Проблемы"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Report"
 msgstr "Отчет"
 
-#: app/adwPreferencesWindow.js:275
+#: app/adwPreferencesWindow.js:276
 #, fuzzy
 msgid "License"
 msgstr "Лицензия"
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translation"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translate"
 msgstr ""
 
@@ -294,7 +294,7 @@ msgid "Compressing files"
 msgstr "Сжатие файлов"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
-#: app/desktopManager.js:1243 app/fileItemMenu.js:630
+#: app/desktopManager.js:1243 app/fileItemMenu.js:633
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -470,7 +470,7 @@ msgstr "Сохранить сгруппированными по типу…"
 msgid "Sort Home/Drives/Trash…"
 msgstr "Сортировать Домашняя папка/Диски/Корзина…"
 
-#: app/desktopManager.js:1517 app/desktopManager.js:2534
+#: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
 msgstr "Создать папку"
 
@@ -530,23 +530,23 @@ msgstr "Окно параметров открыто"
 msgid "This Window is open. Please switch to the active window."
 msgstr "Это окно открыто. Пожалуйста, переключитесь на активное окно."
 
-#: app/desktopManager.js:1613
+#: app/desktopManager.js:1615
 msgid "Settings"
 msgstr "Параметры"
 
-#: app/desktopManager.js:2557
+#: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
 msgstr "Ошибка создания папки"
 
-#: app/desktopManager.js:2558
+#: app/desktopManager.js:2560
 msgid "Could not create folder"
 msgstr "Не удалось создать папку"
 
-#: app/desktopManager.js:2601
+#: app/desktopManager.js:2603
 msgid "Template Creation Error"
 msgstr "Ошибка создания шаблона"
 
-#: app/desktopManager.js:2602
+#: app/desktopManager.js:2604
 msgid "Could not create document"
 msgstr "Не удалось создать документ"
 
@@ -555,37 +555,37 @@ msgstr "Не удалось создать документ"
 msgid "Home"
 msgstr "Домашняя папка"
 
-#: app/fileItem.js:266
+#: app/fileItem.js:267
 msgid "Broken Link"
 msgstr "Нерабочая ссылка"
 
-#: app/fileItem.js:267
+#: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
 msgstr ""
 "Невозможно открыть этот файл, потому что это неработающая символическая "
 "ссылка"
 
-#: app/fileItem.js:306
+#: app/fileItem.js:307
 msgid "Opening File Failed"
 msgstr "Ошибка при открытии файла"
 
-#: app/fileItem.js:308
+#: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
 msgstr "Не установлено приложение для открытия файлов типа «{foo}»"
 
-#: app/fileItem.js:343 app/gnomeShellDragDrop.js:224
+#: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
 msgstr "Не удалось открыть файл"
 
-#: app/fileItem.js:344 app/gnomeShellDragDrop.js:225
+#: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 msgid "${appName} can not open files of this Type!"
 msgstr "${appName} не может открывать файлы этого типа!"
 
-#: app/fileItem.js:349
+#: app/fileItem.js:350
 msgid "Broken Desktop File"
 msgstr "Нерабочий .desktop-файл"
 
-#: app/fileItem.js:350
+#: app/fileItem.js:351
 msgid ""
 "This .desktop file has errors or points to a program without permissions. It "
 "can not be executed.\n"
@@ -598,11 +598,11 @@ msgstr ""
 "\t<b>Отредактируйте файл так, чтобы он указывал на необходимый исполняемый "
 "файл.</b>"
 
-#: app/fileItem.js:356
+#: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
 msgstr "Неверные права доступа к .desktop файлу"
 
-#: app/fileItem.js:357
+#: app/fileItem.js:358
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
 "Properties, then:\n"
@@ -610,7 +610,7 @@ msgstr ""
 "Этот .desktop-файл имеет неправильные разрешения. Щёлкните правой кнопкой "
 "мыши, чтобы изменить свойства, а затем:\n"
 
-#: app/fileItem.js:359
+#: app/fileItem.js:360
 msgid ""
 "\n"
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
@@ -619,7 +619,7 @@ msgstr ""
 "<b>Установите разрешения в разделе «Права доступа» на «Только чтение» или "
 "«Нет»</b>"
 
-#: app/fileItem.js:362
+#: app/fileItem.js:363
 msgid ""
 "\n"
 "<b>Enable option, \"Allow Executing File as a Program\"</b>"
@@ -627,7 +627,7 @@ msgstr ""
 "\n"
 "<b>Включить параметр «Разрешить выполнение файла как программы»</b>"
 
-#: app/fileItem.js:370
+#: app/fileItem.js:371
 msgid ""
 "This .desktop file is not trusted, it can not be launched. To enable "
 "launching, right-click, then:\n"
@@ -788,43 +788,43 @@ msgstr "Показать в файловом менеджере"
 msgid "Open in Terminal"
 msgstr "Открыть в терминале"
 
-#: app/fileItemMenu.js:548
+#: app/fileItemMenu.js:551
 msgid "Extraction Cancelled"
 msgstr "Извлечение отменено"
 
-#: app/fileItemMenu.js:549
+#: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
 msgstr "Не удалось извлечь файл, нет папки назначения"
 
-#: app/fileItemMenu.js:581
+#: app/fileItemMenu.js:584
 msgid "Move Cancelled"
 msgstr "Перемещение отменено"
 
-#: app/fileItemMenu.js:582
+#: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
 msgstr "Не удалось переместить файлы, нет папки назначения"
 
-#: app/fileItemMenu.js:594 app/fileItemMenu.js:622
+#: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
 msgstr "Выберите место назначения"
 
-#: app/fileItemMenu.js:596 app/fileItemMenu.js:624
+#: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
 msgstr "Выделить"
 
-#: app/fileItemMenu.js:668
+#: app/fileItemMenu.js:671
 msgid "Copy Cancelled"
 msgstr "Копирование отменено"
 
-#: app/fileItemMenu.js:669
+#: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
 msgstr "Не удалось скопировать файлы, нет папки назначения"
 
-#: app/fileItemMenu.js:696
+#: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
 msgstr "Невозможно отправить каталог по электронной почте"
 
-#: app/fileItemMenu.js:697
+#: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr "Выбран каталог, сначала сожмите его в файл."
 

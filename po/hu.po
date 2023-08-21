@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-06 17:13-0400\n"
+"POT-Creation-Date: 2023-08-20 21:57-0400\n"
 "PO-Revision-Date: 2023-08-02 02:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/gtk4-desktop-"
@@ -20,238 +20,238 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.0-dev\n"
 
-#: app/adwPreferencesWindow.js:169 app/adwPreferencesWindow.js:170
+#: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
 msgid "Desktop"
 msgstr "Asztali"
 
-#: app/adwPreferencesWindow.js:174 app/adwPreferencesWindow.js:175
+#: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 #, fuzzy
 msgid "Files"
 msgstr "Fájlok"
 
-#: app/adwPreferencesWindow.js:179 app/adwPreferencesWindow.js:180
-#: app/adwPreferencesWindow.js:210
+#: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
+#: app/adwPreferencesWindow.js:212
 #, fuzzy
 msgid "Tweaks"
 msgstr "Tweaks"
 
-#: app/adwPreferencesWindow.js:184 app/adwPreferencesWindow.js:185
+#: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
 msgid "About"
 msgstr "Ról ről"
 
-#: app/adwPreferencesWindow.js:195
+#: app/adwPreferencesWindow.js:197
 #, fuzzy
 msgid "Desktop Settings"
 msgstr "Asztali beállítások"
 
-#: app/adwPreferencesWindow.js:196
+#: app/adwPreferencesWindow.js:198
 #, fuzzy
 msgid "Settings for the Desktop Program"
 msgstr "Az asztali program beállításai"
 
-#: app/adwPreferencesWindow.js:200
+#: app/adwPreferencesWindow.js:202
 #, fuzzy
 msgid "Volumes"
 msgstr "Kötetek"
 
-#: app/adwPreferencesWindow.js:201
+#: app/adwPreferencesWindow.js:203
 #, fuzzy
 msgid "Desktop volumes display"
 msgstr "Az asztali kötetek megjelenítése"
 
-#: app/adwPreferencesWindow.js:205
+#: app/adwPreferencesWindow.js:207
 #, fuzzy
 msgid "Files Settings"
 msgstr "Fájlok beállításai"
 
-#: app/adwPreferencesWindow.js:206
+#: app/adwPreferencesWindow.js:208
 #, fuzzy
 msgid "Settings shared with Gnome Files"
 msgstr "A Gnome Files szolgáltatással megosztott beállítások"
 
-#: app/adwPreferencesWindow.js:211
+#: app/adwPreferencesWindow.js:213
 #, fuzzy
 msgid "Miscellaneous Tweaks"
 msgstr "Egyéb Tweaks"
 
-#: app/adwPreferencesWindow.js:223
+#: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
 msgstr "Az asztali ikonok mérete"
 
-#: app/adwPreferencesWindow.js:225
+#: app/adwPreferencesWindow.js:226
 msgid "Tiny"
 msgstr "Apró"
 
-#: app/adwPreferencesWindow.js:226
+#: app/adwPreferencesWindow.js:227
 msgid "Small"
 msgstr "Kicsi"
 
-#: app/adwPreferencesWindow.js:227
+#: app/adwPreferencesWindow.js:228
 msgid "Standard"
 msgstr "Szokásos"
 
-#: app/adwPreferencesWindow.js:228
+#: app/adwPreferencesWindow.js:229
 msgid "Large"
 msgstr "Nagy"
 
-#: app/adwPreferencesWindow.js:233
+#: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
 msgstr "Új ikonok elrendezése"
 
-#: app/adwPreferencesWindow.js:235
+#: app/adwPreferencesWindow.js:236
 #, fuzzy
 msgid "Top left corner"
 msgstr "Bal felső sarok"
 
-#: app/adwPreferencesWindow.js:236
+#: app/adwPreferencesWindow.js:237
 #, fuzzy
 msgid "Top right corner"
 msgstr "Jobb felső sarok"
 
-#: app/adwPreferencesWindow.js:237
+#: app/adwPreferencesWindow.js:238
 #, fuzzy
 msgid "Bottom left corner"
 msgstr "Bal alsó sarok"
 
-#: app/adwPreferencesWindow.js:238
+#: app/adwPreferencesWindow.js:239
 #, fuzzy
 msgid "Bottom right corner"
 msgstr "Jobb alsó sarok"
 
-#: app/adwPreferencesWindow.js:241
+#: app/adwPreferencesWindow.js:242
 #, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr "Először adjon hozzá új ikonokat a másodlagos monitorokhoz, ha elérhető"
 
-#: app/adwPreferencesWindow.js:243
+#: app/adwPreferencesWindow.js:244
 #, fuzzy
 msgid "Show the personal folder on the desktop"
 msgstr "Jelenítse meg a személyes mappát az asztalon"
 
-#: app/adwPreferencesWindow.js:244
+#: app/adwPreferencesWindow.js:245
 #, fuzzy
 msgid "Show the trash icon on the desktop"
 msgstr "Jelenítse meg a kuka ikont az asztalon"
 
-#: app/adwPreferencesWindow.js:245
+#: app/adwPreferencesWindow.js:246
 #, fuzzy
 msgid "Show external drives on the desktop"
 msgstr "Külső meghajtók megjelenítése az asztalon"
 
-#: app/adwPreferencesWindow.js:246
+#: app/adwPreferencesWindow.js:247
 #, fuzzy
 msgid "Show network drives on the desktop"
 msgstr "Hálózati meghajtók megjelenítése az asztalon"
 
-#: app/adwPreferencesWindow.js:247
+#: app/adwPreferencesWindow.js:248
 #, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "Adjon hozzá új meghajtókat az asztal másik oldalához"
 
-#: app/adwPreferencesWindow.js:249
+#: app/adwPreferencesWindow.js:250
 #, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
 msgstr "Emelje ki a rácsot a Drag and Drop közben"
 
-#: app/adwPreferencesWindow.js:250
+#: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 #, fuzzy
 msgid "Use Nemo to open folders"
 msgstr "A Nemo segítségével nyissa meg a mappákat"
 
-#: app/adwPreferencesWindow.js:251
+#: app/adwPreferencesWindow.js:252
 #, fuzzy
 msgid "Add an emblem to soft links"
 msgstr "Adjon emblémát a lágy hivatkozásokhoz"
 
-#: app/adwPreferencesWindow.js:252
+#: app/adwPreferencesWindow.js:253
 #, fuzzy
 msgid "Use dark text in icon labels"
 msgstr "Használjon sötét szöveget az ikoncímkékben"
 
-#: app/adwPreferencesWindow.js:256
+#: app/adwPreferencesWindow.js:257
 #, fuzzy
 msgid "Action to Open Items"
 msgstr "Művelet az elemek megnyitásához"
 
-#: app/adwPreferencesWindow.js:258
+#: app/adwPreferencesWindow.js:259
 msgid "Single click"
 msgstr "Egyszeres kattintás"
 
-#: app/adwPreferencesWindow.js:259
+#: app/adwPreferencesWindow.js:260
 msgid "Double click"
 msgstr "Dupla kattintás"
 
-#: app/adwPreferencesWindow.js:263
+#: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
 msgstr "Bélyegképek megjelenítése"
 
-#: app/adwPreferencesWindow.js:265
+#: app/adwPreferencesWindow.js:266
 msgid "Always"
 msgstr "Mindig"
 
-#: app/adwPreferencesWindow.js:266
+#: app/adwPreferencesWindow.js:267
 #, fuzzy
 msgid "On this computer only"
 msgstr "Csak ezen a számítógépen"
 
-#: app/adwPreferencesWindow.js:267
+#: app/adwPreferencesWindow.js:268
 msgid "Never"
 msgstr "Soha"
 
-#: app/adwPreferencesWindow.js:269
+#: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
 msgstr "Helyi menü-elem megjelenítése a végleges törléshez"
 
-#: app/adwPreferencesWindow.js:270
+#: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
 msgstr "Rejtett fájlok megjelenítése"
 
-#: app/adwPreferencesWindow.js:271
+#: app/adwPreferencesWindow.js:272
 #, fuzzy
 msgid "Open folders on drag hover"
 msgstr "Nyissa meg a mappákat az egérmutató húzásával"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Website"
 msgstr "Weboldal"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Visit"
 msgstr "Látogatás"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Issues"
 msgstr "Problémák"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Report"
 msgstr "Jelentés"
 
-#: app/adwPreferencesWindow.js:275
+#: app/adwPreferencesWindow.js:276
 #, fuzzy
 msgid "License"
 msgstr "Engedély"
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translation"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translate"
 msgstr ""
 
@@ -328,7 +328,7 @@ msgid "Compressing files"
 msgstr "Fájlok tömörítése"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
-#: app/desktopManager.js:1243 app/fileItemMenu.js:630
+#: app/desktopManager.js:1243 app/fileItemMenu.js:633
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -547,7 +547,7 @@ msgstr "Típus szerint halmozott…"
 msgid "Sort Home/Drives/Trash…"
 msgstr "Kezdőlap/Meghajtók/Kuka rendezése…"
 
-#: app/desktopManager.js:1517 app/desktopManager.js:2534
+#: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
 msgstr "Új mappa"
 
@@ -615,26 +615,26 @@ msgstr "A Beállítások ablak nyitva van"
 msgid "This Window is open. Please switch to the active window."
 msgstr "Ez az ablak nyitva van. Kérjük, váltson az aktív ablakra."
 
-#: app/desktopManager.js:1613
+#: app/desktopManager.js:1615
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/desktopManager.js:2557
+#: app/desktopManager.js:2559
 #, fuzzy
 msgid "Folder Creation Failed"
 msgstr "A mappa létrehozása nem sikerült"
 
-#: app/desktopManager.js:2558
+#: app/desktopManager.js:2560
 #, fuzzy
 msgid "Could not create folder"
 msgstr "Nem sikerült létrehozni a mappát"
 
-#: app/desktopManager.js:2601
+#: app/desktopManager.js:2603
 #, fuzzy
 msgid "Template Creation Error"
 msgstr "Sablon létrehozási hiba"
 
-#: app/desktopManager.js:2602
+#: app/desktopManager.js:2604
 #, fuzzy
 msgid "Could not create document"
 msgstr "Nem sikerült létrehozni a dokumentumot"
@@ -644,43 +644,43 @@ msgstr "Nem sikerült létrehozni a dokumentumot"
 msgid "Home"
 msgstr "Saját mappa"
 
-#: app/fileItem.js:266
+#: app/fileItem.js:267
 #, fuzzy
 msgid "Broken Link"
 msgstr "Törött link"
 
-#: app/fileItem.js:267
+#: app/fileItem.js:268
 #, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
 msgstr "Ezt a fájlt nem lehet megnyitni, mert egy hibás szimbolikus hivatkozás"
 
-#: app/fileItem.js:306
+#: app/fileItem.js:307
 #, fuzzy
 msgid "Opening File Failed"
 msgstr "A fájl megnyitása nem sikerült"
 
-#: app/fileItem.js:308
+#: app/fileItem.js:309
 #, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
 msgstr ""
 "Nincs telepítve olyan alkalmazás, amely megnyitná a „{foo}” típusú fájlokat"
 
-#: app/fileItem.js:343 app/gnomeShellDragDrop.js:224
+#: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 #, fuzzy
 msgid "Could not open File"
 msgstr "Nem sikerült megnyitni a fájlt"
 
-#: app/fileItem.js:344 app/gnomeShellDragDrop.js:225
+#: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 #, fuzzy
 msgid "${appName} can not open files of this Type!"
 msgstr "A ${appName} nem tudja megnyitni az ilyen típusú fájlokat!"
 
-#: app/fileItem.js:349
+#: app/fileItem.js:350
 #, fuzzy
 msgid "Broken Desktop File"
 msgstr "Törött asztali fájl"
 
-#: app/fileItem.js:350
+#: app/fileItem.js:351
 msgid ""
 "This .desktop file has errors or points to a program without permissions. It "
 "can not be executed.\n"
@@ -688,12 +688,12 @@ msgid ""
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
 
-#: app/fileItem.js:356
+#: app/fileItem.js:357
 #, fuzzy
 msgid "Invalid Permissions on Desktop File"
 msgstr "Érvénytelen engedélyek az asztali fájlban"
 
-#: app/fileItem.js:357
+#: app/fileItem.js:358
 #, fuzzy
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
@@ -702,7 +702,7 @@ msgstr ""
 "Ennek a .desktop fájlnak helytelen engedélyei vannak. Kattintson a jobb "
 "gombbal a Tulajdonságok szerkesztéséhez, majd:\n"
 
-#: app/fileItem.js:359
+#: app/fileItem.js:360
 #, fuzzy
 msgid ""
 "\n"
@@ -712,7 +712,7 @@ msgstr ""
 "<b>Engedélyek beállítása „Egyéb hozzáférés”, „Csak olvasási” vagy „Nincs” </"
 "b>"
 
-#: app/fileItem.js:362
+#: app/fileItem.js:363
 #, fuzzy
 msgid ""
 "\n"
@@ -722,7 +722,7 @@ msgstr ""
 "<b>Engedélyezze a \"Fájl végrehajtásának engedélyezése programként\" opciót</"
 "b>"
 
-#: app/fileItem.js:370
+#: app/fileItem.js:371
 msgid ""
 "This .desktop file is not trusted, it can not be launched. To enable "
 "launching, right-click, then:\n"
@@ -888,51 +888,51 @@ msgstr "Megjelenítés a Fájlokban"
 msgid "Open in Terminal"
 msgstr "Megnyitás terminálban"
 
-#: app/fileItemMenu.js:548
+#: app/fileItemMenu.js:551
 #, fuzzy
 msgid "Extraction Cancelled"
 msgstr "Kivonás megszakítva"
 
-#: app/fileItemMenu.js:549
+#: app/fileItemMenu.js:552
 #, fuzzy
 msgid "Unable to extract File, no destination folder"
 msgstr "Nem lehet kicsomagolni a fájlt, nincs célmappa"
 
-#: app/fileItemMenu.js:581
+#: app/fileItemMenu.js:584
 #, fuzzy
 msgid "Move Cancelled"
 msgstr "Áthelyezés megszakítva"
 
-#: app/fileItemMenu.js:582
+#: app/fileItemMenu.js:585
 #, fuzzy
 msgid "Unable to move Files, no destination folder"
 msgstr "Nem lehet áthelyezni a fájlokat, nincs célmappa"
 
-#: app/fileItemMenu.js:594 app/fileItemMenu.js:622
+#: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 #, fuzzy
 msgid "Select Destination"
 msgstr "Válassza a Destination lehetőséget"
 
-#: app/fileItemMenu.js:596 app/fileItemMenu.js:624
+#: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 #, fuzzy
 msgid "Select"
 msgstr "Válassza ki"
 
-#: app/fileItemMenu.js:668
+#: app/fileItemMenu.js:671
 #, fuzzy
 msgid "Copy Cancelled"
 msgstr "Másolás megszakítva"
 
-#: app/fileItemMenu.js:669
+#: app/fileItemMenu.js:672
 #, fuzzy
 msgid "Unable to copy Files, no destination folder"
 msgstr "A fájlok nem másolhatók, nincs célmappa"
 
-#: app/fileItemMenu.js:696
+#: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
 msgstr "Könyvtár nem küldhető el e-mailben"
 
-#: app/fileItemMenu.js:697
+#: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr "A kijelölés könyvtárat tartalmaz, előbb tömörítse egy fájlba."
 
