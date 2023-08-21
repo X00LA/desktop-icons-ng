@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-06 17:13-0400\n"
+"POT-Creation-Date: 2023-08-20 21:57-0400\n"
 "PO-Revision-Date: 2023-07-17 10:55+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/gtk4-desktop-"
@@ -17,239 +17,239 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.0-dev\n"
 
-#: app/adwPreferencesWindow.js:169 app/adwPreferencesWindow.js:170
+#: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
 msgid "Desktop"
 msgstr "Escriptori"
 
-#: app/adwPreferencesWindow.js:174 app/adwPreferencesWindow.js:175
+#: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 #, fuzzy
 msgid "Files"
 msgstr "Fitxers"
 
-#: app/adwPreferencesWindow.js:179 app/adwPreferencesWindow.js:180
-#: app/adwPreferencesWindow.js:210
+#: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
+#: app/adwPreferencesWindow.js:212
 #, fuzzy
 msgid "Tweaks"
 msgstr "Ajustos"
 
-#: app/adwPreferencesWindow.js:184 app/adwPreferencesWindow.js:185
+#: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
 msgid "About"
 msgstr "Sobre"
 
-#: app/adwPreferencesWindow.js:195
+#: app/adwPreferencesWindow.js:197
 #, fuzzy
 msgid "Desktop Settings"
 msgstr "Configuració de l'escriptori"
 
-#: app/adwPreferencesWindow.js:196
+#: app/adwPreferencesWindow.js:198
 #, fuzzy
 msgid "Settings for the Desktop Program"
 msgstr "Configuració del programa d'escriptori"
 
-#: app/adwPreferencesWindow.js:200
+#: app/adwPreferencesWindow.js:202
 #, fuzzy
 msgid "Volumes"
 msgstr "Volums"
 
-#: app/adwPreferencesWindow.js:201
+#: app/adwPreferencesWindow.js:203
 #, fuzzy
 msgid "Desktop volumes display"
 msgstr "Mostra els volums d'escriptori"
 
-#: app/adwPreferencesWindow.js:205
+#: app/adwPreferencesWindow.js:207
 #, fuzzy
 msgid "Files Settings"
 msgstr "Configuració dels fitxers"
 
-#: app/adwPreferencesWindow.js:206
+#: app/adwPreferencesWindow.js:208
 #, fuzzy
 msgid "Settings shared with Gnome Files"
 msgstr "Configuració compartida amb Gnome Files"
 
-#: app/adwPreferencesWindow.js:211
+#: app/adwPreferencesWindow.js:213
 #, fuzzy
 msgid "Miscellaneous Tweaks"
 msgstr "Ajustaments diversos"
 
-#: app/adwPreferencesWindow.js:223
+#: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
 msgstr "Mida de les icones d'escriptori"
 
-#: app/adwPreferencesWindow.js:225
+#: app/adwPreferencesWindow.js:226
 msgid "Tiny"
 msgstr "Diminuta"
 
-#: app/adwPreferencesWindow.js:226
+#: app/adwPreferencesWindow.js:227
 msgid "Small"
 msgstr "Petita"
 
-#: app/adwPreferencesWindow.js:227
+#: app/adwPreferencesWindow.js:228
 msgid "Standard"
 msgstr "Estàndard"
 
-#: app/adwPreferencesWindow.js:228
+#: app/adwPreferencesWindow.js:229
 msgid "Large"
 msgstr "Gran"
 
-#: app/adwPreferencesWindow.js:233
+#: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
 msgstr "Alineació de les icones noves"
 
-#: app/adwPreferencesWindow.js:235
+#: app/adwPreferencesWindow.js:236
 #, fuzzy
 msgid "Top left corner"
 msgstr "Canton superior esquerre"
 
-#: app/adwPreferencesWindow.js:236
+#: app/adwPreferencesWindow.js:237
 #, fuzzy
 msgid "Top right corner"
 msgstr "Canton superior dret"
 
-#: app/adwPreferencesWindow.js:237
+#: app/adwPreferencesWindow.js:238
 #, fuzzy
 msgid "Bottom left corner"
 msgstr "Cantó inferior esquerre"
 
-#: app/adwPreferencesWindow.js:238
+#: app/adwPreferencesWindow.js:239
 #, fuzzy
 msgid "Bottom right corner"
 msgstr "Cantó inferior dret"
 
-#: app/adwPreferencesWindow.js:241
+#: app/adwPreferencesWindow.js:242
 #, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
 "Afegiu primer icones noves als monitors secundaris, si estan disponibles"
 
-#: app/adwPreferencesWindow.js:243
+#: app/adwPreferencesWindow.js:244
 #, fuzzy
 msgid "Show the personal folder on the desktop"
 msgstr "Mostra la carpeta personal a l'escriptori"
 
-#: app/adwPreferencesWindow.js:244
+#: app/adwPreferencesWindow.js:245
 #, fuzzy
 msgid "Show the trash icon on the desktop"
 msgstr "Mostra la icona de la paperera a l'escriptori"
 
-#: app/adwPreferencesWindow.js:245
+#: app/adwPreferencesWindow.js:246
 #, fuzzy
 msgid "Show external drives on the desktop"
 msgstr "Mostra les unitats externes a l'escriptori"
 
-#: app/adwPreferencesWindow.js:246
+#: app/adwPreferencesWindow.js:247
 #, fuzzy
 msgid "Show network drives on the desktop"
 msgstr "Mostra les unitats de xarxa a l'escriptori"
 
-#: app/adwPreferencesWindow.js:247
+#: app/adwPreferencesWindow.js:248
 #, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "Afegiu unitats noves al costat oposat de l'escriptori"
 
-#: app/adwPreferencesWindow.js:249
+#: app/adwPreferencesWindow.js:250
 #, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
 msgstr "Ressalteu la quadrícula durant l'arrossegar i deixar anar"
 
-#: app/adwPreferencesWindow.js:250
+#: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 #, fuzzy
 msgid "Use Nemo to open folders"
 msgstr "Utilitzeu Nemo per obrir carpetes"
 
-#: app/adwPreferencesWindow.js:251
+#: app/adwPreferencesWindow.js:252
 #, fuzzy
 msgid "Add an emblem to soft links"
 msgstr "Afegiu un emblema als enllaços suaus"
 
-#: app/adwPreferencesWindow.js:252
+#: app/adwPreferencesWindow.js:253
 #, fuzzy
 msgid "Use dark text in icon labels"
 msgstr "Utilitzeu text fosc a les etiquetes d'icones"
 
-#: app/adwPreferencesWindow.js:256
+#: app/adwPreferencesWindow.js:257
 #, fuzzy
 msgid "Action to Open Items"
 msgstr "Acció per obrir elements"
 
-#: app/adwPreferencesWindow.js:258
+#: app/adwPreferencesWindow.js:259
 msgid "Single click"
 msgstr "Un sol clic"
 
-#: app/adwPreferencesWindow.js:259
+#: app/adwPreferencesWindow.js:260
 msgid "Double click"
 msgstr "Doble clic"
 
-#: app/adwPreferencesWindow.js:263
+#: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
 msgstr "Mostra les miniatures de les imatges"
 
-#: app/adwPreferencesWindow.js:265
+#: app/adwPreferencesWindow.js:266
 msgid "Always"
 msgstr "Sempre"
 
-#: app/adwPreferencesWindow.js:266
+#: app/adwPreferencesWindow.js:267
 #, fuzzy
 msgid "On this computer only"
 msgstr "Només en aquest ordinador"
 
-#: app/adwPreferencesWindow.js:267
+#: app/adwPreferencesWindow.js:268
 msgid "Never"
 msgstr "Mai"
 
-#: app/adwPreferencesWindow.js:269
+#: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
 msgstr "Mostra un element de menú contextual per a suprimir-lo permanentment"
 
-#: app/adwPreferencesWindow.js:270
+#: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
 msgstr "Mostra els fitxers ocults"
 
-#: app/adwPreferencesWindow.js:271
+#: app/adwPreferencesWindow.js:272
 #, fuzzy
 msgid "Open folders on drag hover"
 msgstr "Obre les carpetes arrossegant el cursor"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Website"
 msgstr "Lloc web"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Visit"
 msgstr "Visita"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Issues"
 msgstr "Problemes"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Report"
 msgstr "Informeu"
 
-#: app/adwPreferencesWindow.js:275
+#: app/adwPreferencesWindow.js:276
 #, fuzzy
 msgid "License"
 msgstr "llicència"
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translation"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translate"
 msgstr ""
 
@@ -326,7 +326,7 @@ msgid "Compressing files"
 msgstr "Comprimint fitxers"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
-#: app/desktopManager.js:1243 app/fileItemMenu.js:630
+#: app/desktopManager.js:1243 app/fileItemMenu.js:633
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -544,7 +544,7 @@ msgstr "Mantenir apilats per tipus…"
 msgid "Sort Home/Drives/Trash…"
 msgstr "Ordena Inici/Unitats/Paperera…"
 
-#: app/desktopManager.js:1517 app/desktopManager.js:2534
+#: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
 msgstr "Carpeta nova"
 
@@ -613,26 +613,26 @@ msgid "This Window is open. Please switch to the active window."
 msgstr ""
 "Aquesta finestra està oberta. Si us plau, canvieu a la finestra activa."
 
-#: app/desktopManager.js:1613
+#: app/desktopManager.js:1615
 msgid "Settings"
 msgstr "Paràmetres"
 
-#: app/desktopManager.js:2557
+#: app/desktopManager.js:2559
 #, fuzzy
 msgid "Folder Creation Failed"
 msgstr "La creació de la carpeta ha fallat"
 
-#: app/desktopManager.js:2558
+#: app/desktopManager.js:2560
 #, fuzzy
 msgid "Could not create folder"
 msgstr "No s'ha pogut crear la carpeta"
 
-#: app/desktopManager.js:2601
+#: app/desktopManager.js:2603
 #, fuzzy
 msgid "Template Creation Error"
 msgstr "Error de creació de plantilla"
 
-#: app/desktopManager.js:2602
+#: app/desktopManager.js:2604
 #, fuzzy
 msgid "Could not create document"
 msgstr "No s'ha pogut crear el document"
@@ -642,43 +642,43 @@ msgstr "No s'ha pogut crear el document"
 msgid "Home"
 msgstr "Inici"
 
-#: app/fileItem.js:266
+#: app/fileItem.js:267
 #, fuzzy
 msgid "Broken Link"
 msgstr "Enllaç trencat"
 
-#: app/fileItem.js:267
+#: app/fileItem.js:268
 #, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
 msgstr "No es pot obrir aquest fitxer perquè és un enllaç simbòlic trencat"
 
-#: app/fileItem.js:306
+#: app/fileItem.js:307
 #, fuzzy
 msgid "Opening File Failed"
 msgstr "No s'ha pogut obrir el fitxer"
 
-#: app/fileItem.js:308
+#: app/fileItem.js:309
 #, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
 msgstr ""
 "No hi ha cap aplicació instal·lada per obrir fitxers del tipus \"{foo}\"."
 
-#: app/fileItem.js:343 app/gnomeShellDragDrop.js:224
+#: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 #, fuzzy
 msgid "Could not open File"
 msgstr "No s'ha pogut obrir el fitxer"
 
-#: app/fileItem.js:344 app/gnomeShellDragDrop.js:225
+#: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 #, fuzzy
 msgid "${appName} can not open files of this Type!"
 msgstr "${appName} no pot obrir fitxers d'aquest tipus!"
 
-#: app/fileItem.js:349
+#: app/fileItem.js:350
 #, fuzzy
 msgid "Broken Desktop File"
 msgstr "Fitxer d'escriptori trencat"
 
-#: app/fileItem.js:350
+#: app/fileItem.js:351
 msgid ""
 "This .desktop file has errors or points to a program without permissions. It "
 "can not be executed.\n"
@@ -686,12 +686,12 @@ msgid ""
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
 
-#: app/fileItem.js:356
+#: app/fileItem.js:357
 #, fuzzy
 msgid "Invalid Permissions on Desktop File"
 msgstr "Permisos no vàlids al fitxer de l'escriptori"
 
-#: app/fileItem.js:357
+#: app/fileItem.js:358
 #, fuzzy
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
@@ -700,7 +700,7 @@ msgstr ""
 "Aquest fitxer .desktop té permisos incorrectes. Feu clic amb el botó dret "
 "per editar les propietats i després:\n"
 
-#: app/fileItem.js:359
+#: app/fileItem.js:360
 #, fuzzy
 msgid ""
 "\n"
@@ -710,7 +710,7 @@ msgstr ""
 "<b>Estableix els permisos, a \"Accés d'altres\", \"Només lectura\" o \"Cap"
 "\"</b>"
 
-#: app/fileItem.js:362
+#: app/fileItem.js:363
 #, fuzzy
 msgid ""
 "\n"
@@ -719,7 +719,7 @@ msgstr ""
 "\n"
 "<b>Activa l'opció \"Permet l'execució del fitxer com a programa\"</b>"
 
-#: app/fileItem.js:370
+#: app/fileItem.js:371
 msgid ""
 "This .desktop file is not trusted, it can not be launched. To enable "
 "launching, right-click, then:\n"
@@ -885,51 +885,51 @@ msgstr "Mostra al Fitxers"
 msgid "Open in Terminal"
 msgstr "Obre al Terminal"
 
-#: app/fileItemMenu.js:548
+#: app/fileItemMenu.js:551
 #, fuzzy
 msgid "Extraction Cancelled"
 msgstr "Extracció cancel·lada"
 
-#: app/fileItemMenu.js:549
+#: app/fileItemMenu.js:552
 #, fuzzy
 msgid "Unable to extract File, no destination folder"
 msgstr "No es pot extreure el fitxer, no hi ha carpeta de destinació"
 
-#: app/fileItemMenu.js:581
+#: app/fileItemMenu.js:584
 #, fuzzy
 msgid "Move Cancelled"
 msgstr "S'ha cancel·lat el moviment"
 
-#: app/fileItemMenu.js:582
+#: app/fileItemMenu.js:585
 #, fuzzy
 msgid "Unable to move Files, no destination folder"
 msgstr "No es poden moure els fitxers, no hi ha carpeta de destinació"
 
-#: app/fileItemMenu.js:594 app/fileItemMenu.js:622
+#: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 #, fuzzy
 msgid "Select Destination"
 msgstr "Seleccioneu Destinació"
 
-#: app/fileItemMenu.js:596 app/fileItemMenu.js:624
+#: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 #, fuzzy
 msgid "Select"
 msgstr "Seleccioneu"
 
-#: app/fileItemMenu.js:668
+#: app/fileItemMenu.js:671
 #, fuzzy
 msgid "Copy Cancelled"
 msgstr "Còpia cancel·lada"
 
-#: app/fileItemMenu.js:669
+#: app/fileItemMenu.js:672
 #, fuzzy
 msgid "Unable to copy Files, no destination folder"
 msgstr "No es poden copiar els fitxers, no hi ha carpeta de destinació"
 
-#: app/fileItemMenu.js:696
+#: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
 msgstr "No es pot enviar un directori per correu electrònic"
 
-#: app/fileItemMenu.js:697
+#: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr ""
 "La selecció inclou un directori, comprimeix-hi el directori en un fitxer."

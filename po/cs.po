@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-06 17:13-0400\n"
+"POT-Creation-Date: 2023-08-20 21:57-0400\n"
 "PO-Revision-Date: 2023-07-17 10:55+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/gtk4-desktop-icons-"
@@ -21,239 +21,239 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 "X-Generator: Weblate 5.0-dev\n"
 
-#: app/adwPreferencesWindow.js:169 app/adwPreferencesWindow.js:170
+#: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
 msgid "Desktop"
 msgstr "plocha počítače"
 
-#: app/adwPreferencesWindow.js:174 app/adwPreferencesWindow.js:175
+#: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 #, fuzzy
 msgid "Files"
 msgstr "Soubory"
 
-#: app/adwPreferencesWindow.js:179 app/adwPreferencesWindow.js:180
-#: app/adwPreferencesWindow.js:210
+#: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
+#: app/adwPreferencesWindow.js:212
 #, fuzzy
 msgid "Tweaks"
 msgstr "Vychytávky"
 
-#: app/adwPreferencesWindow.js:184 app/adwPreferencesWindow.js:185
+#: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
 msgid "About"
 msgstr "O"
 
-#: app/adwPreferencesWindow.js:195
+#: app/adwPreferencesWindow.js:197
 #, fuzzy
 msgid "Desktop Settings"
 msgstr "Nastavení plochy"
 
-#: app/adwPreferencesWindow.js:196
+#: app/adwPreferencesWindow.js:198
 #, fuzzy
 msgid "Settings for the Desktop Program"
 msgstr "Nastavení pro Desktop Program"
 
-#: app/adwPreferencesWindow.js:200
+#: app/adwPreferencesWindow.js:202
 #, fuzzy
 msgid "Volumes"
 msgstr "Svazky"
 
-#: app/adwPreferencesWindow.js:201
+#: app/adwPreferencesWindow.js:203
 #, fuzzy
 msgid "Desktop volumes display"
 msgstr "Zobrazení svazků na ploše"
 
-#: app/adwPreferencesWindow.js:205
+#: app/adwPreferencesWindow.js:207
 #, fuzzy
 msgid "Files Settings"
 msgstr "Nastavení souborů"
 
-#: app/adwPreferencesWindow.js:206
+#: app/adwPreferencesWindow.js:208
 #, fuzzy
 msgid "Settings shared with Gnome Files"
 msgstr "Nastavení sdílená se soubory Gnome"
 
-#: app/adwPreferencesWindow.js:211
+#: app/adwPreferencesWindow.js:213
 #, fuzzy
 msgid "Miscellaneous Tweaks"
 msgstr "Různé Tweaks"
 
-#: app/adwPreferencesWindow.js:223
+#: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
 msgstr "Velikost ikon na pracovní ploše"
 
-#: app/adwPreferencesWindow.js:225
+#: app/adwPreferencesWindow.js:226
 msgid "Tiny"
 msgstr "Drobný"
 
-#: app/adwPreferencesWindow.js:226
+#: app/adwPreferencesWindow.js:227
 msgid "Small"
 msgstr "Malé"
 
-#: app/adwPreferencesWindow.js:227
+#: app/adwPreferencesWindow.js:228
 msgid "Standard"
 msgstr "Standardní"
 
-#: app/adwPreferencesWindow.js:228
+#: app/adwPreferencesWindow.js:229
 msgid "Large"
 msgstr "Velké"
 
-#: app/adwPreferencesWindow.js:233
+#: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
 msgstr "Zarovnání nových ikon"
 
-#: app/adwPreferencesWindow.js:235
+#: app/adwPreferencesWindow.js:236
 #, fuzzy
 msgid "Top left corner"
 msgstr "Levý horní roh"
 
-#: app/adwPreferencesWindow.js:236
+#: app/adwPreferencesWindow.js:237
 #, fuzzy
 msgid "Top right corner"
 msgstr "Pravý horní roh"
 
-#: app/adwPreferencesWindow.js:237
+#: app/adwPreferencesWindow.js:238
 #, fuzzy
 msgid "Bottom left corner"
 msgstr "Levý dolní roh"
 
-#: app/adwPreferencesWindow.js:238
+#: app/adwPreferencesWindow.js:239
 #, fuzzy
 msgid "Bottom right corner"
 msgstr "Pravý dolní roh"
 
-#: app/adwPreferencesWindow.js:241
+#: app/adwPreferencesWindow.js:242
 #, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
 "Nejprve přidejte nové ikony na sekundární monitory, pokud jsou k dispozici"
 
-#: app/adwPreferencesWindow.js:243
+#: app/adwPreferencesWindow.js:244
 #, fuzzy
 msgid "Show the personal folder on the desktop"
 msgstr "Zobrazit osobní složku na ploše"
 
-#: app/adwPreferencesWindow.js:244
+#: app/adwPreferencesWindow.js:245
 #, fuzzy
 msgid "Show the trash icon on the desktop"
 msgstr "Zobrazit ikonu koše na ploše"
 
-#: app/adwPreferencesWindow.js:245
+#: app/adwPreferencesWindow.js:246
 #, fuzzy
 msgid "Show external drives on the desktop"
 msgstr "Zobrazit externí disky na ploše"
 
-#: app/adwPreferencesWindow.js:246
+#: app/adwPreferencesWindow.js:247
 #, fuzzy
 msgid "Show network drives on the desktop"
 msgstr "Zobrazit síťové disky na ploše"
 
-#: app/adwPreferencesWindow.js:247
+#: app/adwPreferencesWindow.js:248
 #, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "Přidejte nové disky na opačnou stranu plochy"
 
-#: app/adwPreferencesWindow.js:249
+#: app/adwPreferencesWindow.js:250
 #, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
 msgstr "Během Drag and Drop zvýrazněte mřížku přetažení"
 
-#: app/adwPreferencesWindow.js:250
+#: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 #, fuzzy
 msgid "Use Nemo to open folders"
 msgstr "Použijte Nemo k otevření složek"
 
-#: app/adwPreferencesWindow.js:251
+#: app/adwPreferencesWindow.js:252
 #, fuzzy
 msgid "Add an emblem to soft links"
 msgstr "Přidejte emblém k měkkým odkazům"
 
-#: app/adwPreferencesWindow.js:252
+#: app/adwPreferencesWindow.js:253
 #, fuzzy
 msgid "Use dark text in icon labels"
 msgstr "Používejte tmavý text v popiscích ikon"
 
-#: app/adwPreferencesWindow.js:256
+#: app/adwPreferencesWindow.js:257
 #, fuzzy
 msgid "Action to Open Items"
 msgstr "Akce k otevření položek"
 
-#: app/adwPreferencesWindow.js:258
+#: app/adwPreferencesWindow.js:259
 msgid "Single click"
 msgstr "Jeden klik"
 
-#: app/adwPreferencesWindow.js:259
+#: app/adwPreferencesWindow.js:260
 msgid "Double click"
 msgstr "Dvojklik"
 
-#: app/adwPreferencesWindow.js:263
+#: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
 msgstr "Zobrazit náhledové obrázky"
 
-#: app/adwPreferencesWindow.js:265
+#: app/adwPreferencesWindow.js:266
 msgid "Always"
 msgstr "Vždy"
 
-#: app/adwPreferencesWindow.js:266
+#: app/adwPreferencesWindow.js:267
 #, fuzzy
 msgid "On this computer only"
 msgstr "Pouze na tomto počítači"
 
-#: app/adwPreferencesWindow.js:267
+#: app/adwPreferencesWindow.js:268
 msgid "Never"
 msgstr "Nikdy"
 
-#: app/adwPreferencesWindow.js:269
+#: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
 msgstr "Zobrazit položku kontextové nabídky, kterou chcete trvale smazat"
 
-#: app/adwPreferencesWindow.js:270
+#: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
 msgstr "Zobrazit skryté soubory"
 
-#: app/adwPreferencesWindow.js:271
+#: app/adwPreferencesWindow.js:272
 #, fuzzy
 msgid "Open folders on drag hover"
 msgstr "Otevřete složky při přetažení"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Website"
 msgstr "webová stránka"
 
-#: app/adwPreferencesWindow.js:273
+#: app/adwPreferencesWindow.js:274
 #, fuzzy
 msgid "Visit"
 msgstr "Návštěva"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Issues"
 msgstr "Problémy"
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:274
+#: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Report"
 msgstr "Zpráva"
 
-#: app/adwPreferencesWindow.js:275
+#: app/adwPreferencesWindow.js:276
 #, fuzzy
 msgid "License"
 msgstr "Licence"
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translation"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
 msgstr ""
 
-#: app/adwPreferencesWindow.js:276
+#: app/adwPreferencesWindow.js:277
 msgid "Translate"
 msgstr ""
 
@@ -328,7 +328,7 @@ msgid "Compressing files"
 msgstr "Komprese souborů"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
-#: app/desktopManager.js:1243 app/fileItemMenu.js:630
+#: app/desktopManager.js:1243 app/fileItemMenu.js:633
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -544,7 +544,7 @@ msgstr "Ponechat seskládané podle typu…"
 msgid "Sort Home/Drives/Trash…"
 msgstr "Třídit domov/disky/koš…"
 
-#: app/desktopManager.js:1517 app/desktopManager.js:2534
+#: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
 msgstr "Nová složka"
 
@@ -610,26 +610,26 @@ msgstr "Okno předvoleb je otevřené"
 msgid "This Window is open. Please switch to the active window."
 msgstr "Toto okno je otevřené. Přepněte do aktivního okna."
 
-#: app/desktopManager.js:1613
+#: app/desktopManager.js:1615
 msgid "Settings"
 msgstr "Nastavení ikon na ploše"
 
-#: app/desktopManager.js:2557
+#: app/desktopManager.js:2559
 #, fuzzy
 msgid "Folder Creation Failed"
 msgstr "Vytvoření složky se nezdařilo"
 
-#: app/desktopManager.js:2558
+#: app/desktopManager.js:2560
 #, fuzzy
 msgid "Could not create folder"
 msgstr "Nelze vytvořit složku"
 
-#: app/desktopManager.js:2601
+#: app/desktopManager.js:2603
 #, fuzzy
 msgid "Template Creation Error"
 msgstr "Chyba při vytváření šablony"
 
-#: app/desktopManager.js:2602
+#: app/desktopManager.js:2604
 #, fuzzy
 msgid "Could not create document"
 msgstr "Nelze vytvořit dokument"
@@ -639,43 +639,43 @@ msgstr "Nelze vytvořit dokument"
 msgid "Home"
 msgstr "Domovská Složka"
 
-#: app/fileItem.js:266
+#: app/fileItem.js:267
 #, fuzzy
 msgid "Broken Link"
 msgstr "Nefunkční odkaz"
 
-#: app/fileItem.js:267
+#: app/fileItem.js:268
 #, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
 msgstr ""
 "Tento soubor nelze otevřít, protože se jedná o poškozený symbolický odkaz"
 
-#: app/fileItem.js:306
+#: app/fileItem.js:307
 #, fuzzy
 msgid "Opening File Failed"
 msgstr "Otevření souboru se nezdařilo"
 
-#: app/fileItem.js:308
+#: app/fileItem.js:309
 #, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
 msgstr "Není nainstalována žádná aplikace pro otevírání souborů typu „{foo}“."
 
-#: app/fileItem.js:343 app/gnomeShellDragDrop.js:224
+#: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 #, fuzzy
 msgid "Could not open File"
 msgstr "Soubor nelze otevřít"
 
-#: app/fileItem.js:344 app/gnomeShellDragDrop.js:225
+#: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 #, fuzzy
 msgid "${appName} can not open files of this Type!"
 msgstr "${appName} nemůže otevřít soubory tohoto typu!"
 
-#: app/fileItem.js:349
+#: app/fileItem.js:350
 #, fuzzy
 msgid "Broken Desktop File"
 msgstr "Poškozený soubor na ploše"
 
-#: app/fileItem.js:350
+#: app/fileItem.js:351
 msgid ""
 "This .desktop file has errors or points to a program without permissions. It "
 "can not be executed.\n"
@@ -683,12 +683,12 @@ msgid ""
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
 
-#: app/fileItem.js:356
+#: app/fileItem.js:357
 #, fuzzy
 msgid "Invalid Permissions on Desktop File"
 msgstr "Neplatná oprávnění pro soubor na ploše"
 
-#: app/fileItem.js:357
+#: app/fileItem.js:358
 #, fuzzy
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
@@ -697,7 +697,7 @@ msgstr ""
 "Tento soubor .desktop má nesprávná oprávnění. Klepnutím pravým tlačítkem "
 "upravte vlastnosti a poté:\n"
 
-#: app/fileItem.js:359
+#: app/fileItem.js:360
 #, fuzzy
 msgid ""
 "\n"
@@ -707,7 +707,7 @@ msgstr ""
 "<b>Nastavte oprávnění v \"Přístup ostatních\", \"Pouze pro čtení\" nebo "
 "\"Žádné\"</b>"
 
-#: app/fileItem.js:362
+#: app/fileItem.js:363
 #, fuzzy
 msgid ""
 "\n"
@@ -716,7 +716,7 @@ msgstr ""
 "\n"
 "<b>Povolit možnost „Povolit spouštění souboru jako programu“</b>"
 
-#: app/fileItem.js:370
+#: app/fileItem.js:371
 msgid ""
 "This .desktop file is not trusted, it can not be launched. To enable "
 "launching, right-click, then:\n"
@@ -885,50 +885,50 @@ msgstr "Zobrazit v Souborech"
 msgid "Open in Terminal"
 msgstr "Otevřít v terminálu"
 
-#: app/fileItemMenu.js:548
+#: app/fileItemMenu.js:551
 #, fuzzy
 msgid "Extraction Cancelled"
 msgstr "Extrakce zrušena"
 
-#: app/fileItemMenu.js:549
+#: app/fileItemMenu.js:552
 #, fuzzy
 msgid "Unable to extract File, no destination folder"
 msgstr "Nelze extrahovat soubor, žádná cílová složka"
 
-#: app/fileItemMenu.js:581
+#: app/fileItemMenu.js:584
 #, fuzzy
 msgid "Move Cancelled"
 msgstr "Přesun zrušen"
 
-#: app/fileItemMenu.js:582
+#: app/fileItemMenu.js:585
 #, fuzzy
 msgid "Unable to move Files, no destination folder"
 msgstr "Nelze přesunout soubory, žádná cílová složka"
 
-#: app/fileItemMenu.js:594 app/fileItemMenu.js:622
+#: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 #, fuzzy
 msgid "Select Destination"
 msgstr "Vyberte možnost Cíl"
 
-#: app/fileItemMenu.js:596 app/fileItemMenu.js:624
+#: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
 msgstr "Vybrat vše"
 
-#: app/fileItemMenu.js:668
+#: app/fileItemMenu.js:671
 #, fuzzy
 msgid "Copy Cancelled"
 msgstr "Kopírování zrušeno"
 
-#: app/fileItemMenu.js:669
+#: app/fileItemMenu.js:672
 #, fuzzy
 msgid "Unable to copy Files, no destination folder"
 msgstr "Nelze kopírovat soubory, žádná cílová složka"
 
-#: app/fileItemMenu.js:696
+#: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
 msgstr "Nemůžete poslat složku emailem"
 
-#: app/fileItemMenu.js:697
+#: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr "Výběr obsahuje Složku, nejdříve musíte zkomprimovat složku do souboru."
 
