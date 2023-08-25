@@ -22,7 +22,7 @@ import Adw from 'gi://Adw';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-export default class MyExtensionPreferences extends ExtensionPreferences {
+export default class DingPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         let mainAppControl = Gio.DBusActionGroup.get(
             Gio.DBus.session,
