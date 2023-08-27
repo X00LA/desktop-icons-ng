@@ -17,13 +17,9 @@
  */
 /* global global */
 /* exported EmulateX11WindowType */
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import Clutter from 'gi://Clutter';
-import Meta from 'gi://Meta';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
-import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+
+import {Gio, GLib, Clutter, Meta} from './dependencies/extensionImports.js'
+import {Main, DND, AppFavorites} from './dependencies/extensionImports.js'
 
 export {EmulateX11WindowType};
 class ManageWindow {

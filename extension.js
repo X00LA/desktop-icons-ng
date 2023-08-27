@@ -1,5 +1,4 @@
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {DingManager} from './dingManager.js';
+import {Extension, DingManager} from './dependencies/extensionImports.js';
 
 let dingManager;
 export default class DingExtension extends Extension {
