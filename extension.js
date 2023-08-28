@@ -43,74 +43,127 @@ var DesktopIconsUsableArea = null;
 export default class DING extends Extension {
     constructor(metadata) {
         super(metadata);
-        console.log("called constructor");
-        init(this.path);
+        data.path = this.path;
+        data.isEnabled = false;
+        data.launchDesktopId = 0;
+        data.currentProcess = null;
+        data.dbusTimeoutId = 0;
+        data.switchWorkspaceId = 0;
+
+        data.GnomeShellOverride = null;
+        data.GnomeShellVersion = parseInt(Config.PACKAGE_VERSION.split('.')[0]);
+
+        /* The constructor of the EmulateX11 class only initializes some
+        * internal properties, but nothing else. In fact, it has its own
+        * enable() and disable() methods. That's why it could have been
+        * created here, in init(). But since the rule seems to be NO CLASS
+        * CREATION IN INIT UNDER NO CIRCUMSTANCES...
+        */
+        data.x11Manager = null;
+        data.visibleArea = null;
+
+        /* Ensures that there aren't "rogue" processes.
+        * This is a safeguard measure for the case of Gnome Shell being
+        * relaunched (for example, under X11, with Alt+F2 and R), to kill
+        * any old DING instance. That's why it must be here, in init(),
+        * and not in enable() or disable() (disable already guarantees that
+        * the current instance is killed).
+        */
+        doKillAllOldDesktopProcesses();
     }
+
     enable() {
-        enable();
+        if (!data.GnomeShellOverride) {
+            data.GnomeShellOverride = new GnomeShellOverride.GnomeShellOverride();
+        }
+        if (!data.x11Manager) {
+            data.x11Manager = new EmulateX11.EmulateX11WindowType();
+        }
+        if (!DesktopIconsUsableArea) {
+            DesktopIconsUsableArea = new VisibleArea.VisibleArea();
+            data.visibleArea = DesktopIconsUsableArea;
+        }
+        // If the desktop is still starting up, we wait until it is ready
+        if (Main.layoutManager._startingUp) {
+            data.startupPreparedId = Main.layoutManager.connect('startup-complete', innerEnable);
+        } else {
+            data.startupPreparedId = null;
+            innerEnable();
+        }
     }
+
     disable() {
-        disable();
+        DesktopIconsUsableArea = null;
+        data.isEnabled = false;
+        killCurrentProcess();
+        data.GnomeShellOverride.disable();
+        data.x11Manager.disable();
+        data.visibleArea.disable();
+
+        if (data.doCopyId) {
+            data.doCopy.disconnect(data.doCopyId);
+            data.doCopyId = 0;
+            data.doCopy = undefined;
+        }
+
+        if (data.switchWorkspaceId) {
+            global.window_manager.disconnect(data.switchWorkspaceId);
+            data.switchWorkspaceId = 0;
+        }
+        if (data.doCutId) {
+            data.doCut.disconnect(data.doCutId);
+            data.doCutId = 0;
+            data.doCut = undefined;
+        }
+
+        if (data.disableTimerId) {
+            data.disableTimer.disconnect(data.disableTimerId);
+            data.disableTimerId = 0;
+            data.disableTimer = undefined;
+        }
+
+        data.desktopGeometry = undefined;
+
+        // disconnect signals only if connected
+        if (data.dbusConnectionGroupId) {
+            data.dbusConnection.unexport_action_group(data.dbusConnectionGroupId);
+            data.dbusConnectionGroupId = 0;
+            data.dbusConnection = undefined;
+        }
+
+        if (data.dbusConnectionId) {
+            Gio.bus_unown_name(data.dbusConnectionId);
+            data.dbusConnectionId = 0;
+        }
+        data.actionGroup = undefined;
+
+        if (data.visibleAreaId) {
+            data.visibleArea.disconnect(data.visibleAreaId);
+            data.visibleAreaId = 0;
+        }
+        if (data.startupPreparedId) {
+            Main.layoutManager.disconnect(data.startupPreparedId);
+            data.startupPreparedId = 0;
+        }
+        if (data.monitorsChangedId) {
+            Main.layoutManager.disconnect(data.monitorsChangedId);
+            data.monitorsChangedId = 0;
+        }
+        if (data.workareasChangedId) {
+            global.display.disconnect(data.workareasChangedId);
+            data.workareasChangedId = 0;
+        }
+        if (data.sizeChangedId) {
+            global.window_manager.disconnect(data.sizeChangedId);
+            data.sizeChangedId = 0;
+        }
+        if (data.dbusTimeoutId) {
+            GLib.source_remove(data.dbusTimeoutId);
+            data.dbusTimeoutId = 0;
+        }
     }
 }
 
-/**
- *
- */
-function init(path) {
-    data.path = path;
-    data.isEnabled = false;
-    data.launchDesktopId = 0;
-    data.currentProcess = null;
-    data.dbusTimeoutId = 0;
-    data.switchWorkspaceId = 0;
-
-    data.GnomeShellOverride = null;
-    data.GnomeShellVersion = parseInt(Config.PACKAGE_VERSION.split('.')[0]);
-
-    /* The constructor of the EmulateX11 class only initializes some
-     * internal properties, but nothing else. In fact, it has its own
-     * enable() and disable() methods. That's why it could have been
-     * created here, in init(). But since the rule seems to be NO CLASS
-     * CREATION IN INIT UNDER NO CIRCUMSTANCES...
-     */
-    data.x11Manager = null;
-    data.visibleArea = null;
-
-    /* Ensures that there aren't "rogue" processes.
-     * This is a safeguard measure for the case of Gnome Shell being
-     * relaunched (for example, under X11, with Alt+F2 and R), to kill
-     * any old DING instance. That's why it must be here, in init(),
-     * and not in enable() or disable() (disable already guarantees that
-     * the current instance is killed).
-     */
-    doKillAllOldDesktopProcesses();
-}
-
-
-/**
- * Enables the extension
- */
-function enable() {
-    if (!data.GnomeShellOverride) {
-        data.GnomeShellOverride = new GnomeShellOverride.GnomeShellOverride();
-    }
-
-    if (!data.x11Manager) {
-        data.x11Manager = new EmulateX11.EmulateX11WindowType();
-    }
-    if (!DesktopIconsUsableArea) {
-        DesktopIconsUsableArea = new VisibleArea.VisibleArea();
-        data.visibleArea = DesktopIconsUsableArea;
-    }
-    // If the desktop is still starting up, we wait until it is ready
-    if (Main.layoutManager._startingUp) {
-        data.startupPreparedId = Main.layoutManager.connect('startup-complete', innerEnable);
-    } else {
-        data.startupPreparedId = null;
-        innerEnable();
-    }
-}
 
 /**
  * The true code that configures everything and launches the desktop program
@@ -276,79 +329,6 @@ function killCurrentProcess() {
     }
     data.currentProcess = null;
     data.x11Manager.setWaylandClient(null);
-}
-
-/**
- * Disables the extension
- */
-function disable() {
-    DesktopIconsUsableArea = null;
-    data.isEnabled = false;
-    killCurrentProcess();
-    data.GnomeShellOverride.disable();
-    data.x11Manager.disable();
-    data.visibleArea.disable();
-
-    if (data.doCopyId) {
-        data.doCopy.disconnect(data.doCopyId);
-        data.doCopyId = 0;
-        data.doCopy = undefined;
-    }
-
-    if (data.switchWorkspaceId) {
-        global.window_manager.disconnect(data.switchWorkspaceId);
-        data.switchWorkspaceId = 0;
-    }
-    if (data.doCutId) {
-        data.doCut.disconnect(data.doCutId);
-        data.doCutId = 0;
-        data.doCut = undefined;
-    }
-
-    if (data.disableTimerId) {
-        data.disableTimer.disconnect(data.disableTimerId);
-        data.disableTimerId = 0;
-        data.disableTimer = undefined;
-    }
-
-    data.desktopGeometry = undefined;
-
-    // disconnect signals only if connected
-    if (data.dbusConnectionGroupId) {
-        data.dbusConnection.unexport_action_group(data.dbusConnectionGroupId);
-        data.dbusConnectionGroupId = 0;
-    }
-
-    if (data.dbusConnectionId) {
-        Gio.bus_unown_name(data.dbusConnectionId);
-        data.dbusConnectionId = 0;
-    }
-    data.actionGroup = undefined;
-
-    if (data.visibleAreaId) {
-        data.visibleArea.disconnect(data.visibleAreaId);
-        data.visibleAreaId = 0;
-    }
-    if (data.startupPreparedId) {
-        Main.layoutManager.disconnect(data.startupPreparedId);
-        data.startupPreparedId = 0;
-    }
-    if (data.monitorsChangedId) {
-        Main.layoutManager.disconnect(data.monitorsChangedId);
-        data.monitorsChangedId = 0;
-    }
-    if (data.workareasChangedId) {
-        global.display.disconnect(data.workareasChangedId);
-        data.workareasChangedId = 0;
-    }
-    if (data.sizeChangedId) {
-        global.window_manager.disconnect(data.sizeChangedId);
-        data.sizeChangedId = 0;
-    }
-    if (data.dbusTimeoutId) {
-        GLib.source_remove(data.dbusTimeoutId);
-        data.dbusTimeoutId = 0;
-    }
 }
 
 /**
