@@ -20,8 +20,6 @@
 import Shell from 'gi://Shell'
 import Meta from 'gi://Meta'
 
-export {GnomeShellOverride};
-
 import * as WorkspaceAnimation from 'resource:///org/gnome/shell/ui/workspaceAnimation.js'
 
 var replaceData = {};
