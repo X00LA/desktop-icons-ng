@@ -19,9 +19,7 @@ const Signals = imports.signals;
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 import GLib from 'gi://GLib'
 
-export {VisibleArea};
-
-var VisibleArea = class {
+export class VisibleArea {
     constructor() {
         this._usableAreas = {};
         this._marginsList = {};
