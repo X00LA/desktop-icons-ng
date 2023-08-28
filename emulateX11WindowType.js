@@ -219,7 +219,7 @@ class ManageWindow {
     }
 }
 
-var EmulateX11WindowType = class {
+export class EmulateX11WindowType {
     /*
      This class makes all the heavy lifting for emulating WindowType.
      Just make one instance of it, call enable(), and whenever a window
