@@ -34,7 +34,7 @@ var replaceData = {};
     */
 
 
-var GnomeShellOverride = class {
+export class GnomeShellOverride {
     constructor() {
         this._isX11 = !Meta.is_wayland_compositor();
     }
