@@ -20,7 +20,6 @@ import GLib from 'gi://GLib'
 import Meta from 'gi://Meta'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 
-export {EmulateX11WindowType};
 
 class ManageWindow {
     /* This class is added to each managed window, and it's used to
