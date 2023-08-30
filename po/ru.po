@@ -10,17 +10,17 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-07-17 10:55+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Russian <https://hosted.weblate.org/projects/gtk4-desktop-"
-"icons-ng/gtk4-ding-pot/ru/>\n"
+"PO-Revision-Date: 2023-08-25 13:51+0000\n"
+"Last-Translator: dinos <ecg-diagnostic@mail.ru>\n"
+"Language-Team: Russian <https://hosted.weblate.org/projects/"
+"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
-"%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 5.0-dev\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Weblate 5.0.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -36,9 +36,8 @@ msgid "Tweaks"
 msgstr "Твики"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
-msgstr "О"
+msgstr "О расширении"
 
 #: app/adwPreferencesWindow.js:197
 msgid "Desktop Settings"
@@ -191,45 +190,40 @@ msgid "Open folders on drag hover"
 msgstr "Открывать папки при наведении курсора"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "Веб-сайт"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Visit"
-msgstr "Посещать"
+msgstr "Посетить"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Issues"
 msgstr "Проблемы"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Сообщите о проблемах в системе отслеживания проблем"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
 msgstr "Отчет"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "Лицензия"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "Перевод"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Помогите с переводом используя веб-браузер"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Перевести"
 
 #: app/appChooser.js:54
 msgid "Choose an application to open <b>{foo}</b>"
