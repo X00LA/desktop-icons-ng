@@ -1,4 +1,8 @@
 # History of versions #
+* Gtk4 version 50
+ * Fix bug - Meta does not seem to honor window.stick() after gnome-shell unlock (usually 3rd time). (Sundeep Mediratta)
+ * update metadata.json, History.md. Version Bumpt to 50.
+
 * Gtk4 version 49
   * Maintainence fix release for Gnome 44 and lower with fixes backported from the Gnome 45 branch
   * Fix synthesize hover to deselect hover on actor if disabled. (Sundeep Mediratta)
