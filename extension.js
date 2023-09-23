@@ -254,6 +254,7 @@ function onActiveChanged(connection, sender, path, iface, signal, params) {
         }
     } else if (!data.dbusConnectionId || !data.dbusConnectionName) {
         data.dbusConnectionId = acquireDBusName();
+        data.x11Manager.refreshWindows();
     }
 }
 
