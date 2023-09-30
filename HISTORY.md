@@ -1,7 +1,11 @@
 # History of versions #
+* Gtk4 version 57 for Gnome 44
+  * Drag and drop of desktop actor in windowlist extension can make the window loose stick(). Fix so that window is always stick() and on all workspaces. (Sundeep Mediratta)
+  Update metadata.json, History.md, Version Bump to 57 to sync with EGO.
+
 * Gtk4 version 50
  * Fix bug - Meta does not seem to honor window.stick() after gnome-shell unlock (usually 3rd time). (Sundeep Mediratta)
- * update metadata.json, History.md. Version Bumpt to 50.
+ * update metadata.json, History.md. Version Bump to 50.
 
 * Gtk4 version 49
   * Maintainence fix release for Gnome 44 and lower with fixes backported from the Gnome 45 branch
