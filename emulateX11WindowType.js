@@ -218,15 +218,12 @@ class ManageWindow {
                 };
             } else {
                 this._window.unstick();
-                this._window.is_on_all_workspaces = null;
             }
 
             if (this._desktopWindow) {
                 this._window.get_window_type = function () {
                     return Meta.WindowType.DESKTOP;
                 };
-            } else {
-                this._window.get_window_type = null;
             }
 
             let moveDesktopWindowToBottom = true;
