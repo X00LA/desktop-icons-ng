@@ -289,6 +289,8 @@ For <b><u>Nix OS</b></u>, please see addtional manual installation instructions 
 
 <b><u>Ubuntu</b></u> requires manual installation, see instructions below.
 
+For <b><u>Slackware Linux</b></u>, it is available in GFS [here](https://reddoglinux.ddns.net/linux/gnome/45.x/source/_extensions/gnome-shell-extension-desktop-icons-ng/). Default install from extensions.gnome.org should also work.
+
 ## Manual installation
 
 The easiest way of installing DING is to run the `scripts/local_install.sh` script from the source directory (after changing directory to the source directory). The script assumes that it is being called from the base of the source directory. It performs the build steps specified in the next section.
