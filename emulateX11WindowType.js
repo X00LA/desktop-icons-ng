@@ -363,6 +363,7 @@ var EmulateX11WindowType = class {
             GLib.source_remove(this._activate_window_ID);
             this._activate_window_ID = null;
         }
+
         for (let window of this._windowList)
             this._clearWindow(window);
 

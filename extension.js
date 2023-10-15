@@ -219,7 +219,9 @@ function acquireDBusName() {
         Gio.BusType.SESSION,
         'com.desktop.dingextension',
         Gio.BusNameOwnerFlags.NONE,
-        onBusAcquired.bind(dingExtensionServiceImplementation),
+        (connection, name) => {
+            onBusAcquired(connection, name);
+        },
         (connection, name) => {
             log(`${name} DBus Name Acquired`);
             data.dbusConnectionName = name;
@@ -246,16 +248,8 @@ function acquireDBusName() {
 function onActiveChanged(connection, sender, path, iface, signal, params) {
     const value = params.get_child_value(0);
     const locked = value.get_boolean();
-    if (locked) {
-        if (data.dbusConnectionId) {
-            Gio.bus_unown_name(data.dbusConnectionId);
-            data.dbusConnectionId = 0;
-            log(`${data.dbusConnectionName} DBus Name Relenquished`);
-        }
-    } else if (!data.dbusConnectionId || !data.dbusConnectionName) {
-        data.dbusConnectionId = acquireDBusName();
+    if (!locked)
         data.x11Manager.refreshWindows();
-    }
 }
 
 /**
@@ -265,11 +259,10 @@ function onActiveChanged(connection, sender, path, iface, signal, params) {
  *
  */
 function onBusAcquired(connection) {
-    if (data.dbusConnectionName)
-        return;
     dingExtensionServiceImplementation = new DingExtensionService();
     dingExtensionServiceInterface = Gio.DBusExportedObject.wrapJSObject(ifaceXml,
         dingExtensionServiceImplementation);
+    dingExtensionServiceImplementation._impl = dingExtensionServiceInterface;
     dingExtensionServiceInterface.export(connection, '/com/desktop/dingextension/service');
 }
 /**
@@ -313,8 +306,13 @@ function disable() {
         data.startupProcessKillWaitId = 0;
     }
     if (data.dbusConnectionId) {
+        if (dingExtensionServiceInterface)
+            dingExtensionServiceInterface.unexport();
+        dingExtensionServiceImplementation = null;
+        dingExtensionServiceInterface = null;
         Gio.bus_unown_name(data.dbusConnectionId);
         data.dbusConnectionId = 0;
+        log(`${data.dbusConnectionName} DBus Name Relinquished`);
     }
     // disconnect signals only if connected
     if (data.lockSignalhandlerId) {
