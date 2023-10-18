@@ -648,6 +648,15 @@ const DesktopManager = class {
         return desktop;
     }
 
+    getIntelligentPositionShellActor(X, Y) {
+        let oppositePosition = null;
+        const desktop = this.getDesktopAtGlobalCoordinate(X, Y);
+        const checkRectangle = new Gdk.Rectangle({x: X, y: Y, width: 1, height: 1});
+        if (desktop)
+            oppositePosition = desktop.getIntelligentPosition(checkRectangle);
+        return oppositePosition;
+    }
+
     _positiveOffsetGridAim(xGlobalDestination, yGlobalDestination) {
         // Find the grid where the destination lies and aim towards the positive side, middle of grid to ensure drop in the grid
         for (let desktop of this._desktops) {
