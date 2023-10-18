@@ -637,6 +637,17 @@ const DesktopManager = class {
         return localDrag;
     }
 
+    getDesktopAtGlobalCoordinate(X, Y) {
+        let desktop = null;
+        for (let d of this._desktops) {
+            if (d.coordinatesBelongToThisWindow(X, Y)) {
+                desktop = d;
+                break;
+            }
+        }
+        return desktop;
+    }
+
     _positiveOffsetGridAim(xGlobalDestination, yGlobalDestination) {
         // Find the grid where the destination lies and aim towards the positive side, middle of grid to ensure drop in the grid
         for (let desktop of this._desktops) {
