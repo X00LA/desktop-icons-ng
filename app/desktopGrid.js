@@ -42,6 +42,7 @@ var DesktopGrid = class {
         this._desktopDescription = desktopDescription;
         this._using_X11 = this.DesktopIconsUtil.usingX11();
         this.directoryOpenTimer = null;
+        this.windowGlobalRectangle = null;
         this.updateWindowGeometry();
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
@@ -198,6 +199,7 @@ var DesktopGrid = class {
         }
         this._windowWidth = Math.floor(this._desktopDescription.width / this._sizer);
         this._windowHeight = Math.floor(this._desktopDescription.height / this._sizer);
+        this.windowGlobalRectangle = new Gdk.Rectangle({x: this._x, y: this._y, height: this._windowHeight, width: this._windowWidth});
     }
 
     resizeWindow() {
@@ -1082,6 +1084,11 @@ var DesktopGrid = class {
         } else {
             return null;
         }
+    }
+
+    coordinatesBelongToThisWindow(X, Y) {
+        const checkRectangle = new Gdk.Rectangle({x: X, y: Y, width: 1, height: 1});
+        return this.windowGlobalRectangle.intersect(checkRectangle);
     }
 
     coordinatesBelongToThisGrid(X, Y) {
