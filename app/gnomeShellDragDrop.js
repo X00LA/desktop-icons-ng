@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gdk, Gio, GLib} from '../dependencies/gi.js';
+import {Gtk, Gdk, Gio, GLib} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 
 export {GnomeShellDrag};
@@ -59,17 +59,66 @@ const GnomeShellDrag = class {
         );
     }
 
-    async _lookOffLeftEdgeForDrop(shellDropCoordinates) {
+    _getProbingDirection(shellDropCoordinates) {
+        const xaxis = 0;
+        const yaxis = 1;
+        const positivevector = 1;
+        const negativevector = -1;
+        let [X, Y] = shellDropCoordinates;
+
         // Apply offset so that we do not detect the drag icon surface
-        let [a, b] = this._dragItem.dragSourceOffset;
-        let leftEdge = [shellDropCoordinates[0] - a, shellDropCoordinates[1] - b + this._dragItem.iconRectangle.height / 2];
-        // With Gnome 45, the x offset has to be decreased by one to get off the drag surface of the icon
-        leftEdge[0] -= 1;
-        // look upto 50 pixels away for a drop target, off the drag surface to the left
-        for (let i = 0; i <= 50; i += 10) {
-            leftEdge[0] -= i;
+        const [a, b] = this._dragItem.dragSourceOffset;
+        const leftEdge = [X - a, Y - b + this._dragItem.iconRectangle.height / 2];
+        const rightEdge = [leftEdge[0] + this._dragItem.iconRectangle.width, leftEdge[1]];
+        const topEdge = [leftEdge[0] + this._dragItem.iconRectangle.width / 2, Y - b];
+        const bottomEdge = [topEdge[0], topEdge[1] + this._dragItem.iconRectangle.height + this._dragItem.labelRectangle.height];
+
+        let probeEdge, probeaxis, iteratordirection;
+
+        // This returns the opposite direction to Dock/shell actors/margins/chrome,
+        // as it was used to not put popups and labels under dock and shell actors.
+        const oppositeProbeDirection = this._desktopManager.getIntelligentPositionShellActor(X, Y);
+
+        // Therefore in the switch statement, we pick directions opposite to the above, and pointing in the right direction.
+        switch (oppositeProbeDirection) {
+        case Gtk.PositionType.RIGHT:
+            probeEdge = leftEdge;
+            probeaxis = xaxis;
+            iteratordirection = negativevector;
+            break;
+        case Gtk.PositionType.LEFT:
+            probeEdge = rightEdge;
+            probeaxis = xaxis;
+            iteratordirection = positivevector;
+            break;
+        case Gtk.PositionType.TOP:
+            probeEdge = bottomEdge;
+            probeaxis = yaxis;
+            iteratordirection = negativevector;
+            break;
+        case Gtk.PositionType.BOTTOM:
+            probeEdge = topEdge;
+            probeaxis = yaxis;
+            iteratordirection = positivevector;
+            break;
+        default:
+            probeEdge = leftEdge;
+            probeaxis = xaxis;
+            iteratordirection = negativevector;
+        }
+
+        return {probeEdge, probeaxis, iteratordirection};
+    }
+
+    async _probeOffDragEdgeForDrop(shellDropCoordinates) {
+        let {probeEdge, probeaxis, iteratordirection} = this._getProbingDirection(shellDropCoordinates);
+        // look upto 50 pixels away for a drop target, off the drag surface in the probing edge and direction
+        // in increment of 10 pixels
+        for (let i = 0; i <= 50; i += 10 * iteratordirection) {
+            probeEdge[probeaxis] += i;
             // eslint-disable-next-line no-await-in-loop
-            this._currentDesktopFileAppPath = await this._DBusUtils.RemoteExtensionControl.getDropTargetAppInfoDesktopFile(leftEdge).catch(e => logError(e));
+            this._currentDesktopFileAppPath = await this._DBusUtils.RemoteExtensionControl.getDropTargetAppInfoDesktopFile(
+                probeEdge).catch(e => logError(e));
             if (this._currentDesktopFileAppPath)
                 break;
         }
@@ -89,7 +138,7 @@ const GnomeShellDrag = class {
 
         let shellDropCoordinates = await this._DBusUtils.RemoteExtensionControl.getDropTargetCoordinates().catch(e => logError(e));
 
-        this._lookOffLeftEdgeForDrop(shellDropCoordinates);
+        this._probeOffDragEdgeForDrop(shellDropCoordinates);
 
         if (!this._currentDesktopFileAppPath ||
                 !(this._currentDesktopFileAppPath.endsWith('Nautilus.desktop') ||
