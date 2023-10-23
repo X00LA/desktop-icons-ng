@@ -20,7 +20,7 @@ const { Gtk, Gdk, GLib, Gio, GObject, Adw } = imports.gi;
 const Gettext = imports.gettext;
 var _ = Gettext.domain('gtk4-ding').gettext;
 
-const version = 60;
+const version = 61;
 
 const ListObject = GObject.registerClass({
     GTypeName: 'peferences-list',
@@ -355,4 +355,3 @@ var AdwPreferencesWindow = class {
         this.launchUri(translationUri);
     }
 };
-
