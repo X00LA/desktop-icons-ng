@@ -1,7 +1,13 @@
 # History of versions #
+* Gtk4 version 61 for Gnome 44
+ * More precise and intuitive drop on gnome shell, ie dock, on actor under cursor instead of the left edge of the drag Icon.
+ * Remove un-needed line break code in lable, enforce Gtk3 style of naturalwrap mode for text. Reportedly looks icons look better.
+ * Now only for Gnome shell 44!
+ * Update metadata.json. Version Bump to 61, update History.md
+
 * Gtk4 version 60 for Gnome 44
  * Backport all fixes from version 59 to Gnome 44 maintainence branch. (Sundeep Mediratta)
- * Update metadat.json, Version Bump 60, update History.md
+ * Update metadata.json, Version Bump 60, update History.md
 
 * Gtk4 version 59 for Gnome 45
  * Fix crash on lock screen. (Sundeep Mediratta)
