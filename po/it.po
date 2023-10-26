@@ -10,16 +10,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-07-17 10:55+0000\n"
+"PO-Revision-Date: 2023-10-26 02:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Italian <https://hosted.weblate.org/projects/gtk4-desktop-"
-"icons-ng/gtk4-ding-pot/it/>\n"
+"Language-Team: Italian <https://hosted.weblate.org/projects/"
+"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/it/>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.0-dev\n"
+"X-Generator: Weblate 5.1.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -312,8 +312,8 @@ msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"Per poter lavorare con file compressi, installa file-roller e/o gir-1.2-"
-"gnomeAutoAr"
+"Per poter lavorare con file compressi, installa file-roller e/o gir-1."
+"2-gnomeAutoAr"
 
 #: app/autoAr.js:203
 #, fuzzy
@@ -654,8 +654,7 @@ msgstr "Apertura file non riuscita"
 #: app/fileItem.js:309
 #, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr ""
-"Non è installata alcuna applicazione per aprire file di tipo \"{foo}\"."
+msgstr "Non è installata alcuna applicazione per aprire file di tipo \"{foo}\"."
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 #, fuzzy
@@ -710,8 +709,8 @@ msgid ""
 "<b>Enable option, \"Allow Executing File as a Program\"</b>"
 msgstr ""
 "\n"
-"<b>Abilitare l'opzione \"Consentire l'esecuzione del file come programma\"</"
-"b>"
+"<b>Abilitare l'opzione \"Consentire l'esecuzione del file come programma\""
+"</b>"
 
 #: app/fileItem.js:371
 msgid ""
@@ -1031,8 +1030,7 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 msgid "Shows a rectangle in the destination place during DnD"
-msgstr ""
-"Mostra un rettangolo nel punto di destinazione durante il trascinamento"
+msgstr "Mostra un rettangolo nel punto di destinazione durante il trascinamento"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
 msgid ""
