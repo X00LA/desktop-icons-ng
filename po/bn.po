@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-08-02 02:02+0000\n"
+"PO-Revision-Date: 2023-10-26 02:02+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bengali <https://hosted.weblate.org/projects/gtk4-desktop-"
-"icons-ng/gtk4-ding-pot/bn/>\n"
+"Language-Team: Bengali <https://hosted.weblate.org/projects/"
+"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/bn/>\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.0-dev\n"
+"X-Generator: Weblate 5.1.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -294,7 +294,8 @@ msgstr "ডিফল্ট অ্যাপ্লিকেশন পরিবর�
 #: app/appChooser.js:107
 #, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr "{foo} কে {mimetype}-এর জন্য ডিফল্ট অ্যাপ্লিকেশন হিসেবে সেট করার সময় ত্রুটি"
+msgstr ""
+"{foo} কে {mimetype}-এর জন্য ডিফল্ট অ্যাপ্লিকেশন হিসেবে সেট করার সময় ত্রুটি"
 
 #: app/askRenamePopup.js:49
 #, fuzzy
@@ -384,7 +385,8 @@ msgstr "নিষ্কাশন বাতিল করা হয়েছে"
 #: app/autoAr.js:443
 #, fuzzy
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr "'${fullPathFile}' এক্সট্র্যাক্ট করা ব্যবহারকারীর দ্বারা বাতিল করা হয়েছে।"
+msgstr ""
+"'${fullPathFile}' এক্সট্র্যাক্ট করা ব্যবহারকারীর দ্বারা বাতিল করা হয়েছে।"
 
 #: app/autoAr.js:453
 #, fuzzy
@@ -424,7 +426,8 @@ msgstr "আউটপুট ফাইল '${outputFile}' ইতিমধ্যে
 #: app/autoAr.js:509
 #, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "'${outputFile}'-এ ফাইল কম্প্রেস করা ব্যবহারকারীর দ্বারা বাতিল করা হয়েছে।"
+msgstr ""
+"'${outputFile}'-এ ফাইল কম্প্রেস করা ব্যবহারকারীর দ্বারা বাতিল করা হয়েছে।"
 
 #: app/autoAr.js:512
 #, fuzzy
@@ -721,7 +724,8 @@ msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
 "Properties, then:\n"
 msgstr ""
-"এই .desktop ফাইলের ভুল অনুমতি আছে। বৈশিষ্ট্য সম্পাদনা করতে ডান ক্লিক করুন, তারপর:\n"
+"এই .desktop ফাইলের ভুল অনুমতি আছে। বৈশিষ্ট্য সম্পাদনা করতে ডান ক্লিক করুন, "
+"তারপর:\n"
 
 #: app/fileItem.js:360
 #, fuzzy
@@ -730,7 +734,8 @@ msgid ""
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
 "\n"
-"<b>\"অন্যান্য অ্যাক্সেস\", \"শুধুমাত্র পঠন\" বা \"কোনও নয়\"-এ অনুমতি সেট করুন</b>"
+"<b>\"অন্যান্য অ্যাক্সেস\", \"শুধুমাত্র পঠন\" বা \"কোনও নয়\"-এ অনুমতি সেট "
+"করুন</b>"
 
 #: app/fileItem.js:363
 #, fuzzy
@@ -749,8 +754,8 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
-"এই .desktop ফাইলটি বিশ্বস্ত নয়, এটি চালু করা যাবে না। লঞ্চ সক্ষম করতে, ডান-ক্লিক "
-"করুন, তারপর:\n"
+"এই .desktop ফাইলটি বিশ্বস্ত নয়, এটি চালু করা যাবে না। লঞ্চ সক্ষম করতে, "
+"ডান-ক্লিক করুন, তারপর:\n"
 "\n"
 "<b>\"লঞ্চ করার অনুমতি দিন\" সক্ষম করুন</b>"
 
@@ -981,8 +986,8 @@ msgstr "একটি ডিরেক্টরি ইমেল করতে প�
 #, fuzzy
 msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr ""
-"নির্বাচনের মধ্যে একটি ডিরেক্টরি অন্তর্ভুক্ত রয়েছে, প্রথমে একটি ফাইলে ডিরেক্টরিটি "
-"সংকুচিত করুন।"
+"নির্বাচনের মধ্যে একটি ডিরেক্টরি অন্তর্ভুক্ত রয়েছে, প্রথমে একটি ফাইলে "
+"ডিরেক্টরিটি সংকুচিত করুন।"
 
 #: app/showErrorPopup.js:41
 #, fuzzy
@@ -1000,8 +1005,8 @@ msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
-"এই কার্যকারিতা ডেস্কটপ আইকনে কাজ করার জন্য, আপনাকে অবশ্যই আপনার সিস্টেমে "
-"\"${programName}\" ইনস্টল করতে হবে।"
+"এই কার্যকারিতা ডেস্কটপ আইকনে কাজ করার জন্য, আপনাকে অবশ্যই আপনার সিস্টেমে \""
+"${programName}\" ইনস্টল করতে হবে।"
 
 #: app/utils/desktopIconsUtil.js:150
 #, fuzzy
@@ -1099,7 +1104,8 @@ msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
 msgstr ""
-"ডেস্কটপে ড্রাইভ এবং ভলিউম যুক্ত করার সময়, সেগুলিকে স্ক্রিনের বিপরীত দিকে যুক্ত করুন।"
+"ডেস্কটপে ড্রাইভ এবং ভলিউম যুক্ত করার সময়, সেগুলিকে স্ক্রিনের বিপরীত দিকে "
+"যুক্ত করুন।"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 #, fuzzy
@@ -1112,8 +1118,8 @@ msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
-"একটি ড্র্যাগ'এন'ড্রপ অপারেশন করার সময়, গ্রিডের সেই জায়গাটিকে চিহ্নিত করুন যেখানে "
-"একটি অর্ধস্বচ্ছ আয়তক্ষেত্র দিয়ে আইকনটি রাখা হবে।"
+"একটি ড্র্যাগ'এন'ড্রপ অপারেশন করার সময়, গ্রিডের সেই জায়গাটিকে চিহ্নিত করুন "
+"যেখানে একটি অর্ধস্বচ্ছ আয়তক্ষেত্র দিয়ে আইকনটি রাখা হবে।"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 #, fuzzy
@@ -1126,8 +1132,8 @@ msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
 msgstr ""
-"ডেস্কটপে আইকন সাজানোর সময়, হোম, ট্র্যাশ এবং মাউন্ট করা নেটওয়ার্ক বা এক্সটার্নাল "
-"ড্রাইভের অবস্থান বাছাই এবং পরিবর্তন করতে"
+"ডেস্কটপে আইকন সাজানোর সময়, হোম, ট্র্যাশ এবং মাউন্ট করা নেটওয়ার্ক বা "
+"এক্সটার্নাল ড্রাইভের অবস্থান বাছাই এবং পরিবর্তন করতে"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 #, fuzzy
@@ -1157,7 +1163,8 @@ msgstr "আইকন স্ট্যাক রাখুন"
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
 #, fuzzy
 msgid "Always keep Icons Stacked, Similar types are grouped"
-msgstr "আইকনগুলিকে সর্বদা স্ট্যাক রাখুন, অনুরূপ প্রকারগুলিকে গোষ্ঠীভুক্ত করা হয়৷"
+msgstr ""
+"আইকনগুলিকে সর্বদা স্ট্যাক রাখুন, অনুরূপ প্রকারগুলিকে গোষ্ঠীভুক্ত করা হয়৷"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
 #, fuzzy
@@ -1195,8 +1202,8 @@ msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
 msgstr ""
-"সাদার পরিবর্তে কালো রঙে লেবেল টেক্সট আঁকুন। হালকা ব্যাকগ্রাউন্ড ব্যবহার করার সময় "
-"দরকারী।"
+"সাদার পরিবর্তে কালো রঙে লেবেল টেক্সট আঁকুন। হালকা ব্যাকগ্রাউন্ড ব্যবহার করার "
+"সময় দরকারী।"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
 #, fuzzy
@@ -1209,7 +1216,8 @@ msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
 msgstr ""
-"যদি একটি দ্বিতীয় মনিটর সংযুক্ত থাকে, নতুন আইকনগুলি অ প্রাথমিক মনিটরে স্থাপন করা হয়"
+"যদি একটি দ্বিতীয় মনিটর সংযুক্ত থাকে, নতুন আইকনগুলি অ প্রাথমিক মনিটরে স্থাপন "
+"করা হয়"
 
 #, fuzzy
 #~ msgid "No Extraction Folder"

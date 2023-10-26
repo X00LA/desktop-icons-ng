@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-08-02 02:01+0000\n"
+"PO-Revision-Date: 2023-10-26 02:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Hebrew <https://hosted.weblate.org/projects/gtk4-desktop-"
-"icons-ng/gtk4-ding-pot/he/>\n"
+"Language-Team: Hebrew <https://hosted.weblate.org/projects/"
+"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/he/>\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && "
 "n % 10 == 0) ? 2 : 3));\n"
-"X-Generator: Weblate 5.0-dev\n"
+"X-Generator: Weblate 5.1.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -314,8 +314,8 @@ msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"כדי להיות מסוגל לעבוד עם קבצים דחוסים, התקן קובץ רולר ו/או gir-1.2-"
-"gnomeAutoAr"
+"כדי להיות מסוגל לעבוד עם קבצים דחוסים, התקן קובץ רולר ו/או gir-1."
+"2-gnomeAutoAr"
 
 #: app/autoAr.js:203
 #, fuzzy
@@ -972,8 +972,8 @@ msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
-"כדי שפונקציונליות זו תפעל באייקוני שולחן העבודה, עליך להתקין את "
-"\"${programName}\" במערכת שלך."
+"כדי שפונקציונליות זו תפעל באייקוני שולחן העבודה, עליך להתקין את \""
+"${programName}\" במערכת שלך."
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"

@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-07-17 10:55+0000\n"
+"PO-Revision-Date: 2023-10-26 02:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://hosted.weblate.org/projects/gtk4-desktop-"
-"icons-ng/gtk4-ding-pot/fr/>\n"
+"Language-Team: French <https://hosted.weblate.org/projects/"
+"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.0-dev\n"
+"X-Generator: Weblate 5.1.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -683,8 +683,8 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
-"Ce fichier XDG Desktop contient des erreurs ou pointe vers un programme "
-"n’ayant pas la permission d’être exécuté.\n"
+"Ce fichier XDG Desktop contient des erreurs ou pointe vers un programme n’"
+"ayant pas la permission d’être exécuté.\n"
 "\n"
 "\t<b>Veuillez corriger le nom et le chemin d’accès du programme à exécuter "
 "qui est indiqué dans ce fichier XDG Desktop.</b>"
@@ -707,8 +707,8 @@ msgid ""
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
 "\n"
-"<b>- définissez le droit d’accès dans les permissions pour « autres » à "
-"« lecture seule » ou « aucun » ;</b>"
+"<b>- définissez le droit d’accès dans les permissions pour « autres » à « "
+"lecture seule » ou « aucun » ;</b>"
 
 #: app/fileItem.js:363
 msgid ""
@@ -716,8 +716,8 @@ msgid ""
 "<b>Enable option, \"Allow Executing File as a Program\"</b>"
 msgstr ""
 "\n"
-"<b>- activez l’option, « Autoriser l’exécution du fichier comme un "
-"programme ».</b>"
+"<b>- activez l’option, « Autoriser l’exécution du fichier comme un programme "
+"».</b>"
 
 #: app/fileItem.js:371
 msgid ""
@@ -931,8 +931,7 @@ msgstr "Impossible d’envoyer un dossier par courriel"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
-msgstr ""
-"La sélection contient un dossier, créez d’abord une archive du dossier."
+msgstr "La sélection contient un dossier, créez d’abord une archive du dossier."
 
 #: app/showErrorPopup.js:41
 msgid "Close"
@@ -1004,8 +1003,7 @@ msgstr "Coin de référence des nouvelles icônes"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
-msgstr ""
-"Définit le coin à partir duquel les icônes commenceront à être placées."
+msgstr "Définit le coin à partir duquel les icônes commenceront à être placées."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
 msgid "Show external drives in the desktop"
@@ -1046,8 +1044,8 @@ msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
-"Lors d’un glisser‑déposer, affiche un rectangle semi‑transparent à "
-"l’emplacement de la grille où l’icône sera déposée."
+"Lors d’un glisser‑déposer, affiche un rectangle semi‑transparent à l’"
+"emplacement de la grille où l’icône sera déposée."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 msgid "Sort Special Folders - Home/Trash Drives."
