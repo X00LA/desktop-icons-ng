@@ -236,26 +236,21 @@ class ManageWindow {
                 this._window.get_window_type = function () {
                     return Meta.WindowType.DESKTOP;
                 };
-            }
 
-            let moveDesktopWindowToBottom = true;
-            let activateTopWindowOnWorkspace = true;
-            this._onIdleChangedStatusCallback({ moveDesktopWindowToBottom, activateTopWindowOnWorkspace });
+                let moveDesktopWindowToBottom = true;
+                let activateTopWindowOnWorkspace = true;
+                this._onIdleChangedStatusCallback({ moveDesktopWindowToBottom, activateTopWindowOnWorkspace });
+            }
         }
     }
 
     _checkOnAllWorkspaces() {
         if (!this._checkOnAllWorkspaces_ID) {
             this._checkOnAllWorkspaces_ID = GLib.idle_add(GLib.PRIORITY_LOW, () => {
-                if (this._showInAllDesktops && !this._window.on_all_workspaces)
+                if (this._showInAllDesktops && !this._window.on_all_workspaces) {
                     this._window.stick();
-
-                // the above should fix the problem, however this is an extra step
-                let currentWorkspace = global.workspace_manager.get_active_workspace();
-                if (!this._window.located_on_workspace(currentWorkspace))
-                    this._window.change_workspace(currentWorkspace);
-
-                this._onIdleActivateTopWindowOnActiveWorkspace();
+                    this._onIdleActivateTopWindowOnActiveWorkspace();
+                }
                 this._checkOnAllWorkspaces_ID = null;
                 return GLib.SOURCE_REMOVE;
             });
