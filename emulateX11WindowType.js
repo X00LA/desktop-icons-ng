@@ -332,9 +332,12 @@ class ManageWindow {
         const desktopWindowTypeSetOnWindow = this._waylandClient.make_desktop_window(this._window);
         if (!desktopWindowTypeSetOnWindow)
             this._emulateDesktopWindow();
+        else
+            this._window.stick();
     }
 
     _emulateDesktopWindow() {
+        log('Emulating window type Desktop');
         this._window.get_window_type = function () {
             return Meta.WindowType.DESKTOP;
         };
