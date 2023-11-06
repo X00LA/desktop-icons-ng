@@ -224,10 +224,13 @@ class ManageWindow {
             }
 
             if (this._desktopWindow) {
-                this._window.get_window_type = function () {
-                    return Meta.WindowType.DESKTOP;
-                };
-
+                if (this._window.window_type === Meta.WindowType.DESKTOP) {
+                    this._keepAtBottom = false;
+                } else {
+                    this._window.get_window_type = function () {
+                        return Meta.WindowType.DESKTOP;
+                    };
+                }
                 let moveDesktopWindowToBottom = true;
                 let activateTopWindowOnWorkspace = true;
                 this._onIdleChangedStatusCallback({ moveDesktopWindowToBottom, activateTopWindowOnWorkspace });
