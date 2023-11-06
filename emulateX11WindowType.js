@@ -214,14 +214,10 @@ class ManageWindow {
             if (this._keepAtBottom)
                 this._window.lower();
 
-            if (this._showInAllDesktops) {
+            if (this._showInAllDesktops)
                 this._window.stick();
-                this._window.is_on_all_workspaces = function () {
-                    return true;
-                };
-            } else {
+            else
                 this._window.unstick();
-            }
 
             if (this._desktopWindow) {
                 if (this._window.window_type === Meta.WindowType.DESKTOP) {
