@@ -125,6 +125,20 @@ var DesktopIconsUtil = class {
 
     /**
      *
+     * @param {integer} xid xid of window
+     */
+    setX11windowTypeDesktop(xid) {
+        let commandline = `xprop -id ${xid}`;
+        commandline = commandline.concat(' -f _NET_WM_WINDOW_TYPE 32a');
+        commandline = commandline.concat(' -set _NET_WM_WINDOW_TYPE');
+        commandline = commandline.concat(' _NET_WM_WINDOW_TYPE_DESKTOP');
+        log('making windowtype desktop');
+        const argv = ['/bin/bash', '-c', commandline];
+        this.trySpawn(null, argv, null);
+    }
+
+    /**
+     *
      * @param {string} workdir working directory path
      * @param  {Array(String)} argv child's argument vector
      * @param {Array} environ child's environment, or <code>null</code> to inherit parent's
@@ -352,6 +366,20 @@ var DesktopIconsUtil = class {
             const gdkWindow = w.get_surface();
             gdkWindow.set_skip_pager_hint(true);
             gdkWindow.set_skip_taskbar_hint(true);
+        });
+    }
+
+    /**
+     *
+     * @param {Gtk.Window} window The X11 window
+     */
+    makeX11windowTaskbarHiddenDesktop(window) {
+        window.connect('realize', w => {
+            const gdkWindow = w.get_surface();
+            gdkWindow.set_skip_pager_hint(true);
+            gdkWindow.set_skip_taskbar_hint(true);
+            const xid = gdkWindow.get_xid();
+            this.setX11windowTypeDesktop(xid);
         });
     }
 
