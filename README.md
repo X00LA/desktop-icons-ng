@@ -107,6 +107,8 @@ Other than using the Gtk4 toolkit, and now libadwaita, it in addition it has sev
 
 - [x] New - Correctly hover over Dock in drag and drop to enable highlighing of the app icon and scrolling for hidden ones.
 
+- [x] New - Correctly set gtk4-ding window to Meta.WindowType.DESKTOP on X11 with xprop.
+
 **FIXES**
 
 - [x] Fix Gtk4 Icon Rendering Code to at least render generic correct icons at the correct size.
@@ -199,7 +201,7 @@ Other than using the Gtk4 toolkit, and now libadwaita, it in addition it has sev
 
 - [s] Fix - find file window loses focus.
 
-- [x] Fix - Gnome keybinding shortcuts to show desktop window can hide gtk4-Ding window on X11.
+- [x] Fix - Gnome keybinding shortcuts to show desktop window can hide gtk4-Ding window on X11. Fixed the same shortcut not showing the windows back again on re-press. (Made the window Meta.WindowType.DESKTOP on X11)
 
 **KNOWN ISSUES**
 
