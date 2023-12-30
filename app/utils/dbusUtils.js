@@ -204,6 +204,10 @@ class ProxyManager {
         this._dbusManager.doNotify(this._programNeeded[0], this._programNeeded[1]);
     }
 
+    notify(message1, message2) {
+        this._dbusManager.doNotify(message1, message2);
+    }
+
     get isAvailable() {
         return !!this._proxy;
     }
@@ -1245,35 +1249,41 @@ class ConsoleControl {
         };
     }
 
-    async _openConsole(uri) {
+    async _openGnomeConsole(uri) {
         const platformData = await this.platformData();
-        this.RemoteConsoleManager.proxy.ActivateRemote(
+        this.RemoteConsoleManager.proxy.OpenRemote(
+            [uri],
             platformData.data,
             (result, error) => {
                 platformData.freePlatformData();
-                if (error)
+                if (error) {
                     console.log(`Error Opening Gnome Console: ${error.message}`);
+                    this.RemoteConsoleManager.notify('Error Opening Gnome Console', error.message);
+                }
             }
         );
     }
 
-    async _openTerminal(uri) {
+    async _openGnomeTerminal(uri) {
         const platformData = await this.platformData();
-        this.RemoteTerminalManager.proxy.ActivateRemote(
+        this.RemoteTerminalManager.proxy.OpenRemote(
+            [uri],
             platformData.data,
             (result, error) => {
                 platformData.freePlatformData();
-                if (error)
+                if (error) {
                     console.log(`Error Opening Gnome Terminal: ${error.message}`);
+                    this.RemoteTerminalManager.notify('Error Opening Gnome Terminal', error.message);
+                }
             }
         );
     }
 
     _openAnyAvailable(uri) {
         if (this.RemoteConsoleManager.isAvailable) {
-            this._openConsole(uri).catch(e => logError(e));
+            this._openGnomeConsole(uri).catch(e => logError(e));
         } else if (this.RemoteTerminalManager.isAvailable) {
-            this._openTerminal(uri).catch(e => logError(e));
+            this._openGnomeTerminal(uri).catch(e => logError(e));
         } else {
             console.log('No Application available to open "Terminal"');
             this.RemoteConsoleManager.notifyUnavailable();
@@ -1282,30 +1292,28 @@ class ConsoleControl {
 
     _openConsoleFirst(uri) {
         if (this.RemoteConsoleManager.isAvailable) {
-            this._openConsole(uri).catch(e => logError(e));
+            this._openGnomeConsole(uri).catch(e => logError(e));
             return;
-        } else {
-            this.RemoteConsoleManager.notifyUnavailable();
         }
-
-        if (this.RemoteTerminalManager.proxy.isAvailable)
-            this._openTerminal(uri).catch(e => logError(e));
-        else
-            console.log('No Application available to open "Terminal"');
+        this.RemoteConsoleManager.notifyUnavailable();
+        if (this.RemoteTerminalManager.proxy.isAvailable) {
+            this._openGnomeTerminal(uri).catch(e => logError(e));
+            return;
+        }
+        console.log('No Application available to open "Terminal"');
     }
 
     _openTerminalFirst(uri) {
         if (this.RemoteTerminalManager.isAvailable) {
-            this._openTerminal(uri).catch(e => logError(e));
+            this._openGnomeTerminal(uri).catch(e => logError(e));
             return;
-        } else {
-            this.RemoteTerminalManager.notifyUnavailable();
         }
-
-        if (this.RemoteConsoleManager.isAvailable)
-            this._openConsole(uri).catch(e => logError(e));
-        else
-            console.log('No Application available to open "Terminal"');
+        this.RemoteTerminalManager.notifyUnavailable();
+        if (this.RemoteConsoleManager.isAvailable) {
+            this._openGnomeConsole(uri).catch(e => logError(e));
+            return;
+        }
+        console.log('No Application available to open "Terminal"');
     }
 
     open(uri) {
@@ -1322,7 +1330,7 @@ class ConsoleControl {
             this._openConsoleFirst(uri);
             break;
         default:
-            this._openTerminalFirst(uri);
+            this._openAnyAvailable(uri);
         }
     }
 }
