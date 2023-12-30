@@ -246,7 +246,7 @@ const FileItemMenu = class {
 
         let openinterminal = Gio.SimpleAction.new('openinterminal', null);
         openinterminal.connect('activate', () => {
-            this.DesktopIconsUtil.launchTerminal(this.activeFileItem.path, null);
+            this.DBusUtils.RemoteConsoleControl.open(this.activeFileItem.uri);
         });
         this._mainApp.add_action(openinterminal);
 

@@ -1540,8 +1540,8 @@ const DesktopManager = class {
     }
 
     _onOpenTerminalClicked() {
-        let desktopPath = this._desktopDir.get_path();
-        this.DesktopIconsUtil.launchTerminal(desktopPath, null);
+        let desktopUri = this._desktopDir.get_uri();
+        this.DBusUtils.RemoteConsoleControl.open(desktopUri);
     }
 
     _selectFileItemInDirection(symbol) {

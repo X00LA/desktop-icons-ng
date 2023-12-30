@@ -180,23 +180,6 @@ const DesktopIconsUtil = class {
         GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, () => {});
     }
 
-
-    /**
-     *
-     * @param {string} workdir working directory path
-     * @param {string} command command to exectue
-     */
-    launchTerminal(workdir, command) {
-        let terminalSettings = new Gio.Settings({schema_id: this.Enums.TERMINAL_SCHEMA});
-        let exec = terminalSettings.get_string(this.Enums.EXEC_KEY);
-        let argv = [exec, `--working-directory=${workdir}`];
-        if (command) {
-            argv.push('-e');
-            argv.push(command);
-        }
-        this.trySpawn(workdir, argv, null);
-    }
-
     /**
      *
      * @param {float} x first x coordinate
