@@ -107,14 +107,12 @@ export const ShellDropCursor = {
 };
 
 export const DEFAULT_ATTRIBUTES = 'metadata::*,standard::*,access::*,time::modified,unix::mode';
-export const TERMINAL_SCHEMA = 'org.gnome.desktop.default-applications.terminal';
 export const SCHEMA_NAUTILUS = 'org.gnome.nautilus.preferences';
 export const SCHEMA_NAUTILUS_COMPRESSION = 'org.gnome.nautilus.compression';
 export const SCHEMA_GTK = 'org.gtk.Settings.FileChooser';
 export const SCHEMA = 'org.gnome.shell.extensions.gtk4-ding';
 export const SCHEMA_MUTTER = 'org.gnome.mutter';
 export const SCHEMA_GNOME_SETTINGS = 'org.gnome.desktop.interface';
-export const EXEC_KEY = 'exec';
 export const NAUTILUS_SCRIPTS_DIR = '.local/share/nautilus/scripts';
 export const THUMBNAILS_DIR = '.cache/thumbnails';
 export const DND_HOVER_TIMEOUT = 500; // In milliseconds

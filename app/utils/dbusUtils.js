@@ -36,7 +36,7 @@ class ProxyManager {
     * Whether the object is or not available can be checked with the 'isAvailable' property.
     * Also, every time the availability changes, the signal 'changed-status' is emitted.
     */
-    constructor(dbusManager, serviceName, objectName, interfaceName, inSystemBus, programNeeded, makeAsync = true) {
+    constructor(dbusManager, serviceName, objectName, interfaceName, inSystemBus, programNeeded, makeAsync = true, nocomplaint = false) {
         this._dbusManager = dbusManager;
         this._serviceName = serviceName;
         this._objectName = objectName;
@@ -58,6 +58,7 @@ class ProxyManager {
             // instead, if it's not, it is presumed to be an array with two sentences, one for the notification title and another for the main text.
             this._programNeeded = programNeeded;
         }
+        this._nocomplaint = nocomplaint;
         this._timeout = 0;
         this._available = false;
         this._proxy = null;
@@ -195,6 +196,18 @@ class ProxyManager {
         });
     }
 
+    notifyUnavailable() {
+        if (!this._programNeeded)
+            return;
+        console.log(this._programNeeded[0]);
+        console.log(this._programNeeded[1]);
+        this._dbusManager.doNotify(this._programNeeded[0], this._programNeeded[1]);
+    }
+
+    notify(message1, message2) {
+        this._dbusManager.doNotify(message1, message2);
+    }
+
     get isAvailable() {
         return !!this._proxy;
     }
@@ -205,10 +218,10 @@ class ProxyManager {
 
     get proxy() {
         if (!this._available || !this._proxy) {
-            if (this._programNeeded && (this._timeout === 0)) {
-                print(this._programNeeded[0]);
-                print(this._programNeeded[1]);
-                this._dbusManager.doNotify(this._programNeeded[0], this._programNeeded[1]);
+            if (this._nocomplaint)
+                return false;
+            if (this._timeout === 0) {
+                this.notifyUnavailable();
                 this._timeout = GLib.timeout_add(
                     GLib.PRIORITY_DEFAULT,
                     1000,
@@ -1008,6 +1021,10 @@ const DBusUtils = class {
         this.applicationId = mainApp;
         this.discreteGpuAvailable = false;
         this.dbusManagerObject = new DBusManager();
+        const makeAsync = true;
+        const nocomplaint = true;
+        const insSytembus = true;
+        const insSessionBus = !insSytembus;
 
         let data = this.dbusManagerObject.getIntrospectionData(
             'org.gnome.Nautilus',
@@ -1021,18 +1038,18 @@ const DBusUtils = class {
                 'org.gnome.Nautilus',
                 '/org/gnome/Nautilus/FileOperations2',
                 'org.gnome.Nautilus.FileOperations2',
-                false,
+                insSessionBus,
                 'Nautilus'
             );
         } else {
-            print('Emulating NautilusFileOperations2 with the old NautilusFileOperations interface');
+            console.log('Emulating NautilusFileOperations2 with the old NautilusFileOperations interface');
             // Emulate NautilusFileOperations2 with the old interface
             this.NautilusFileOperations2 = new ProxyManager(
                 this.dbusManagerObject,
                 'org.gnome.Nautilus',
                 '/org/gnome/Nautilus',
                 'org.gnome.Nautilus.FileOperations',
-                false,
+                insSessionBus,
                 'Nautilus'
             );
         }
@@ -1042,7 +1059,7 @@ const DBusUtils = class {
             'org.freedesktop.FileManager1',
             '/org/freedesktop/FileManager1',
             'org.freedesktop.FileManager1',
-            false,
+            insSessionBus,
             'Nautilus'
         );
 
@@ -1051,7 +1068,7 @@ const DBusUtils = class {
             'org.gnome.NautilusPreviewer',
             '/org/gnome/NautilusPreviewer',
             'org.gnome.NautilusPreviewer',
-            false,
+            insSessionBus,
             'Nautilus-Sushi'
         );
 
@@ -1060,7 +1077,7 @@ const DBusUtils = class {
             'org.gnome.ArchiveManager1',
             '/org/gnome/ArchiveManager1',
             'org.gnome.ArchiveManager1',
-            false,
+            insSessionBus,
             'File-roller'
         );
 
@@ -1069,7 +1086,7 @@ const DBusUtils = class {
             'org.gtk.vfs.Metadata',
             '/org/gtk/vfs/metadata',
             'org.gtk.vfs.Metadata',
-            false,
+            insSessionBus,
             'Gvfs daemon'
         );
 
@@ -1078,7 +1095,7 @@ const DBusUtils = class {
             'net.hadess.SwitcherooControl',
             '/net/hadess/SwitcherooControl',
             'net.hadess.SwitcherooControl',
-            true,
+            insSytembus,
             'Switcheroo control'
         );
         this.discreteGpuAvailable = this.SwitcherooControl.isAvailable;
@@ -1108,7 +1125,7 @@ const DBusUtils = class {
             'org.gnome.Shell.Extensions.GSConnect',
             '/org/gnome/Shell/Extensions/GSConnect',
             'org.freedesktop.DBus.ObjectManager',
-            false,
+            insSessionBus,
             'GsConnect Extension'
         );
 
@@ -1119,14 +1136,203 @@ const DBusUtils = class {
             'com.desktop.dingextension',
             '/com/desktop/dingextension/service',
             'com.desktop.dingextension.service',
-            false,
+            insSessionBus,
             null
         );
 
         this.RemoteExtensionControl = new ExtensionControl(this.RemoteExtensionManager);
+
+        this.RemoteTerminalManager = new ProxyManager(
+            this.dbusManagerObject,
+            'org.gnome.Terminal',
+            '/org/gnome/Terminal',
+            'org.freedesktop.Application',
+            insSessionBus,
+            'Gnome-Terminal',
+            makeAsync,
+            nocomplaint
+        );
+
+        this.RemoteConsoleManager = new ProxyManager(
+            this.dbusManagerObject,
+            'org.gnome.Console',
+            '/org/gnome/Console',
+            'org.freedesktop.Application',
+            insSessionBus,
+            'Gnome-Console',
+            makeAsync,
+            nocomplaint
+        );
+
+        this.RemoteConsoleControl = new ConsoleControl(this.RemoteConsoleManager, this.RemoteTerminalManager, this.applicationId);
     }
 };
 
+class ConsoleControl {
+    constructor(RemoteTerminalManager, RemoteConsoleManager, applicationId) {
+        this.RemoteTerminalManager = RemoteTerminalManager;
+        this.RemoteConsoleManager = RemoteConsoleManager;
+        this.applicationId = applicationId;
+        this._createPlatformData();
+        this._eventsStack = [];
+    }
+
+    pushEvent(params = {}) {
+        const parentWindow = params.parentWindow ? params.parentWindow : this.applicationId.get_active_window();
+        const currentEventTime = params.timestamp ? params.timestamp : Gdk.CURRENT_TIME;
+        this._eventsStack.unshift({
+            parentWindow,
+            'timestamp': currentEventTime,
+        });
+    }
+
+    _createPlatformData() {
+        this.getWaylandParentHandle = topLevel => {
+            return new Promise(resolve => {
+                try {
+                    topLevel.export_handle((actor, handle) => {
+                        if (handle)
+                            resolve(handle);
+                        else
+                            resolve(false);
+                    });
+                } catch (e) {
+                    print(`Failed with "${e.message}" while getting wayland parent handle, WaylandHandle`);
+                    resolve(false);
+                }
+            });
+        };
+
+        this.platformData  = async () => {
+            const eventParameters = this._eventsStack.pop() || {
+                'parentWindow': this.applicationId.get_active_window(),
+                'timestamp': Gdk.CURRENT_TIME,
+            };
+            const parentWindow = eventParameters.parentWindow;
+            const topLevel = parentWindow.get_surface();
+            const windowPosition = 'center';
+            const timestamp = eventParameters.timestamp;
+            let parentHandle = '';
+            let freePlatformData = () => {};
+
+            if (parentWindow) {
+                try {
+                    if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype) {
+                        let handle = await this.getWaylandParentHandle(topLevel);
+                        if (handle)
+                            parentHandle = `wayland:${handle}`;
+
+
+                        freePlatformData = () => {
+                            if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype)
+                                topLevel.unexport_handle();
+                        };
+                    }
+
+                    if (topLevel.constructor.$gtype === GdkX11.X11Surface.$gtype) {
+                        const xid = GdkX11.X11Window.prototype.get_xid.call(topLevel);
+                        parentHandle = `x11:${xid}`;
+                    }
+                } catch (e) {
+                    logError(e, 'Impossible to determine the parent window');
+                }
+            }
+
+            return {
+                'data': {
+                    'desktop-startup-id': new GLib.Variant('u', timestamp),
+                    'activation-token': new GLib.Variant('s', parentHandle),
+                },
+                freePlatformData,
+            };
+        };
+    }
+
+    async _openGnomeConsole(uri) {
+        const platformData = await this.platformData();
+        this.RemoteConsoleManager.proxy.OpenRemote(
+            [uri],
+            platformData.data,
+            (result, error) => {
+                platformData.freePlatformData();
+                if (error) {
+                    console.log(`Error Opening Gnome Console: ${error.message}`);
+                    this.RemoteConsoleManager.notify('Error Opening Gnome Console', error.message);
+                }
+            }
+        );
+    }
+
+    async _openGnomeTerminal(uri) {
+        const platformData = await this.platformData();
+        this.RemoteTerminalManager.proxy.OpenRemote(
+            [uri],
+            platformData.data,
+            (result, error) => {
+                platformData.freePlatformData();
+                if (error) {
+                    console.log(`Error Opening Gnome Terminal: ${error.message}`);
+                    this.RemoteTerminalManager.notify('Error Opening Gnome Terminal', error.message);
+                }
+            }
+        );
+    }
+
+    _openAnyAvailable(uri) {
+        if (this.RemoteConsoleManager.isAvailable) {
+            this._openGnomeConsole(uri).catch(e => logError(e));
+        } else if (this.RemoteTerminalManager.isAvailable) {
+            this._openGnomeTerminal(uri).catch(e => logError(e));
+        } else {
+            console.log('No Application available to open "Terminal"');
+            this.RemoteConsoleManager.notifyUnavailable();
+        }
+    }
+
+    _openConsoleFirst(uri) {
+        if (this.RemoteConsoleManager.isAvailable) {
+            this._openGnomeConsole(uri).catch(e => logError(e));
+            return;
+        }
+        this.RemoteConsoleManager.notifyUnavailable();
+        if (this.RemoteTerminalManager.proxy.isAvailable) {
+            this._openGnomeTerminal(uri).catch(e => logError(e));
+            return;
+        }
+        console.log('No Application available to open "Terminal"');
+    }
+
+    _openTerminalFirst(uri) {
+        if (this.RemoteTerminalManager.isAvailable) {
+            this._openGnomeTerminal(uri).catch(e => logError(e));
+            return;
+        }
+        this.RemoteTerminalManager.notifyUnavailable();
+        if (this.RemoteConsoleManager.isAvailable) {
+            this._openGnomeConsole(uri).catch(e => logError(e));
+            return;
+        }
+        console.log('No Application available to open "Terminal"');
+    }
+
+    open(uri) {
+        if (!uri)
+            return;
+        const env = GLib.get_environ();
+        const terminal = GLib.environ_getenv(env, 'TERMINAL');
+
+        switch (terminal) {
+        case terminal === 'gnome-terminal':
+            this._openTerminalFirst(uri);
+            break;
+        case terminal === 'gnome-console':
+            this._openConsoleFirst(uri);
+            break;
+        default:
+            this._openAnyAvailable(uri);
+        }
+    }
+}
 class ExtensionControl {
     constructor(RemoteExtensionManager) {
         this.RemoteExtensionManager = RemoteExtensionManager;
