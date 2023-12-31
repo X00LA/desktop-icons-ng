@@ -1240,9 +1240,8 @@ class ConsoleControl {
 
             return {
                 'data': {
-                    'parent-handle': new GLib.Variant('s', parentHandle),
-                    'timestamp': new GLib.Variant('u', timestamp),
-                    'window-position': new GLib.Variant('s', windowPosition),
+                    'desktop-startup-id': new GLib.Variant('u', timestamp),
+                    'activation-token': new GLib.Variant('s', parentHandle),
                 },
                 freePlatformData,
             };
