@@ -116,6 +116,7 @@ var desktopIconItem = class desktopIconItem {
 
     _createIconActor() {
         this.container = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});
+        this._containerAccessibility = this.container.get_accessible();
         this._connectSignal(this.container, 'destroy', () => this._onDestroy());
         this._eventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
         this._shieldEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});

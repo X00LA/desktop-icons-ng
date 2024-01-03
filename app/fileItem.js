@@ -50,6 +50,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
 
         this._createIconActor();
         this._setFileName(this._getVisibleName());
+        this._containerAccessibility.set_name(`Icon ${this._getVisibleName()}`);
 
         /* Set the metadata and update relevant UI */
         this._updateMetadataFromFileInfo(fileInfo);
