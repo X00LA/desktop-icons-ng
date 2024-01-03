@@ -54,6 +54,29 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         /* Set the metadata and update relevant UI */
         this._updateMetadataFromFileInfo(fileInfo);
 
+        let accessible = this._containerAccessibility.get_accessible();
+        switch (this._fileExtra) {
+            default:
+                if (this._isDirectory) {
+                    accessible.set_name(_(`Folder ${this._getVisibleName()}`));
+                } else {
+                    accessible.set_name(_(`File ${this._getVisibleName()}`));
+                }
+                break;
+            case  Enums.FileType.USER_DIRECTORY_HOME:
+                accessible.set_name(_("Home"));
+                break;
+            case Enums.FileType.USER_DIRECTORY_TRASH:
+                accessible.set_name(_("Trash"));
+                break;
+            case Enums.FileType.EXTERNAL_DRIVE:
+                accessible.set_name(_(`Drive ${this._getVisibleName()}`));
+                break;
+            case Enums.FileType.STACK_TOP:
+                accessible.set_name(_(`Stack ${this._getVisibleName()}`));
+                break;
+        }
+
         this._updateIcon().catch(e => {
             print(`Exception while updating an icon: ${e.message}\n${e.stack}`);
         });
