@@ -132,6 +132,8 @@ var DesktopGrid = class {
         this._connectSignal(this._window, 'key-press-event', (actor, event) => {
             this._desktopManager.onKeyPress(event, this);
         });
+        // key-release-event must be used for the arrow keys to avoid conflicts
+        // with assistive technologies.
         this._connectSignal(this._window, 'key-release-event', (actor, event) => {
             this._desktopManager.onKeyRelease(event, this);
         });
