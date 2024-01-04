@@ -397,7 +397,7 @@ var DesktopManager = class {
             } else {
                 desktopName = `DING ${desktopIndex}`;
             }
-            this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopName, desktopIndex, desktop, this._asDesktop, this._premultiplied));
+            this._desktops.push(new DesktopGrid.DesktopGrid(this, desktopName, desktop, this._asDesktop, this._premultiplied));
         }
     }
 

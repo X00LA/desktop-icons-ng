@@ -36,7 +36,7 @@ var DesktopGrid = class {
         this._signalIds.push([object, object.connect(signal, callback)]);
     }
 
-    constructor(desktopManager, desktopName, desktopIndex, desktopDescription, asDesktop, premultiplied) {
+    constructor(desktopManager, desktopName, desktopDescription, asDesktop, premultiplied) {
         this._signalIds = [];
         this._destroying = false;
         this._desktopManager = desktopManager;
@@ -50,7 +50,7 @@ var DesktopGrid = class {
 
         this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, 'title': desktopName});
         this._accessibility = this._window.get_accessible();
-        this._accessibility.set_name(_(`Desktop icons ${desktopIndex}`));
+        this._accessibility.set_name(_(`Desktop icons`));
         this._windowContext = this._window.get_style_context();
         if (this._asDesktop) {
             this._window.set_decorated(false);
