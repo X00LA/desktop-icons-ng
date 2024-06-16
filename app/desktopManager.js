@@ -37,13 +37,39 @@ const TemplatesScriptsManager = imports.templatesScriptsManager;
 const Thumbnails = imports.thumbnails;
 const FileItemMenu = imports.fileItemMenu;
 const AutoAr = imports.autoAr;
+const System = imports.system;
 
 const Gettext = imports.gettext.domain('ding');
 
 const _ = Gettext.gettext;
 
 var DesktopManager = class {
+    // Every time the desktop is refreshed, a lot of new memory is used.
+    // If not managed correctly, the memory used by the program can grow and
+    // grow. To avoid this, the Garbage Collector is manually called after each
+    // desktop refresh, to alleviate the memory usage.
+    _launchGC(gcCount) {
+        if (this._gcCounter == 0) {
+            this._gcCounter = gcCount;
+            GLib.timeout_add(GLib.PRIORITY_LOW, 500, () => {
+                print("Calling GC");
+                if (this._gcCounter > 0) {
+                    System.gc();
+                    this._gcCounter--;
+                }
+                if (this._gcCounter != 0)
+                    return true;
+                else
+                    return false;
+            });
+        } else {
+            if (gcCount > this._gcCounter) {
+                this._gcCounter = gcCount;
+            }
+        }
+    }
     constructor(mainApp, dbusManager, desktopList, codePath, asDesktop, primaryIndex) {
+        this._gcCounter = 0;
         this.mainApp = mainApp;
         this.using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         if (asDesktop) {
@@ -1319,6 +1345,9 @@ var DesktopManager = class {
                 fileList = [];
                 break;
             }
+            for (item of fileList) {
+                item._destroy();
+            }
             fileList = await this._doReadAsync();
             if (this._forcedExit) {
                 return;
@@ -1452,6 +1481,7 @@ var DesktopManager = class {
         this._placeAllFilesOnGrids();
         this.fileItemMenu.refreshedIcons();
         this._selectedFiles = null;
+        this._launchGC(5);
     }
 
     _placeAllFilesOnGrids(redisplay = false) {

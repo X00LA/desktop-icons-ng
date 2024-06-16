@@ -537,7 +537,7 @@ const progressDialog = class {
     _destroy() {
         this._autoAr.disconnect(this._elementsChangedId);
         this._cancellable.cancel();
-        this._container.destroy();
+        this._container = null;
     }
 };
 

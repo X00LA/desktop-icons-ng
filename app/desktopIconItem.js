@@ -80,13 +80,13 @@ var desktopIconItem = class desktopIconItem {
         /* Thumbnailing */
         if (this._loadThumbnailDataCancellable) {
             this._loadThumbnailDataCancellable.cancel();
+            this._loadThumbnailDataCancellable = null;
         }
         /* Disconnect signals */
         for (let [object, signalId] of this._signalIds) {
             object.disconnect(signalId);
         }
         this._signalIds = [];
-        this.container.destroy();
         this.container = null;
         this._eventBox = null;
         this._shieldEventBox = null;
@@ -97,6 +97,8 @@ var desktopIconItem = class desktopIconItem {
         this._label = null;
         this._labelContainer = null;
         this.iconRectangle = null;
+        this._desktopManager = null;
+        this._fileExtra = null;
     }
 
     _onDestroy() {
