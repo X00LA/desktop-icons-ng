@@ -51,7 +51,7 @@ var DesktopManager = class {
     _launchGC(gcCount) {
         if (this._gcCounter == 0) {
             this._gcCounter = gcCount;
-            GLib.timeout_add(GLib.PRIORITY_LOW, 500, () => {
+            GLib.timeout_add(GLib.PRIORITY_LOW, 1500, () => {
                 print("Calling GC");
                 if (this._gcCounter > 0) {
                     System.gc();
