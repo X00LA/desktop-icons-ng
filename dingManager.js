@@ -582,7 +582,9 @@ var LaunchSubprocess = class {
          * have any error from the desktop app in the same journal than other extensions. Every line from
          * the desktop program is prepended with the "process_id" parameter sent in the constructor.
          */
-        const dataInputStream = Gio.DataInputStream.new(this.subprocess.get_stdout_pipe());
+        const inputStream = this.subprocess.get_stdout_pipe();
+        console.log(inputStream);
+        const dataInputStream = Gio.DataInputStream.new(inputStream);
         this.readOutput(dataInputStream, cancellable).catch(e => console.error(e));
 
         try {
