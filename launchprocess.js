@@ -1,5 +1,6 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+console.log(GLib.check_version(2, 89, 0));
 let GioUnix;
 GioUnix = await import('gi://GioUnix').then(module => module.default).catch(_e => {
     console.log('GioUnix not found.');
