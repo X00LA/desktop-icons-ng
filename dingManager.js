@@ -19,6 +19,12 @@
  */
 /* exported init, enable, disable */
 import Gio from 'gi://Gio';
+let GioUnix;
+GioUnix = await import('gi://GioUnix').then(module => module.default).catch(_e => {
+    console.log('GioUnix not found.');
+});
+if (!GioUnix)
+    GioUnix = Gio;
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
