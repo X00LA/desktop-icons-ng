@@ -202,7 +202,7 @@ var DesktopManager = class {
                 });
             }
         });
-        this._gtkIconTheme = Gtk.IconTheme.get_default();
+        this._gtkIconTheme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default());
         this._gtkIconTheme.connect('changed', () => {
             this._updateDesktop().catch(e => {
                 print(`Exception while updating Desktop after Gtk Icon Theme Change: ${e.message}\n${e.stack}`);
@@ -224,7 +224,7 @@ var DesktopManager = class {
 
         let cssProvider = new Gtk.CssProvider();
         cssProvider.load_from_file(Gio.File.new_for_path(GLib.build_filenamev([codePath, 'stylesheet.css'])));
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), cssProvider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), cssProvider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         cssProvider = undefined;
         this._configureSelectionColor();
         this._createDesktopBackgroundMenu();
@@ -398,32 +398,56 @@ var DesktopManager = class {
     }
 
     _configureSelectionColor() {
-        this._contextWidget = new Gtk.WidgetPath();
-        this._contextWidget.append_type(Gtk.Widget);
-
-        this._styleContext = new Gtk.StyleContext();
-        this._styleContext.set_path(this._contextWidget);
+        const box = new Gtk.Label();
+        this._styleContext = box.get_style_context();
         this._styleContext.add_class('view');
-        this._cssProviderSelection = new Gtk.CssProvider();
-        this._styleContext.connect('changed', () => {
-            Gtk.StyleContext.remove_provider_for_screen(Gdk.Screen.get_default(), this._cssProviderSelection);
-            this._setSelectionColor();
-        });
         this._setSelectionColor();
     }
 
     _setSelectionColor() {
-        this.selectColor = this._styleContext.get_background_color(Gtk.StateFlags.SELECTED);
-        let style = `.desktop-icons-selected {
-            background-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0.5);
-            border-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0);
+        let [exists, color] = this._styleContext.lookup_color('accent_bg_color');
+        if (exists) {
+            this.selectColor = color;
+        } else {
+            this.selectColor =  new Gdk.RGBA({
+                red: 0,
+                green: 0,
+                blue: 0.9,
+                alpha: 1.0,
+            });
         }
-        .desktop-icons-keyboard-selected:not(:backdrop) {
-            background-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0.5);
-            border-color: rgba(${this.selectColor.red * 255},${this.selectColor.green * 255}, ${this.selectColor.blue * 255}, 0.8);
-        }`;
-        this._cssProviderSelection.load_from_data(style);
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), this._cssProviderSelection, 600);
+        [exists, color] = this._styleContext.lookup_color('accent_fg_color');
+        if (exists) {
+            this.hoverColor = color;
+        } else {
+            this.hoverColor =  new Gdk.RGBA({
+                red: 0.9,
+                green: 0.9,
+                blue: 0.9,
+                alpha: 1.0,
+            });
+        }
+
+        let cssColorDefinition =
+            `@define-color desktop_icons_bg_color ${this.selectColor.to_string()};\n`;
+        cssColorDefinition +=
+            `@define-color desktop_icons_fg_color ${this.hoverColor.to_string()};`;
+        this._cssColorProviderSelection = new Gtk.CssProvider();
+        // fix for api change Gtk 4.9
+        try {
+            this._cssColorProviderSelection.load_from_data(cssColorDefinition);
+        } catch (e) {
+            const gsizeLength = -1; // NULL terminated string
+            this._cssColorProviderSelection.load_from_data(
+                cssColorDefinition,
+                gsizeLength
+            );
+        }
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(),
+            this._cssColorProviderSelection,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        );
     }
 
     _checkApplyDarkModeSetting() {
@@ -681,7 +705,7 @@ var DesktopManager = class {
         }
         if (button == 3) {
             this._prepareMenu();
-            this._menu.popup_at_pointer(event);
+            this._menu.popup();
         }
     }
 
@@ -850,16 +874,13 @@ var DesktopManager = class {
         return currentKeyboardIcon;
     }
 
-    onKeyRelease(event, grid) {
+    onKeyRelease(keyval, keycode, state) {
         if (this._popupCounter != 0)
             return false;
-        const isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
-        const isShift = (event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK) != 0;
-        const symbol = event.get_keyval()[1];
-        if ((symbol == Gdk.KEY_Left) || (symbol == Gdk.KEY_Right) ||
-           (symbol == Gdk.KEY_Up) || (symbol == Gdk.KEY_Down)) {
+
+        if ((keyval == Gdk.KEY_Left) || (keyval == Gdk.KEY_Right) ||
+        (keyval == Gdk.KEY_Up) || (keyval == Gdk.KEY_Down)) {
             let selected = this._getCurrentKeyboardIcon();
-            // if there is no selected icon, select the last selected icon
             if (!selected) {
                 selected = this._getLastKeyboardIcon();
                 if (selected) {
@@ -879,7 +900,7 @@ var DesktopManager = class {
             let selectedCoordinates = selected.getCoordinates();
             let index;
             let multiplier;
-            switch (symbol) {
+            switch (keyval) {
             case Gdk.KEY_Left:
                 index = 0;
                 multiplier = -1;
@@ -925,99 +946,96 @@ var DesktopManager = class {
         return false;
     }
 
-    onKeyPress(window, event, grid) {
-        if (this._popupCounter != 0) {
+    onKeyPress(keyval, keycode, state, grid) {
+        if (this._popupCounter != 0)
             return false;
-        }
-
-        const symbol = event.get_keyval()[1];
-        const isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
-        const isShift = (event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK) != 0;
-        const isAlt = (event.get_state()[1] & Gdk.ModifierType.MOD1_MASK) != 0;
-        const selection = this.getCurrentSelection(false);
-        if (symbol == Gdk.KEY_Home) {
+        let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+        let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+        let isAlt = (state & Gdk.ModifierType.MOD1_MASK) != 0;
+        let selection = this.getCurrentSelection(false);
+        if (keyval == Gdk.KEY_Home) {
             this._setIconAsSelected(this._getTopLeftIcon());
             return true;
-        } else if (symbol == Gdk.KEY_End) {
+        } else if (keyval == Gdk.KEY_End) {
             this._setIconAsSelected(this._getBottomRightIcon());
             return true;
-        } else if (isCtrl && (symbol === Gdk.KEY_space)) {
+        } else if (isCtrl && (keyval === Gdk.KEY_space)) {
             const selected = this._getCurrentKeyboardIcon();
             if (selected !== null) {
                 selected.toggleSelected();
                 return true;
             }
-        } else if (isCtrl && isShift && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
+        } else if (isCtrl && isShift && ((keyval == Gdk.KEY_Z) || (keyval == Gdk.KEY_z))) {
             this._doRedo();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_Z) || (keyval == Gdk.KEY_z))) {
             this._doUndo();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_C) || (symbol == Gdk.KEY_c))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_C) || (keyval == Gdk.KEY_c))) {
             this.doCopy();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_X) || (symbol == Gdk.KEY_x))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_X) || (keyval == Gdk.KEY_x))) {
             this.doCut();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_V) || (symbol == Gdk.KEY_v))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_V) || (keyval == Gdk.KEY_v))) {
             this._updateClipBoard();
             this._doPaste();
             return true;
-        } else if (isAlt && (symbol == Gdk.KEY_Return)) {
+        } else if (isAlt && (keyval == Gdk.KEY_Return)) {
             let currentSelection = this.getCurrentSelection(true);
-            DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(currentSelection, event.get_time());
+            DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(currentSelection, Gdk.CURRENT_TIME);
             return true;
-        } else if (symbol == Gdk.KEY_Return) {
+        } else if (keyval == Gdk.KEY_Return) {
             if (selection && (selection.length == 1)) {
                 selection[0].doOpen();
                 return true;
             }
-        } else if (symbol == Gdk.KEY_Delete) {
+        } else if (keyval == Gdk.KEY_Delete) {
             if (isShift) {
                 this.doDeletePermanently();
             } else {
                 this.doTrash();
             }
             return true;
-        } else if (symbol == Gdk.KEY_F2) {
+        } else if (keyval == Gdk.KEY_F2) {
             if (selection && (selection.length == 1)) {
                 // Support renaming other grids file items.
                 this.doRename(selection[0], false);
                 return true;
             }
-        } else if (selection && symbol == Gdk.KEY_space) {
+        } else if (selection && keyval == Gdk.KEY_space) {
             // Support previewing other grids file items.
             DBusUtils.RemoteFileOperations.ShowFileRemote(selection[0].uri, 0, true);
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_A) || (symbol == Gdk.KEY_a))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_A) || (keyval == Gdk.KEY_a))) {
             this._selectAll();
             return true;
-        } else if (symbol == Gdk.KEY_F5) {
+        } else if (keyval == Gdk.KEY_F5) {
             this._updateDesktop().catch(e => {
                 print(`Exception while updating Desktop after pressing F5: ${e.message}\n${e.stack}`);
             });
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_H) || (symbol == Gdk.KEY_h))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_H) || (keyval == Gdk.KEY_h))) {
             Prefs.gtkSettings.set_boolean('show-hidden', !this._showHidden);
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_F) || (symbol == Gdk.KEY_f))) {
-            this.findFiles(window);
+        } else if (isCtrl && ((keyval == Gdk.KEY_F) || (keyval == Gdk.KEY_f))) {
+            this.findFiles(grid.window);
             return true;
-        } else if (symbol == Gdk.KEY_Escape) {
+        } else if (keyval == Gdk.KEY_Escape) {
             this.unselectAll();
             if (this.searchString) {
                 this.searchString = null;
             }
             return true;
-        } else if (isCtrl && isShift && ((symbol == Gdk.KEY_N) || (symbol == Gdk.KEY_n))) {
+        } else if (isCtrl && isShift && ((keyval == Gdk.KEY_N) || (keyval == Gdk.KEY_n))) {
             this.doNewFolder();
             return true;
-        } else if ((symbol == Gdk.KEY_Menu) || ((symbol == Gdk.KEY_F10) && (isShift))) {
+        } else if ((keyval == Gdk.KEY_Menu) || ((keyval == Gdk.KEY_F10) && isShift)) {
             if (selection) {
-                this.fileItemMenu.showMenu(selection[0], event, true);
+                this.fileItemMenu.showMenu(selection[0], null, true);
             } else {
                 this._prepareMenu();
-                this._menu.popup_at_pointer(event);
+                this._menu.popup();
             }
             return true;
         } else if (isCtrl && (symbol == Gdk.KEY_plus)) {
@@ -1027,10 +1045,10 @@ var DesktopManager = class {
             Prefs.decrease_icon_size();
             return true;
         } else {
-            if (this.ignoreKeys.includes(symbol)) {
+            if (this.ignoreKeys.includes(keyval)) {
                 return false;
             }
-            let key = String.fromCharCode(Gdk.keyval_to_unicode(symbol));
+            let key = String.fromCharCode(Gdk.keyval_to_unicode(keyval));
             if (this.keypressTimeoutID && this.searchString) {
                 this.searchString = this.searchString.concat(key);
             } else {
@@ -1172,7 +1190,8 @@ var DesktopManager = class {
     }
 
     _createDesktopBackgroundMenu() {
-        this._menu = DesktopIconsUtil.createDesktopMenu();
+/*        this._menu = new Gtk.Menu();
+        this._menu.get_style_context().add_class('desktopmenu');
         let newFolder = new Gtk.MenuItem({label: _('New Folder')});
         newFolder.connect('activate', () => this.doNewFolder());
         this._menu.add(newFolder);
@@ -1248,6 +1267,7 @@ var DesktopManager = class {
         this._menu.add(this._displaySettingsMenuItem);
 
         this._menu.show_all();
+        */
     }
 
     _selectAll() {
