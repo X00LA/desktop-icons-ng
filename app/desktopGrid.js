@@ -46,6 +46,8 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this.createGrids();
 
         this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, 'title': desktopName});
+        //this._accessibility = this._window.get_accessible();
+        //this._accessibility.set_name(_(`Desktop icons`));
         this._windowContext = this._window.get_style_context();
         if (this._asDesktop) {
             this._window.set_decorated(false);
@@ -72,7 +74,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
             this._windowContext.add_class('testwindow');
         }
         this._window.set_resizable(false);
-        this.connectSignal(this._window, 'delete-event', () => {
+        /*this._connectSignal(this._window, 'delete-event', () => {
             if (this._destroying) {
                 return false;
             }
@@ -83,31 +85,30 @@ var DesktopGrid = class extends SignalManager.SignalManager{
                 // Exit if this instance is working as an stand-alone window
                 return false;
             }
-        });
+        });*/
 
-        this._eventBox = new Gtk.EventBox({visible: true});
-        this.sizeEventBox();
-        this._window.add(this._eventBox);
+        //this._eventBox = new Gtk.EventBox({visible: true});
+        //this.sizeEventBox();
         this._container = new Gtk.Fixed();
-        this._eventBox.add(this._container);
+        this._window.set_child(this._container);
         this.gridGlobalRectangle = new Gdk.Rectangle();
-        this.setDropDestination(this._eventBox);
+        //this.setDropDestination(this._eventBox);
 
         this._selectedList = null;
-        this.connectSignal(this._container, 'draw', (widget, cr) => {
+        /*this._connectSignal(this._container, 'draw', (widget, cr) => {
             this._doDrawRubberBand(cr);
             cr.$dispose();
-        });
+        });*/
 
         this.setGridStatus();
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.resize(this._windowWidth, this._windowHeight);
-        this._window.show_all();
+        this._window.show();
         this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
+        this._window.set_default_size(this._windowWidth, this._windowHeight);
 
-        this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
+        /*this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
                                   Gdk.EventMask.BUTTON_RELEASE_MASK |
                                   Gdk.EventMask.KEY_RELEASE_MASK);
@@ -124,15 +125,18 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         });
         this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => {
             this._desktopManager.onReleaseButton(this);
-        });
+        });*/
 
-        this.connectSignal(this._window, 'key-press-event', (window, event) => {
-            this._desktopManager.onKeyPress(window, event, this);
+        let keyController = new Gtk.EventControllerKey();
+        this._window.add_controller(keyController);
+        //let motionController = Gtk.EventControllerMotion.new(this._window);
+        this.connectSignal(keyController, 'key-pressed', (controller, keyval, keycode, state) => {
+            this._desktopManager.onKeyPress(keyval, keycode, state, this);
         });
         // key-release-event must be used for the arrow keys to avoid conflicts
         // with assistive technologies.
-        this.connectSignal(this._window, 'key-release-event', (actor, event) => {
-            this._desktopManager.onKeyRelease(event, this);
+        this.connectSignal(keyController, 'key-released', (controller, keyval, keycode, state) => {
+            this._desktopManager.onKeyRelease(keyval, keycode, state, this);
         });
         this.updateGridRectangle();
     }
@@ -162,7 +166,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         }
         this._window.set_title(this._desktopName);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
-        this._window.resize(this._windowWidth, this._windowHeight);
+        this._window.set_default_size(this._windowWidth, this._windowHeight);
     }
 
     updateUnscaledHeightWidthMargins() {
@@ -195,16 +199,16 @@ var DesktopGrid = class extends SignalManager.SignalManager{
     }
 
     sizeEventBox() {
-        this._eventBox.margin_top = this._marginTop;
-        this._eventBox.margin_bottom = this._marginBottom;
+        this._container.margin_top = this._marginTop;
+        this._container.margin_bottom = this._marginBottom;
         const leftToRight =
-            this._eventBox.get_direction() === Gtk.TextDirection.LTR;
+            this._container.get_direction() === Gtk.TextDirection.LTR;
         if (leftToRight) {
-            this._eventBox.margin_start = this._marginLeft;
-            this._eventBox.margin_end = this._marginRight;
+            this._container.margin_start = this._marginLeft;
+            this._container.margin_end = this._marginRight;
         } else {
-            this._eventBox.margin_start = this._marginRight;
-            this._eventBox.margin_end = this._marginLeft;
+            this._container.margin_start = this._marginRight;
+            this._container.margin_end = this._marginLeft;
         }
     }
 
@@ -254,7 +258,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
                 Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
             }
         });
-        this.connectSignal(this._eventBox, 'drag-leave', (widget, context, time) => {
+        this.connectSignal(this._container, 'drag-leave', (widget, context, time) => {
             this.receiveLeave();
         });
         this.connectSignal(dropDestination, 'drag-data-received', (widget, context, x, y, selection, info, time) => {
@@ -445,7 +449,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         X -= this._x;
         Y -= this._y;
         if (!widget) {
-            widget = this._eventBox;
+            widget = this._container;
         }
         let [belong, x, y] = this._window.translate_coordinates(widget, X, Y);
         return [x, y];
@@ -453,7 +457,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
 
     coordinatesLocalToGlobal(x, y, widget = null) {
         if (!widget) {
-            widget = this._eventBox;
+            widget = this._container;
         }
         let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
         return [X + this._x, Y + this._y];
@@ -590,5 +594,9 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         }
 
         return [resColumn, resRow];
+    }
+
+    get window() {
+        return this._window;
     }
 };

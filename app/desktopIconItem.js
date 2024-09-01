@@ -100,7 +100,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._icon = null;
         this._iconContainer = null;
         this._label = null;
-        this._labelContainer = null;
         this.iconRectangle = null;
         if (this._grid) {
             this._grid.removeItem(this);
@@ -123,23 +122,42 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     _createIconActor() {
-        this.container = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});
-        this._eventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
-        this._shieldEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
-        this._labelEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
-        this._shieldLabelEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
+        this.container = new Gtk.Box({
+			orientation: Gtk.Orientation.VERTICAL,
+            halign: Gtk.Align.CENTER,
+            focusable: true,
+            can_focus: true,
+            accessible_role: Gtk.AccessibleRole.LABEL,
+        });
+        this.connectSignal(this.container, 'destroy', () => this._onDestroy());
 
-        this._icon = new Gtk.Image();
-        this._iconContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
-        this._iconContainer.pack_start(this._icon, true, true, 0);
-        this._iconContainer.set_baseline_position(Gtk.BaselinePosition.CENTER);
-        this._eventBox.add(this._iconContainer);
-        this._shieldEventBox.add(this._eventBox);
+        this._icon = new Gtk.Picture({
+            can_shrink: false,
+            keep_aspect_ratio: true,
+            halign: Gtk.Align.CENTER,
+        });
+        this._iconContainer = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            halign: Gtk.Align.CENTER,
+            hexpand: false,
+            baseline_position: Gtk.BaselinePosition.CENTER,
+        });
+        //this._iconContainer.append(this._icon);
 
-        this._label = new Gtk.Label();
-        this._containerAccessibility = this.container;
+        this._label = new Gtk.Label({
+            halign: Gtk.Align.CENTER,
+            natural_wrap_mode: Gtk.NaturalWrapMode.WORD,
+            ellipsize: Pango.EllipsizeMode.END,
+            wrap: true,
+            wrap_mode: Pango.WrapMode.WORD_CHAR,
+            yalign: 0.0,
+            xalign: 0.0,
+            justify: Gtk.Justification.CENTER,
+            lines: 2,
+        });
+        /*this._containerAccessibility = this._iconContainer;
         this._containerAccessibility.set_can_focus(true);
-        this._labelContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});
+        this._labelContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});*/
         let labelStyleContext = this._label.get_style_context();
         if (this._desktopManager.darkText) {
             labelStyleContext.add_class('file-label-dark');
@@ -148,20 +166,20 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
         labelStyleContext = undefined; // prevent memory leaks
         this._label.set_ellipsize(Pango.EllipsizeMode.END);
-        this._label.set_line_wrap(true);
-        this._label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
+        this._label.set_wrap(true);
+        this._label.set_wrap_mode(Pango.WrapMode.WORD_CHAR);
         this._label.set_yalign(0.0);
         this._label.set_justify(Gtk.Justification.CENTER);
         this._label.set_lines(2);
-        this._labelContainer.pack_start(this._label, false, true, 0);
-        this._labelEventBox.add(this._labelContainer);
-        this._shieldLabelEventBox.add(this._labelEventBox);
 
-        this.container.pack_start(this._shieldEventBox, false, false, 0);
-        this.container.pack_start(this._shieldLabelEventBox, false, false, 0);
+        this.container.append(this._icon);
+        this.container.append(this._label);
 
-        this._fullStyleContext = this.container.get_style_context();
-        this._fullStyleContext.add_class('file-item');
+/*        this._fullStyleContext = this.container.get_style_context();
+        this._styleContext = this._iconContainer.get_style_context();
+        this._labelStyleContext = this._labelContainer.get_style_context();
+        this._styleContext.add_class('file-item');
+        this._labelStyleContext.add_class('file-item');*/
 
         this.iconRectangle = new Gdk.Rectangle();
         this.labelRectangle = new Gdk.Rectangle();
@@ -171,7 +189,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
          * The solution is to allow them to pass in a EventBox, used both for detecting the events and the DnD, and block them
          * in a second EventBox, located outside.
          */
-        this.connectSignal(this._shieldEventBox, 'button-press-event', (actor, event) => {
+        /*this.connectSignal(this._shieldEventBox, 'button-press-event', (actor, event) => {
             return true;
         });
         this.connectSignal(this._shieldLabelEventBox, 'button-press-event', (actor, event) => {
@@ -209,17 +227,17 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         });
         this.connectSignal(this.container, 'drag-leave', () => {
             this.unHighLightDropTarget();
-        });
+        });*/
 
-        if (this._desktopManager.showDropPlace) {
+        /*if (this._desktopManager.showDropPlace) {
             this._setDropDestination(this.container);
         } else {
             this._setDropDestination(this._eventBox);
             this._setDropDestination(this._labelEventBox);
         }
         this._setDragSource(this._eventBox);
-        this._setDragSource(this._labelEventBox);
-        this.container.show_all();
+        this._setDragSource(this._labelEventBox);*/
+        this.container.show();
     }
 
     _doLabelSizeAllocated() {
@@ -237,9 +255,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _calculateLabelRectangle() {
-        this.labelwidth = this._labelContainer.get_allocated_width();
-        this.labelheight = this._labelContainer.get_allocated_height();
-        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this._labelContainer);
+        this.labelwidth = this._label.get_allocated_width();
+        this.labelheight = this._label.get_allocated_height();
+        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this._label);
         this.labelRectangle.x = x;
         this.labelRectangle.y = y;
         this.labelRectangle.width = this.labelwidth;
@@ -270,7 +288,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _setLabelName(text) {
         this._currentFileName = text;
-        this._eventBox.set_tooltip_text(text);
+        //this._eventBox.set_tooltip_text(text);
         let lastCutPos = -1;
         let newText = '';
         for (let pos = 0; pos < text.length; pos++) {
@@ -569,7 +587,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             return;
         }
 
-        this._icon.set_padding(0, 0);
+        //this._icon.set_padding(0, 0);
         try {
             let customIcon = this._fileInfo.get_attribute_as_string('metadata::custom-icon');
             if (customIcon && (customIcon != '')) {
@@ -577,19 +595,18 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                 if (customIconFile.query_exists(null)) {
                     let loadedImage = await this._loadImageAsIcon(customIconFile);
                     if (loadedImage | this._destroyed) {
+                        print("saliendo")
                         return;
                     }
                 }
             }
         } catch (error) {
-            print(`Error while updating icon: ${error.message}.\n${error.stack}`);
+            console.error(error, `Error while updating icon: ${error.message}`);
         }
 
-        if (this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) {
+        if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
             let pixbuf = this._createEmblemedIcon(this._fileInfo.get_icon(), null);
-            const scale = this._icon.get_scale_factor();
-            let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-            this._icon.set_from_surface(surface);
+            this._icon.set_paintable(pixbuf);
             return;
         }
         let iconSet = false;
@@ -605,17 +622,15 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
 
         if (!iconSet) {
-            let pixbuf;
+            let iconPaintable;
             if (this._isBrokenSymlink) {
-                pixbuf = this._createEmblemedIcon(null, 'text-x-generic');
+                iconPaintable = this._createEmblemedIcon(null, 'text-x-generic');
             } else if (this._desktopFile && this._desktopFile.has_key('Icon')) {
-                pixbuf = this._createEmblemedIcon(null, this._desktopFile.get_string('Icon'));
+                iconPaintable = this._createEmblemedIcon(null, this._desktopFile.get_string('Icon'));
             } else {
-                pixbuf = this._createEmblemedIcon(this._getDefaultIcon(), null);
+                iconPaintable = this._createEmblemedIcon(this._getDefaultIcon(), null);
             }
-            const scale = this._icon.get_scale_factor();
-            let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-            this._icon.set_from_surface(surface);
+            this._icon.set_paintable(iconPaintable);
         }
     }
 
@@ -626,45 +641,69 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         return this._fileInfo.get_icon();
     }
 
-    _loadImageAsIcon(imageFile) {
+    async _loadImageAsIcon(imageFile) {
         if (this._loadThumbnailDataCancellable) {
             this._loadThumbnailDataCancellable.cancel();
         }
         this._loadThumbnailDataCancellable = new Gio.Cancellable();
 
-        return new Promise((resolve, reject) => {
-            imageFile.load_bytes_async(this._loadThumbnailDataCancellable, (source, result) => {
-                this._loadThumbnailDataCancellable = null;
-                try {
-                    let [thumbnailData, etagOut] = source.load_bytes_finish(result);
-                    let thumbnailStream = Gio.MemoryInputStream.new_from_bytes(thumbnailData);
-                    let thumbnailPixbuf = GdkPixbuf.Pixbuf.new_from_stream(thumbnailStream, null);
+        try {
+            const [thumbnailData] = await imageFile.load_bytes_async(this._loadThumbnailDataCancellable);
+            const iconTexture = Gdk.Texture.new_from_bytes(thumbnailData);
+            let width = Prefs.get_desired_width() - 8;
+            let height = Prefs.get_icon_size() - 8;
+            const aspectRatio = iconTexture.width / iconTexture.height;
+            if ((width / height) > aspectRatio)
+                width = height * aspectRatio;
+            else
+                height = width / aspectRatio;
+            let iconPaintableSnapshot = Gtk.Snapshot.new();
+            iconTexture.snapshot(iconPaintableSnapshot, Math.floor(width), Math.floor(height));
+            let icon = iconPaintableSnapshot.to_paintable(null);
+            icon = this._addEmblemsToIconIfNeeded(icon);
+            this._icon.margin_top = 4;
+            this._icon.margin_bottom = 4;
+            this._icon.set_paintable(icon);
+            this._icon.show();
+            return true;
+        } catch (e) {
+            if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                throw e;
 
-                    if (thumbnailPixbuf != null) {
-                        let width = Prefs.get_desired_width() - 8;
-                        let height = Prefs.get_icon_size() - 8;
-                        let aspectRatio = thumbnailPixbuf.width / thumbnailPixbuf.height;
-                        if ((width / height) > aspectRatio) {
-                            width = height * aspectRatio;
-                        } else {
-                            height = width / aspectRatio;
-                        }
-                        const scale = this._icon.get_scale_factor();
-                        width *= scale;
-                        height *= scale;
-                        let pixbuf = thumbnailPixbuf.scale_simple(Math.floor(width), Math.floor(height), GdkPixbuf.InterpType.BILINEAR);
-                        pixbuf = this._addEmblemsToPixbufIfNeeded(pixbuf);
-                        let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-                        this._icon.set_from_surface(surface);
-                        this._icon.set_padding(4, 4);
-                        resolve(true);
-                    }
-                    resolve(false);
-                } catch (e) {
-                    resolve(false);
-                }
-            });
-        });
+            console.error(e, `Error while loading ${imageFile.get_uri()} as icon`);
+            return false;
+        }
+    }
+
+    _addEmblemsToIconIfNeeded(iconPaintable) {
+        let emblem = null;
+        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile))
+            emblem = Gio.ThemedIcon.new('emblem-unreadable');
+
+        if (this._isSymlink && (Prefs.showLinkEmblem || this._isBrokenSymlink)) {
+            if (this._isBrokenSymlink)
+                emblem = Gio.ThemedIcon.new('emblem-unreadable');
+            else
+                emblem = Gio.ThemedIcon.new('emblem-symbolic-link');
+        }
+
+        if (this.isStackTop && !this.stackUnique)
+            emblem = Gio.ThemedIcon.new('list-add');
+
+        if (emblem) {
+            const scale = this._icon.get_scale_factor();
+            let finalSize = Math.floor(Prefs.get_icon_size() / 3) * scale;
+            let theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default());
+            let emblemIcon = theme.lookup_by_gicon(emblem, finalSize / scale, scale, Gtk.TextDirection.NONE, Gtk.IconLookupFlags.FORCE_SIZE);
+            let emblemSnapshot = Gtk.Snapshot.new();
+            let iconPaintableSnapshot = Gtk.Snapshot.new();
+            emblemIcon.snapshot(emblemSnapshot, emblemIcon.get_intrinsic_width(), emblemIcon.get_intrinsic_height());
+            iconPaintable.snapshot(iconPaintableSnapshot, iconPaintable.get_intrinsic_width(), iconPaintable.get_intrinsic_height());
+            iconPaintableSnapshot.append_node(emblemSnapshot.to_node());
+            return iconPaintableSnapshot.to_paintable(null);
+        } else {
+            return iconPaintable;
+        }
     }
 
     _copyAndResizeIfNeeded(pixbuf) {
@@ -734,7 +773,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _createEmblemedIcon(icon, iconName) {
-        if (icon == null) {
+        if (icon === null) {
             if (GLib.path_is_absolute(iconName)) {
                 try {
                     let iconFile = Gio.File.new_for_commandline_arg(iconName);
@@ -743,22 +782,22 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                     icon = Gio.ThemedIcon.new_with_default_fallbacks(iconName);
                 }
             } else {
-                icon = Gio.ThemedIcon.new_with_default_fallbacks(iconName);
+                try {
+                    icon = Gio.Icon.new_for_string(iconName);
+                } catch (e) {
+                    icon = Gio.ThemedIcon.new_with_default_fallbacks(iconName);
+                }
             }
         }
-        let theme = Gtk.IconTheme.get_default();
-
+        let theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default());
         const scale = this._icon.get_scale_factor();
-        let itemIcon = null;
+        let iconPaintable = null;
         try {
-            itemIcon = theme.lookup_by_gicon_for_scale(icon, Prefs.get_icon_size(), scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
+            iconPaintable = theme.lookup_by_gicon(icon, Prefs.get_icon_size(), scale, Gtk.TextDirection.NONE, Gtk.IconLookupFlags.FORCE_SIZE);
         } catch (e) {
-            itemIcon = theme.load_icon_for_scale('text-x-generic', Prefs.get_icon_size(), scale, Gtk.IconLookupFlags.FORCE_SIZE);
+            iconPaintable = theme.lookup_icon('text-x-generic', [], Prefs.get_icon_size(), scale, Gtk.TextDirection.NONE, Gtk.IconLookupFlags.FORCE_SIZE);
         }
-
-        itemIcon = this._addEmblemsToPixbufIfNeeded(itemIcon);
-
-        return itemIcon;
+        return this._addEmblemsToIconIfNeeded(iconPaintable);
     }
 
     /** *********************

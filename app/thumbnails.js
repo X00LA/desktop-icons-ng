@@ -18,7 +18,7 @@
 var GnomeDesktop = null;
 const ShowErrorPopup = imports.showErrorPopup;
 try {
-    imports.gi.versions.GnomeDesktop = '3.0';
+    imports.gi.versions.GnomeDesktop = '4.0';
     GnomeDesktop = imports.gi.GnomeDesktop;
 } catch(e) {}
 const GLib = imports.gi.GLib;

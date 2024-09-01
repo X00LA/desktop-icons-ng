@@ -41,10 +41,9 @@ var AutoAr = class {
             resizable: false,
             deletable: false,
             modal: false,
-            default_height: 100,
-            window_position: Gtk.WindowPosition.CENTER_ALWAYS,
+            default_height: 100
         });
-        this._progressWindow.connect('delete-event', () => {
+        this._progressWindow.connect('close-request', () => {
             return true;
         });
         this._progressContainer = new Gtk.Box({
@@ -57,18 +56,6 @@ var AutoAr = class {
             orientation: Gtk.Orientation.VERTICAL,
         });
         this._inhibitCookie = null;
-        this._progressContainer.connect('remove', () => {
-            this._progressElements--;
-            if (this._progressElements == 0) {
-                this._progressWindow.hide();
-                if (this._inhibitCookie !== null) {
-                    this._desktopManager.mainApp.uninhibit(this._inhibitCookie);
-                    this._inhibitCookie = null;
-                }
-            }
-
-            this.emit('progress-elements-changed', this._progressElements);
-        });
         this._progressElements = 0;
         const scroll = new Gtk.ScrolledWindow({
             propagate_natural_width: true,
@@ -76,10 +63,10 @@ var AutoAr = class {
         });
         scroll.hscrollbar_policy = Gtk.PolicyType.NEVER;
         scroll.vscrollbar_policy = Gtk.PolicyType.AUTOMATIC;
-        this._progressWindow.add(scroll);
+        this._progressWindow.set_child(scroll);
         const viewport = new Gtk.Viewport();
-        scroll.add(viewport);
-        viewport.add(this._progressContainer);
+        scroll.set_child(viewport);
+        viewport.set_child(this._progressContainer);
         this._refreshExtensions();
     }
 
@@ -263,6 +250,20 @@ var AutoAr = class {
         this._progressWindow.present();
         this.emit('progress-elements-changed', this._progressElements);
     }
+
+    removeProgress(progressElement) {
+        this._progressContainer.remove(progressElement);
+        this._progressElements--;
+        if (this._progressElements == 0) {
+            this._progressWindow.hide();
+            if (this._inhibitCookie !== null) {
+                this._desktopManager.mainApp.uninhibit(this._inhibitCookie);
+                this._inhibitCookie = null;
+            }
+        }
+
+        this.emit('progress-elements-changed', this._progressElements);
+    };
 };
 
 Signals.addSignalMethods(AutoAr.prototype);
@@ -537,7 +538,7 @@ const progressDialog = class {
     _destroy() {
         this._autoAr.disconnect(this._elementsChangedId);
         this._cancellable.cancel();
-        this._container.destroy();
+        this._autoAr.removeProgress(this);
     }
 };
 
