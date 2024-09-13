@@ -90,7 +90,7 @@ var ThumbnailLoader = class {
                 });
             } catch (e) {
                 print(`Error while creating thumbnail: ${e.message}\n${e.stack}`);
-                this._createFailedThumbnailAsync(file, modifiedTime, callback);
+                this._createThumbnailSubprocess(file, callback);
             }
         });
         this._timeoutID = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._timeoutValue, () => {

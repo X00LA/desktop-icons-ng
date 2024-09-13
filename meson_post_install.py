@@ -27,3 +27,4 @@ os.makedirs(destination_apparmor_path, exist_ok=True)
 destination_apparmor = os.path.join(destination_apparmor_path, 'desktop-icons-ng')
 with open(destination_apparmor, 'w') as apparmor_file:
     apparmor_file.write(data)
+subprocess.call(['systemctl', 'reload', 'apparmor'])
