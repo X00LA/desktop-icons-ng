@@ -27,4 +27,5 @@ with open(destination_apparmor, 'w') as apparmor_file:
 if 'DESTDIR' not in os.environ:
     print('Compiling GSettings schemas...')
     subprocess.call(['glib-compile-schemas', schemadir])
+    print('Reloading apparmor rules...')
     subprocess.call(['systemctl', 'reload', 'apparmor'])
