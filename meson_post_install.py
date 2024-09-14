@@ -6,11 +6,6 @@ import subprocess
 prefix = os.environ['MESON_INSTALL_DESTDIR_PREFIX']
 schemadir = os.path.join(prefix, 'share', 'glib-2.0', 'schemas')
 
-# Packaging tools define DESTDIR and this isn't needed for them
-if 'DESTDIR' not in os.environ:
-    print('Compiling GSettings schemas...')
-    subprocess.call(['glib-compile-schemas', schemadir])
-
 # Install the apparmor file for Ubuntu and family
 # This is required to be able to create thumbnails
 source_path = os.environ['MESON_SOURCE_ROOT']
@@ -27,4 +22,9 @@ os.makedirs(destination_apparmor_path, exist_ok=True)
 destination_apparmor = os.path.join(destination_apparmor_path, 'desktop-icons-ng')
 with open(destination_apparmor, 'w') as apparmor_file:
     apparmor_file.write(data)
-subprocess.call(['systemctl', 'reload', 'apparmor'])
+
+# Packaging tools define DESTDIR and this isn't needed for them
+if 'DESTDIR' not in os.environ:
+    print('Compiling GSettings schemas...')
+    subprocess.call(['glib-compile-schemas', schemadir])
+    subprocess.call(['systemctl', 'reload', 'apparmor'])
