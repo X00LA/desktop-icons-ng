@@ -1,6 +1,6 @@
 # History of versions #
 
-* Version 47.0.13
+* Version 47.0.13 (2024-12-23)
   * Reworked apparmor installation
   * Added support for Gnome 47
   * Changed the order for screen readers: now it says the file name first
@@ -8,7 +8,7 @@
   * Fixed stacked mode
   * Use gnome-ubuntu-panel for settings when in ubuntu desktop
 
-* Version 47.0.12
+* Version 47.0.12 (2024-09-15)
   * Allows to "Open with..." for folders
   * Fixed some error messages
   * Added apparmor rules for Ubuntu

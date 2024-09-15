@@ -88,13 +88,11 @@ var DesktopGrid = class extends SignalManager.SignalManager{
             }
         });
 
-        this._eventBox = new Gtk.EventBox({visible: true});
-        this.sizeEventBox();
-        this._window.add(this._eventBox);
         this._container = new Gtk.Fixed();
-        this._eventBox.add(this._container);
+        this._window.add(this._container);
+        this._setContainerMargins();
         this.gridGlobalRectangle = new Gdk.Rectangle();
-        this.setDropDestination(this._eventBox);
+        this.setDropDestination(this._window);
 
         this._selectedList = null;
         this.connectSignal(this._container, 'draw', (widget, cr) => {
@@ -108,32 +106,40 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.resize(this._windowWidth, this._windowHeight);
 
-        this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
-                                  Gdk.EventMask.BUTTON_PRESS_MASK |
-                                  Gdk.EventMask.BUTTON_RELEASE_MASK |
-                                  Gdk.EventMask.KEY_RELEASE_MASK);
-        this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => {
-            let [a, x, y] = event.get_coords();
+        let mouseMainButtonControler = Gtk.GestureMultiPress.new(this._window);
+        mouseMainButtonControler.set_button(1);
+        mouseMainButtonControler.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseMainButtonControler, 'pressed', (gesture, n_press, x, y) => {
             [x, y] = this.coordinatesLocalToGlobal(x, y);
-            this._desktopManager.onPressButton(x, y, event, this);
-            return false;
+            this._desktopManager.onPressMainButton(x, y, n_press, this);
         });
-        this.connectSignal(this._eventBox, 'motion-notify-event', (actor, event) => {
-            let [a, x, y] = event.get_coords();
+        this.connectSignal(mouseMainButtonControler, 'released', (gesture, n_press, x, y) => {
+            this._desktopManager.onReleaseButton(x, y, n_press);
+        });
+
+        let mouseRightButtonControler = Gtk.GestureMultiPress.new(this._window);
+        mouseRightButtonControler.set_button(3);
+        mouseRightButtonControler.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseRightButtonControler, 'pressed', (gesture, n_press, x, y) => {
+            [x, y] = this.coordinatesLocalToGlobal(x, y);
+            this._desktopManager.onPressRightButton(x, y, n_press, this);
+        });
+
+        let motionController = Gtk.EventControllerMotion.new(this._window);
+        motionController.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(motionController, 'motion', (controller, x, y) => {
             [x, y] = this.coordinatesLocalToGlobal(x, y);
             this._desktopManager.onMotion(x, y);
         });
-        this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => {
-            this._desktopManager.onReleaseButton(this);
-        });
 
-        this.connectSignal(this._window, 'key-press-event', (actor, event) => {
-            this._desktopManager.onKeyPress(event, this);
+        let keyController = Gtk.EventControllerKey.new(this._window);
+        this.connectSignal(keyController, 'key-pressed', (controller, keyval, keycode, state) => {
+            this._desktopManager.onKeyPress(keyval, keycode, state, this);
         });
         // key-release-event must be used for the arrow keys to avoid conflicts
         // with assistive technologies.
-        this.connectSignal(this._window, 'key-release-event', (actor, event) => {
-            this._desktopManager.onKeyRelease(event, this);
+        this.connectSignal(keyController, 'key-released', (controller, keyval, keycode, state) => {
+            this._desktopManager.onKeyRelease(keyval, keycode, state, this);
         });
         this.updateGridRectangle();
     }
@@ -199,11 +205,11 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this.gridGlobalRectangle.height = this._height;
     }
 
-    sizeEventBox() {
-        this._eventBox.margin_top = this._marginTop;
-        this._eventBox.margin_bottom = this._marginBottom;
-        this._eventBox.margin_start = this._marginLeft;
-        this._eventBox.margin_end = this._marginRight;
+    _setContainerMargins() {
+        this._container.margin_top = this._marginTop;
+        this._container.margin_bottom = this._marginBottom;
+        this._container.margin_start = this._marginLeft;
+        this._container.margin_end = this._marginRight;
     }
 
     setGridStatus() {
@@ -220,7 +226,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
         this.updateGridRectangle();
-        this.sizeEventBox();
+        this._setContainerMargins();
         this.setGridStatus();
     }
 
@@ -244,7 +250,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         dropDestination.drag_dest_set_target_list(targets);
         targets = undefined; // to avoid memory leaks
         this.connectSignal(dropDestination, 'drag-motion', (widget, context, x, y, time) => {
-            this.receiveMotion(x, y);
+            this.receiveMotion(x - this._marginLeft, y - this._marginTop);
 
             if (DesktopIconsUtil.getModifiersInDnD(context, Gdk.ModifierType.CONTROL_MASK)) {
                 Gdk.drag_status(context, Gdk.DragAction.COPY, time);
@@ -252,12 +258,12 @@ var DesktopGrid = class extends SignalManager.SignalManager{
                 Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
             }
         });
-        this.connectSignal(this._eventBox, 'drag-leave', (widget, context, time) => {
+        this.connectSignal(this._window, 'drag-leave', (widget, context, time) => {
             this.receiveLeave();
         });
         this.connectSignal(dropDestination, 'drag-data-received', (widget, context, x, y, selection, info, time) => {
             const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
-            this.receiveDrop(context, x, y, selection, info, false, forceCopy);
+            this.receiveDrop(context, x - this._marginLeft, y - this._marginTop, selection, info, false, forceCopy);
         });
     }
 
@@ -265,7 +271,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._desktopManager.onDragLeave();
     }
 
-    receiveMotion(x, y, global) {
+    receiveMotion(x, y, global = false) {
         if (!global) {
             x = this._elementWidth * Math.floor(x / this._elementWidth);
             y = this._elementHeight * Math.floor(y / this._elementHeight);
@@ -330,8 +336,8 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         for (let [x, y] of selectedList) {
             x += this._elementWidth / 2;
             y += this._elementHeight / 2;
-            x += ox;
-            y += oy;
+            x += ox + this._marginLeft;
+            y += oy + this._marginTop;
             let r = this.getGridAt(x, y);
             if (r && !isNaN(r[0]) && !isNaN(r[1]) && (!this.gridInUse(r[0], r[1]) || this._fileAt(r[0], r[1]).isSelected)) {
                 newSelectedList.push(r);
@@ -436,21 +442,22 @@ var DesktopGrid = class extends SignalManager.SignalManager{
     }
 
     coordinatesGlobalToLocal(X, Y, widget = null) {
-        X -= this._x;
-        Y -= this._y;
-        if (!widget) {
-            widget = this._eventBox;
+        X -= this._x - this._marginLeft;
+        Y -= this._y - this._marginTop;
+        if (widget) {
+            let [belong, x, y] = this._window.translate_coordinates(widget, X, Y);
+            return [x, y];
         }
-        let [belong, x, y] = this._window.translate_coordinates(widget, X, Y);
-        return [x, y];
+        return [X, Y];
     }
 
     coordinatesLocalToGlobal(x, y, widget = null) {
-        if (!widget) {
-            widget = this._eventBox;
+        if (widget) {
+            let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
+            x = X;
+            y = Y;
         }
-        let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
-        return [X + this._x, Y + this._y];
+        return [x + this._x - this._marginLeft, y + this._y - this._marginTop];
     }
 
     _addFileItemTo(fileItem, column, row, coordinatesAction) {
@@ -463,12 +470,10 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._setGridUse(column, row, fileItem);
         this._fileItems[fileItem.uri] = [column, row, fileItem];
         let [x, y] = this.coordinatesLocalToGlobal(localX + elementSpacing, localY + elementSpacing);
-        fileItem.setCoordinates(x,
-            y,
+        fileItem.setCoordinates(x, y,
             this._elementWidth - 2 * elementSpacing,
             this._elementHeight - 2 * elementSpacing,
-            elementSpacing,
-            this);
+            elementSpacing, this);
         /* If this file is new in the Desktop and hasn't yet
          * fixed coordinates, store the new possition to ensure
          * that the next time it will be shown in the same possition.

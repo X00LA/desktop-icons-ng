@@ -163,4 +163,4 @@ If any of these items is false, .desktop files won't work.
 
 Sergio Costas  
 <https://gitlab.com/rastersoft/desktop-icons-ng>  
-rastersoft@gmail.com  
+<rastersoft@gmail.com>  

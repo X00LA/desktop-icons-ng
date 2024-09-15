@@ -497,7 +497,7 @@ const progressDialog = class {
             compressor.set_passphrase(password);
         }
 
-        const progressID = compressor.connect('progress', () => this._processBar.pulse());
+        const progressID = compressor.connect('progress', () => {this._processBar.pulse();});
 
         try {
             await this._autoAr.runToolAsync(compressor, this._cancellable);
@@ -650,10 +650,10 @@ const CompressDialog = class {
                 data.selected_icon.visible = index == this._selectedType;
             }
         });
-        this._nameEntry.connect('changed', () => this._updateStatus());
-        this._passEntry.connect('changed', () => this._updateStatus());
-        this._nameEntry.connect('activate', () => this._entryActivated());
-        this._passEntry.connect('activate', () => this._entryActivated());
+        this._nameEntry.connect('changed', () => {this._updateStatus();});
+        this._passEntry.connect('changed', () => {this._updateStatus();});
+        this._nameEntry.connect('activate', () => {this._entryActivated();});
+        this._passEntry.connect('activate', () => {this._entryActivated();});
         this._passEntry.connect('icon-release', () => {
             this._passEntry.visibility = !this._passEntry.visibility;
         });

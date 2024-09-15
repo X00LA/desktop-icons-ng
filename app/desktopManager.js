@@ -100,6 +100,7 @@ var DesktopManager = class {
         }
         this._clickX = 0;
         this._clickY = 0;
+        this._mainButtonPressed = false;
         this._dragList = null;
         this.dragItem = null;
         this.thumbnailLoader = new Thumbnails.ThumbnailLoader(codePath);
@@ -283,7 +284,7 @@ var DesktopManager = class {
             this._dbusAdvertiseUpdate();
         }
         let changeDesktopIconSettings = Gio.SimpleAction.new('changeDesktopIconSettings', null);
-        changeDesktopIconSettings.connect('activate', () => Prefs.showPreferences());
+        changeDesktopIconSettings.connect('activate', () => {Prefs.showPreferences();});
         this.mainApp.add_action(changeDesktopIconSettings);
     }
 
@@ -666,26 +667,6 @@ var DesktopManager = class {
         return [atom, data];
     }
 
-    onPressButton(x, y, event, grid) {
-        this._clickX = Math.floor(x);
-        this._clickY = Math.floor(y);
-        let button = event.get_button()[1];
-        let state = event.get_state()[1];
-        if (button == 1) {
-            let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
-            let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
-            if (!shiftPressed && !controlPressed) {
-                // clear selection
-                this.unselectAll();
-            }
-            this._startRubberband(x, y);
-        }
-        if (button == 3) {
-            this._prepareMenu();
-            this._menu.popup_at_pointer(event);
-        }
-    }
-
     _prepareMenu() {
         let templates = this.templatesMonitor.createMenu();
         if (templates === null) {
@@ -792,13 +773,12 @@ var DesktopManager = class {
             console.log("Mismatched hidePopup() and showPopup() calls");
     }
 
-    onKeyRelease(event, grid) {
+    onKeyRelease(keyval, keycode, state) {
         if (this._popupCounter != 0)
             return false;
-        let symbol = event.get_keyval()[1];
         let selection = this.getCurrentSelection(false);
-        if ((symbol == Gdk.KEY_Left) || (symbol == Gdk.KEY_Right) ||
-        (symbol == Gdk.KEY_Up) || (symbol == Gdk.KEY_Down)) {
+        if ((keyval == Gdk.KEY_Left) || (keyval == Gdk.KEY_Right) ||
+        (keyval == Gdk.KEY_Up) || (keyval == Gdk.KEY_Down)) {
             if (!selection) {
                 selection = this._fileList;
             }
@@ -824,7 +804,7 @@ var DesktopManager = class {
             }
             let index;
             let multiplier;
-            switch (symbol) {
+            switch (keyval) {
             case Gdk.KEY_Left:
                 index = 0;
                 multiplier = -1;
@@ -864,92 +844,91 @@ var DesktopManager = class {
         return false;
     }
 
-    onKeyPress(event, grid) {
+    onKeyPress(keyval, keycode, state, grid) {
         if (this._popupCounter != 0)
             return false;
-        let symbol = event.get_keyval()[1];
-        let isCtrl = (event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK) != 0;
-        let isShift = (event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK) != 0;
-        let isAlt = (event.get_state()[1] & Gdk.ModifierType.MOD1_MASK) != 0;
+        let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+        let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+        let isAlt = (state & Gdk.ModifierType.MOD1_MASK) != 0;
         let selection = this.getCurrentSelection(false);
-        if (isCtrl && isShift && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
+        if (isCtrl && isShift && ((keyval == Gdk.KEY_Z) || (keyval == Gdk.KEY_z))) {
             this._doRedo();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_Z) || (symbol == Gdk.KEY_z))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_Z) || (keyval == Gdk.KEY_z))) {
             this._doUndo();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_C) || (symbol == Gdk.KEY_c))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_C) || (keyval == Gdk.KEY_c))) {
             this.doCopy();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_X) || (symbol == Gdk.KEY_x))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_X) || (keyval == Gdk.KEY_x))) {
             this.doCut();
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_V) || (symbol == Gdk.KEY_v))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_V) || (keyval == Gdk.KEY_v))) {
             this._updateClipBoard();
             this._doPaste();
             return true;
-        } else if (isAlt && (symbol == Gdk.KEY_Return)) {
+        } else if (isAlt && (keyval == Gdk.KEY_Return)) {
             let currentSelection = this.getCurrentSelection(true);
-            DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(currentSelection, event.get_time());
+            DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(currentSelection, Gdk.CURRENT_TIME);
             return true;
-        } else if (symbol == Gdk.KEY_Return) {
+        } else if (keyval == Gdk.KEY_Return) {
             if (selection && (selection.length == 1)) {
                 selection[0].doOpen();
                 return true;
             }
-        } else if (symbol == Gdk.KEY_Delete) {
+        } else if (keyval == Gdk.KEY_Delete) {
             if (isShift) {
                 this.doDeletePermanently();
             } else {
                 this.doTrash();
             }
             return true;
-        } else if (symbol == Gdk.KEY_F2) {
+        } else if (keyval == Gdk.KEY_F2) {
             if (selection && (selection.length == 1)) {
                 // Support renaming other grids file items.
                 this.doRename(selection[0], false);
                 return true;
             }
-        } else if (selection && symbol == Gdk.KEY_space) {
+        } else if (selection && keyval == Gdk.KEY_space) {
             // Support previewing other grids file items.
             DBusUtils.RemoteFileOperations.ShowFileRemote(selection[0].uri, 0, true);
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_A) || (symbol == Gdk.KEY_a))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_A) || (keyval == Gdk.KEY_a))) {
             this._selectAll();
             return true;
-        } else if (symbol == Gdk.KEY_F5) {
+        } else if (keyval == Gdk.KEY_F5) {
             this._updateDesktop().catch(e => {
                 print(`Exception while updating Desktop after pressing F5: ${e.message}\n${e.stack}`);
             });
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_H) || (symbol == Gdk.KEY_h))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_H) || (keyval == Gdk.KEY_h))) {
             Prefs.gtkSettings.set_boolean('show-hidden', !this._showHidden);
             return true;
-        } else if (isCtrl && ((symbol == Gdk.KEY_F) || (symbol == Gdk.KEY_f))) {
+        } else if (isCtrl && ((keyval == Gdk.KEY_F) || (keyval == Gdk.KEY_f))) {
             this.findFiles();
             return true;
-        } else if (symbol == Gdk.KEY_Escape) {
+        } else if (keyval == Gdk.KEY_Escape) {
             this.unselectAll();
             if (this.searchString) {
                 this.searchString = null;
             }
             return true;
-        } else if (isCtrl && isShift && ((symbol == Gdk.KEY_N) || (symbol == Gdk.KEY_n))) {
+        } else if (isCtrl && isShift && ((keyval == Gdk.KEY_N) || (keyval == Gdk.KEY_n))) {
             this.doNewFolder();
             return true;
-        } else if (symbol == Gdk.KEY_Menu) {
+        } else if (keyval == Gdk.KEY_Menu) {
             if (selection) {
-                this.fileItemMenu.showMenu(selection[0], event, true);
+                this.fileItemMenu.showMenu(selection[0], true);
             } else {
                 this._prepareMenu();
-                this._menu.popup_at_pointer(event);
+                this._menu.popup_at_pointer(null);
             }
             return true;
         } else {
-            if (this.ignoreKeys.includes(symbol)) {
+            if (this.ignoreKeys.includes(keyval)) {
                 return false;
             }
-            let key = String.fromCharCode(Gdk.keyval_to_unicode(symbol));
+            let key = String.fromCharCode(Gdk.keyval_to_unicode(keyval));
             if (this.keypressTimeoutID && this.searchString) {
                 this.searchString = this.searchString.concat(key);
             } else {
@@ -1071,7 +1050,7 @@ var DesktopManager = class {
         this._menu = new Gtk.Menu();
         this._menu.get_style_context().add_class('desktopmenu');
         let newFolder = new Gtk.MenuItem({label: _('New Folder')});
-        newFolder.connect('activate', () => this.doNewFolder());
+        newFolder.connect('activate', () => {this.doNewFolder();});
         this._menu.add(newFolder);
 
         this._newDocumentItem = new Gtk.MenuItem({label: _('New Document')});
@@ -1080,21 +1059,21 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._pasteMenuItem = new Gtk.MenuItem({label: _('Paste')});
-        this._pasteMenuItem.connect('activate', () => this._doPaste());
+        this._pasteMenuItem.connect('activate', () => {this._doPaste();});
         this._menu.add(this._pasteMenuItem);
 
         this._undoMenuItem = new Gtk.MenuItem({label: _('Undo')});
-        this._undoMenuItem.connect('activate', () => this._doUndo());
+        this._undoMenuItem.connect('activate', () => {this._doUndo();});
         this._menu.add(this._undoMenuItem);
 
         this._redoMenuItem = new Gtk.MenuItem({label: _('Redo')});
-        this._redoMenuItem.connect('activate', () => this._doRedo());
+        this._redoMenuItem.connect('activate', () => {this._doRedo();});
         this._menu.add(this._redoMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         let selectAll = new Gtk.MenuItem({label: _('Select All')});
-        selectAll.connect('activate', () => this._selectAll());
+        selectAll.connect('activate', () => {this._selectAll();});
         this._menu.add(selectAll);
 
         this._addSortingMenu();
@@ -1102,11 +1081,11 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._showDesktopInFilesMenuItem = new Gtk.MenuItem({label: _('Show Desktop in Files')});
-        this._showDesktopInFilesMenuItem.connect('activate', () => this._onOpenDesktopInFilesClicked());
+        this._showDesktopInFilesMenuItem.connect('activate', () => {this._onOpenDesktopInFilesClicked();});
         this._menu.add(this._showDesktopInFilesMenuItem);
 
         this._openTerminalMenuItem = new Gtk.MenuItem({label: _('Open in Terminal')});
-        this._openTerminalMenuItem.connect('activate', () => this._onOpenTerminalClicked());
+        this._openTerminalMenuItem.connect('activate', () => {this._onOpenTerminalClicked();});
         this._menu.add(this._openTerminalMenuItem);
 
         this._menu.add(new Gtk.SeparatorMenuItem());
@@ -1131,7 +1110,7 @@ var DesktopManager = class {
                 desktopFile.launch([], context);
             });
         } else {
-            this._settingsMenuItem.connect("activate", () => Prefs.showPreferences());
+            this._settingsMenuItem.connect("activate", () => {Prefs.showPreferences();});
         }
         this._menu.add(this._settingsMenuItem);
 
@@ -1238,6 +1217,31 @@ var DesktopManager = class {
         return false;
     }
 
+    setMainButtonPressed(pressed) {
+        this._mainButtonPressed = pressed;
+    }
+
+    onPressMainButton(x, y, n_press, grid) {
+        if (this._mainButtonPressed)
+            return;
+        let [ok, state] = Gtk.get_current_event_state();
+
+        let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
+        let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
+        if (!shiftPressed && !controlPressed) {
+            // clear selection
+            this.unselectAll();
+        }
+        this._startRubberband(x, y);
+    }
+
+    onPressRightButton(x, y, n_press, grid) {
+        this._clickX = Math.floor(x);
+        this._clickY = Math.floor(y);
+        this._prepareMenu();
+        this._menu.popup_at_pointer(null);
+    }
+
     onReleaseButton() {
         if (this.rubberBand) {
             this.rubberBand = false;
@@ -1341,6 +1345,7 @@ var DesktopManager = class {
                 }
                 if (this._forceDraw) {
                     this._drawDesktop(fileList);
+                    fileList = [];
                     this._lastDesktopUpdateRequest = GLib.get_monotonic_time();
                 }
             }
@@ -1842,7 +1847,7 @@ var DesktopManager = class {
         this._menu.add(new Gtk.SeparatorMenuItem());
 
         this._cleanUpMenuItem = new Gtk.MenuItem({label: _('Arrange Icons')});
-        this._cleanUpMenuItem.connect('activate', () => this._sortAllFilesFromGridsByPosition());
+        this._cleanUpMenuItem.connect('activate', () => {this._sortAllFilesFromGridsByPosition();});
         this._menu.add(this._cleanUpMenuItem);
 
         this._ArrangeByMenuItem = new Gtk.MenuItem({label: _('Arrange By...')});

@@ -52,7 +52,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._clickCount = 0;
         this._isSelected = false;
         this._isSpecial = false;
-        this._primaryButtonPressed = false;
         this._savedCoordinates = null;
         this._dropCoordinates = null;
         this._destroyed = false;
@@ -90,9 +89,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.destroy();
         this.container = null;
         this._eventBox = null;
-        this._shieldEventBox = null;
         this._labelEventBox = null;
-        this._shieldLabelEventBox = null;
         this._icon = null;
         this._iconContainer = null;
         this._label = null;
@@ -121,16 +118,13 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     _createIconActor() {
         this.container = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});
         this._eventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
-        this._shieldEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
         this._labelEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
-        this._shieldLabelEventBox = new Gtk.EventBox({visible: true, halign: Gtk.Align.CENTER});
 
         this._icon = new Gtk.Image();
         this._iconContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
         this._iconContainer.pack_start(this._icon, true, true, 0);
         this._iconContainer.set_baseline_position(Gtk.BaselinePosition.CENTER);
         this._eventBox.add(this._iconContainer);
-        this._shieldEventBox.add(this._eventBox);
 
         this._label = new Gtk.Label();
         this._containerAccessibility = this._iconContainer;
@@ -151,10 +145,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._label.set_lines(2);
         this._labelContainer.pack_start(this._label, false, true, 0);
         this._labelEventBox.add(this._labelContainer);
-        this._shieldLabelEventBox.add(this._labelEventBox);
 
-        this.container.pack_start(this._shieldEventBox, false, false, 0);
-        this.container.pack_start(this._shieldLabelEventBox, false, false, 0);
+        this.container.pack_start(this._eventBox, false, false, 0);
+        this.container.pack_start(this._labelEventBox, false, false, 0);
 
         this._styleContext = this._iconContainer.get_style_context();
         this._labelStyleContext = this._labelContainer.get_style_context();
@@ -164,21 +157,55 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.iconRectangle = new Gdk.Rectangle();
         this.labelRectangle = new Gdk.Rectangle();
 
-        /* We need to allow the "button-press" event to pass through the callbacks, to allow the DnD to work
-         * But we must avoid them to reach the main window.
-         * The solution is to allow them to pass in a EventBox, used both for detecting the events and the DnD, and block them
-         * in a second EventBox, located outside.
-         */
-        this.connectSignal(this._shieldEventBox, 'button-press-event', (actor, event) => {
-            return true;
+        let mouseMainButtonControler = Gtk.GestureMultiPress.new(this._eventBox);
+        mouseMainButtonControler.set_button(1);
+        mouseMainButtonControler.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseMainButtonControler, 'pressed', (gesture, n_press, x, y) => {
+            this._onPressMainButton(gesture, n_press, x, y);
         });
-        this.connectSignal(this._shieldLabelEventBox, 'button-press-event', (actor, event) => {
-            return true;
+        this.connectSignal(mouseMainButtonControler, 'released', (gesture, n_press, x, y) => {
+            this._onReleaseMainButton(gesture, n_press, x, y);
         });
-        this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
-        this.connectSignal(this._eventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._eventBox));
-        this.connectSignal(this._eventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._eventBox));
-        this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => this._onReleaseButton(actor, event));
+        this.connectSignal(mouseMainButtonControler, 'end', (gesture, n_press, x, y) => {
+            this._desktopManager.setMainButtonPressed(false);
+        });
+        this.connectSignal(mouseMainButtonControler, 'cancel', (gesture, n_press, x, y) => {
+            this._desktopManager.setMainButtonPressed(false);
+        });
+
+        let mouseMainButtonControler2 = Gtk.GestureMultiPress.new(this._labelEventBox);
+        mouseMainButtonControler2.set_button(1);
+        mouseMainButtonControler2.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseMainButtonControler2, 'pressed', (gesture, n_press, x, y) => {
+            this._onPressMainButton(gesture, n_press, x, y);
+        });
+        this.connectSignal(mouseMainButtonControler2, 'released', (gesture, n_press, x, y) => {
+            this._onReleaseMainButton(gesture, n_press, x, y);
+        });
+        this.connectSignal(mouseMainButtonControler2, 'end', (gesture, n_press, x, y) => {
+            this._desktopManager.setMainButtonPressed(false);
+        });
+        this.connectSignal(mouseMainButtonControler2, 'cancel', (gesture, n_press, x, y) => {
+            this._desktopManager.setMainButtonPressed(false);
+        });
+
+
+        let mouseRightButtonControler = Gtk.GestureMultiPress.new(this._eventBox);
+        mouseRightButtonControler.set_button(3);
+        mouseRightButtonControler.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseRightButtonControler, 'pressed', (gesture, n_press, x, y) => {
+            this._doPressButtonThree(gesture, n_press, x, y);
+        });
+
+        let mouseRightButtonControler2 = Gtk.GestureMultiPress.new(this._labelEventBox);
+        mouseRightButtonControler2.set_button(3);
+        mouseRightButtonControler2.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this.connectSignal(mouseRightButtonControler2, 'pressed', (gesture, n_press, x, y) => {
+            this._doPressButtonThree(gesture, n_press, x, y);
+        });
+
+        this.connectSignal(this._eventBox, 'enter-notify-event', (actor, event) => {this._onEnter(this._eventBox);});
+        this.connectSignal(this._eventBox, 'leave-notify-event', (actor, event) => {this._onLeave(this._eventBox);});
         this.connectSignal(this._eventBox, 'drag-motion', (widget, context, x, y, time) => {
             this.highLightDropTarget(x, y);
             this._updateDragStatus(context, time);
@@ -186,11 +213,10 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.connectSignal(this._eventBox, 'drag-leave', () => {
             this.unHighLightDropTarget();
         });
-        this.connectSignal(this._eventBox, 'size-allocate', () => this._calculateIconRectangle());
-        this.connectSignal(this._labelEventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
-        this.connectSignal(this._labelEventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._labelEventBox));
-        this.connectSignal(this._labelEventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._labelEventBox));
-        this.connectSignal(this._labelEventBox, 'button-release-event', (actor, event) => this._onReleaseButton(actor, event));
+        this.connectSignal(this._eventBox, 'size-allocate', () => {this._calculateIconRectangle();});
+
+        this.connectSignal(this._labelEventBox, 'enter-notify-event', (actor, event) => {this._onEnter(this._labelEventBox);});
+        this.connectSignal(this._labelEventBox, 'leave-notify-event', (actor, event) => {this._onLeave(this._labelEventBox);});
         this.connectSignal(this._labelEventBox, 'drag-motion', (widget, context, x, y, time) => {
             this.highLightDropTarget(x, y);
             this._updateDragStatus(context, time);
@@ -200,13 +226,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         });
         this.connectSignal(this._labelEventBox, 'size-allocate', () => {
             this._doLabelSizeAllocated();
-        });
-        this.connectSignal(this.container, 'drag-motion', (widget, context, x, y, time) => {
-            this.highLightDropTarget(x, y);
-            this._updateDragStatus(context, time);
-        });
-        this.connectSignal(this.container, 'drag-leave', () => {
-            this.unHighLightDropTarget();
         });
 
         if (this._desktopManager.showDropPlace) {
@@ -305,60 +324,19 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      * Button Clicks *
      ***********************/
 
-    _updateClickState(event) {
-        let settings = Gtk.Settings.get_default();
-
-        if ((event.get_button()[1] == this._lastClickButton) &&
-            ((event.get_time() - this._lastClickTime) < settings.gtk_double_click_time)) {
-            this._clickCount++;
-        } else {
-            this._clickCount = 1;
-        }
-
-        this._lastClickTime = event.get_time();
-        this._lastClickButton = event.get_button()[1];
-    }
-
-    getClickCount() {
-        return this._clickCount;
-    }
-
-    _onPressButton(actor, event) {
-        this._updateClickState(event);
-        let button = event.get_button()[1];
-        let [a, x, y] = event.get_coords();
-        let state = event.get_state()[1];
+    _updateState(x, y) {
+        let [ok, state] = Gtk.get_current_event_state();
+        this._shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
+        this._controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
-        let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
-        let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
-        if (button == 3) {
-            this._doButtonThreePressed(event, shiftPressed, controlPressed);
-        } else if (button == 1) {
-            this._doButtonOnePressed(event, shiftPressed, controlPressed);
-        }
-        return false;
     }
 
-    _onReleaseButton(actor, event) {
-        let button = event.get_button()[1];
-        if (button == 1) {
-            this._doButtonOneReleased(event);
-        }
-        return false;
-    }
-
-    _doButtonThreePressed(event) {
-        if (!this._isSelected) {
-            this._desktopManager.selected(this, Enums.Selection.RIGHT_BUTTON);
-        }
-        this._desktopManager.fileItemMenu.showMenu(this, event);
-    }
-
-    _doButtonOnePressed(event, shiftPressed, controlPressed) {
-        if (this.getClickCount() == 1) {
-            this._primaryButtonPressed = true;
-            if (shiftPressed || controlPressed) {
+    _onPressMainButton(gesture, n_press, x, y) {
+        this._desktopManager.setMainButtonPressed(true);
+        this._updateState(x, y);
+        if (n_press == 1) {
+            if (this._shiftPressed || this._controlPressed) {
                 this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
             } else {
                 this._desktopManager.selected(this, Enums.Selection.ALONE);
@@ -366,8 +344,18 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
     }
 
-    _doButtonOneReleased(event) {
+    _onReleaseMainButton(gesture, n_press, x, y) {
+        this._desktopManager.setMainButtonPressed(false);
+        this._updateState(x, y);
     }
+
+    _doPressButtonThree(gesture, n_press, x, y) {
+        if (!this._isSelected) {
+            this._desktopManager.selected(this, Enums.Selection.RIGHT_BUTTON);
+        }
+        this._desktopManager.fileItemMenu.showMenu(this);
+    }
+
 
     /** *********************
      * Drag and Drop *
@@ -388,7 +376,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _onLeave(element) {
-        this._primaryButtonPressed = false;
         if (this._styleContext.has_class('file-item-hover')) {
             this._styleContext.remove_class('file-item-hover');
             this._labelStyleContext.remove_class('file-item-hover');
@@ -538,7 +525,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _calculateOffset(widget) {
-        if (widget == this._eventBox) {
+        if (widget == this._iconContainer) {
             return [((this.width - this.iconwidth) / 2) + this._buttonPressInitialX, this._buttonPressInitialY];
         } else {
             return [((this.width - this.labelwidth) / 2) + this._buttonPressInitialX, (this.iconheight + 2) + this._buttonPressInitialY];

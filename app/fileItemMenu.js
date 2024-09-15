@@ -120,7 +120,7 @@ var FileItemMenu = class {
         return element;
     }
 
-    showMenu(fileItem, event, atWidget = false) {
+    showMenu(fileItem, atWidget = false) {
         if (!this._askedSupportedTypes) {
             this._getExtractionSupportedTypes();
         }
@@ -292,8 +292,8 @@ var FileItemMenu = class {
                 addedExtractHere = true;
                 this._addElementToMenu(
                     _('Extract Here'),
-                    () => this._desktopManager.getCurrentSelection(false).forEach(f =>
-                        this._desktopManager.autoAr.extractFile(f.fileName)));
+                    () => {this._desktopManager.getCurrentSelection(false).forEach(f => this._desktopManager.autoAr.extractFile(f.fileName));}
+                );
             }
             if (selectedItemsNum == 1 && this._getExtractable()) {
                 if (!addedExtractHere) {
@@ -324,14 +324,14 @@ var FileItemMenu = class {
                     Gettext.ngettext(
                         'Compress {0} folder', 'Compress {0} folders', selectedItemsNum).replace(
                         '{0}', selectedItemsNum),
-                    () => this._doCompressFilesFromSelection()
+                    () => {this._doCompressFilesFromSelection();}
                 );
             } else {
                 this._addElementToMenu(
                     Gettext.ngettext(
                         'Compress {0} file', 'Compress {0} files', selectedItemsNum).replace(
                         '{0}', selectedItemsNum),
-                    () => this._doCompressFilesFromSelection()
+                    () => {this._doCompressFilesFromSelection();}
                 );
             }
 
@@ -371,9 +371,9 @@ var FileItemMenu = class {
 
         this._menu.show_all();
         if (atWidget) {
-            this._menu.popup_at_widget(fileItem.container, Gdk.Gravity.CENTER, Gdk.Gravity.NORTH_WEST, event);
+            this._menu.popup_at_widget(fileItem.container, Gdk.Gravity.CENTER, Gdk.Gravity.NORTH_WEST, null);
         } else {
-            this._menu.popup_at_pointer(event);
+            this._menu.popup_at_pointer(null);
         }
     }
 
