@@ -1,5 +1,8 @@
 # History of versions #
 
+* Version 47.0.13
+  * Added apparmor rules for Ubuntu
+
 * Version 47.0.12
   * Allows to "Open with..." for folders
   * Fixed some error messages
