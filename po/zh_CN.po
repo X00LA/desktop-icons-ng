@@ -8,39 +8,35 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Chinese (Simplified) <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
+"PO-Revision-Date: 2024-10-17 05:16+0000\n"
+"Last-Translator: 张育旸 <chinacardidi@gmail.com>\n"
+"Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
+"projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.8-rc\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
 msgstr "桌面"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
-#, fuzzy
 msgid "Files"
 msgstr "文件"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
 msgstr "调整"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
 msgstr "关于"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
 msgstr "桌面设置"
 
@@ -50,7 +46,6 @@ msgid "Settings for the Desktop Program"
 msgstr "桌面程序的设置"
 
 #: app/adwPreferencesWindow.js:202
-#, fuzzy
 msgid "Volumes"
 msgstr "卷"
 
@@ -226,7 +221,7 @@ msgstr "问题"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "在问题追踪器中报告问题"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
@@ -240,15 +235,15 @@ msgstr "执照"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "翻译"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "在你的浏览器里帮助翻译这个项目"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "翻译"
 
 #: app/appChooser.js:54
 #, fuzzy
