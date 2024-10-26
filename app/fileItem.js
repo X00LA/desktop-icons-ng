@@ -418,11 +418,11 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
         this._monitorTrashDir = this._file.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
         this._monitorTrashId = this._monitorTrashDir.connect('changed', (obj, file, otherFile, eventType) => {
             console.log('Trash Changed')
-            switch (eventType) {
-            case Gio.FileMonitorEvent.DELETED:
-            case Gio.FileMonitorEvent.MOVED_OUT:
-            case Gio.FileMonitorEvent.CREATED:
-            case Gio.FileMonitorEvent.MOVED_IN:
+            // switch (eventType) {
+            // case Gio.FileMonitorEvent.DELETED:
+            // case Gio.FileMonitorEvent.MOVED_OUT:
+            // case Gio.FileMonitorEvent.CREATED:
+            // case Gio.FileMonitorEvent.MOVED_IN:
                 console.log('Refreshing, Monitoring');
                 console.log(eventType);
                 if (this._queryTrashInfoCancellable || this._scheduleTrashRefreshId) {
@@ -450,8 +450,8 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
                         return GLib.SOURCE_REMOVE;
                     });
                 }
-                break;
-            }
+                //break;
+            //}
         });
     }
 
