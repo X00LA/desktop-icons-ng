@@ -426,7 +426,7 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
                 console.log('Refreshing, Monitoring');
                 console.log(eventType);
                 if (this._queryTrashInfoCancellable || this._scheduleTrashRefreshId) {
-                    console.log('Cancelling prior refresh')
+                    console.log('Cancelling prior refresh');
                     if (this._scheduleTrashRefreshId)
                         GLib.source_remove(this._scheduleTrashRefreshId);
 
@@ -441,10 +441,11 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
                         return GLib.SOURCE_REMOVE;
                     });
                 } else {
-                    console.log('refreshing trash icon')
+                    console.log('refreshing trash icon');
                     this._refreshTrashIcon().catch(e => console.error(e));
                     // after a refresh, don't allow more refreshes until 200ms after, to coalesce extra events
                     this._scheduleTrashRefreshId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+                        this._refreshTrashIcon().catch(e => console.error(e));
                         this._scheduleTrashRefreshId = 0;
                         return GLib.SOURCE_REMOVE;
                     });
