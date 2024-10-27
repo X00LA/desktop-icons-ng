@@ -3292,4 +3292,10 @@ const DesktopManager = class {
         Gtk.StyleContext.remove_provider_for_display(Gdk.Display.get_default(), this._cssColorProviderSelection);
         this._configureSelectionColor();
     }
+
+    onTrashChanged() {
+        console.log('Trash Changed, redrawing desktop');
+        this._drawDesktop(this._fileList);
+        console.log('draw done')
+    }
 };

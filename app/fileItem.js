@@ -83,10 +83,15 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
     _destroy() {
         super._destroy();
         /* Trash */
-        if (this._monitorTrashId) {
+        if (this._monitorTrashId && this._monitorTrashDir) {
+            console.log(this._monitorTrashId)
             this._monitorTrashDir.disconnect(this._monitorTrashId);
             this._monitorTrashDir.cancel();
             this._monitorTrashId = 0;
+        }
+        if (this._scheduleTrashRefreshId) {
+            GLib.source_remove(this._scheduleTrashRefreshId);
+            this._scheduleTrashRefreshId = null;
         }
         if (this._symlinkFileMonitorId) {
             this._symlinkFileMonitor.disconnect(this._symlinkFileMonitorId);
@@ -588,6 +593,7 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
                     throw e;
                 console.error(e, `Exception while updating the trash icon: ${e.message}`);
             }
+            this._desktopManager.onTrashChanged();
         } catch (e) {
             if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
                 return false;
@@ -595,6 +601,7 @@ const FileItem = class extends DesktopIconItem.DesktopIconItem {
             if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 console.error(e, `Error getting the number of files in the trash: ${e.message}`);
         } finally {
+
             if (cancellable === this._queryTrashInfoCancellable)
                 this._queryTrashInfoCancellable = null;
         }
