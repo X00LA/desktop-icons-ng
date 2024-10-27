@@ -524,6 +524,7 @@ const DesktopIconItem = class {
             if (cancellable.is_cancelled())
                 return;
             this._icon.set_paintable(pixbuf);
+            console.log('paintable icon set');
             return;
         }
 

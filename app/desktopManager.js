@@ -2062,6 +2062,7 @@ const DesktopManager = class {
     }
 
     async _drawDesktop(fileList) {
+        console.log('drawing desktop')
         const selectedFiles = this.getCurrentSelection(true);
 
         //* Update the Icon before placing on Desktop to prevent flickering Icons *//
