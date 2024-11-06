@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2024-08-25 18:09+0000\n"
-"Last-Translator: \"Alexandre G. Raymond\" <alex@ndre.gr>\n"
+"PO-Revision-Date: 2024-11-06 11:00+0000\n"
+"Last-Translator: Coeur Noir <gerald.maruccia@yahoo.fr>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/fr/>\n"
 "Language: fr\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.7.1-dev\n"
+"X-Generator: Weblate 5.8.2\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -100,14 +100,12 @@ msgid "Top right corner"
 msgstr "Coin supérieur droit"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
 msgstr "Coin inférieur gauche"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
-msgstr "Le coin inférieur droit"
+msgstr "Coin inférieur droit"
 
 #: app/adwPreferencesWindow.js:242
 #, fuzzy
@@ -116,12 +114,10 @@ msgstr ""
 "Ajoutez d'abord de nouvelles icônes aux moniteurs secondaires, si disponibles"
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
 msgid "Show the personal folder on the desktop"
 msgstr "Afficher le dossier personnel sur le bureau"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
 msgstr "Afficher l'icône de la corbeille sur le bureau"
 
@@ -203,7 +199,6 @@ msgid "Open folders on drag hover"
 msgstr "Ouvrir les dossiers en faisant glisser la souris"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "Site Internet"
 
