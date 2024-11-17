@@ -128,8 +128,8 @@ class DesktopLayout extends Clutter.LayoutManager {
             const childBox = new Clutter.ActorBox();
             const frameRect = child.get_source()?.metaWindow.get_frame_rect();
             childBox.set_size(
-                Math.round(Math.min(frameRect.width, monitor.width) * hscale),
-                Math.round(Math.min(frameRect.height, monitor.height) * vscale));
+                Math.round(frameRect.width * hscale),
+                Math.round(frameRect.height * vscale));
             childBox.set_origin(
                 Math.round((frameRect.x - monitor.x) * hscale),
                 Math.round((frameRect.y - monitor.y) * vscale));
