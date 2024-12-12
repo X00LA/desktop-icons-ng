@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2024-07-30 19:09+0000\n"
+"PO-Revision-Date: 2024-12-12 20:00+0000\n"
 "Last-Translator: Andrij Zyniuk <zinukandrij@gmail.com>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/uk/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.7-dev\n"
+"X-Generator: Weblate 5.9-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -31,14 +31,12 @@ msgstr "Файли"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "Твіки"
+msgstr "Налаштування"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
-msgstr "про"
+msgstr "Про програму"
 
 #: app/adwPreferencesWindow.js:197
 #, fuzzy
@@ -46,9 +44,8 @@ msgid "Desktop Settings"
 msgstr "Налаштування робочого столу"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "Налаштування програми для робочого столу"
+msgstr "Налаштування робочого столу"
 
 #: app/adwPreferencesWindow.js:202
 #, fuzzy
