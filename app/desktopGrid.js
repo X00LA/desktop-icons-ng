@@ -48,12 +48,11 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, 'title': desktopName});
         //this._accessibility = this._window.get_accessible();
         //this._accessibility.set_name(_(`Desktop icons`));
-        this._windowContext = this._window.get_style_context();
         if (this._asDesktop) {
             this._window.set_decorated(false);
             this._window.set_deletable(false);
             // For Wayland Transparent background, but only if this instance is working as desktop
-            this._windowContext.add_class('desktopwindow');
+            this._window.add_css_class('desktopwindow');
             // If we are under X11, Transparent background and everything else from here as well
             if (this._desktopManager.using_X11) {
                 let screen = this._window.get_screen();
@@ -71,7 +70,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
             }
         } else {
             // Opaque black test window
-            this._windowContext.add_class('testwindow');
+            this._window.add_css_class('testwindow');
         }
         this._window.set_resizable(false);
         /*this._connectSignal(this._window, 'delete-event', () => {

@@ -304,7 +304,7 @@ const progressDialog = class {
             this._cancellable.cancel();
         });
         this._passOkButton = new Gtk.Button({label: _('OK')});
-        this._passOkButton.get_style_context().add_class('suggested-action');
+        this._passOkButton.add_css_class('suggested-action');
         const passOKfunc = function () {
             this._processBar.show();
             this._passEntry.hide();
@@ -633,7 +633,7 @@ const CompressDialog = class {
         container.pack_start(this._passEntry, false, false, 0);
 
         this._okButton = this._dialog.add_button(_('Create'), Gtk.ResponseType.ACCEPT);
-        this._okButton.get_style_context().add_class('suggested-action');
+        this._okButton.add_css_class('suggested-action');
         this._okButton.set_receives_default(true);
         this._cancelButton = this._dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
         this._cancelButton.set_receives_default(true);
@@ -692,11 +692,11 @@ const CompressDialog = class {
         this._okButton.sensitive = true;
         if (this._desktopManager._fileList.map(f => f.fileName).includes(outputfile)) {
             this._okButton.sensitive = false;
-            if (!context.has_class('not-found')) {
-                context.add_class('not-found');
+            if (!this._nameEntry.has_css_class('not-found')) {
+                this._nameEntry.add_css_class('not-found');
             }
-        } else if (context.has_class('not-found')) {
-            context.remove_class('not-found');
+        } else if (this._nameEntry.has_css_class('not-found')) {
+            this._nameEntry.remove_css_class('not-found');
         }
         if (password && (this._passEntry.get_text_length() == 0)) {
             this._okButton.sensitive = false;

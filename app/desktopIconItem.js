@@ -142,7 +142,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             hexpand: false,
             baseline_position: Gtk.BaselinePosition.CENTER,
         });
-        //this._iconContainer.append(this._icon);
 
         this._label = new Gtk.Label({
             halign: Gtk.Align.CENTER,
@@ -158,13 +157,12 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         /*this._containerAccessibility = this._iconContainer;
         this._containerAccessibility.set_can_focus(true);
         this._labelContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});*/
-        let labelStyleContext = this._label.get_style_context();
+
         if (this._desktopManager.darkText) {
-            labelStyleContext.add_class('file-label-dark');
+            this._label.add_css_class('file-label-dark');
         } else {
-            labelStyleContext.add_class('file-label');
+            this._label.add_css_class('file-label');
         }
-        labelStyleContext = undefined; // prevent memory leaks
         this._label.set_ellipsize(Pango.EllipsizeMode.END);
         this._label.set_wrap(true);
         this._label.set_wrap_mode(Pango.WrapMode.WORD_CHAR);
@@ -175,27 +173,24 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.append(this._icon);
         this.container.append(this._label);
 
-/*        this._fullStyleContext = this.container.get_style_context();
-        this._styleContext = this._iconContainer.get_style_context();
-        this._labelStyleContext = this._labelContainer.get_style_context();
-        this._styleContext.add_class('file-item');
-        this._labelStyleContext.add_class('file-item');*/
+        this.container.add_css_class('file-item');
 
         this.iconRectangle = new Gdk.Rectangle();
-        this.labelRectangle = new Gdk.Rectangle();
 
         /* We need to allow the "button-press" event to pass through the callbacks, to allow the DnD to work
          * But we must avoid them to reach the main window.
          * The solution is to allow them to pass in a EventBox, used both for detecting the events and the DnD, and block them
          * in a second EventBox, located outside.
          */
-        /*this.connectSignal(this._shieldEventBox, 'button-press-event', (actor, event) => {
-            return true;
-        });
-        this.connectSignal(this._shieldLabelEventBox, 'button-press-event', (actor, event) => {
-            return true;
-        });
-        this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
+        let button_main_controller = new Gtk.GestureClick();
+        this.container.add_controller(button_main_controller);
+        button_main_controller.button = 1;
+        this.connectSignal(button_main_controller, 'pressed', this._doButtonOnePressed.bind(this));
+        let button_menu_controller = new Gtk.GestureClick();
+        this.container.add_controller(button_menu_controller);
+        button_menu_controller.button = 3;
+        this.connectSignal(button_menu_controller, 'pressed', this._doButtonThreePressed.bind(this));
+        /*this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
         this.connectSignal(this._eventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._eventBox));
         this.connectSignal(this._eventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._eventBox));
         this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => this._onReleaseButton(actor, event));
@@ -245,9 +240,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _calculateIconRectangle() {
-        this.iconwidth = this._iconContainer.get_allocated_width();
-        this.iconheight = this._iconContainer.get_allocated_height();
-        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this._iconContainer);
+        this.iconwidth = this.container.get_allocated_width();
+        this.iconheight = this.container.get_allocated_height();
+        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this.container);
         this.iconRectangle.x = x;
         this.iconRectangle.y = y;
         this.iconRectangle.width = this.iconwidth;
@@ -277,7 +272,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._label.margin_bottom = margin;
         this._iconContainer.margin_top = margin;
         this._calculateIconRectangle();
-        this._calculateLabelRectangle();
     }
 
     getCoordinates() {
@@ -344,11 +338,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         return this._clickCount;
     }
 
-    _onPressButton(actor, event) {
-        this._updateClickState(event);
-        let button = event.get_button()[1];
-        let [a, x, y] = event.get_coords();
-        let state = event.get_state()[1];
+    _onPressButton(n_press, x, y) {
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
         let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
@@ -369,15 +359,23 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         return false;
     }
 
-    _doButtonThreePressed(event) {
+    _doButtonThreePressed(controller, n_press, x, y) {
+        if (n_press != 1) {
+            return;
+        }
         if (!this._isSelected) {
             this._desktopManager.selected(this, Enums.Selection.RIGHT_BUTTON);
         }
-        this._desktopManager.fileItemMenu.showMenu(this, event);
+        this._desktopManager.fileItemMenu.showMenu(this, x, y);
     }
 
-    _doButtonOnePressed(event, shiftPressed, controlPressed) {
-        if (this.getClickCount() == 1) {
+    _doButtonOnePressed(controller, n_press, x, y) {
+        console.log(`npress: ${n_press}`);
+        this._buttonPressInitialX = x;
+        this._buttonPressInitialY = y;
+        let shiftPressed = false;
+        let controlPressed = false;
+        if (n_press == 1) {
             this._primaryButtonPressed = true;
             if (shiftPressed || controlPressed) {
                 this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
@@ -395,8 +393,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     _onEnter(element) {
-        if (!this._fullStyleContext.has_class('file-item-hover')) {
-            this._fullStyleContext.add_class('file-item-hover');
+        if (!this.container.has_css_class('file-item-hover')) {
+            this.container.add_css_class('file-item-hover');
         }
         if (Prefs.CLICK_POLICY_SINGLE) {
             let window = element.get_window();
@@ -409,8 +407,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _onLeave(element) {
         this._primaryButtonPressed = false;
-        if (this._fullStyleContext.has_class('file-item-hover')) {
-            this._fullStyleContext.remove_class('file-item-hover');
+        if (this.container.has_css_class('file-item-hover')) {
+            this.container.remove_css_class('file-item-hover');
         }
         if (Prefs.CLICK_POLICY_SINGLE) {
             let window = element.get_window();
@@ -441,8 +439,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this._grid.receiveMotion(this._x1, this._y1, true);
             return;
         }
-        if (!this._fullStyleContext.has_class('desktop-icons-selected')) {
-            this._fullStyleContext.add_class('desktop-icons-selected');
+        if (!this.container.has_css_class('desktop-icons-selected')) {
+            this.container.add_css_class('desktop-icons-selected');
         }
         this._grid.highLightGridAt(this._x1, this._y1);
     }
@@ -452,8 +450,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this._grid.receiveLeave();
             return;
         }
-        if (!this._isSelected && this._fullStyleContext.has_class('desktop-icons-selected')) {
-            this._fullStyleContext.remove_class('desktop-icons-selected');
+        if (!this._isSelected && this.container.has_css_class('desktop-icons-selected')) {
+            this.container.remove_css_class('desktop-icons-selected');
         }
         this._grid.unHighLightGrids();
     }
@@ -474,14 +472,15 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _setSelectedStatus() {
-        if (this._isSelected  && !this._fullStyleContext.has_class('desktop-icons-selected')) {
-            this._fullStyleContext.add_class('desktop-icons-selected');
+        if (this._isSelected && !this.container.has_css_class('desktop-icons-selected')) {
+            this.container.add_css_class('desktop-icons-selected');
+            //this._containerAccessibility.grab_focus();
             if (!this._isKeyboardSelected) {
                 this._containerAccessibility.grab_focus();
             }
         }
-        if (!this._isSelected && this._fullStyleContext.has_class('desktop-icons-selected')) {
-            this._fullStyleContext.remove_class('desktop-icons-selected');
+        if (!this._isSelected && this.container.has_css_class('desktop-icons-selected')) {
+            this.container.remove_css_class('desktop-icons-selected');
         }
         if (this._isKeyboardSelected && !this._fullStyleContext.has_class('desktop-icons-keyboard-selected')) {
             this._fullStyleContext.add_class('desktop-icons-keyboard-selected');

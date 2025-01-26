@@ -398,14 +398,14 @@ var DesktopManager = class {
     }
 
     _configureSelectionColor() {
-        const box = new Gtk.Label();
-        this._styleContext = box.get_style_context();
-        this._styleContext.add_class('view');
+        this._box = new Gtk.Label();
+        this._box.add_css_class('view');
         this._setSelectionColor();
     }
 
     _setSelectionColor() {
-        let [exists, color] = this._styleContext.lookup_color('accent_bg_color');
+        //let [exists, color] = this._box.lookup_color('accent_bg_color');
+        let exists = false;
         if (exists) {
             this.selectColor = color;
         } else {
@@ -416,7 +416,8 @@ var DesktopManager = class {
                 alpha: 1.0,
             });
         }
-        [exists, color] = this._styleContext.lookup_color('accent_fg_color');
+        //[exists, color] = this._box.lookup_color('accent_fg_color');
+        exists = false;
         if (exists) {
             this.hoverColor = color;
         } else {
@@ -1137,17 +1138,16 @@ var DesktopManager = class {
             }
         });
         this._findFileSignalManager.connectSignal(this._findFileTextArea, 'changed', () => {
-            let context = this._findFileTextArea.get_style_context();
             if (this.scanForFiles(this._findFileTextArea.text, true)) {
                 this._findFileButton.sensitive = true;
-                if (context.has_class('not-found')) {
-                    context.remove_class('not-found');
+                if (this._findFileTextArea.has_css_class('not-found')) {
+                    this._findFileTextArea.remove_css_class('not-found');
                 }
             } else {
                 this._findFileButton.sensitive = false;
                 this._findFileTextArea.error_bell();
-                if (!context.has_class('not-found')) {
-                    context.add_class('not-found');
+                if (!this._findFileTextArea.has_css_class('not-found')) {
+                    this._findFileTextArea.add_css_class('not-found');
                 }
             }
             this._refreshSearchTimeout();
@@ -1191,7 +1191,7 @@ var DesktopManager = class {
 
     _createDesktopBackgroundMenu() {
 /*        this._menu = new Gtk.Menu();
-        this._menu.get_style_context().add_class('desktopmenu');
+        this._menu.add_css_class('desktopmenu');
         let newFolder = new Gtk.MenuItem({label: _('New Folder')});
         newFolder.connect('activate', () => this.doNewFolder());
         this._menu.add(newFolder);
