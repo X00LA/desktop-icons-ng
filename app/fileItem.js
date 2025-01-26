@@ -471,25 +471,20 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      * Button Clicks *
      ***********************/
 
-    _doButtonOnePressed(event, shiftPressed, controlPressed) {
-        super._doButtonOnePressed(event, shiftPressed, controlPressed);
-        if (this.getClickCount() == 2 && !Prefs.CLICK_POLICY_SINGLE) {
+    _doButtonOnePressed(controller, n_press, x, y) {
+        super._doButtonOnePressed(controller, n_press, x, y);
+        if (n_press == 2 && !Prefs.CLICK_POLICY_SINGLE) {
             this.doOpen();
         }
     }
 
-    _doButtonOneReleased(event) {
+    _doButtonOneReleased(controller, n_press, x, y, state) {
         // primaryButtonPressed is TRUE only if the user has pressed the button
         // over an icon, and if (s)he has not started a drag&drop operation
-        if (this._primaryButtonPressed) {
-            this._primaryButtonPressed = false;
-            let shiftPressed = !!(event.get_state()[1] & Gdk.ModifierType.SHIFT_MASK);
-            let controlPressed = !!(event.get_state()[1] & Gdk.ModifierType.CONTROL_MASK);
-            if (!shiftPressed && !controlPressed) {
-                this._desktopManager.selected(this, Enums.Selection.RELEASE);
-                if (Prefs.CLICK_POLICY_SINGLE) {
-                    this.doOpen();
-                }
+        if (!state.shift && !state.control) {
+            this._desktopManager.selected(this, Enums.Selection.RELEASE);
+            if (Prefs.CLICK_POLICY_SINGLE) {
+                this.doOpen();
             }
         }
     }
