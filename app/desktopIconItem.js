@@ -91,7 +91,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
         /* Disconnect signals */
         this.disconnectAllSignals();
-        this.container.destroy();
         this.container = null;
         this._eventBox = null;
         this._shieldEventBox = null;
