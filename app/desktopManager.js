@@ -90,6 +90,7 @@ var DesktopManager = class {
         } else {
             this._primaryScreen = null;
         }
+        this._lastBgMenu = null;
         this._clickX = 0;
         this._clickY = 0;
         this._dragList = null;
@@ -227,7 +228,6 @@ var DesktopManager = class {
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), cssProvider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         cssProvider = undefined;
         this._configureSelectionColor();
-        this._createDesktopBackgroundMenu();
         this._createGridWindows();
 
         DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
@@ -278,10 +278,44 @@ var DesktopManager = class {
         this._addActions();
     }
 
+    _addNewAction(name, callback) {
+        let newAction = Gio.SimpleAction.new(name, null);
+        newAction.connect('activate', callback);
+        this.mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
     _addActions() {
-        let changeDesktopIconSettings = Gio.SimpleAction.new('changeDesktopIconSettings', null);
-        changeDesktopIconSettings.connect('activate', () => Prefs.showPreferences());
-        this.mainApp.add_action(changeDesktopIconSettings);
+        this._addNewAction('changeDesktopIconSettings', Prefs.showPreferences);
+        this._addNewAction('new-folder', () => this.doNewFolder());
+        this._addNewAction('paste', () => this._doPaste());
+        this._addNewAction('undo', () => this._doUndo());
+        this._addNewAction('redo', () => this._doRedo());
+        this._addNewAction('select-all', () => this._selectAll());
+        this._addNewAction('show-in-files', () => this._onOpenDesktopInFilesClicked());
+        this._addNewAction('open-in-terminal', () => this._onOpenTerminalClicked());
+        this._addNewAction('change-background',() => {
+            const desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
+            const context = Gdk.Display.get_default().get_app_launch_context();
+            context.set_timestamp(Gdk.CURRENT_TIME);
+            desktopFile.launch([], context);
+        });
+        this._addNewAction('show-settings', () => {
+            if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
+                const desktopFile = Gio.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
+                const context = Gdk.Display.get_default().get_app_launch_context();
+                context.set_timestamp(Gtk.get_current_event_time());
+                desktopFile.launch([], context);
+            } else {
+                Prefs.showPreferences();
+            }
+        });
+        this._addNewAction('display-settings',() => {
+        let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
+            const context = Gdk.Display.get_default().get_app_launch_context();
+            context.set_timestamp(Gdk.CURRENT_TIME);
+            desktopFile.launch([], context);
+        });
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -715,6 +749,9 @@ var DesktopManager = class {
     }
 
     _showDesktopMenu(x, y, grid) {
+        if (this._lastBgMenu != null) {
+            this._lastBgMenu.grid.remove(this._lastBgMenu.menuPopover);
+        }
         let menu = this._createDesktopBackgroundMenu();
         let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
         let rect = new Gdk.Rectangle();
@@ -726,10 +763,7 @@ var DesktopManager = class {
         grid.put(menuPopover, x, y);
         menuPopover.show();
         menuPopover.popup();
-        this.menuPopoverId = menuPopover.connect("closed", () => {
-            menuPopover.disconnect(this.menuPopoverId);
-            grid.remove(menuPopover);
-        });
+        this._lastBgMenu = {menuPopover, grid};
     }
 
     _prepareMenu() {
@@ -793,23 +827,21 @@ var DesktopManager = class {
 
     _syncUndoRedo() {
         if (!DBusUtils.RemoteFileOperations.isAvailable) {
-            this._undoMenuItem.hide();
-            this._redoMenuItem.hide();
-            return;
+            return {undo: false, redo: false};
         }
         switch (DBusUtils.RemoteFileOperations.UndoStatus()) {
         case Enums.UndoStatus.UNDO:
             this._undoMenuItem.show();
             this._redoMenuItem.hide();
-            break;
+            return {undo: true, redo: false};
         case Enums.UndoStatus.REDO:
             this._undoMenuItem.hide();
             this._redoMenuItem.show();
-            break;
+            return {undo: false, redo: true};
         default:
             this._undoMenuItem.hide();
             this._redoMenuItem.hide();
-            break;
+            return {undo: false, redo: false};
         }
     }
 
@@ -1226,56 +1258,37 @@ var DesktopManager = class {
         let menuContainer = new Gio.Menu();
         //this._menu.add_css_class('desktopmenu');
         let section = this._newSection(menuContainer);
-        this._newMenuElement(_('New Folder'), "app.new-folder", section);
+        this._newMenuElement(_('New Folder'), "new-folder", section);
 
         /*this._newDocumentItem = new Gtk.MenuItem({label: _('New Document')});
         this._menu.add(this._newDocumentItem);*/
 
         section = this._newSection(menuContainer);
-        this._newMenuElement(_('Paste'), "app.paste", section);
-        this._newMenuElement(_('Undo'), "app.undo", section);
-        this._newMenuElement(_('Redo'), "app.redo", section);
+        this._newMenuElement(_('Paste'), "paste", section);
+        let undoredo = this._syncUndoRedo();
+        if (undoredo.undo) {
+            this._newMenuElement(_('Undo'), "undo", section);
+        }
+        if (undoredo.redo) {
+            this._newMenuElement(_('Redo'), "redo", section);
+        }
 
         section = this._newSection(menuContainer);
-        this._newMenuElement(_('Select All'), "app.select-all", section);
+        this._newMenuElement(_('Select All'), "select-all", section);
 
         //this._addSortingMenu();
 
         section = this._newSection(menuContainer);
-        this._newMenuElement(_('Show Desktop in Files'), "app.show-in-files", section);
-        this._newMenuElement(_('Open in Terminal'), "app.open-in-terminal", section);
+        this._newMenuElement(_('Show Desktop in Files'), "show-in-files", section);
+        this._newMenuElement(_('Open in Terminal'), "open-in-terminal", section);
 
         section = this._newSection(menuContainer);
-        this._newMenuElement(_('Change Background…'), "app.change-background", section);
-
-        /*this._changeBackgroundMenuItem.connect('activate', () => {
-            const desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
-            const context = Gdk.Display.get_default().get_app_launch_context();
-            context.set_timestamp(Gtk.get_current_event_time());
-            desktopFile.launch([], context);
-        });*/
+        this._newMenuElement(_('Change Background…'), "change-background", section);
 
         section = this._newSection(menuContainer);
-        this._newMenuElement(_('Desktop Icons Settings'), "app.show-settings", section);
-        /*if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
-            this._settingsMenuItem.connect("activate", () => {
-                const desktopFile = GioUnix.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
-                const context = Gdk.Display.get_default().get_app_launch_context();
-                context.set_timestamp(Gtk.get_current_event_time());
-                desktopFile.launch([], context);
-            });
-        } else {
-            this._settingsMenuItem.connect("activate", () => Prefs.showPreferences());
-        }*/
+        this._newMenuElement(_('Desktop Icons Settings'), "show-settings", section);
+        this._newMenuElement(_('Display Settings'), "display-settings", section);
 
-
-        this._newMenuElement(_('Display Settings'), "app.display-settings", section);
-        /*this._displaySettingsMenuItem.connect('activate', () => {
-            const desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
-            const context = Gdk.Display.get_default().get_app_launch_context();
-            context.set_timestamp(Gtk.get_current_event_time());
-            desktopFile.launch([], context);
-        });*/
         return menuContainer;
     }
 
