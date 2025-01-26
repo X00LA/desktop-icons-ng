@@ -66,7 +66,7 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         this._extensionManager.showPopup();
         this._textArea.set_can_default(true);
         this._popover.set_default_widget(this._textArea);
-        this._button.get_style_context().add_class('suggested-action');
+        this._button.add_css_class('suggested-action');
         contentBox.show_all();
         this._popover.popup();
         this._validate();

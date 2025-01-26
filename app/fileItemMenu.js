@@ -133,7 +133,9 @@ var FileItemMenu = class {
             this._menu.destroy();
         }
 
-        this._menu = DesktopIconsUtil.createDesktopMenu(['fileitemmenu']);
+        this._menu = new Gtk.Menu();
+        mthis._menu.add_css_class('desktopmenu');
+        mthis._menu.add_css_class('fileitemmenu');
 
         if (!fileItem.isStackMarker) {
             this._addElementToMenu(
