@@ -275,6 +275,10 @@ var DesktopManager = class {
         if (this._asDesktop) {
             this._dbusAdvertiseUpdate();
         }
+        this._addActions();
+    }
+
+    _addActions() {
         let changeDesktopIconSettings = Gio.SimpleAction.new('changeDesktopIconSettings', null);
         changeDesktopIconSettings.connect('activate', () => Prefs.showPreferences());
         this.mainApp.add_action(changeDesktopIconSettings);
