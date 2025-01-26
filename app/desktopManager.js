@@ -714,6 +714,20 @@ var DesktopManager = class {
         }
     }
 
+    _showDesktopMenu(x, y) {
+        let menu = this._createDesktopBackgroundMenu();
+        this.menuPopover = new Gtk.PopoverMenu.from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
+        let rect = Gdk.Rectangle();
+        rect.x = x;
+        rect.y = y;
+        rect.width = 1;
+        rect.height = 1;
+        this.menuPopover.set_pointing_to(rect);
+        //this.append(this.menuPopover);
+        this.menuPopover.show();
+        this.menuPopover.popup();
+    }
+
     _prepareMenu() {
         let templates = this.templatesMonitor.createMenu();
         if (templates === null) {
@@ -1191,6 +1205,18 @@ var DesktopManager = class {
         } else {
             return false;
         }
+    }
+
+   _newMenuElement(text, action, menu) {
+        let item = new GLib.MenuItem(text, null);
+        item.set_action_and_target_value("app."+action);
+        menu.append_item(item);
+    }
+
+    _newSection(menu = this.menu_container) {
+        let section = new GLib.Menu();
+        menu.append_section(null, section);
+        return section;
     }
 
     _createDesktopBackgroundMenu() {
