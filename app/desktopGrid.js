@@ -107,6 +107,12 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.set_default_size(this._windowWidth, this._windowHeight);
 
+        let button_main_controller = new Gtk.GestureClick();
+        button_main_controller.button = 3;
+        this._container.add_controller(button_main_controller);
+        this.connectSignal(button_main_controller, 'pressed', (controller, n_press, x, y) => {
+            this._desktopManager.onPressRightButton(controller, x, y, this._container);
+        })
         /*this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
                                   Gdk.EventMask.BUTTON_RELEASE_MASK |
