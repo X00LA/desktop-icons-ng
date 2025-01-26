@@ -186,6 +186,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.add_controller(button_main_controller);
         button_main_controller.button = 1;
         this.connectSignal(button_main_controller, 'pressed', this._doButtonOnePressed.bind(this));
+        this.connectSignal(button_main_controller, 'released', this._onReleaseButton.bind(this));
         let button_menu_controller = new Gtk.GestureClick();
         this.container.add_controller(button_menu_controller);
         button_menu_controller.button = 3;
@@ -320,46 +321,14 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      * Button Clicks *
      ***********************/
 
-    _updateClickState(event) {
-        let settings = Gtk.Settings.get_default();
-
-        if ((event.get_button()[1] == this._lastClickButton) &&
-            ((event.get_time() - this._lastClickTime) < settings.gtk_double_click_time)) {
-            this._clickCount++;
-        } else {
-            this._clickCount = 1;
-        }
-
-        this._lastClickTime = event.get_time();
-        this._lastClickButton = event.get_button()[1];
-    }
-
-    getClickCount() {
-        return this._clickCount;
-    }
-
-    _onPressButton(n_press, x, y) {
-        this._buttonPressInitialX = x;
-        this._buttonPressInitialY = y;
-        let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
-        let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
-        if (button == 3) {
-            this._doButtonThreePressed(event, shiftPressed, controlPressed);
-        } else if (button == 1) {
-            this._doButtonOnePressed(event, shiftPressed, controlPressed);
-        }
-        return false;
-    }
-
-    _onReleaseButton(actor, event) {
-        let button = event.get_button()[1];
-        if (button == 1) {
-            this._doButtonOneReleased(event);
-        }
-        return false;
+    _onReleaseButton(controller, n_press, x, y) {
+        let state = this._getControllerStatus(controller);
+        this._doButtonOneReleased(controller, n_press, x, y, state);
     }
 
     _doButtonThreePressed(controller, n_press, x, y) {
+        this._buttonPressInitialX = x;
+        this._buttonPressInitialY = y;
         if (n_press != 1) {
             return;
         }
@@ -369,15 +338,21 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._desktopManager.fileItemMenu.showMenu(this, x, y);
     }
 
+    _getControllerStatus(controller) {
+        let state = controller.get_current_event_state();
+        return {shift: !!(state & Gdk.ModifierType.SHIFT_MASK),
+                control: !!(state & Gdk.ModifierType.CONTROL_MASK),
+                alt:!!(state & Gdk.ModifierType.ALT_MASK),
+                super: !!(state & Gdk.ModifierType.SUPER_MASK)};
+    }
+
     _doButtonOnePressed(controller, n_press, x, y) {
-        console.log(`npress: ${n_press}`);
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
-        let shiftPressed = false;
-        let controlPressed = false;
+        let status = this._getControllerStatus(controller);
         if (n_press == 1) {
             this._primaryButtonPressed = true;
-            if (shiftPressed || controlPressed) {
+            if (status.shift || status.control) {
                 this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
             } else {
                 this._desktopManager.selected(this, Enums.Selection.ALONE);
@@ -385,7 +360,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
     }
 
-    _doButtonOneReleased(event) {
+    _doButtonOneReleased(controller, n_press, x, y, state) {
     }
 
     /** *********************
