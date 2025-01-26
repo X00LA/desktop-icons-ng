@@ -716,16 +716,20 @@ var DesktopManager = class {
 
     _showDesktopMenu(x, y, grid) {
         let menu = this._createDesktopBackgroundMenu();
-        this.menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
+        let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
         let rect = new Gdk.Rectangle();
         rect.x = x;
         rect.y = y;
         rect.width = 1;
         rect.height = 1;
-        this.menuPopover.set_pointing_to(rect);
-        grid.put(this.menuPopover, x, y);
-        this.menuPopover.show();
-        this.menuPopover.popup();
+        menuPopover.set_pointing_to(rect);
+        grid.put(menuPopover, x, y);
+        menuPopover.show();
+        menuPopover.popup();
+        this.menuPopoverId = menuPopover.connect("closed", () => {
+            menuPopover.disconnect(this.menuPopoverId);
+            grid.remove(menuPopover);
+        });
     }
 
     _prepareMenu() {
@@ -1053,8 +1057,7 @@ var DesktopManager = class {
             if (selection) {
                 this.fileItemMenu.showMenu(selection[0], null, true);
             } else {
-                this._prepareMenu();
-                this._menu.popup();
+                this._showDesktopMenu(0, 0, this._desktops[0]._container);
             }
             return true;
         } else if (isCtrl && (symbol == Gdk.KEY_plus)) {
