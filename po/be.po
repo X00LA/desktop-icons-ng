@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-02-06 10:01+0000\n"
-"Last-Translator: Ding User <dengus@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2025-02-11 10:02+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
 "Language-Team: Belarusian <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/be/>\n"
 "Language: be\n"
@@ -30,21 +31,18 @@ msgstr "Файлы"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "Твікі"
+msgstr "Іншае"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 msgid "About"
 msgstr "Пра пашырэнне"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
 msgstr "Налады працоўнага стала"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
 msgstr "Налады праграмы для працоўнага стала"
 
@@ -66,9 +64,8 @@ msgid "Settings shared with Gnome Files"
 msgstr "Налады абагулены з Gnome Files"
 
 #: app/adwPreferencesWindow.js:213
-#, fuzzy
 msgid "Miscellaneous Tweaks"
-msgstr "Розныя налады"
+msgstr "Дадатковыя налады"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -92,7 +89,7 @@ msgstr "Вялікі"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr "Новае выраўноўванне значкоў"
+msgstr "Выраўноўванне для новых значкоў"
 
 #: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
@@ -111,9 +108,9 @@ msgid "Bottom right corner"
 msgstr "Ніжні правы вугал"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "Спачатку дадайце новыя значкі на дадатковыя маніторы, калі такія маюцца"
+msgstr ""
+"Калі маюцца дадатковыя маніторы, у першую чаргу дадаваць новыя значкі на іх"
 
 #: app/adwPreferencesWindow.js:244
 msgid "Show the personal folder on the desktop"
@@ -136,9 +133,8 @@ msgid "Add new drives to the opposite side of the desktop"
 msgstr "Дадаваць новыя носьбіты на супрацьлеглы бок экрана"
 
 #: app/adwPreferencesWindow.js:250
-#, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr "Вылучыце сетку падзення падчас перацягвання"
+msgstr "Пазначаць месца ў сетцы пры перацягванні"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
@@ -154,9 +150,8 @@ msgid "Use dark text in icon labels"
 msgstr "Выкарыстоўваць у подпісах значкоў цёмны тэкст"
 
 #: app/adwPreferencesWindow.js:257
-#, fuzzy
 msgid "Action to Open Items"
-msgstr "Дзеянне для адкрыцця элементаў"
+msgstr "Дзеянне, каб адкрыць элемент"
 
 #: app/adwPreferencesWindow.js:259
 msgid "Single click"
@@ -196,7 +191,6 @@ msgid "Open folders on drag hover"
 msgstr "Адкрываць папкі пры перацягванні"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "Вэб-сайт"
 
@@ -211,12 +205,11 @@ msgstr "Праблемы"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Паведаміць аб праблеме на старонцы баг-трэкера"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
-msgstr "Справаздача"
+msgstr "Паведаміць"
 
 #: app/adwPreferencesWindow.js:276
 msgid "License"
@@ -239,9 +232,8 @@ msgid "Choose an application to open <b>{foo}</b>"
 msgstr "Выберыце праграму, каб адкрыць <b>{foo}</b>"
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "Адкрытыя элементы"
+msgstr "Адкрыць элементы"
 
 #: app/appChooser.js:64
 msgid "Open Folder"
@@ -278,7 +270,6 @@ msgid "Rename"
 msgstr "Перайменаваць"
 
 #: app/autoAr.js:71
-#, fuzzy
 msgid "AutoAr is not installed"
 msgstr "AutoAr не ўсталяваны"
 
@@ -291,12 +282,10 @@ msgstr ""
 "gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
-#, fuzzy
 msgid "Extracting files"
 msgstr "Выманне файлаў"
 
 #: app/autoAr.js:220
-#, fuzzy
 msgid "Compressing files"
 msgstr "Сцісканне файлаў"
 
@@ -306,32 +295,26 @@ msgid "Cancel"
 msgstr "Скасаваць"
 
 #: app/autoAr.js:311 app/autoAr.js:608
-#, fuzzy
 msgid "Enter a password here"
-msgstr "Увядзіце тут пароль"
+msgstr "Увядзіце пароль"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "Выдаленне часткі файла \"${outputFile}\""
+msgstr "Выдаленне частковага файла '${outputFile}'"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
 msgstr "Стварэнне папкі прызначэння"
 
 #: app/autoAr.js:405
-#, fuzzy
 msgid "Extracting files into '${outputPath}'"
 msgstr "Выманне файлаў у '${outputPath}'"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
 msgstr "Выманне завершана"
 
 #: app/autoAr.js:436
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been completed."
 msgstr "Выманне '${fullPathFile}' было завершана."
 
@@ -344,9 +327,8 @@ msgid "Extracting '${fullPathFile}' has been cancelled by the user."
 msgstr "Выманне '${fullPathFile}' скасавана карыстальнікам."
 
 #: app/autoAr.js:453
-#, fuzzy
 msgid "Passphrase required for ${filename}"
-msgstr "Патрабуецца парольная фраза для ${filename}"
+msgstr "Патрабуецца пароль для ${filename}"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
@@ -370,9 +352,8 @@ msgid "Cancelled compression"
 msgstr "Сцісканне скасавана"
 
 #: app/autoAr.js:502
-#, fuzzy
 msgid "The output file '${outputFile}' already exists."
-msgstr "Файл вываду \"${outputFile}\" ужо існуе."
+msgstr "Выхадны файл '${outputFile}' ужо існуе."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
@@ -417,9 +398,8 @@ msgstr ""
 "Архівы меншага памеру, але на Windows і Mac патрабуецца ўсталяванне праграмы."
 
 #: app/desktopManager.js:134
-#, fuzzy
 msgid "GNOME Files not found"
-msgstr "Файлы GNOME не знойдзены"
+msgstr "Праграма «Файлы» асяроддзя GNOME не знойдзена"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
@@ -436,14 +416,12 @@ msgid "Copy"
 msgstr "Капіяваць"
 
 #: app/desktopManager.js:801
-#, fuzzy
 msgid "Link"
 msgstr "Спасылка"
 
 #: app/desktopManager.js:804
-#, fuzzy
 msgid "Choose Action for Files"
-msgstr "Выберыце «Дзеянне для файлаў»."
+msgstr "Выберыце дзеянне для файлавага менеджара"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
@@ -527,9 +505,8 @@ msgid "Arrange By…"
 msgstr "Упарадкаваць па…"
 
 #: app/desktopManager.js:1546
-#, fuzzy
 msgid "Show Desktop In GNOME Files"
-msgstr "Паказаць працоўны стол у файлах GNOME"
+msgstr "Паказаць працоўны стол праз «Файлы»"
 
 #: app/desktopManager.js:1547
 msgid "Open In Terminal"
@@ -548,12 +525,10 @@ msgid "Display Settings"
 msgstr "Налады дысплэя"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "Preferences Window is Open"
 msgstr "Акно налад адкрыта"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "This Window is open. Please switch to the active window."
 msgstr "Гэта акно адкрыта. Пераключыцеся ў актыўнае акно."
 
@@ -563,14 +538,13 @@ msgstr "Налады"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
-msgstr "Не ўдалося стварыць папку"
+msgstr "Збой стварэння папкі"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
 msgstr "Не ўдалося стварыць папку"
 
 #: app/desktopManager.js:2603
-#, fuzzy
 msgid "Template Creation Error"
 msgstr "Памылка стварэння шаблона"
 
@@ -608,7 +582,6 @@ msgid "Could not open File"
 msgstr "Не ўдалося адкрыць файл"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
-#, fuzzy
 msgid "${appName} can not open files of this Type!"
 msgstr "${appName} не можа адкрываць файлы гэтага тыпу!"
 
@@ -733,21 +706,18 @@ msgid "Cut"
 msgstr "Выразаць"
 
 #: app/fileItemMenu.js:365
-#, fuzzy
 msgid "Move to..."
-msgstr "Перайсці да..."
+msgstr "Перамясціць у..."
 
 #: app/fileItemMenu.js:366
-#, fuzzy
 msgid "Copy to..."
-msgstr "Скапіраваць у..."
+msgstr "Скапіяваць у..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
 msgstr "Перайменаваць..."
 
 #: app/fileItemMenu.js:373
-#, fuzzy
 msgid "Create Link..."
 msgstr "Стварыць спасылку..."
 
@@ -766,12 +736,10 @@ msgstr[1] "Сціснуць {0} файлы"
 msgstr[2] "Сціснуць {0} файлаў"
 
 #: app/fileItemMenu.js:392
-#, fuzzy
 msgid "Email to..."
 msgstr "Адправіць па электроннай пошце..."
 
 #: app/fileItemMenu.js:397
-#, fuzzy
 msgid "Send to Mobile Device"
 msgstr "Адправіць на мабільную прыладу"
 
@@ -796,7 +764,6 @@ msgid "Empty Trash"
 msgstr "Сметніца пустая"
 
 #: app/fileItemMenu.js:421
-#, fuzzy
 msgid "Eject"
 msgstr "Выняць"
 
@@ -838,7 +805,6 @@ msgid "Move Cancelled"
 msgstr "Перамяшчэнне скасавана"
 
 #: app/fileItemMenu.js:585
-#, fuzzy
 msgid "Unable to move Files, no destination folder"
 msgstr "Немагчыма перамясціць файлы, няма папкі прызначэння"
 
@@ -855,9 +821,8 @@ msgid "Copy Cancelled"
 msgstr "Капіраванне скасавана"
 
 #: app/fileItemMenu.js:672
-#, fuzzy
 msgid "Unable to copy Files, no destination folder"
-msgstr "Немагчыма скапіраваць файлы, няма папкі прызначэння"
+msgstr "Немагчыма скапіяваць файлы, няма папкі прызначэння"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
@@ -888,9 +853,8 @@ msgid "Command not found"
 msgstr "Каманда не знойдзена"
 
 #: app/resources/ui/ding-app-chooser.ui:47
-#, fuzzy
 msgid "Choose an app to open the selected files."
-msgstr "Выберыце праграму для адкрыцця выбраных файлаў."
+msgstr "Выберыце праграму, каб адкрываць выбраныя файлы."
 
 #: app/resources/ui/ding-app-chooser.ui:81
 msgid "Always use for this file type"
