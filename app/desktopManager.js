@@ -80,8 +80,7 @@ var DesktopManager = class {
 
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.HIDE_EXTENSIONS,
-            this._newDocument.bind(this)
+            TemplatesScriptsManager.TemplatesScriptsManagerFlags.HIDE_EXTENSIONS
         );
 
         this._primaryIndex = primaryIndex;
@@ -278,8 +277,8 @@ var DesktopManager = class {
         this._addActions();
     }
 
-    _addNewAction(name, callback) {
-        let newAction = Gio.SimpleAction.new(name, null);
+    _addNewAction(name, callback, paramType=null) {
+        let newAction = Gio.SimpleAction.new(name, paramType);
         newAction.connect('activate', callback);
         this.mainApp.add_action(newAction);
         newAction.enabled=true;
@@ -288,6 +287,7 @@ var DesktopManager = class {
     _addActions() {
         this._addNewAction('changeDesktopIconSettings', Prefs.showPreferences);
         this._addNewAction('new-folder', () => this.doNewFolder());
+        this._addNewAction('create-template', this._newDocument.bind(this), GLib.VariantType.new('s'));
         this._addNewAction('paste', () => this._doPaste());
         this._addNewAction('undo', () => this._doUndo());
         this._addNewAction('redo', () => this._doRedo());
@@ -1260,8 +1260,10 @@ var DesktopManager = class {
         let section = this._newSection(menuContainer);
         this._newMenuElement(_('New Folder'), "new-folder", section);
 
-        /*this._newDocumentItem = new Gtk.MenuItem({label: _('New Document')});
-        this._menu.add(this._newDocumentItem);*/
+        let templates = this.templatesMonitor.createMenu();
+        if (templates !== null) {
+            section.append_submenu(_('New Document'), templates);
+        }
 
         section = this._newSection(menuContainer);
         this._newMenuElement(_('Paste'), "paste", section);
@@ -1967,8 +1969,8 @@ var DesktopManager = class {
         return null;
     }
 
-    _newDocument(template) {
-        const file = Gio.File.new_for_path(template);
+    _newDocument(template, variantPath) {
+        const file = Gio.File.new_for_path(variantPath.get_string()[0]);
         if ((file == null) || !file.query_exists(null)) {
             return;
         }
