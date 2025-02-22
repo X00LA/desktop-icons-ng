@@ -1969,7 +1969,7 @@ var DesktopManager = class {
         return null;
     }
 
-    _newDocument(template, variantPath) {
+    _newDocument(menuItem, variantPath) {
         const file = Gio.File.new_for_path(variantPath.get_string()[0]);
         if ((file == null) || !file.query_exists(null)) {
             return;
