@@ -152,7 +152,6 @@ var DesktopManager = class {
                 return;
             }
             if (key == Enums.SortOrder.ORDER) {
-                this.doArrangeRadioButtons();
                 if (this.keepStacked) {
                     this.doStacks(true);
                 } else {
@@ -278,8 +277,28 @@ var DesktopManager = class {
     }
 
     _addNewAction(name, callback, paramType=null) {
-        let newAction = Gio.SimpleAction.new(name, paramType);
+        const newAction = Gio.SimpleAction.new(name, paramType);
         newAction.connect('activate', callback);
+        this.mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
+    _addNewActionBoolean(name) {
+        const newAction = Gio.SimpleAction.new_stateful(name, null, GLib.Variant.new_boolean(Prefs.desktopSettings.get_boolean(name)));
+        newAction.connect('change-state', (action, newState) => {
+            action.set_state(newState);
+            Prefs.desktopSettings.set_boolean(name, newState.get_boolean());
+        });
+        this.mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
+    _addNewActionSelection(name) {
+        const newAction = Gio.SimpleAction.new_stateful(name, GLib.VariantType.new('s'), GLib.Variant.new_string(Prefs.desktopSettings.get_string(name)));
+        newAction.connect('activate', (action, parameter) => {
+            Prefs.desktopSettings.set_string(name, parameter.get_string()[0]);
+            action.set_state(parameter);
+        });
         this.mainApp.add_action(newAction);
         newAction.enabled=true;
     }
@@ -292,6 +311,11 @@ var DesktopManager = class {
         this._addNewAction('undo', () => this._doUndo());
         this._addNewAction('redo', () => this._doRedo());
         this._addNewAction('select-all', () => this._selectAll());
+        this._addNewAction('arrange-icons', () => this._sortAllFilesFromGridsByPosition());
+        this._addNewActionBoolean('keep-arranged');
+        this._addNewActionBoolean('keep-stacked');
+        this._addNewActionBoolean('sort-special-folders');
+        this._addNewActionSelection('arrangeorder');
         this._addNewAction('show-in-files', () => this._onOpenDesktopInFilesClicked());
         this._addNewAction('open-in-terminal', () => this._onOpenTerminalClicked());
         this._addNewAction('change-background',() => {
@@ -1243,9 +1267,30 @@ var DesktopManager = class {
         }
     }
 
-   _newMenuElement(text, action, menu) {
+    _addSortingSubMenu() {
+        let arrangeSubMenu = new Gio.Menu();
+
+        let section = this._newSection(arrangeSubMenu);
+        this._newMenuElement(_('Keep Arranged...'), 'keep-arranged', section);
+        this._newMenuElement(_('Keep Stacked by type...'), 'keep-stacked', section);
+        this._newMenuElement(_('Sort Home/Drives/Trash..'), 'sort-special-folders', section);
+
+        this._newMenuElement(_('Sort by Name'), 'arrangeorder', section, GLib.Variant.new_string('NAME'));
+        this._newMenuElement(_('Sort by Name Descending'), 'arrangeorder', section, GLib.Variant.new_string('DESCENDINGNAME'));
+        this._newMenuElement(_('Sort by Modified Time'), 'arrangeorder', section, GLib.Variant.new_string('MODIFIEDTIME'));
+        this._newMenuElement(_('Sort by Type'), 'arrangeorder', section, GLib.Variant.new_string('KIND'));
+        this._newMenuElement(_('Sort by Size'), 'arrangeorder', section, GLib.Variant.new_string('SIZE'));
+
+        return arrangeSubMenu;
+    }
+
+   _newMenuElement(text, action, menu, parameter = null) {
         let item = Gio.MenuItem.new(text, null);
-        item.set_detailed_action("app."+action);
+        if (parameter == null) {
+            item.set_detailed_action("app."+action);
+        } else {
+            item.set_action_and_target_value("app."+action, parameter);
+        }
         menu.append_item(item);
     }
 
@@ -1278,7 +1323,9 @@ var DesktopManager = class {
         section = this._newSection(menuContainer);
         this._newMenuElement(_('Select All'), "select-all", section);
 
-        //this._addSortingMenu();
+        section = this._newSection(menuContainer);
+        this._newMenuElement(_('Arrange Icons'), "arrange-icons", section);
+        section.append_submenu(_('Arrange By...'), this._addSortingSubMenu());
 
         section = this._newSection(menuContainer);
         this._newMenuElement(_('Show Desktop in Files'), "show-in-files", section);
@@ -1994,71 +2041,6 @@ var DesktopManager = class {
         }
     }
 
-    _addSortingMenu() {
-        this._menu.add(new Gtk.SeparatorMenuItem());
-
-        this._cleanUpMenuItem = new Gtk.MenuItem({label: _('Arrange Icons')});
-        this._cleanUpMenuItem.connect('activate', () => this._sortAllFilesFromGridsByPosition());
-        this._menu.add(this._cleanUpMenuItem);
-
-        this._ArrangeByMenuItem = new Gtk.MenuItem({label: _('Arrange By...')});
-        this._menu.add(this._ArrangeByMenuItem);
-        this._addSortingSubMenu();
-    }
-
-    _addSortingSubMenu() {
-        this._arrangeSubMenu = DesktopIconsUtil.createDesktopMenu();
-        this._ArrangeByMenuItem.set_submenu(this._arrangeSubMenu);
-
-        this._keepArrangedMenuItem = new Gtk.CheckMenuItem({label: _('Keep Arranged...')});
-        Prefs.desktopSettings.bind('keep-arranged', this._keepArrangedMenuItem, 'active', 3);
-        this._arrangeSubMenu.add(this._keepArrangedMenuItem);
-
-        this._keepStackedMenuItem = new Gtk.CheckMenuItem({label: _('Keep Stacked by type...')});
-        Prefs.desktopSettings.bind('keep-stacked', this._keepStackedMenuItem, 'active', 3);
-        this._arrangeSubMenu.add(this._keepStackedMenuItem);
-        this._keepArrangedMenuItem.bind_property('active', this._cleanUpMenuItem, 'sensitive', 6);
-
-        this._sortSpecialFilesMenuItem = new Gtk.CheckMenuItem({label: _('Sort Home/Drives/Trash...')});
-        Prefs.desktopSettings.bind('sort-special-folders', this._sortSpecialFilesMenuItem, 'active', 3);
-        this._arrangeSubMenu.add(this._sortSpecialFilesMenuItem);
-
-        this._arrangeSubMenu.add(new Gtk.SeparatorMenuItem());
-
-        this._radioName = new Gtk.RadioMenuItem({label: _('Sort by Name')});
-        this._arrangeSubMenu.add(this._radioName);
-        this._radioDescName = new Gtk.RadioMenuItem({label: _('Sort by Name Descending')});
-        this._radioDescName.join_group(this._radioName);
-        this._arrangeSubMenu.add(this._radioDescName);
-        this._radioTimeName = new Gtk.RadioMenuItem({label: _('Sort by Modified Time')});
-        this._radioTimeName.join_group(this._radioName);
-        this._arrangeSubMenu.add(this._radioTimeName);
-        this._radioKindName = new Gtk.RadioMenuItem({label: _('Sort by Type')});
-        this._radioKindName.join_group(this._radioName);
-        this._arrangeSubMenu.add(this._radioKindName);
-        this._radioSizeName = new Gtk.RadioMenuItem({label: _('Sort by Size')});
-        this._radioSizeName.join_group(this._radioName);
-        this._arrangeSubMenu.add(this._radioSizeName);
-        this.doArrangeRadioButtons();
-        this._radioName.connect('activate', () => {
-            this.setIfActive(this._radioName, Enums.SortOrder.NAME);
-        });
-        this._radioDescName.connect('activate', () => {
-            this.setIfActive(this._radioDescName, Enums.SortOrder.DESCENDINGNAME);
-        });
-        this._radioTimeName.connect('activate', () => {
-            this.setIfActive(this._radioTimeName, Enums.SortOrder.MODIFIEDTIME);
-        });
-        this._radioKindName.connect('activate', () => {
-            this.setIfActive(this._radioKindName, Enums.SortOrder.KIND);
-        });
-        this._radioSizeName.connect('activate', () => {
-            this.setIfActive(this._radioSizeName, Enums.SortOrder.SIZE);
-        });
-
-        this._arrangeSubMenu.show_all();
-    }
-
     onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
         if (!unstackList) {
             unstackList = Prefs.getUnstackList();
@@ -2292,12 +2274,6 @@ var DesktopManager = class {
         this._fileList = newFileList;
     }
 
-    setIfActive(buttonname, choice) {
-        if (buttonname.get_active()) {
-            Prefs.setSortOrder(choice);
-        }
-    }
-
     _sortByName(fileList) {
         /**
          *
@@ -2508,30 +2484,6 @@ var DesktopManager = class {
             this._fileList = newFileList;
         }
         this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
-    }
-
-    doArrangeRadioButtons() {
-        switch (Prefs.getSortOrder()) {
-        case Enums.SortOrder.NAME:
-            this._radioName.set_active(true);
-            break;
-        case Enums.SortOrder.DESCENDINGNAME:
-            this._radioDescName.set_active(true);
-            break;
-        case Enums.SortOrder.MODIFIEDTIME:
-            this._radioTimeName.set_active(true);
-            break;
-        case Enums.SortOrder.KIND:
-            this._radioKindName.set_active(true);
-            break;
-        case Enums.SortOrder.SIZE:
-            this._radioSizeName.set_active(true);
-            break;
-        default:
-            this._radioName.set_active(true);
-            Prefs.setSortOrder(Enums.SortOrder.NAME);
-            break;
-        }
     }
 
     doSorts(cleargrids) {
