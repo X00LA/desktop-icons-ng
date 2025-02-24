@@ -8,9 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-02-11 10:02+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
+"PO-Revision-Date: 2025-02-24 16:24+0000\n"
+"Last-Translator: Ding User <dengus@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Belarusian <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/be/>\n"
 "Language: be\n"
@@ -19,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.10-dev\n"
+"X-Generator: Weblate 5.10.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -59,9 +58,8 @@ msgid "Files Settings"
 msgstr "Налады файлаў"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
 msgid "Settings shared with Gnome Files"
-msgstr "Налады абагулены з Gnome Files"
+msgstr "Налады агульныя для праграмы «Файлы» асяроддзя Gnome"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
@@ -122,15 +120,15 @@ msgstr "Паказваць на працоўным стале значок см�
 
 #: app/adwPreferencesWindow.js:246
 msgid "Show external drives on the desktop"
-msgstr "Паказваць на працоўным стале зменныя носьбіты"
+msgstr "Паказваць на працоўным стале знешнія дыскі"
 
 #: app/adwPreferencesWindow.js:247
 msgid "Show network drives on the desktop"
-msgstr "Паказваць на працоўным стале сеткавыя носьбіты"
+msgstr "Паказваць на працоўным стале сеткавыя дыскі"
 
 #: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "Дадаваць новыя носьбіты на супрацьлеглы бок экрана"
+msgstr "Дадаваць новыя дыскі на супрацьлеглы бок экрана"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
@@ -186,7 +184,6 @@ msgid "Show hidden files"
 msgstr "Паказваць схаваныя файлы"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
 msgstr "Адкрываць папкі пры перацягванні"
 
@@ -199,7 +196,6 @@ msgid "Visit"
 msgstr "Наведаць"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Issues"
 msgstr "Праблемы"
 
@@ -514,7 +510,7 @@ msgstr "Адкрыць у Тэрмінале"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
-msgstr "Змяніць фон..."
+msgstr "Змяніць фон…"
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
@@ -575,7 +571,7 @@ msgstr "Не ўдалося адкрыць файл"
 
 #: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr "Не ўсталявана праграма для адкрыцця файлаў тыпу «{foo}»."
+msgstr "Не ўсталявана праграма для адкрыцця файлаў тыпу «{foo}»"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
@@ -586,9 +582,8 @@ msgid "${appName} can not open files of this Type!"
 msgstr "${appName} не можа адкрываць файлы гэтага тыпу!"
 
 #: app/fileItem.js:350
-#, fuzzy
 msgid "Broken Desktop File"
-msgstr "Зламаны файл працоўнага стала"
+msgstr "Няспраўны файл .desktop"
 
 #: app/fileItem.js:351
 msgid ""
@@ -597,10 +592,10 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
-"Гэты файл .desktop змяшчае памылкі або ўказвае на праграму без неабходных "
-"дазволаў. Немагчыма выканаць.\n"
+"Файл .desktop мае памылкі або спасылаецца на праграму без дазволаў. "
+"Немагчыма выканаць.\n"
 "\n"
-"\t<b>Адрэдагуйце файл, каб задаць правільную выконвальную праграму.</b>"
+"\t<b>Змяніце файл, каб задаць правільную выконвальную праграму.</b>"
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
@@ -715,7 +710,7 @@ msgstr "Скапіяваць у..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
-msgstr "Перайменаваць..."
+msgstr "Перайменаваць…"
 
 #: app/fileItemMenu.js:373
 msgid "Create Link..."
@@ -990,7 +985,7 @@ msgstr "Выкарыстоўваць Nemo замест Nautilus, каб адкр
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:95
 msgid "Add an emblem to links"
-msgstr "Дадаваць эмблему да спасылак"
+msgstr "Дадаваць да спасылак эмблему"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:96
 msgid "Add an emblem to allow to identify soft links."
