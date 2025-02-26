@@ -86,7 +86,6 @@ var DesktopManager = class {
         } else {
             this._primaryScreen = null;
         }
-        this._lastBgMenu = null;
         this._clickX = 0;
         this._clickY = 0;
         this._dragList = null;
@@ -766,40 +765,9 @@ var DesktopManager = class {
     }
 
     onPressRightButton(controller, x, y, grid) {
-        this._showDesktopMenu(x, y, grid);
+        this._desktopMenu.showDesktopMenu(x, y, grid);
     }
 
-    _showDesktopMenu(x, y, grid) {
-        if (this._lastBgMenu != null) {
-            this._lastBgMenu.grid.remove(this._lastBgMenu.menuPopover);
-        }
-        let menu = this._desktopMenu.createDesktopBackgroundMenu();
-        let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
-        menuPopover.add_css_class('desktopmenu');
-        let rect = new Gdk.Rectangle();
-        rect.x = x;
-        rect.y = y;
-        rect.width = 1;
-        rect.height = 1;
-        menuPopover.set_pointing_to(rect);
-        grid.put(menuPopover, x, y);
-        menuPopover.show();
-        menuPopover.popup();
-        this._lastBgMenu = {menuPopover, grid};
-    }
-
-    _prepareMenu() {
-        let templates = this.templatesMonitor.createMenu();
-        if (templates === null) {
-            this._newDocumentItem.hide();
-        } else {
-            this._newDocumentItem.set_submenu(templates);
-            this._newDocumentItem.show_all();
-        }
-        this._pasteMenuItem.set_sensitive(false);
-        this._syncUndoRedo();
-        this._updateClipBoard();
-    }
 
     _updateClipBoard() {
         let atom = Gdk.Atom.intern('CLIPBOARD', false);
@@ -1091,7 +1059,7 @@ var DesktopManager = class {
             if (selection) {
                 this.fileItemMenu.showMenu(selection[0], null, true);
             } else {
-                this._showDesktopMenu(0, 0, this._desktops[0]._container);
+                this._desktopMenu.showDesktopMenu(0, 0, this._desktops[0]._container);
             }
             return true;
         } else if (isCtrl && (symbol == Gdk.KEY_plus)) {
