@@ -50,7 +50,7 @@ var DesktopManager = class {
     constructor(mainApp, dbusManager, desktopList, codePath, asDesktop, primaryIndex) {
         this.mainApp = mainApp;
         this._lastSelected = null;
-        this._desktopMenu = new DesktopMenu.DesktopMenu();
+        this._desktopMenu = new DesktopMenu.DesktopMenu(this, mainApp, dbusManager);
         this.using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         if (asDesktop) {
             this.mainApp.hold(); // Don't close the application if there are no desktops
@@ -104,7 +104,7 @@ var DesktopManager = class {
         this._monitorDesktopDir.set_rate_limit(1000);
         this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
 
-        this.fileItemMenu = new FileItemMenu.FileItemMenu(this);
+        this._fileItemMenu = new FileItemMenu.FileItemMenu(this);
         if (Prefs.schemaGnomeDarkSettings) {
             if (this._checkApplyDarkModeSetting()) {
                 Prefs.schemaGnomeDarkSettings.connect('changed', (obj, key) => {
@@ -224,7 +224,6 @@ var DesktopManager = class {
         this._configureSelectionColor();
         this._createGridWindows();
 
-        DBusUtils.NautilusFileOperations2.connectToProxy('g-properties-changed', this._undoStatusChanged.bind(this));
         DBusUtils.GtkVfsMetadata.connectSignalToProxy('AttributeChanged', this._metadataChanged.bind(this));
         this._allFileList = null;
         this._fileList = [];
@@ -269,73 +268,6 @@ var DesktopManager = class {
         if (this._asDesktop) {
             this._dbusAdvertiseUpdate();
         }
-        this._addActions();
-    }
-
-    _addNewAction(name, callback, paramType=null) {
-        const newAction = Gio.SimpleAction.new(name, paramType);
-        newAction.connect('activate', callback);
-        this.mainApp.add_action(newAction);
-        newAction.enabled=true;
-    }
-
-    _addNewActionBoolean(name) {
-        const newAction = Gio.SimpleAction.new_stateful(name, null, GLib.Variant.new_boolean(Prefs.desktopSettings.get_boolean(name)));
-        newAction.connect('change-state', (action, newState) => {
-            action.set_state(newState);
-            Prefs.desktopSettings.set_boolean(name, newState.get_boolean());
-        });
-        this.mainApp.add_action(newAction);
-        newAction.enabled=true;
-    }
-
-    _addNewActionSelection(name) {
-        const newAction = Gio.SimpleAction.new_stateful(name, GLib.VariantType.new('s'), GLib.Variant.new_string(Prefs.desktopSettings.get_string(name)));
-        newAction.connect('activate', (action, parameter) => {
-            Prefs.desktopSettings.set_string(name, parameter.get_string()[0]);
-            action.set_state(parameter);
-        });
-        this.mainApp.add_action(newAction);
-        newAction.enabled=true;
-    }
-
-    _addActions() {
-        this._addNewAction('changeDesktopIconSettings', Prefs.showPreferences);
-        this._addNewAction('new-folder', () => this.doNewFolder());
-        this._addNewAction('create-template', this._newDocument.bind(this), GLib.VariantType.new('s'));
-        this._addNewAction('paste', () => this._doPaste());
-        this._addNewAction('undo', () => this._doUndo());
-        this._addNewAction('redo', () => this._doRedo());
-        this._addNewAction('select-all', () => this._selectAll());
-        this._addNewAction('arrange-icons', () => this._sortAllFilesFromGridsByPosition());
-        this._addNewActionBoolean('keep-arranged');
-        this._addNewActionBoolean('keep-stacked');
-        this._addNewActionBoolean('sort-special-folders');
-        this._addNewActionSelection('arrangeorder');
-        this._addNewAction('show-in-files', () => this._onOpenDesktopInFilesClicked());
-        this._addNewAction('open-in-terminal', () => this._onOpenTerminalClicked());
-        this._addNewAction('change-background',() => {
-            const desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
-            const context = Gdk.Display.get_default().get_app_launch_context();
-            context.set_timestamp(Gdk.CURRENT_TIME);
-            desktopFile.launch([], context);
-        });
-        this._addNewAction('show-settings', () => {
-            if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
-                const desktopFile = Gio.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
-                const context = Gdk.Display.get_default().get_app_launch_context();
-                context.set_timestamp(Gtk.get_current_event_time());
-                desktopFile.launch([], context);
-            } else {
-                Prefs.showPreferences();
-            }
-        });
-        this._addNewAction('display-settings',() => {
-        let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
-            const context = Gdk.Display.get_default().get_app_launch_context();
-            context.set_timestamp(Gdk.CURRENT_TIME);
-            desktopFile.launch([], context);
-        });
     }
 
     _metadataChanged(proxy, nameOwner, args) {
@@ -749,8 +681,7 @@ var DesktopManager = class {
     }
 
     onPressMainButton(x, y, event, grid) {
-        this._clickX = Math.floor(x);
-        this._clickY = Math.floor(y);
+        this._pressedMouseButton(x, y);
         let button = event.get_button()[1];
         let state = event.get_state()[1];
         if (button == 1) {
@@ -764,7 +695,14 @@ var DesktopManager = class {
         }
     }
 
+    _pressedMouseButton(x, y) {
+        this._desktopMenu.setClickCoordinates(x, y);
+        this._clickX = Math.floor(x);
+        this._clickY = Math.floor(y);
+    }
+
     onPressRightButton(controller, x, y, grid) {
+        this._pressedMouseButton(x, y);
         this._desktopMenu.showDesktopMenu(x, y, grid);
     }
 
@@ -815,17 +753,11 @@ var DesktopManager = class {
         this._pasteMenuItem.set_sensitive(valid);
     }
 
-    _undoStatusChanged(proxy, properties, test) {
-        if ('UndoStatus' in properties.deep_unpack()) {
-            this._syncUndoRedo();
-        }
-    }
-
-    _doUndo() {
+    doUndo() {
         DBusUtils.RemoteFileOperations.UndoRemote();
     }
 
-    _doRedo() {
+    doRedo() {
         DBusUtils.RemoteFileOperations.RedoRemote();
     }
 
@@ -994,7 +926,7 @@ var DesktopManager = class {
             this._doRedo();
             return true;
         } else if (isCtrl && ((keyval == Gdk.KEY_Z) || (keyval == Gdk.KEY_z))) {
-            this._doUndo();
+            this.doUndo();
             return true;
         } else if (isCtrl && ((keyval == Gdk.KEY_C) || (keyval == Gdk.KEY_c))) {
             this.doCopy();
@@ -1004,7 +936,7 @@ var DesktopManager = class {
             return true;
         } else if (isCtrl && ((keyval == Gdk.KEY_V) || (keyval == Gdk.KEY_v))) {
             this._updateClipBoard();
-            this._doPaste();
+            this.doPaste();
             return true;
         } else if (isAlt && (keyval == Gdk.KEY_Return)) {
             let currentSelection = this.getCurrentSelection(true);
@@ -1033,7 +965,7 @@ var DesktopManager = class {
             DBusUtils.RemoteFileOperations.ShowFileRemote(selection[0].uri, 0, true);
             return true;
         } else if (isCtrl && ((keyval == Gdk.KEY_A) || (keyval == Gdk.KEY_a))) {
-            this._selectAll();
+            this.selectAll();
             return true;
         } else if (keyval == Gdk.KEY_F5) {
             this._updateDesktop().catch(e => {
@@ -1057,7 +989,7 @@ var DesktopManager = class {
             return true;
         } else if ((keyval == Gdk.KEY_Menu) || ((keyval == Gdk.KEY_F10) && isShift)) {
             if (selection) {
-                this.fileItemMenu.showMenu(selection[0], null, true);
+                this._fileItemMenu.showMenu(selection[0], null, true);
             } else {
                 this._desktopMenu.showDesktopMenu(0, 0, this._desktops[0]._container);
             }
@@ -1212,7 +1144,7 @@ var DesktopManager = class {
         }
     }
 
-    _selectAll() {
+    selectAll() {
         for (let fileItem of this._fileList) {
             if (fileItem.isAllSelectable) {
                 fileItem.setSelected();
@@ -1220,31 +1152,10 @@ var DesktopManager = class {
         }
     }
 
-    _onOpenDesktopInFilesClicked() {
-        const context = Gdk.Display.get_default().get_app_launch_context();
-        context.set_timestamp(Gtk.get_current_event_time());
-        Gio.AppInfo.launch_default_for_uri_async(this._desktopDir.get_uri(),
-            context, null,
-            (source, result) => {
-                try {
-                    Gio.AppInfo.launch_default_for_uri_finish(result);
-                } catch (e) {
-                    console.log(`Error opening Desktop in Files: ${e.message}`);
-                }
-            }
-        );
-    }
-
-    _onOpenTerminalClicked() {
-        let desktopPath = this._desktopDir.get_path();
-        DesktopIconsUtil.launchTerminal(desktopPath, null);
-    }
-
-    _doPaste() {
+    doPaste() {
         if (this._clipboardFiles === null) {
             return;
         }
-
         let desktopDir = this._desktopDir.get_uri();
         if (this._isCut) {
             DBusUtils.RemoteFileOperations.MoveURIsRemote(this._clipboardFiles, desktopDir);
@@ -1536,7 +1447,7 @@ var DesktopManager = class {
             }
         }
         this._placeAllFilesOnGrids();
-        this.fileItemMenu.refreshedIcons();
+        this._fileItemMenu.refreshedIcons();
         this._selectedFiles = null;
     }
 
@@ -1887,30 +1798,6 @@ var DesktopManager = class {
         return null;
     }
 
-    _newDocument(menuItem, variantPath) {
-        const file = Gio.File.new_for_path(variantPath.get_string()[0]);
-        if ((file == null) || !file.query_exists(null)) {
-            return;
-        }
-
-        const fullName = file.get_basename();
-        const finalName = this.getDesktopUniqueFileName(fullName);
-
-        let destination = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), finalName]));
-
-        try {
-            file.copy(destination, Gio.FileCopyFlags.NONE, null, null);
-            const info = new Gio.FileInfo();
-            info.set_attribute_string('metadata::nautilus-drop-position', `${this._clickX},${this._clickY}`);
-            info.set_attribute_string('metadata::nautilus-icon-position', '');
-            destination.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch (e) {
-            console.error(e, `Failed to create template ${e.message}`);
-            const header = _('Template Creation Failed');
-            const text = _('Error while trying to create a Document');
-            this.dbusManager.doNotify(header, text);
-        }
-    }
 
     onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
         if (!unstackList) {
@@ -2181,7 +2068,7 @@ var DesktopManager = class {
         this._reassignFilesToDesktop();
     }
 
-    _sortAllFilesFromGridsByPosition() {
+    sortAllFilesFromGridsByPosition() {
         if (this.keepArranged) {
             return;
         }

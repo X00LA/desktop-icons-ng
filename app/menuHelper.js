@@ -34,6 +34,11 @@ const Gettext = imports.gettext.domain('ding');
 const _ = Gettext.gettext;
 
 var MenuHelper = class {
+    constructor(desktopManager, mainApp) {
+        this._mainApp = mainApp;
+        this._desktopManager = desktopManager;
+    }
+
     _newMenuElement(text, action, menu, parameter = null) {
         let item = Gio.MenuItem.new(text, null);
         if (parameter == null) {
@@ -49,4 +54,32 @@ var MenuHelper = class {
         menu.append_section(null, section);
         return section;
     }
+
+    _addNewAction(name, callback, paramType=null) {
+        const newAction = Gio.SimpleAction.new(name, paramType);
+        newAction.connect('activate', callback);
+        this._mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
+    _addNewActionBoolean(name) {
+        const newAction = Gio.SimpleAction.new_stateful(name, null, GLib.Variant.new_boolean(Prefs.desktopSettings.get_boolean(name)));
+        newAction.connect('change-state', (action, newState) => {
+            action.set_state(newState);
+            Prefs.desktopSettings.set_boolean(name, newState.get_boolean());
+        });
+        this._mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
+    _addNewActionSelection(name) {
+        const newAction = Gio.SimpleAction.new_stateful(name, GLib.VariantType.new('s'), GLib.Variant.new_string(Prefs.desktopSettings.get_string(name)));
+        newAction.connect('activate', (action, parameter) => {
+            Prefs.desktopSettings.set_string(name, parameter.get_string()[0]);
+            action.set_state(parameter);
+        });
+        this._mainApp.add_action(newAction);
+        newAction.enabled=true;
+    }
+
 }
