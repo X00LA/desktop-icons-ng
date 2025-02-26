@@ -753,14 +753,6 @@ var DesktopManager = class {
         this._pasteMenuItem.set_sensitive(valid);
     }
 
-    doUndo() {
-        DBusUtils.RemoteFileOperations.UndoRemote();
-    }
-
-    doRedo() {
-        DBusUtils.RemoteFileOperations.RedoRemote();
-    }
-
     showPopup() {
         this._popupCounter++;
     }
@@ -983,9 +975,6 @@ var DesktopManager = class {
             if (this.searchString) {
                 this.searchString = null;
             }
-            return true;
-        } else if (isCtrl && isShift && ((keyval == Gdk.KEY_N) || (keyval == Gdk.KEY_n))) {
-            this.doNewFolder();
             return true;
         } else if ((keyval == Gdk.KEY_Menu) || ((keyval == Gdk.KEY_F10) && isShift)) {
             if (selection) {
