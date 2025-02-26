@@ -18,6 +18,8 @@
 const DBusUtils = imports.dbusUtils;
 const GLib = imports.gi.GLib;
 const Gio = imports.gi.Gio;
+const Gtk = imports.gi.Gtk;
+const Gdk = imports.gi.Gdk;
 
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -30,10 +32,31 @@ const _ = Gettext.gettext;
 var DesktopMenu = class extends MenuHelper.MenuHelper {
     constructor() {
         super();
+
+        this._lastBgMenu = null;
         this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getTemplatesDir(),
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.HIDE_EXTENSIONS
         );
+    }
+
+    showDesktopMenu(x, y, grid) {
+        if (this._lastBgMenu != null) {
+            this._lastBgMenu.grid.remove(this._lastBgMenu.menuPopover);
+        }
+        let menu = this._createDesktopBackgroundMenu();
+        let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
+        menuPopover.add_css_class('desktopmenu');
+        let rect = new Gdk.Rectangle();
+        rect.x = x;
+        rect.y = y;
+        rect.width = 1;
+        rect.height = 1;
+        menuPopover.set_pointing_to(rect);
+        grid.put(menuPopover, x, y);
+        menuPopover.show();
+        menuPopover.popup();
+        this._lastBgMenu = {menuPopover, grid};
     }
 
     _syncUndoRedo() {
@@ -73,7 +96,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         return arrangeSubMenu;
     }
 
-    createDesktopBackgroundMenu() {
+    _createDesktopBackgroundMenu() {
         let menuContainer = new Gio.Menu();
         let section = this._newSection(menuContainer);
         this._newMenuElement(_('New Folder'), "new-folder", section);
