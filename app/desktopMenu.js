@@ -89,33 +89,34 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         );
     }
 
-    _onOpenTerminalClicked() {
-        let desktopPath = this._desktopDir.get_path();
-        DesktopIconsUtil.launchTerminal(desktopPath, null);
-    }
-
     _addActions() {
-        this._addNewAction('changeDesktopIconSettings', Prefs.showPreferences);
-        this._addNewAction('new-folder', () => this._desktopManager.doNewFolder());
-        this._addNewAction('create-template', this._newDocument.bind(this), GLib.VariantType.new('s'));
-        this._addNewAction('paste', () => this._desktopManager.doPaste());
-        this._addNewAction('undo', () => this._desktopManager.doUndo());
-        this._addNewAction('redo', () => this._desktopManager.doRedo());
-        this._addNewAction('select-all', () => this._desktopManager.selectAll());
-        this._addNewAction('arrange-icons', () => this._desktopManager.sortAllFilesFromGridsByPosition());
+        this._addNewAction('changeDesktopIconSettings', null, Prefs.showPreferences);
+        this._addNewAction('new-folder', ["<Control><Shift>n"], () => this._desktopManager.doNewFolder());
+        this._addNewAction('create-template', null, this._newDocument.bind(this), GLib.VariantType.new('s'));
+        this._addNewAction('paste', null, () => this._desktopManager.doPaste());
+        this._addNewAction('undo', ["<Control>z"], () => {
+            DBusUtils.RemoteFileOperations.UndoRemote();
+        });
+        this._addNewAction('redo', ["<Control><Shift>z"], () => {
+            DBusUtils.RemoteFileOperations.RedoRemote();
+        });
+        this._addNewAction('select-all', null, () => this._desktopManager.selectAll());
+        this._addNewAction('arrange-icons', null, () => this._desktopManager.sortAllFilesFromGridsByPosition());
         this._addNewActionBoolean('keep-arranged');
         this._addNewActionBoolean('keep-stacked');
         this._addNewActionBoolean('sort-special-folders');
         this._addNewActionSelection('arrangeorder');
-        this._addNewAction('show-in-files', () => this._onOpenDesktopInFilesClicked());
-        this._addNewAction('open-in-terminal', () => this._onOpenTerminalClicked());
-        this._addNewAction('change-background',() => {
+        this._addNewAction('show-in-files', null, () => this._onOpenDesktopInFilesClicked());
+        this._addNewAction('open-in-terminal', null, () => {
+            DesktopIconsUtil.launchTerminal(this._desktopDir.get_path(), null);
+        });
+        this._addNewAction('change-background', null, () => {
             const desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
             const context = Gdk.Display.get_default().get_app_launch_context();
             context.set_timestamp(Gdk.CURRENT_TIME);
             desktopFile.launch([], context);
         });
-        this._addNewAction('show-settings', () => {
+        this._addNewAction('show-settings', null, () => {
             if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
                 const desktopFile = Gio.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
                 const context = Gdk.Display.get_default().get_app_launch_context();
@@ -125,7 +126,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
                 Prefs.showPreferences();
             }
         });
-        this._addNewAction('display-settings',() => {
+        this._addNewAction('display-settings', null, () => {
         let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
             const context = Gdk.Display.get_default().get_app_launch_context();
             context.set_timestamp(Gdk.CURRENT_TIME);
@@ -223,5 +224,4 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
 
         return menuContainer;
     }
-
 }
