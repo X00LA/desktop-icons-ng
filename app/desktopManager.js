@@ -40,6 +40,7 @@ const Thumbnails = imports.thumbnails;
 const FileItemMenu = imports.fileItemMenu;
 const AutoAr = imports.autoAr;
 const SignalManager = imports.signalManager;
+const DesktopMenu = imports.desktopMenu;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -49,6 +50,7 @@ var DesktopManager = class {
     constructor(mainApp, dbusManager, desktopList, codePath, asDesktop, primaryIndex) {
         this.mainApp = mainApp;
         this._lastSelected = null;
+        this._desktopMenu = new DesktopMenu.DesktopMenu();
         this.using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
         if (asDesktop) {
             this.mainApp.hold(); // Don't close the application if there are no desktops
@@ -77,11 +79,6 @@ var DesktopManager = class {
 
         this.dbusManager = dbusManager;
         this.autoAr = new AutoAr.AutoAr(this);
-
-        this.templatesMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
-            DesktopIconsUtil.getTemplatesDir(),
-            TemplatesScriptsManager.TemplatesScriptsManagerFlags.HIDE_EXTENSIONS
-        );
 
         this._primaryIndex = primaryIndex;
         if (primaryIndex < desktopList.length) {
@@ -776,7 +773,7 @@ var DesktopManager = class {
         if (this._lastBgMenu != null) {
             this._lastBgMenu.grid.remove(this._lastBgMenu.menuPopover);
         }
-        let menu = this._createDesktopBackgroundMenu();
+        let menu = this._desktopMenu.createDesktopBackgroundMenu();
         let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
         menuPopover.add_css_class('desktopmenu');
         let rect = new Gdk.Rectangle();
@@ -848,26 +845,6 @@ var DesktopManager = class {
             this._clipboardFiles = files;
         }
         this._pasteMenuItem.set_sensitive(valid);
-    }
-
-    _syncUndoRedo() {
-        if (!DBusUtils.RemoteFileOperations.isAvailable) {
-            return {undo: false, redo: false};
-        }
-        switch (DBusUtils.RemoteFileOperations.UndoStatus()) {
-        case Enums.UndoStatus.UNDO:
-            this._undoMenuItem.show();
-            this._redoMenuItem.hide();
-            return {undo: true, redo: false};
-        case Enums.UndoStatus.REDO:
-            this._undoMenuItem.hide();
-            this._redoMenuItem.show();
-            return {undo: false, redo: true};
-        default:
-            this._undoMenuItem.hide();
-            this._redoMenuItem.hide();
-            return {undo: false, redo: false};
-        }
     }
 
     _undoStatusChanged(proxy, properties, test) {
@@ -1265,80 +1242,6 @@ var DesktopManager = class {
         } else {
             return false;
         }
-    }
-
-    _addSortingSubMenu() {
-        let arrangeSubMenu = new Gio.Menu();
-
-        let section = this._newSection(arrangeSubMenu);
-        this._newMenuElement(_('Keep Arranged...'), 'keep-arranged', section);
-        this._newMenuElement(_('Keep Stacked by type...'), 'keep-stacked', section);
-        this._newMenuElement(_('Sort Home/Drives/Trash..'), 'sort-special-folders', section);
-
-        this._newMenuElement(_('Sort by Name'), 'arrangeorder', section, GLib.Variant.new_string('NAME'));
-        this._newMenuElement(_('Sort by Name Descending'), 'arrangeorder', section, GLib.Variant.new_string('DESCENDINGNAME'));
-        this._newMenuElement(_('Sort by Modified Time'), 'arrangeorder', section, GLib.Variant.new_string('MODIFIEDTIME'));
-        this._newMenuElement(_('Sort by Type'), 'arrangeorder', section, GLib.Variant.new_string('KIND'));
-        this._newMenuElement(_('Sort by Size'), 'arrangeorder', section, GLib.Variant.new_string('SIZE'));
-
-        return arrangeSubMenu;
-    }
-
-   _newMenuElement(text, action, menu, parameter = null) {
-        let item = Gio.MenuItem.new(text, null);
-        if (parameter == null) {
-            item.set_detailed_action("app."+action);
-        } else {
-            item.set_action_and_target_value("app."+action, parameter);
-        }
-        menu.append_item(item);
-    }
-
-    _newSection(menu) {
-        let section = Gio.Menu.new();
-        menu.append_section(null, section);
-        return section;
-    }
-
-    _createDesktopBackgroundMenu() {
-        let menuContainer = new Gio.Menu();
-        let section = this._newSection(menuContainer);
-        this._newMenuElement(_('New Folder'), "new-folder", section);
-
-        let templates = this.templatesMonitor.createMenu();
-        if (templates !== null) {
-            section.append_submenu(_('New Document'), templates);
-        }
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Paste'), "paste", section);
-        let undoredo = this._syncUndoRedo();
-        if (undoredo.undo) {
-            this._newMenuElement(_('Undo'), "undo", section);
-        }
-        if (undoredo.redo) {
-            this._newMenuElement(_('Redo'), "redo", section);
-        }
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Select All'), "select-all", section);
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Arrange Icons'), "arrange-icons", section);
-        section.append_submenu(_('Arrange By...'), this._addSortingSubMenu());
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Show Desktop in Files'), "show-in-files", section);
-        this._newMenuElement(_('Open in Terminal'), "open-in-terminal", section);
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Change Background…'), "change-background", section);
-
-        section = this._newSection(menuContainer);
-        this._newMenuElement(_('Desktop Icons Settings'), "show-settings", section);
-        this._newMenuElement(_('Display Settings'), "display-settings", section);
-
-        return menuContainer;
     }
 
     _selectAll() {
