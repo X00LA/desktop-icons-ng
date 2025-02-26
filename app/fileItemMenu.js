@@ -26,13 +26,15 @@ const DesktopIconsUtil = imports.desktopIconsUtil;
 const Prefs = imports.preferences;
 const ShowErrorPopup = imports.showErrorPopup;
 const SignalManager = imports.signalManager;
+const MenuHelper = imports.menuHelper;
 
 const Gettext = imports.gettext.domain('ding');
 
 const _ = Gettext.gettext;
 
-var FileItemMenu = class {
+var FileItemMenu = class extends MenuHelper.MenuHelper {
     constructor(desktopManager) {
+        super();
         this._currentFileItem = null;
         this._menu = null;
         this._menuSignals = new SignalManager.SignalManager();
@@ -130,7 +132,7 @@ var FileItemMenu = class {
 
         if (this._menu) {
             this._menuSignals.disconnectAllSignals();
-            this._menu.destroy();
+            this._menu = null;
         }
 
         this._menu = new Gtk.Menu();
