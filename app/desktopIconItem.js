@@ -334,7 +334,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         if (!this._isSelected) {
             this._desktopManager.selected(this, Enums.Selection.RIGHT_BUTTON);
         }
-        this._desktopManager.fileItemMenu.showMenu(this, x, y);
+        this._desktopManager.showFileMenu(this, x, y);
     }
 
     _getControllerStatus(controller) {
@@ -358,6 +358,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             }
         }
     }
+
 
     _doButtonOneReleased(controller, n_press, x, y, state) {
     }
