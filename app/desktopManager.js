@@ -1058,6 +1058,11 @@ var DesktopManager = class {
             return false;
         });
     }
+
+    showFileMenu(fileItem, x, y) {
+        this._fileItemMenu.showMenu(fileItem, x, y);
+    }
+
     findFiles(window, text) {
         this._findFileWindow = new Gtk.Dialog({
             transientFor: window,
@@ -1787,20 +1792,6 @@ var DesktopManager = class {
         return null;
     }
 
-
-    onToggleStackUnstackThisTypeClicked(type, typeInList, unstackList) {
-        if (!unstackList) {
-            unstackList = Prefs.getUnstackList();
-            typeInList = unstackList.includes(type);
-        }
-        if (typeInList) {
-            let index = unstackList.indexOf(type);
-            unstackList.splice(index, 1);
-        } else {
-            unstackList.push(type);
-        }
-        Prefs.setUnstackList(unstackList);
-    }
 
     doStacks(restack) {
         const selected = this._getCurrentKeyboardIcon()?.uri;
