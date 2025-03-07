@@ -92,7 +92,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
     _addActions() {
         this._addNewAction('changeDesktopIconSettings', null, Prefs.showPreferences);
         this._addNewAction('new-folder', ["<Control><Shift>n"], () => this._desktopManager.doNewFolder());
-        this._addNewAction('create-template', null, this._newDocument.bind(this), GLib.VariantType.new('s'));
+        this._addNewAction('create-template', null, this._newDocument.bind(this), 's');
         this._addNewAction('paste', null, () => this._desktopManager.doPaste());
         this._addNewAction('undo', ["<Control>z"], () => {
             DBusUtils.RemoteFileOperations.UndoRemote();

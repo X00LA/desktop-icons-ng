@@ -56,7 +56,7 @@ var MenuHelper = class {
     }
 
     _addNewAction(name, accels, callback, paramType = null) {
-        const newAction = Gio.SimpleAction.new(name, paramType);
+        const newAction = Gio.SimpleAction.new(name, paramType == null ? null : new GLib.VariantType(paramType));
         newAction.connect('activate', callback);
         this._mainApp.add_action(newAction);
         if (accels !== null) {

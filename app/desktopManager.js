@@ -104,7 +104,7 @@ var DesktopManager = class {
         this._monitorDesktopDir.set_rate_limit(1000);
         this._monitorDesktopDir.connect('changed', (obj, file, otherFile, eventType) => this._updateDesktopIfChanged(file, otherFile, eventType));
 
-        this._fileItemMenu = new FileItemMenu.FileItemMenu(this);
+        this._fileItemMenu = new FileItemMenu.FileItemMenu(this, mainApp);
         if (Prefs.schemaGnomeDarkSettings) {
             if (this._checkApplyDarkModeSetting()) {
                 Prefs.schemaGnomeDarkSettings.connect('changed', (obj, key) => {
@@ -1803,8 +1803,6 @@ var DesktopManager = class {
         if (!this.stackInitialCoordinates && !this._allFileList) {
             this._allFileList = [];
             this._saveStackInitialCoordinates();
-            this._keepArrangedMenuItem.hide();
-            this._cleanUpMenuItem.hide();
             restack = false;
         }
         this._sortAllFilesFromGridsByKindStacked(restack);
@@ -1820,8 +1818,6 @@ var DesktopManager = class {
             this._restoreStackInitialCoordinates();
             this._fileList = this._allFileList;
             this._allFileList = null;
-            this._keepArrangedMenuItem.show();
-            this._cleanUpMenuItem.show();
             if (this.keepArranged) {
                 this.doSorts();
             } else {
