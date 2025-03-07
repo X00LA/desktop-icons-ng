@@ -33,8 +33,8 @@ const Gettext = imports.gettext.domain('ding');
 const _ = Gettext.gettext;
 
 var FileItemMenu = class extends MenuHelper.MenuHelper {
-    constructor(desktopManager) {
-        super();
+    constructor(desktopManager, mainApp) {
+        super(desktopManager, mainApp);
         this._lastMenu = null;
         this._menuSignals = new SignalManager.SignalManager();
         this._desktopManager = desktopManager;
@@ -49,7 +49,35 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         this._scriptsMonitor = new TemplatesScriptsManager.TemplatesScriptsManager(
             DesktopIconsUtil.getScriptsDir(),
             TemplatesScriptsManager.TemplatesScriptsManagerFlags.ONLY_EXECUTABLE,
-            this._onScriptClicked.bind(this));
+            this._onScriptClicked.bind(this)
+        )
+        this._addActions();
+    }
+
+    _doDiscreteGpu(action, parameter) {
+        const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+        if (file == null) {
+            return;
+        }
+        file.doDiscreteGpu();
+    }
+
+    _doRunAsAProgram(action, parameter) {
+        const execLine = parameter.get_string()[0];
+        DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
+    }
+
+    _addActions() {
+        this._addNewAction('open-selected-files', null, () => {
+            for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
+                fileItem.unsetSelected();
+                fileItem.doOpen();
+            }
+        });
+        this._addNewAction('toggle-stack', null, this._onToggleStackUnstackThisTypeClicked.bind(this), 's');
+        this._addNewAction('open-with', null, this._doOpenWith.bind(this));
+        this._addNewAction('launch-with-discrete-gpu', null, this._doDiscreteGpu.bind(this), 's');
+        this._addNewAction('run-as-a-program', null, this._doRunAsAProgram.bind(this), 's');
     }
 
     _getExtractionSupportedTypes() {
@@ -99,7 +127,8 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
     refreshedIcons() {
     }
 
-    _onToggleStackUnstackThisTypeClicked(type) {
+    _onToggleStackUnstackThisTypeClicked(menuItem, variantPath) {
+        const type = variantPath.get_string()[0];
         unstackList = Prefs.getUnstackList();
         typeInList = unstackList.includes(type);
         if (typeInList) {
@@ -140,7 +169,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         if (!fileItem.isStackMarker) {
             this._newMenuElement(
                 selectedItemsNum > 1 ? _('Open All...') : _('Open'),
-                selectedItemsNum > 1 ? "multiopen" : "open",
+                "open-selected-files",
                 section
             );
             added_element = true;
@@ -360,7 +389,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
 
             this._newMenuElement(
                 selectedItemsNum > 1 ? _('Show All in Files') : _('Show in Files'),
-                "show-in-files",
+                "show-files-in-files",
                 section
             );
         }
@@ -409,7 +438,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         let fileItems = this._desktopManager.getCurrentSelection(false);
         if (fileItems) {
             const context = Gdk.Display.get_default().get_app_launch_context();
-            context.set_timestamp(Gtk.get_current_event_time());
+            //context.set_timestamp(Gtk.get_current_event_time());
             let mimetype = Gio.content_type_guess(fileItems[0].fileName, null)[0];
             if (fileItems[0].isDirectory) {
                 mimetype = 'inode/directory';
@@ -419,7 +448,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 Gtk.DialogFlags.MODAL | Gtk.DialogFlags.USE_HEADER_BAR,
                 mimetype);
             let signals = new SignalManager.SignalManager();
-            chooser.show_all();
+            chooser.show();
             signals.connectSignal(chooser, 'close', () => {
                 chooser.response(Gtk.ResponseType.CANCEL);
             });
