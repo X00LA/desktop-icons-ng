@@ -93,10 +93,15 @@ var CompressionType = {
 };
 
 var DndTargetInfo = {
-    DING_ICON_LIST: 0,
-    GNOME_ICON_LIST: 1,
-    URI_LIST: 2,
-    TEXT_PLAIN: 3,
+    DING_ICON_LIST: 'x-special/ding-icon-list',
+    GNOME_ICON_LIST: 'x-special/gnome-icon-list',
+    URI_LIST: 'text/uri-list',
+    TEXT_PLAIN: 'text/plain',
+    TEXT_PLAIN_UTF8: 'text/plain;charset=utf-8',
+    GDKFILELIST: 'GdkFileList',
+    GCHARARRAY: 'gchararray',
+    GFILE: 'GFile',
+    MIME_TYPES: ['x-special/ding-icon-list', 'x-special/gnome-icon-list', 'text/uri-list', 'text/plain', 'text/plain;charset=utf-8'],
 };
 
 var DEFAULT_ATTRIBUTES = 'metadata::*,standard::*,access::*,time::modified,unix::mode';
