@@ -54,19 +54,6 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         this._addActions();
     }
 
-    _doDiscreteGpu(action, parameter) {
-        const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
-        if (file == null) {
-            return;
-        }
-        file.doDiscreteGpu();
-    }
-
-    _doRunAsAProgram(action, parameter) {
-        const execLine = parameter.get_string()[0];
-        DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
-    }
-
     _addActions() {
         this._addNewAction('open-selected-files', null, () => {
             for (let fileItem of this._desktopManager.getCurrentSelection(false)) {
@@ -74,10 +61,31 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 fileItem.doOpen();
             }
         });
+
         this._addNewAction('toggle-stack', null, this._onToggleStackUnstackThisTypeClicked.bind(this), 's');
+
         this._addNewAction('open-with', null, this._doOpenWith.bind(this));
-        this._addNewAction('launch-with-discrete-gpu', null, this._doDiscreteGpu.bind(this), 's');
-        this._addNewAction('run-as-a-program', null, this._doRunAsAProgram.bind(this), 's');
+
+        this._addNewAction('launch-with-discrete-gpu', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            if (file !== null) {
+                file.doDiscreteGpu();
+            }
+        }, 's');
+
+        this._addNewAction('run-as-a-program', null, (action, parameter) => {
+            const execLine = parameter.get_string()[0];
+            DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
+        }, 's');
+
+        this._actionCut = this._addNewAction('cut-file', null, this._desktopManager.doCut);
+
+        this._actionCopy = this._addNewAction('copy-file', null, this._desktopManager.doCopy);
+
+        this._addNewAction('rename-file', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            this._desktopManager.doRename(file, false);
+        }, 's');
     }
 
     _getExtractionSupportedTypes() {
@@ -233,7 +241,10 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 section = this._newSection(menu);
             }
 
-            let allowCutCopyTrash = this._desktopManager.checkIfSpecialFilesAreSelected();
+            let allowCutCopyTrash = !this._desktopManager.checkIfSpecialFilesAreSelected();
+            this._actionCut.enabled = allowCutCopyTrash;
+            this._actionCopy.enabled = allowCutCopyTrash;
+
             this._newMenuElement(
                 _('Cut'),
                 "cut-file",

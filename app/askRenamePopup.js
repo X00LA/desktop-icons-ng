@@ -36,17 +36,14 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         this._allowReturnOnSameName = allowReturnOnSameName;
         this._desktopPath = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP);
         this._fileItem = fileItem;
-        this._popover = new Gtk.Popover({
-            relative_to: fileItem._iconContainer,
-            modal: true,
-            position: (fileItem.relativeX > 0.5) ? Gtk.PositionType.LEFT : Gtk.PositionType.RIGHT,
-        });
+        this._popover = new Gtk.Popover();
+        this._popover.set_parent(fileItem.container);
+        this._popover.set_position((fileItem.relativeX > 0.5) ? Gtk.PositionType.LEFT : Gtk.PositionType.RIGHT);
         let contentBox = new Gtk.Grid({
             row_spacing: 6,
             column_spacing: 6,
-            margin: 10,
         });
-        this._popover.add(contentBox);
+        this._popover.set_child(contentBox);
         let label = new Gtk.Label({
             label: fileItem.isDirectory ? _('Folder name') : _('File name'),
             justify: Gtk.Justification.LEFT,
@@ -64,10 +61,10 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         this.connectSignal(this._textArea, 'activate', this._do_rename.bind(this));
         this.connectSignal(this._popover, 'closed', this._cleanAll.bind(this));
         this._extensionManager.showPopup();
-        this._textArea.set_can_default(true);
+        //this._textArea.set_can_default(true);
         this._popover.set_default_widget(this._textArea);
         this._button.add_css_class('suggested-action');
-        contentBox.show_all();
+        contentBox.show();
         this._popover.popup();
         this._validate();
         this._textArea.grab_focus_without_selecting();
@@ -116,7 +113,9 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         }
         DBusUtils.RemoteFileOperations.RenameURIRemote(
             this._fileItem.file.get_uri(), this._textArea.text
-        );
+        ).catch(e => {
+            print(e);
+        });
     }
 
     closeWindow() {
