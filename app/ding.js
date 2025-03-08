@@ -176,7 +176,7 @@ const dingApp = new Gtk.Application({
 
 dingApp.connect('startup', () => {
     Prefs.init(codePath);
-    dbusManager = DBusUtils.init();
+    dbusManager = DBusUtils.init(dingApp);
 });
 
 dingApp.connect('activate', () => {

@@ -63,6 +63,7 @@ var MenuHelper = class {
             this._mainApp.set_accels_for_action("app."+name, accels);
         }
         newAction.enabled=true;
+        return newAction;
     }
 
     _addNewActionBoolean(name, accels = null) {
