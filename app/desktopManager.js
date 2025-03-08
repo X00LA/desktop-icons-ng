@@ -1,8 +1,8 @@
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
- * Copyright (C) 2019 Sergio Costas (rastersoft@gmail.com)
+ * Copyright (C) 2019-2025 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
- *
+ * Some code from Gtk4 DING version by (C) Sundeep Mediratta (smedius@gmail.com)
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
@@ -647,37 +647,40 @@ var DesktopManager = class {
         DesktopIconsUtil.writeTextFileToDesktop(body, filename, dropCoordinates);
     }
 
-    fillDragDataGet(info) {
-        let fileList = this.getCurrentSelection(false);
-        if (fileList == null) {
+    fillDragDataGet(target) {
+        const fileList = this.getCurrentSelection();
+        if (!fileList)
             return null;
-        }
-        let atom;
-        switch (info) {
-        case Enums.DndTargetInfo.DING_ICON_LIST:
-            atom = Gdk.atom_intern('x-special/ding-icon-list', false);
-            break;
+
+        let uriList = '';
+        let pathList = '';
+
+        switch (target) {
         case Enums.DndTargetInfo.GNOME_ICON_LIST:
-            atom = Gdk.atom_intern('x-special/gnome-icon-list', false);
-            break;
-        case Enums.DndTargetInfo.URI_LIST:
-            atom = Gdk.atom_intern('text/uri-list', false);
-            break;
-        default:
-            return null;
-        }
-        let data = '';
-        for (let fileItem of fileList) {
-            data += fileItem.uri;
-            if (info === Enums.DndTargetInfo.GNOME_ICON_LIST) {
-                let coordinates = fileItem.getCoordinates();
-                if (coordinates != null) {
-                    data += `\r${coordinates[0]}:${coordinates[1]}:${coordinates[2] - coordinates[0] + 1}:${coordinates[3] - coordinates[1] + 1}`;
+            for (let fileItem of fileList) {
+                uriList += fileItem.uri;
+                const coordinates = fileItem.getCoordinates();
+                if (coordinates !== null) {
+                    uriList += `\r
+                        ${coordinates[0]}:
+                        ${coordinates[1]}:
+                        ${coordinates[2] - coordinates[0] + 1}:
+                        ${coordinates[3] - coordinates[1] + 1}`;
                 }
+                uriList += '\r\n';
             }
-            data += '\r\n';
+            return uriList;
+        case Enums.DndTargetInfo.DING_ICON_LIST:
+        case Enums.DndTargetInfo.TEXT_URI_LIST:
+            uriList = fileList.map(f => f.uri).join('\r\n');
+            uriList += '\r\n';
+            return uriList;
+        case Enums.DndTargetInfo.TEXT_PLAIN:
+            pathList = fileList.map(f => f.path).join('n');
+            pathList += '\n';
+            return pathList;
         }
-        return [atom, data];
+        return null;
     }
 
     onPressMainButton(x, y, event, grid) {
@@ -1616,24 +1619,44 @@ var DesktopManager = class {
         }
     }
 
-    /*
-     * Due to a problem in the Clipboard API in Gtk3, it is not possible to do the CUT/COPY operation from
-     * dynamic languages like Javascript, because one of the methods needed is marked as NOT INTROSPECTABLE
-     *
-     * https://discourse.gnome.org/t/missing-gtk-clipboard-set-with-data-in-gtk-3/6920
-     *
-     * The right solution is to migrate DING to Gtk4, where the whole API is available, but that is a very
-     * big task, so in the meantime, we take advantage of the fact that the St API, in Gnome Shell, can put
-     * binary contents in the clipboard, so we use DBus to notify that we want to do a CUT or a COPY operation,
-     * passing the URIs as parameters, and delegate that to the DING Gnome Shell extension. This is easily done
-     * with a GLib.SimpleAction.
-     */
+    _manageCutCopy(action) {
+        const uriList = this.fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST);
+        if (!uriList?.length)
+            return;
+        const pathList = this.fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN);
+
+        let clipboard = Gdk.Display.get_default().get_clipboard();
+        const textCoder = new TextEncoder();
+
+        let content = action.copy ? 'copy\n' : 'cut\n';
+        content += uriList?.replaceAll('\r', '').trim();
+        const encodedUriList = textCoder.encode(uriList);
+        const encodedPathList = textCoder.encode(pathList);
+
+        const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes('x-special/gnome-copied-files',
+            textCoder.encode(content));
+        const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
+            encodedUriList);
+        const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
+            encodedPathList);
+        const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
+            encodedPathList);
+
+        const clipboardContentProvider = Gdk.ContentProvider.new_union([
+            gnomeContentProvider,
+            textUriListContentProvider,
+            textListContentProvider,
+            textUtf8ListContentProvider,
+        ]);
+        clipboard.set_content(clipboardContentProvider);
+    }
+
     doCopy() {
-        DBusUtils.extensionControl.activate_action('doCopy', this._getClipboardText());
+        this._manageCutCopy({copy: true});
     }
 
     doCut() {
-        DBusUtils.extensionControl.activate_action('doCut', this._getClipboardText());
+        this._manageCutCopy({copy: false});
     }
 
     doTrash() {

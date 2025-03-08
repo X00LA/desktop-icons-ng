@@ -78,9 +78,9 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
         }, 's');
 
-        this._actionCut = this._addNewAction('cut-file', null, this._desktopManager.doCut);
+        this._actionCut = this._addNewAction('cut-file', null, this._desktopManager.doCut.bind(this._desktopManager));
 
-        this._actionCopy = this._addNewAction('copy-file', null, this._desktopManager.doCopy);
+        this._actionCopy = this._addNewAction('copy-file', null, this._desktopManager.doCopy.bind(this._desktopManager));
 
         this._addNewAction('rename-file', null, (action, parameter) => {
             const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
