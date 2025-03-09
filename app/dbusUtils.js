@@ -18,6 +18,10 @@
  */
 /* exported GtkVfsMetadata, extensionControl, discreteGpuAvailable, RemoteFileOperations, init */
 'use strict';
+imports.gi.versions.Gtk = '4.0';
+imports.gi.versions.Gdk = '4.0';
+imports.gi.versions.GdkX11 = '4.0';
+imports.gi.versions.GdkWayland = '4.0';
 const {Gio, GLib, Gdk, Gtk, GdkWayland, GdkX11} = imports.gi;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;

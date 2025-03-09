@@ -78,13 +78,45 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             DesktopIconsUtil.spawnCommandLine(`"${execLine}"`);
         }, 's');
 
-        this._actionCut = this._addNewAction('cut-file', null, this._desktopManager.doCut.bind(this._desktopManager));
+        this._actionCut = this._addNewAction('cut-file', ["<Control>x"], this._desktopManager.doCut.bind(this._desktopManager));
 
-        this._actionCopy = this._addNewAction('copy-file', null, this._desktopManager.doCopy.bind(this._desktopManager));
+        this._actionCopy = this._addNewAction('copy-file', ["<Control>c"], this._desktopManager.doCopy.bind(this._desktopManager));
 
         this._addNewAction('rename-file', null, (action, parameter) => {
             const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
             this._desktopManager.doRename(file, false);
+        }, 's');
+
+        this._actionTrash = this._addNewAction('trash-file', ["Delete"], this._desktopManager.doTrash.bind(this._desktopManager));
+
+        this._actionDelete = this._addNewAction('delete-file', ["<Shift>Delete"], this._desktopManager.doDeletePermanently.bind(this._desktopManager));
+
+        this._addNewAction('toggle-allow-launching', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            file.onAllowDisallowLaunchingClicked();
+        }, 's');
+
+        this._addNewAction('empty-trash', null, (action) => {
+            this._desktopManager.doEmptyTrash();
+        });
+
+        this._addNewAction('eject-drive', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            file.eject();
+        }, 's');
+
+        this._addNewAction('umount-drive', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            file.unmount();
+        }, 's');
+
+        this._addNewAction('show-properties', null, this._onPropertiesClicked.bind(this));
+
+        this._addNewAction('show-files-in-files', null, this._onShowInFilesClicked.bind(this));
+
+        this._addNewAction('open-in-terminal', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            DesktopIconsUtil.launchTerminal(file.path, null);
         }, 's');
     }
 
@@ -244,6 +276,8 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             let allowCutCopyTrash = !this._desktopManager.checkIfSpecialFilesAreSelected();
             this._actionCut.enabled = allowCutCopyTrash;
             this._actionCopy.enabled = allowCutCopyTrash;
+            this._actionDelete.enabled = allowCutCopyTrash;
+            this._actionTrash.enabled = allowCutCopyTrash;
 
             this._newMenuElement(
                 _('Cut'),
@@ -286,7 +320,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 section = this._newSection(menu);
                 this._newMenuElement(
                     fileItem.trustedDesktopFile ? _("Don't Allow Launching") : _('Allow Launching'),
-                    "toggle-allow-launching",
+                    'toggle-allow-launching',
                     section,
                     GLib.Variant.new("s", fileItem.uri)
                 );
@@ -306,7 +340,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
 
         // fileExtra == EXTERNAL_DRIVE
 
-        if (fileItem.isDrive) {
+        if (fileItem.isDrive && (selectedItemsNum == 1)) {
             section = this._newSection(menu);
             if (fileItem.canEject) {
                 this._newMenuElement(
@@ -418,8 +452,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
 
     _onPropertiesClicked() {
         let propertiesFileList = this._desktopManager.getCurrentSelection(true);
-        const timestamp = Gtk.get_current_event_time();
-        DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(propertiesFileList, timestamp);
+        DBusUtils.RemoteFileOperations.ShowItemPropertiesRemote(propertiesFileList);
     }
 
     _onShowInFilesClicked() {
@@ -434,8 +467,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 console.error(err, 'Error trying to launch Nemo.');
             }
         }
-        const timestamp = Gtk.get_current_event_time();
-        DBusUtils.RemoteFileOperations.ShowItemsRemote(showInFilesList, timestamp);
+        DBusUtils.RemoteFileOperations.ShowItemsRemote(showInFilesList);
     }
 
     _doMultiOpen() {
