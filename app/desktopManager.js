@@ -942,13 +942,6 @@ var DesktopManager = class {
                 selection[0].doOpen();
                 return true;
             }
-        } else if (keyval == Gdk.KEY_Delete) {
-            if (isShift) {
-                this.doDeletePermanently();
-            } else {
-                this.doTrash();
-            }
-            return true;
         } else if (keyval == Gdk.KEY_F2) {
             if (selection && (selection.length == 1)) {
                 // Support renaming other grids file items.
