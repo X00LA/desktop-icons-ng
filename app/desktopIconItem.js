@@ -602,6 +602,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             } else {
                 iconPaintable = this._createEmblemedIcon(this._getDefaultIcon(), null);
             }
+            // If the paintable isn't deleted first, it's not refreshed
             this._icon.set_paintable(null);
             this._icon.set_paintable(iconPaintable);
         }
