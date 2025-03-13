@@ -434,8 +434,6 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             return;
         }
 
-        let error;
-
         if (!this._isValidDesktopFile) {
             let title = _('Broken Desktop File');
             let error = _('This .desktop file has errors or points to a program without permissions. It can not be executed.\n\n\t<b>Edit the file to set the correct executable Program.</b>');
