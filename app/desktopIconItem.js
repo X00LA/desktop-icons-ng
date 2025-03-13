@@ -556,7 +556,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     updateIcon() {
-        return this._updateIcon();
+        this._updateIcon();
     }
 
     async _updateIcon() {
@@ -564,7 +564,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             return;
         }
 
-        //this._icon.set_padding(0, 0);
         try {
             let customIcon = this._fileInfo.get_attribute_as_string('metadata::custom-icon');
             if (customIcon && (customIcon != '')) {
@@ -572,7 +571,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                 if (customIconFile.query_exists(null)) {
                     let loadedImage = await this._loadImageAsIcon(customIconFile);
                     if (loadedImage | this._destroyed) {
-                        print("saliendo")
                         return;
                     }
                 }
@@ -607,6 +605,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             } else {
                 iconPaintable = this._createEmblemedIcon(this._getDefaultIcon(), null);
             }
+            this._icon.set_paintable(null);
             this._icon.set_paintable(iconPaintable);
         }
     }
@@ -654,18 +653,21 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _addEmblemsToIconIfNeeded(iconPaintable) {
         let emblem = null;
-        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile))
+        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile)) {
             emblem = Gio.ThemedIcon.new('emblem-unreadable');
-
-        if (this._isSymlink && (Prefs.showLinkEmblem || this._isBrokenSymlink)) {
-            if (this._isBrokenSymlink)
-                emblem = Gio.ThemedIcon.new('emblem-unreadable');
-            else
-                emblem = Gio.ThemedIcon.new('emblem-symbolic-link');
         }
 
-        if (this.isStackTop && !this.stackUnique)
+        if (this._isSymlink && (Prefs.showLinkEmblem || this._isBrokenSymlink)) {
+            if (this._isBrokenSymlink) {
+                emblem = Gio.ThemedIcon.new('emblem-unreadable');
+            } else {
+                emblem = Gio.ThemedIcon.new('emblem-symbolic-link');
+            }
+        }
+
+        if (this.isStackTop && !this.stackUnique) {
             emblem = Gio.ThemedIcon.new('list-add');
+        }
 
         if (emblem) {
             const scale = this._icon.get_scale_factor();
