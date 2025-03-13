@@ -588,7 +588,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
         let iconSet = false;
         if (Prefs.nautilusSettings.get_string('show-image-thumbnails') != 'never') {
-            let thumbnail = this._desktopManager.thumbnailLoader.getThumbnail(this, this._updateIcon.bind(this));
+            let thumbnail = await this._desktopManager.thumbnailLoader.getThumbnail(this);
             if (thumbnail != null) {
                 let thumbnailFile = Gio.File.new_for_path(thumbnail);
                 iconSet = await this._loadImageAsIcon(thumbnailFile);
