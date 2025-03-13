@@ -2151,23 +2151,20 @@ const DesktopManager = class {
             return;
         }
         let storeMode = this.Enums.StoredCoordinates.PRESERVE;
-        if (opts.redisplay || opts.initialRead) {
-            this._sortByCurrentPosition();
-
+        if (opts.monitorschanged || opts.initialRead) {
             // write the new recomputed positions to metadata when assigned
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
-
-            if (this.Prefs.freePositionIcons) {
-                this._recomputeWindowPositions();
-            } else {
-            // if snap to grid, recompute margin changes and apply to fileItems
-            // so they end up in the same relative grid, otherwise they keep
-            // shifting postions. This keeps them in the same relative grid
-            // position.
-            // for snap to grid this will apply the new x,y of the grid assigned
-                this._recomputeWindowPositions();
+            this._sortByCurrentPosition();
+            this._recomputeWindowPositions();
+            console.log('recomputing window positiosn')
+        }
+        if (opts.gridschanged) {
+            console.log(opts.gridschanged)
+            console.log('recomputing grids')
+            storeMode = this.Enums.StoredCoordinates.OVERWRITE;
+            this._sortByCurrentPosition();
+            if (!this.Prefs.freePositionIcons)
                 this._recomputeGridPositions();
-            }
         }
         this._addFilesToDesktop(this._fileList, storeMode);
     }

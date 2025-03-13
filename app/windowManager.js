@@ -192,10 +192,11 @@ const WindowManager = class {
             ? gridschangedList.some(i => !monitorschangedList.includes(i))
             : false;
 
+        console.log('gridschanged', gridschanged)    
         // redisplay is needed for sorting and stacking. Icons
         // need to be redisplayed if anything changes - the actual fileList
         // has not changed
-        const redisplay = monitorschanged || gridschanged;
+        const redisplay = monitorschanged;
 
         if (redisplay) {
             this._desktopManager._fileList.forEach(x => x.removeFromGrid());
@@ -230,6 +231,15 @@ const WindowManager = class {
             // old coordinates seperately in do stacks with nonitorschanged info
             this._desktopManager._performSanityChecks();
             this._desktopManager._placeAllFilesOnGrids({redisplay, monitorschanged, gridschanged});
+        }
+
+        if (gridschanged) {
+            this._desktops.forEach((desktop, index) => {
+                desktop.updateGridDescription(this._desktopList[index]);
+                if (gridschangedList.includes(index))
+                    desktop.resizeGrid();
+                this._desktopManager._updateDesktop({gridschanged});
+            });
         }
     }
 
