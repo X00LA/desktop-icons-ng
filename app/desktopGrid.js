@@ -280,8 +280,12 @@ const DesktopGrid = class {
             this._marginRight - this._oldMarginRight;
         this._marginChangeBottom =
             this._marginBottom - this._oldMarginBottom;
-        this.shiftLeft = this._marginChangeLeft - this._marginChangeRight;
-        this.shiftUp = this._marginChangeTop - this._marginChangeBottom;
+        this.shiftLeft = this._marginLeft - this._marginRight - (this._oldMarginLeft - this._oldMarginRight);
+        this.shiftUp = this._marginChangeTop + this._marginChangeBottom;
+
+        console.log('marginchangeleft', this._marginChangeLeft);
+        console.log('marginchangeRight', this._marginChangeRight);
+        console.log('shiftleft', this.shiftLeft);
     }
 
     _updateGridRectangle() {
@@ -323,11 +327,11 @@ const DesktopGrid = class {
 
     recomputeGridPosition(x, y) {
         let newGlobalX =
-            this.shiftLeft < 0
+            this.shiftLeft <= 0
                 ? x - this.shiftLeft
                 : x + this.shiftLeft;
         let newGlobalY =
-            this.shiftUp < 0
+            this.shiftUp <= 0
                 ? y - this.shiftUp
                 : y + this.shiftUp;
 

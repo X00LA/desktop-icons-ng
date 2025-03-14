@@ -2151,7 +2151,7 @@ const DesktopManager = class {
             return;
         }
         let storeMode = this.Enums.StoredCoordinates.PRESERVE;
-        if (opts.monitorschanged || opts.initialRead) {
+        if (opts.monitorschanged || opts.gridschanged || opts.initialRead) {
             // write the new recomputed positions to metadata when assigned
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
             this._sortByCurrentPosition();
@@ -2170,6 +2170,7 @@ const DesktopManager = class {
     }
 
     _recomputeGridPositions(fileList) {
+        console.log('recomputing grid postions')
         if (!fileList)
             fileList = this._fileList;
 
@@ -2198,6 +2199,7 @@ const DesktopManager = class {
     }
 
     _recomputeWindowPositions(fileList) {
+        console.log('recomputing window positions')
         if (!fileList)
             fileList = this._fileList;
 
