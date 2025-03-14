@@ -130,6 +130,11 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         });
         this.connectSignal(this.container, 'destroy', () => this._onDestroy());
 
+        this.connectSignal(Prefs.nautilusSettings, 'changed', () => {
+            this._setCursor();
+        });
+        this._setCursor();
+
         this._icon = new Gtk.Picture({
             can_shrink: false,
             keep_aspect_ratio: true,
@@ -181,15 +186,20 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
          * The solution is to allow them to pass in a EventBox, used both for detecting the events and the DnD, and block them
          * in a second EventBox, located outside.
          */
-        let button_main_controller = new Gtk.GestureClick();
-        this.container.add_controller(button_main_controller);
-        button_main_controller.button = 1;
-        this.connectSignal(button_main_controller, 'pressed', this._doButtonOnePressed.bind(this));
-        this.connectSignal(button_main_controller, 'released', this._onReleaseButton.bind(this));
-        let button_menu_controller = new Gtk.GestureClick();
-        this.container.add_controller(button_menu_controller);
-        button_menu_controller.button = 3;
-        this.connectSignal(button_menu_controller, 'pressed', this._doButtonThreePressed.bind(this));
+        let buttonMainController = new Gtk.GestureClick();
+        this.container.add_controller(buttonMainController);
+        buttonMainController.button = 1;
+        this.connectSignal(buttonMainController, 'pressed', this._doButtonOnePressed.bind(this));
+        this.connectSignal(buttonMainController, 'released', this._onReleaseButton.bind(this));
+        let buttonMenuController = new Gtk.GestureClick();
+        this.container.add_controller(buttonMenuController);
+        buttonMenuController.button = 3;
+        this.connectSignal(buttonMenuController, 'pressed', this._doButtonThreePressed.bind(this));
+
+        let motionController = new Gtk.EventControllerMotion();
+        this.container.add_controller(motionController);
+        this.connectSignal(motionController, 'enter', this._onEnter.bind(this));
+        this.connectSignal(motionController, 'leave', this._onLeave.bind(this));
         /*this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
         this.connectSignal(this._eventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._eventBox));
         this.connectSignal(this._eventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._eventBox));
@@ -237,6 +247,14 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _doLabelSizeAllocated() {
         this._calculateLabelRectangle();
+    }
+
+    _setCursor() {
+        if (Prefs.nautilusSettings.get_string('click-policy') === 'single') {
+            this.container.set_cursor_from_name('hand');
+        } else {
+            this.container.set_cursor(null);
+        }
     }
 
     _calculateIconRectangle() {
@@ -367,29 +385,17 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      * Drag and Drop *
      ***********************/
 
-    _onEnter(element) {
+    _onEnter() {
         if (!this.container.has_css_class('file-item-hover')) {
             this.container.add_css_class('file-item-hover');
-        }
-        if (Prefs.CLICK_POLICY_SINGLE) {
-            let window = element.get_window();
-            if (window) {
-                window.set_cursor(Gdk.Cursor.new_from_name(Gdk.Display.get_default(), 'hand'));
-            }
         }
         return false;
     }
 
-    _onLeave(element) {
+    _onLeave() {
         this._primaryButtonPressed = false;
         if (this.container.has_css_class('file-item-hover')) {
             this.container.remove_css_class('file-item-hover');
-        }
-        if (Prefs.CLICK_POLICY_SINGLE) {
-            let window = element.get_window();
-            if (window) {
-                window.set_cursor(Gdk.Cursor.new_from_name(Gdk.Display.get_default(), 'default'));
-            }
         }
         return false;
     }
