@@ -181,16 +181,12 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
         this.iconRectangle = new Gdk.Rectangle();
 
-        /* We need to allow the "button-press" event to pass through the callbacks, to allow the DnD to work
-         * But we must avoid them to reach the main window.
-         * The solution is to allow them to pass in a EventBox, used both for detecting the events and the DnD, and block them
-         * in a second EventBox, located outside.
-         */
         let buttonMainController = new Gtk.GestureClick();
         this.container.add_controller(buttonMainController);
         buttonMainController.button = 1;
         this.connectSignal(buttonMainController, 'pressed', this._doButtonOnePressed.bind(this));
         this.connectSignal(buttonMainController, 'released', this._onReleaseButton.bind(this));
+
         let buttonMenuController = new Gtk.GestureClick();
         this.container.add_controller(buttonMenuController);
         buttonMenuController.button = 3;
@@ -200,10 +196,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.add_controller(motionController);
         this.connectSignal(motionController, 'enter', this._onEnter.bind(this));
         this.connectSignal(motionController, 'leave', this._onLeave.bind(this));
-        /*this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
-        this.connectSignal(this._eventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._eventBox));
-        this.connectSignal(this._eventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._eventBox));
-        this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => this._onReleaseButton(actor, event));
+        /*
         this.connectSignal(this._eventBox, 'drag-motion', (widget, context, x, y, time) => {
             this.highLightDropTarget(x, y);
             this._updateDragStatus(context, time);
@@ -212,20 +205,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this.unHighLightDropTarget();
         });
         this.connectSignal(this._eventBox, 'size-allocate', () => this._calculateIconRectangle());
-        this.connectSignal(this._labelEventBox, 'button-press-event', (actor, event) => this._onPressButton(actor, event));
-        this.connectSignal(this._labelEventBox, 'enter-notify-event', (actor, event) => this._onEnter(this._labelEventBox));
-        this.connectSignal(this._labelEventBox, 'leave-notify-event', (actor, event) => this._onLeave(this._labelEventBox));
-        this.connectSignal(this._labelEventBox, 'button-release-event', (actor, event) => this._onReleaseButton(actor, event));
-        this.connectSignal(this._labelEventBox, 'drag-motion', (widget, context, x, y, time) => {
-            this.highLightDropTarget(x, y);
-            this._updateDragStatus(context, time);
-        });
-        this.connectSignal(this._labelEventBox, 'drag-leave', () => {
-            this.unHighLightDropTarget();
-        });
-        this.connectSignal(this._labelEventBox, 'size-allocate', () => {
-            this._doLabelSizeAllocated();
-        });
+
         this.connectSignal(this.container, 'drag-motion', (widget, context, x, y, time) => {
             this.highLightDropTarget(x, y);
             this._updateDragStatus(context, time);
@@ -300,7 +280,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _setLabelName(text) {
         this._currentFileName = text;
-        //this._eventBox.set_tooltip_text(text);
+        this.container.set_tooltip_text(text);
         let lastCutPos = -1;
         let newText = '';
         for (let pos = 0; pos < text.length; pos++) {
