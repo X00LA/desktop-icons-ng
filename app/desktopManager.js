@@ -23,6 +23,7 @@ const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GioUnix = imports.gi.GioUnix;
+const Adw = imports.gi.Adw;
 const ByteArray = imports.byteArray;
 
 const FileItem = imports.fileItem;
@@ -78,6 +79,34 @@ var DesktopManager = class {
         this._popupCounter = 0;
 
         this.dbusManager = dbusManager;
+        this._cssColorProviderSelection = null;
+        this._adwStyleManager = Adw.StyleManager.get_default();
+        try {
+            if (this._adwStyleManager.get_system_supports_accent_colors()) {
+                console.log('System supports accent colors');
+                this._accentColorsAvailable = true;
+                this._adwStyleManager.connect('notify', (obj, spec) => {
+                    if ((spec.get_name() === 'accent-color') || (spec.get_name() === 'accent-color-rgba')) {
+                        this._configureSelectionColor();
+                    }
+                });
+            }
+        } catch (e) {
+            console.log(`System does not support accent colors: ${e.message}\n${e.stack}`);
+            this._accentColorsAvailable = false;
+        }
+
+        this._premultiplied = false;
+        try {
+            for (let f of Prefs.mutterSettings.get_strv('experimental-features')) {
+                if (f == 'scale-monitor-framebuffer') {
+                    this._premultiplied = true;
+                    break;
+                }
+            }
+        } catch (e) {
+        }
+
         this.autoAr = new AutoAr.AutoAr(this);
 
         this._primaryIndex = primaryIndex;
@@ -388,17 +417,29 @@ var DesktopManager = class {
     }
 
     _configureSelectionColor() {
-        this._box = new Gtk.Label();
-        this._box.add_css_class('view');
-        this._setSelectionColor();
-    }
+        if (this._cssColorProviderSelection !== null) {
+            Gtk.StyleContext.remove_provider_for_display(
+                Gdk.Display.get_default(),
+                this._cssColorProviderSelection
+            );
+        }
 
-    _setSelectionColor() {
-        //let [exists, color] = this._box.lookup_color('accent_bg_color');
-        let exists = false;
-        if (exists) {
-            this.selectColor = color;
-        } else {
+        try {
+            if (this.accentColorsAvailable) {
+                this.selectColor = this._adwStyleManager.get_accent_color_rgba();
+            } else {
+                const box = new Gtk.Label();
+                const styleContext = box.get_style_context();
+                styleContext.add_class('view');
+                const [exists, color] = styleContext.lookup_color('accent_bg_color');
+                if (exists)
+                    this.selectColor = color;
+                else
+                    throw new Error('Style Context does not provide accent_bg_color');
+            }
+        } catch (e) {
+            console.log(e.message);
+            console.log('Setting default accent color to blue');
             this.selectColor =  new Gdk.RGBA({
                 red: 0,
                 green: 0,
@@ -406,23 +447,8 @@ var DesktopManager = class {
                 alpha: 1.0,
             });
         }
-        //[exists, color] = this._box.lookup_color('accent_fg_color');
-        exists = false;
-        if (exists) {
-            this.hoverColor = color;
-        } else {
-            this.hoverColor =  new Gdk.RGBA({
-                red: 0.9,
-                green: 0.9,
-                blue: 0.9,
-                alpha: 1.0,
-            });
-        }
-
         let cssColorDefinition =
             `@define-color desktop_icons_bg_color ${this.selectColor.to_string()};\n`;
-        cssColorDefinition +=
-            `@define-color desktop_icons_fg_color ${this.hoverColor.to_string()};`;
         this._cssColorProviderSelection = new Gtk.CssProvider();
         // fix for api change Gtk 4.9
         try {

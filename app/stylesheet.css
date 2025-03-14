@@ -31,3 +31,7 @@ window.desktopwindow {
 window.testwindow {
     background-color: rgba(0, 0, 0, 100);
 }
+
+.desktop-icons-selected {
+    background-color: @desktop_icons_bg_color;
+}
