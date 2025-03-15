@@ -2162,7 +2162,7 @@ const DesktopManager = class {
             console.log(opts.gridschanged)
             console.log('recomputing grids')
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
-            this._sortByCurrentPosition();
+            this._sortByOriginalPosition();
             if (!this.Prefs.freePositionIcons)
                 this._recomputeGridPositions();
         }
@@ -2194,6 +2194,9 @@ const DesktopManager = class {
             const [newGlobalX, newGlobalY] =
                 desktop.recomputeGridPosition(x, y);
 
+                console.log(y)
+                console.log(newGlobalY)
+                console.log(fileItem.fileName);
             fileItem.temporarySavedPosition = [newGlobalX, newGlobalY];
         });
     }
