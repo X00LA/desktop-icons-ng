@@ -22,7 +22,7 @@ imports.gi.versions.Gtk = '4.0';
 imports.gi.versions.Gdk = '4.0';
 imports.gi.versions.GdkX11 = '4.0';
 imports.gi.versions.GdkWayland = '4.0';
-const {Gio, GLib, Gdk, Gtk, GdkWayland, GdkX11} = imports.gi;
+const { Gio, GLib, Gdk, Gtk, GdkWayland, GdkX11 } = imports.gi;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -599,7 +599,7 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
             const windowPosition = 'center';
             const timestamp = eventParameters.timestamp;
             let parentHandle = '';
-            let freePlatformData = () => {};
+            let freePlatformData = () => { };
 
             if (parentWindow) {
                 try {

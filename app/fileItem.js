@@ -100,9 +100,11 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                         }
                         break;
                 }
-            }, {destroyCb: () => {
-                this._monitorTrashDir.cancel();
-            }});
+            }, {
+                destroyCb: () => {
+                    this._monitorTrashDir.cancel();
+                }
+            });
         } else {
             this._monitorTrashId = 0;
         }

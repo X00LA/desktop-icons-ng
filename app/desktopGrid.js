@@ -32,7 +32,7 @@ const _ = Gettext.gettext;
 
 var elementSpacing = 2;
 
-var DesktopGrid = class extends SignalManager.SignalManager{
+var DesktopGrid = class extends SignalManager.SignalManager {
     constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
         super();
         this._signalIds = [];
@@ -45,7 +45,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
 
-        this._window = new Gtk.ApplicationWindow({application: desktopManager.mainApp, 'title': desktopName});
+        this._window = new Gtk.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
         //this._accessibility = this._window.get_accessible();
         //this._accessibility.set_name(_(`Desktop icons`));
         if (this._asDesktop) {
@@ -191,7 +191,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._marginLeft = Math.floor(this._marginLeft / this._size_divisor);
         this._marginRight = Math.floor(this._marginRight / this._size_divisor);
         this._maxColumns = Math.floor(this._width / (Prefs.get_desired_width() + 4 * elementSpacing));
-        this._maxRows =  Math.floor(this._height / (Prefs.get_desired_height() + 4 * elementSpacing));
+        this._maxRows = Math.floor(this._height / (Prefs.get_desired_height() + 4 * elementSpacing));
         this._elementWidth = Math.floor(this._width / this._maxColumns);
         this._elementHeight = Math.floor(this._height / this._maxRows);
     }
@@ -539,7 +539,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
     }
 
     _coordinatesBelongToThisGrid(X, Y) {
-        let checkRectangle = new Gdk.Rectangle({x: X, y: Y, width: 1, height: 1});
+        let checkRectangle = new Gdk.Rectangle({ x: X, y: Y, width: 1, height: 1 });
         return this.gridGlobalRectangle.intersect(checkRectangle)[0];
     }
 

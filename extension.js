@@ -22,7 +22,7 @@ import Gio from 'gi://Gio'
 import Meta from 'gi://Meta'
 import St from 'gi://St'
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 
@@ -409,7 +409,7 @@ export default class DING extends Extension {
             }
             let path = `gjs ${GLib.build_filenamev([this.path, 'app', 'ding.js'])}`;
             if (contents.startsWith(path)) {
-                let proc = new Gio.Subprocess({argv: ['/bin/kill', filename]});
+                let proc = new Gio.Subprocess({ argv: ['/bin/kill', filename] });
                 proc.init(null);
                 proc.wait(null);
             }
@@ -498,7 +498,7 @@ class LaunchSubprocess {
     constructor(flags, process_id) {
         this._process_id = process_id;
         this.cancellable = new Gio.Cancellable();
-        this._launcher = new Gio.SubprocessLauncher({flags: flags | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE});
+        this._launcher = new Gio.SubprocessLauncher({ flags: flags | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE });
         this.subprocess = null;
         this.process_running = false;
         this._launch_timer = 0;

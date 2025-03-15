@@ -172,23 +172,23 @@ class ManageWindow {
                     let extraChars = title.substring(pos + 2).trim().toUpperCase();
                     for (let char of extraChars) {
                         switch (char) {
-                        case 'B':
-                            this._keepAtBottom = true;
-                            this._keepAtTop = false;
-                            break;
-                        case 'T':
-                            this._keepAtTop = true;
-                            this._keepAtBottom = false;
-                            break;
-                        case 'D':
-                            this._showInAllDesktops = true;
-                            break;
-                        case 'H':
-                            this._hideFromWindowList = true;
-                            break;
-                        case 'F':
-                            this._fixed = true;
-                            break;
+                            case 'B':
+                                this._keepAtBottom = true;
+                                this._keepAtTop = false;
+                                break;
+                            case 'T':
+                                this._keepAtTop = true;
+                                this._keepAtBottom = false;
+                                break;
+                            case 'D':
+                                this._showInAllDesktops = true;
+                                break;
+                            case 'H':
+                                this._hideFromWindowList = true;
+                                break;
+                            case 'F':
+                                this._fixed = true;
+                                break;
                         }
                     }
                 } catch (e) {
@@ -386,7 +386,7 @@ export class EmulateX11WindowType {
     }
 
     refreshWindowsPosition() {
-        this._windowList.forEach(window => {window.customJS_ding.refreshWindowPosition();});
+        this._windowList.forEach(window => { window.customJS_ding.refreshWindowPosition(); });
     }
 
     _clearWindow(window) {

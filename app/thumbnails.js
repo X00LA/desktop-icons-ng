@@ -131,7 +131,7 @@ var ThumbnailLoader = class {
         let args = [];
         args.push(GLib.build_filenamev([this._codePath, 'createThumbnail.js']));
         args.push(file.path);
-        this._proc = new Gio.Subprocess({argv: args});
+        this._proc = new Gio.Subprocess({ argv: args });
         this._proc.init(null);
         this._proc.wait_check_async(null, (source, result) => {
             this._removeTimeout();
@@ -186,7 +186,7 @@ var ThumbnailLoader = class {
                 if (!this._resolveThumbnail(file, resolve)) {
                     if (!this._thumbnailFactoryLarge.has_valid_failed_thumbnail(file.uri, file.modifiedTime) &&
                         this._thumbnailFactoryLarge.can_thumbnail(file.uri, file.attributeContentType, file.modifiedTime)) {
-                            this._generateThumbnail(file, resolve);
+                        this._generateThumbnail(file, resolve);
                     } else {
                         resolve(null);
                     }

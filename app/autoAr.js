@@ -295,7 +295,7 @@ const progressDialog = class {
             halign: Gtk.Align.END,
             orientation: Gtk.Orientation.VERTICAL,
         });
-        this._cancelButton = new Gtk.Button({label: _('Cancel')});
+        this._cancelButton = new Gtk.Button({ label: _('Cancel') });
         this._cancelButton.connect('clicked', () => {
             if (this._buttonPromiseAccept) {
                 this._buttonPromiseAccept(false);
@@ -303,7 +303,7 @@ const progressDialog = class {
             }
             this._cancellable.cancel();
         });
-        this._passOkButton = new Gtk.Button({label: _('OK')});
+        this._passOkButton = new Gtk.Button({ label: _('OK') });
         this._passOkButton.add_css_class('suggested-action');
         const passOKfunc = function () {
             this._processBar.show();
@@ -335,7 +335,7 @@ const progressDialog = class {
         });
         this._passEntry.connect('activate', passOKfunc);
 
-        const separator = new Gtk.Separator({orientation: Gtk.Orientation.HORIZONTAL});
+        const separator = new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL });
         this._container.pack_start(separator, false, true, 4);
         const updateSeparatorVisibility = () => {
             const progressElements = this._autoAr.getProgressElements();
@@ -598,7 +598,7 @@ const CompressDialog = class {
             orientation: Gtk.Orientation.HORIZONTAL,
         });
         this._extensionLabel = new Gtk.Label();
-        this._extensionLock = new Gtk.Image({icon_name: 'dialog-password'});
+        this._extensionLock = new Gtk.Image({ icon_name: 'dialog-password' });
         extensionContainer.pack_start(this._extensionLabel, false, false, 0);
         extensionContainer.pack_start(this._extensionLock, false, false, 5);
         this._extensionDropdown.add(extensionContainer);
@@ -641,7 +641,7 @@ const CompressDialog = class {
         this._dialog.show_all();
         this._updateStatus();
         this._extensionDropdown.connect('clicked', () => {
-            this._extensionPopover.connect('closed', ()=>{
+            this._extensionPopover.connect('closed', () => {
                 this._desktopManager.hidePopup();
             });
             this._desktopManager.showPopup();
@@ -739,19 +739,19 @@ const CompressDialog = class {
         if (!this._desktopManager.autoAr.extensionIsAvailable(data.extension)) {
             return;
         }
-        const container = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
-        const container2 = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL});
-        const container3 = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL});
+        const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+        const container2 = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
+        const container3 = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
         container3.pack_start(new Gtk.Label({
             label: data.extension,
             justify: Gtk.Justification.LEFT,
             xalign: 0,
         }),
-        false,
-        false,
-        0);
+            false,
+            false,
+            0);
         if (data.password) {
-            container3.pack_start(new Gtk.Image({icon_name: 'dialog-password'}),
+            container3.pack_start(new Gtk.Image({ icon_name: 'dialog-password' }),
                 false,
                 false,
                 5);
@@ -762,12 +762,12 @@ const CompressDialog = class {
             justify: Gtk.Justification.LEFT,
             xalign: 0,
         }),
-        false,
-        false,
-        0);
+            false,
+            false,
+            0);
         const button = new Gtk.Button();
         container2.pack_start(container, true, true, 0);
-        data.selected_icon = new Gtk.Image({icon_name: 'emblem-default'});
+        data.selected_icon = new Gtk.Image({ icon_name: 'emblem-default' });
         container2.pack_start(data.selected_icon, false, false, 0);
         button.add(container2);
         this._extensionPopoverContainer.pack_start(button, false, true, 0);
