@@ -190,7 +190,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         menuPopover.set_parent(fileItem.container);
         menuPopover.show();
         menuPopover.popup();
-        this._lastMenu = {menuPopover, fileItem};
+        this._lastMenu = { menuPopover, fileItem };
     }
 
     _createMenu(fileItem) {
@@ -236,7 +236,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             }
         }
 
-        if (fileItem.isAllSelectable &&  !fileItem.isStackMarker) {
+        if (fileItem.isAllSelectable && !fileItem.isStackMarker) {
             let submenu = this._scriptsMonitor.createMenu();
             if (submenu !== null) {
                 //this._newMenuElement(_('Scripts')).set_submenu(submenu);
@@ -398,7 +398,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 this._newMenuElement(
                     Gettext.ngettext(
                         'Compress {0} folder', 'Compress {0} folders', selectedItemsNum).replace(
-                        '{0}', selectedItemsNum),
+                            '{0}', selectedItemsNum),
                     "compress-folder",
                     section
                 );
@@ -406,7 +406,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 this._newMenuElement(
                     Gettext.ngettext(
                         'Compress {0} file', 'Compress {0} files', selectedItemsNum).replace(
-                        '{0}', selectedItemsNum),
+                            '{0}', selectedItemsNum),
                     "compress-file",
                     section
                 );
@@ -444,7 +444,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 _('Open in Terminal'),
                 "open-in-terminal",
                 section,
-                GLib.Variant.new("s",fileItem.uri)
+                GLib.Variant.new("s", fileItem.uri)
             );
         }
         return menu;
@@ -487,7 +487,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 mimetype = 'inode/directory';
             }
             const chooser = Gtk.AppChooserDialog.new_for_content_type(
-                this._currentFileItem.container.get_toplevel(),
+                this._currentFileItem.container.get_root(),
                 Gtk.DialogFlags.MODAL | Gtk.DialogFlags.USE_HEADER_BAR,
                 mimetype);
             let signals = new SignalManager.SignalManager();
@@ -530,7 +530,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
 
         if (extractHere) {
             extractFolderName = DesktopIconsUtil.getFileExtensionOffset(extractFolderName).basename;
-            const targetURI = this._desktopManager.doNewFolder(position, extractFolderName, {rename: false});
+            const targetURI = this._desktopManager.doNewFolder(position, extractFolderName, { rename: false });
             if (targetURI) {
                 DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItemURI, targetURI, true);
             } else {
@@ -542,7 +542,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         const dialog = new Gtk.FileChooserDialog({
             title: _('Select Extract Destination'),
             modal: true,
-            transientFor: this._currentFileItem.container.get_toplevel(),
+            transientFor: this._currentFileItem.container.get_root(),
         });
         dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
         dialog.set_create_folders(true);
@@ -615,7 +615,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 const toCompress = this._desktopManager.getCurrentSelection(false);
                 this._desktopManager.autoAr.compressFileItems(toCompress,
                     desktopFolder.get_path(),
-                    this._currentFileItem.container.get_toplevel());
+                    this._currentFileItem.container.get_root());
             }
         }
         this._desktopManager.unselectAll();

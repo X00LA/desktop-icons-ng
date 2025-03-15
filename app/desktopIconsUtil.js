@@ -57,7 +57,7 @@ function getDesktopDir() {
  *
  */
 function getScriptsDir() {
-    let scriptsDir =  GLib.build_filenamev([GLib.get_home_dir(), Enums.NAUTILUS_SCRIPTS_DIR]);
+    let scriptsDir = GLib.build_filenamev([GLib.get_home_dir(), Enums.NAUTILUS_SCRIPTS_DIR]);
     return Gio.File.new_for_commandline_arg(scriptsDir);
 }
 
@@ -102,7 +102,7 @@ function spawnCommandLine(commandLine, environ = null) {
  * @param command
  */
 function launchTerminal(workdir, command) {
-    const settings = new Gio.Settings({schema_id: Enums.TERMINAL_SCHEMA});
+    const settings = new Gio.Settings({ schema_id: Enums.TERMINAL_SCHEMA });
     const settingsExec = settings.get_string(Enums.EXEC_KEY);
     const terminals = ['xdg-terminal-exec', settingsExec, 'kgx', 'gnome-terminal'];
     for (const name of terminals) {
@@ -176,7 +176,7 @@ function trySpawn(workdir, argv, environ = null) {
     // Dummy child watch; we don't want to double-fork internally
     // because then we lose the parent-child relationship, which
     // can break polkit.  See https://bugzilla.redhat.com//show_bug.cgi?id=819275
-    GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, () => {});
+    GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, () => { });
 }
 
 /**
@@ -259,7 +259,7 @@ function getMounts(volumeMonitor) {
  * @param filename
  * @param opts
  */
-function getFileExtensionOffset(filename, opts = {'isDirectory': false}) {
+function getFileExtensionOffset(filename, opts = { 'isDirectory': false }) {
     let offset = filename.length;
     let extension = '';
     if (!opts.isDirectory) {
@@ -279,7 +279,7 @@ function getFileExtensionOffset(filename, opts = {'isDirectory': false}) {
             filename = filename.substring(0, offset);
         }
     }
-    return {offset, 'basename': filename, extension};
+    return { offset, 'basename': filename, extension };
 }
 
 /**
@@ -317,7 +317,7 @@ function getFilesFromNautilusDnD(selection, type) {
  * @param dropCoordinates
  */
 function writeTextFileToDesktop(text, filename, dropCoordinates) {
-    let path = GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP),  filename]);
+    let path = GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP), filename]);
     let file = Gio.File.new_for_path(path);
     const PERMISSIONS_MODE = 0o744;
     if (GLib.mkdir_with_parents(file.get_parent().get_path(), PERMISSIONS_MODE) === 0) {
@@ -328,7 +328,7 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
         info.set_attribute_string('metadata::nautilus-drop-position', `${dropCoordinates[0]},${dropCoordinates[1]}`);
         try {
             file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-        } catch (e) {}
+        } catch (e) { }
     }
 }
 
@@ -401,7 +401,7 @@ const DesktopMenu = GObject.registerClass(
             styleClasses.forEach(styleClass => {
                 this.get_style_context().add_class(styleClass);
                 this.connect('map', () =>
-                    this.get_toplevel()?.get_style_context().add_class(styleClass));
+                    this.get_root()?.get_style_context().add_class(styleClass));
             })
         }
     }

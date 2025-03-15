@@ -122,7 +122,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _createIconActor() {
         this.container = new Gtk.Box({
-			orientation: Gtk.Orientation.VERTICAL,
+            orientation: Gtk.Orientation.VERTICAL,
             halign: Gtk.Align.CENTER,
             focusable: true,
             can_focus: true,
@@ -337,10 +337,12 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _getControllerStatus(controller) {
         let state = controller.get_current_event_state();
-        return {shift: !!(state & Gdk.ModifierType.SHIFT_MASK),
-                control: !!(state & Gdk.ModifierType.CONTROL_MASK),
-                alt:!!(state & Gdk.ModifierType.ALT_MASK),
-                super: !!(state & Gdk.ModifierType.SUPER_MASK)};
+        return {
+            shift: !!(state & Gdk.ModifierType.SHIFT_MASK),
+            control: !!(state & Gdk.ModifierType.CONTROL_MASK),
+            alt: !!(state & Gdk.ModifierType.ALT_MASK),
+            super: !!(state & Gdk.ModifierType.SUPER_MASK)
+        };
     }
 
     _doButtonOnePressed(controller, n_press, x, y) {
@@ -491,19 +493,19 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                 );
                 itemnumber -= 1;
                 switch (itemnumber.toString().length) {
-                case 1:
-                    cr.rectangle(1, 1, 30, 20);
-                    break;
-                case 2:
-                    cr.rectangle(1, 1, 40, 20);
-                    break;
-                default:
-                    cr.rectangle(1, 1, 50, 20);
-                    break;
+                    case 1:
+                        cr.rectangle(1, 1, 30, 20);
+                        break;
+                    case 2:
+                        cr.rectangle(1, 1, 40, 20);
+                        break;
+                    default:
+                        cr.rectangle(1, 1, 50, 20);
+                        break;
                 }
                 cr.fill();
                 cr.setFontSize(18);
-                Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({red: 1.0, green: 1.0, blue: 1.0, alpha: 1}));
+                Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({ red: 1.0, green: 1.0, blue: 1.0, alpha: 1 }));
                 cr.moveTo(1, 17);
                 cr.showText(`+${itemnumber}`);
             }
@@ -693,7 +695,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             newpixbuf.fill(0);
             let x = Math.floor((width - pixbuf.width) / 2);
             let y = Math.floor((height - pixbuf.height) / 2);
-            pixbuf.composite(newpixbuf, x, y, pixbuf.width, pixbuf.height, x, y, 1, 1,  GdkPixbuf.InterpType.NEAREST, 255);
+            pixbuf.composite(newpixbuf, x, y, pixbuf.width, pixbuf.height, x, y, 1, 1, GdkPixbuf.InterpType.NEAREST, 255);
             return newpixbuf;
         } else {
             return pixbuf.copy();
@@ -743,7 +745,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             if (GLib.path_is_absolute(iconName)) {
                 try {
                     let iconFile = Gio.File.new_for_commandline_arg(iconName);
-                    icon = new Gio.FileIcon({file: iconFile});
+                    icon = new Gio.FileIcon({ file: iconFile });
                 } catch (e) {
                     icon = Gio.ThemedIcon.new_with_default_fallbacks(iconName);
                 }

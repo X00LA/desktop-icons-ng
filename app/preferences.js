@@ -52,7 +52,7 @@ function init(path) {
     if (!schemaObj) {
         nautilusSettings = null;
     } else {
-        nautilusSettings = new Gio.Settings({settings_schema: schemaObj});
+        nautilusSettings = new Gio.Settings({ settings_schema: schemaObj });
         nautilusSettings.connect('changed', _onNautilusSettingsChanged);
         _onNautilusSettingsChanged();
     }
@@ -60,7 +60,7 @@ function init(path) {
     if (!compressionSchema) {
         nautilusCompression = null;
     } else {
-        nautilusCompression = new Gio.Settings({settings_schema: compressionSchema});
+        nautilusCompression = new Gio.Settings({ settings_schema: compressionSchema });
     }
     const schemaDarkSettings = schemaSource.lookup(Enums.SCHEMA_DARK_SETTINGS, true);
     if (schemaDarkSettings) {
@@ -78,7 +78,7 @@ function init(path) {
     desktopSettings = PrefsWindow.get_schema(path, Enums.SCHEMA);
     let schemaMutter = schemaSource.lookup(Enums.SCHEMA_MUTTER, true);
     if (schemaMutter) {
-        mutterSettings = new Gio.Settings({settings_schema: schemaMutter});
+        mutterSettings = new Gio.Settings({ settings_schema: schemaMutter });
     }
 }
 

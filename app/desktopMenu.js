@@ -127,7 +127,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
             }
         });
         this._addNewAction('display-settings', null, () => {
-        let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
+            let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
             const context = Gdk.Display.get_default().get_app_launch_context();
             context.set_timestamp(Gdk.CURRENT_TIME);
             desktopFile.launch([], context);
@@ -150,20 +150,20 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         grid.put(menuPopover, x, y);
         menuPopover.show();
         menuPopover.popup();
-        this._lastBgMenu = {menuPopover, grid};
+        this._lastBgMenu = { menuPopover, grid };
     }
 
     _syncUndoRedo() {
         if (!DBusUtils.RemoteFileOperations.isAvailable) {
-            return {undo: false, redo: false};
+            return { undo: false, redo: false };
         }
         switch (DBusUtils.RemoteFileOperations.UndoStatus()) {
-        case Enums.UndoStatus.UNDO:
-            return {undo: true, redo: false};
-        case Enums.UndoStatus.REDO:
-            return {undo: false, redo: true};
-        default:
-            return {undo: false, redo: false};
+            case Enums.UndoStatus.UNDO:
+                return { undo: true, redo: false };
+            case Enums.UndoStatus.REDO:
+                return { undo: false, redo: true };
+            default:
+                return { undo: false, redo: false };
         }
     }
 

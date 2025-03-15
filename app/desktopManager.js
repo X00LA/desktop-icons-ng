@@ -149,7 +149,7 @@ var DesktopManager = class {
         this.showLinkEmblem = Prefs.desktopSettings.get_boolean('show-link-emblem');
         this.darkText = Prefs.desktopSettings.get_boolean('dark-text-in-labels');
         this._settingsId = Prefs.desktopSettings.connect('changed', (obj, key) => {
-            if (key == 'dark-text-in-labels')  {
+            if (key == 'dark-text-in-labels') {
                 this.darkText = Prefs.desktopSettings.get_boolean('dark-text-in-labels');
                 this._updateDesktop().catch(e => {
                     print(`Exception while updating Desktop after Dark Text changed: ${e.message}\n${e.stack}`);
@@ -440,7 +440,7 @@ var DesktopManager = class {
         } catch (e) {
             console.log(e.message);
             console.log('Setting default accent color to blue');
-            this.selectColor =  new Gdk.RGBA({
+            this.selectColor = new Gdk.RGBA({
                 red: 0,
                 green: 0,
                 blue: 0.9,
@@ -493,7 +493,7 @@ var DesktopManager = class {
             }
             try {
                 file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-            } catch (e) {}
+            } catch (e) { }
         }
     }
 
@@ -591,43 +591,43 @@ var DesktopManager = class {
             info = Enums.DndTargetInfo.DING_ICON_LIST;
         }
         switch (info) {
-        case Enums.DndTargetInfo.DING_ICON_LIST:
-            if (fileList.length != 0) {
-                let [xOrigin, yOrigin, a, b, c] = this.dragItem.getCoordinates();
-                this.doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination);
-                Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
-            }
-            break;
-        case Enums.DndTargetInfo.GNOME_ICON_LIST:
-        case Enums.DndTargetInfo.URI_LIST:
-            if (fileList.length != 0) {
-                this.clearFileCoordinates(fileList, [xDestination, yDestination]);
-                let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
-                let idFS = data.get_attribute_string('id::filesystem');
-                if ((this.desktopFsId == idFS) && !forceCopy) {
-                    DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
+            case Enums.DndTargetInfo.DING_ICON_LIST:
+                if (fileList.length != 0) {
+                    let [xOrigin, yOrigin, a, b, c] = this.dragItem.getCoordinates();
+                    this.doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination);
                     Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
-                } else {
-                    DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
-                    Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
                 }
-            } else {
-                Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
-            }
-            break;
-        case Enums.DndTargetInfo.TEXT_PLAIN:
-            if (fileList.length != 0) {
-                let dropCoordinates = [xDestination, yDestination];
-                this.detectURLorText(fileList, dropCoordinates);
-                Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
-            } else {
-                Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
-            }
-            break;
+                break;
+            case Enums.DndTargetInfo.GNOME_ICON_LIST:
+            case Enums.DndTargetInfo.URI_LIST:
+                if (fileList.length != 0) {
+                    this.clearFileCoordinates(fileList, [xDestination, yDestination]);
+                    let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
+                    let idFS = data.get_attribute_string('id::filesystem');
+                    if ((this.desktopFsId == idFS) && !forceCopy) {
+                        DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
+                        Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
+                    } else {
+                        DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
+                        Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
+                    }
+                } else {
+                    Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
+                }
+                break;
+            case Enums.DndTargetInfo.TEXT_PLAIN:
+                if (fileList.length != 0) {
+                    let dropCoordinates = [xDestination, yDestination];
+                    this.detectURLorText(fileList, dropCoordinates);
+                    Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
+                } else {
+                    Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
+                }
+                break;
 
-        default:
-            Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
-            break;
+            default:
+                Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
+                break;
         }
     }
 
@@ -638,11 +638,11 @@ var DesktopManager = class {
          */
         function isValidURL(str) {
             var pattern = new RegExp('^(https|http|ftp|rtsp|mms)?:\\/\\/?' +
-            '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' +
-            '((\\d{1,3}\\.){3}\\d{1,3}))' +
-            '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' +
-            '(\\?[;&a-z\\d%_.~+=-]*)?' +
-            '(\\#[-a-z\\d_]*)?$', 'i');
+                '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' +
+                '((\\d{1,3}\\.){3}\\d{1,3}))' +
+                '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' +
+                '(\\?[;&a-z\\d%_.~+=-]*)?' +
+                '(\\#[-a-z\\d_]*)?$', 'i');
             return !!pattern.test(str);
         }
         let text = fileList.toString();
@@ -682,29 +682,29 @@ var DesktopManager = class {
         let pathList = '';
 
         switch (target) {
-        case Enums.DndTargetInfo.GNOME_ICON_LIST:
-            for (let fileItem of fileList) {
-                uriList += fileItem.uri;
-                const coordinates = fileItem.getCoordinates();
-                if (coordinates !== null) {
-                    uriList += `\r
+            case Enums.DndTargetInfo.GNOME_ICON_LIST:
+                for (let fileItem of fileList) {
+                    uriList += fileItem.uri;
+                    const coordinates = fileItem.getCoordinates();
+                    if (coordinates !== null) {
+                        uriList += `\r
                         ${coordinates[0]}:
                         ${coordinates[1]}:
                         ${coordinates[2] - coordinates[0] + 1}:
                         ${coordinates[3] - coordinates[1] + 1}`;
+                    }
+                    uriList += '\r\n';
                 }
+                return uriList;
+            case Enums.DndTargetInfo.DING_ICON_LIST:
+            case Enums.DndTargetInfo.TEXT_URI_LIST:
+                uriList = fileList.map(f => f.uri).join('\r\n');
                 uriList += '\r\n';
-            }
-            return uriList;
-        case Enums.DndTargetInfo.DING_ICON_LIST:
-        case Enums.DndTargetInfo.TEXT_URI_LIST:
-            uriList = fileList.map(f => f.uri).join('\r\n');
-            uriList += '\r\n';
-            return uriList;
-        case Enums.DndTargetInfo.TEXT_PLAIN:
-            pathList = fileList.map(f => f.path).join('n');
-            pathList += '\n';
-            return pathList;
+                return uriList;
+            case Enums.DndTargetInfo.TEXT_PLAIN:
+                pathList = fileList.map(f => f.path).join('n');
+                pathList += '\n';
+                return pathList;
         }
         return null;
     }
@@ -879,22 +879,22 @@ var DesktopManager = class {
             let index;
             let multiplier;
             switch (keyval) {
-            case Gdk.KEY_Left:
-                index = 0;
-                multiplier = -1;
-                break;
-            case Gdk.KEY_Right:
-                index = 0;
-                multiplier = 1;
-                break;
-            case Gdk.KEY_Up:
-                index = 1;
-                multiplier = -1;
-                break;
-            case Gdk.KEY_Down:
-                index = 1;
-                multiplier = 1;
-                break;
+                case Gdk.KEY_Left:
+                    index = 0;
+                    multiplier = -1;
+                    break;
+                case Gdk.KEY_Right:
+                    index = 0;
+                    multiplier = 1;
+                    break;
+                case Gdk.KEY_Up:
+                    index = 1;
+                    multiplier = -1;
+                    break;
+                case Gdk.KEY_Down:
+                    index = 1;
+                    multiplier = 1;
+                    break;
             }
             let newDistance = null;
             let newItem = null;
@@ -1212,7 +1212,7 @@ var DesktopManager = class {
             this.x2 = Math.max(x, this.rubberBandInitX);
             this.y1 = Math.min(y, this.rubberBandInitY);
             this.y2 = Math.max(y, this.rubberBandInitY);
-            this.selectionRectangle = new Gdk.Rectangle({'x': this.x1, 'y': this.y1, 'width': this.x2 - this.x1, 'height': this.y2 - this.y1});
+            this.selectionRectangle = new Gdk.Rectangle({ 'x': this.x1, 'y': this.y1, 'width': this.x2 - this.x1, 'height': this.y2 - this.y1 });
             for (let grid of this._desktops) {
                 grid.queue_draw();
             }
@@ -1252,8 +1252,37 @@ var DesktopManager = class {
 
     selected(fileItem, action) {
         switch (action) {
-        case Enums.Selection.ALONE:
-            if (!fileItem.isSelected) {
+            case Enums.Selection.ALONE:
+                if (!fileItem.isSelected) {
+                    for (let item of this._fileList) {
+                        if (item === fileItem) {
+                            item.setSelected();
+                        } else {
+                            item.unsetSelected();
+                        }
+                    }
+                }
+                break;
+            case Enums.Selection.WITH_SHIFT:
+                fileItem.toggleSelected();
+                break;
+            case Enums.Selection.RIGHT_BUTTON:
+                if (!fileItem.isSelected) {
+                    for (let item of this._fileList) {
+                        if (item === fileItem) {
+                            item.setSelected();
+                        } else {
+                            item.unsetSelected();
+                        }
+                    }
+                }
+                break;
+            case Enums.Selection.ENTER:
+                if (this.rubberBand) {
+                    fileItem.setSelected();
+                }
+                break;
+            case Enums.Selection.RELEASE:
                 for (let item of this._fileList) {
                     if (item === fileItem) {
                         item.setSelected();
@@ -1261,36 +1290,7 @@ var DesktopManager = class {
                         item.unsetSelected();
                     }
                 }
-            }
-            break;
-        case Enums.Selection.WITH_SHIFT:
-            fileItem.toggleSelected();
-            break;
-        case Enums.Selection.RIGHT_BUTTON:
-            if (!fileItem.isSelected) {
-                for (let item of this._fileList) {
-                    if (item === fileItem) {
-                        item.setSelected();
-                    } else {
-                        item.unsetSelected();
-                    }
-                }
-            }
-            break;
-        case Enums.Selection.ENTER:
-            if (this.rubberBand) {
-                fileItem.setSelected();
-            }
-            break;
-        case Enums.Selection.RELEASE:
-            for (let item of this._fileList) {
-                if (item === fileItem) {
-                    item.setSelected();
-                } else {
-                    item.unsetSelected();
-                }
-            }
-            break;
+                break;
         }
     }
 
@@ -1601,28 +1601,28 @@ var DesktopManager = class {
             }
         }
         switch (eventType) {
-        case Gio.FileMonitorEvent.MOVED_IN:
-        case Gio.FileMonitorEvent.MOVED_CREATED:
-            /* Remove the coordinates that could exist to avoid conflicts between
-                   files that are already in the desktop and the new one
-                 */
-            try {
-                let info = new Gio.FileInfo();
-                info.set_attribute_string('metadata::nautilus-icon-position', '');
-                file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
-            } catch (e) {} // can happen if a file is created and deleted very fast
-            break;
-        case Gio.FileMonitorEvent.ATTRIBUTE_CHANGED:
-            /* The desktop is what changed, and not a file inside it */
-            if (file.get_uri() == this._desktopDir.get_uri()) {
-                if (this._updateWritableByOthers()) {
-                    this._updateDesktop().catch(e => {
-                        print(`Exception while updating Desktop from Directory Monitor Attribute Change: ${e.message}\n${e.stack}`);
-                    });
+            case Gio.FileMonitorEvent.MOVED_IN:
+            case Gio.FileMonitorEvent.MOVED_CREATED:
+                /* Remove the coordinates that could exist to avoid conflicts between
+                       files that are already in the desktop and the new one
+                     */
+                try {
+                    let info = new Gio.FileInfo();
+                    info.set_attribute_string('metadata::nautilus-icon-position', '');
+                    file.set_attributes_from_info(info, Gio.FileQueryInfoFlags.NONE, null);
+                } catch (e) { } // can happen if a file is created and deleted very fast
+                break;
+            case Gio.FileMonitorEvent.ATTRIBUTE_CHANGED:
+                /* The desktop is what changed, and not a file inside it */
+                if (file.get_uri() == this._desktopDir.get_uri()) {
+                    if (this._updateWritableByOthers()) {
+                        this._updateDesktop().catch(e => {
+                            print(`Exception while updating Desktop from Directory Monitor Attribute Change: ${e.message}\n${e.stack}`);
+                        });
+                    }
+                    return;
                 }
-                return;
-            }
-            break;
+                break;
         }
         this._updateDesktop().catch(e => {
             print(`Exception while updating Desktop from Directory Monitor: ${e.message}\n${e.stack}`);
@@ -1671,11 +1671,11 @@ var DesktopManager = class {
     }
 
     doCopy() {
-        this._manageCutCopy({copy: true});
+        this._manageCutCopy({ copy: true });
     }
 
     doCut() {
-        this._manageCutCopy({copy: false});
+        this._manageCutCopy({ copy: false });
     }
 
     doTrash() {
@@ -1796,14 +1796,14 @@ var DesktopManager = class {
         return newName;
     }
 
-    doNewFolder(position = null, suggestedName = null, opts = {rename: true}) {
+    doNewFolder(position = null, suggestedName = null, opts = { rename: true }) {
         this.unselectAll();
 
         if (!position) {
             position = [this._clickX, this._clickY];
         }
 
-        const baseName = suggestedName ? suggestedName :  _('New Folder');
+        const baseName = suggestedName ? suggestedName : _('New Folder');
         let newName = this.getDesktopUniqueFileName(baseName);
 
         if (newName) {
@@ -1999,7 +1999,7 @@ var DesktopManager = class {
          * @param b
          */
         function bySize(a, b) {
-            return  a.fileSize - b.fileSize;
+            return a.fileSize - b.fileSize;
         }
         /**
          *
@@ -2007,33 +2007,33 @@ var DesktopManager = class {
          * @param b
          */
         function byTime(a, b) {
-            return  a._modifiedTime - b._modifiedTime;
+            return a._modifiedTime - b._modifiedTime;
         }
         switch (Prefs.getSortOrder()) {
-        case Enums.SortOrder.NAME:
-            this._sortByName(otherFiles);
-            break;
-        case Enums.SortOrder.DESCENDINGNAME:
-            this._sortByName(otherFiles);
-            otherFiles.reverse();
-            this._sortByName(stackedFiles);
-            stackedFiles.reverse();
-            break;
-        case Enums.SortOrder.MODIFIEDTIME:
+            case Enums.SortOrder.NAME:
+                this._sortByName(otherFiles);
+                break;
+            case Enums.SortOrder.DESCENDINGNAME:
+                this._sortByName(otherFiles);
+                otherFiles.reverse();
+                this._sortByName(stackedFiles);
+                stackedFiles.reverse();
+                break;
+            case Enums.SortOrder.MODIFIEDTIME:
 
-            stackedFiles.sort(byTime);
-            determineStackTopSizeOrTime();
-            otherFiles.sort(byTime);
-            break;
-        case Enums.SortOrder.KIND:
-            break;
-        case Enums.SortOrder.SIZE:
-            stackedFiles.sort(bySize);
-            determineStackTopSizeOrTime();
-            otherFiles.sort(bySize);
-            break;
-        default:
-            break;
+                stackedFiles.sort(byTime);
+                determineStackTopSizeOrTime();
+                otherFiles.sort(byTime);
+                break;
+            case Enums.SortOrder.KIND:
+                break;
+            case Enums.SortOrder.SIZE:
+                stackedFiles.sort(bySize);
+                determineStackTopSizeOrTime();
+                otherFiles.sort(bySize);
+                break;
+            default:
+                break;
         }
         for (let item of otherFiles) {
             newFileList.push(item);
@@ -2060,7 +2060,7 @@ var DesktopManager = class {
             // sort by label name instead of the the fileName or displayName so that the "Home" folder is sorted in the correct order
             // alphabetical sort taking into account accent characters & locale, natural language sort for numbers, ie 10.etc before 2.etc
             // other options for locale are best fit, or by specifying directly in function below for translators
-            return a._label.get_text().localeCompare(b._label.get_text(), {sensitivity: 'accent', numeric: 'true', localeMatcher: 'lookup'});
+            return a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent', numeric: 'true', localeMatcher: 'lookup' });
         }
         fileList.sort(byName);
     }
@@ -2073,7 +2073,7 @@ var DesktopManager = class {
          */
         function byKindByName(a, b) {
             return a.attributeContentType.localeCompare(b.attributeContentType) ||
-             a._label.get_text().localeCompare(b._label.get_text(), {sensitivity: 'accent', numeric: 'true', localeMatcher: 'lookup'});
+                a._label.get_text().localeCompare(b._label.get_text(), { sensitivity: 'accent', numeric: 'true', localeMatcher: 'lookup' });
         }
         fileList.sort(byKindByName);
     }
@@ -2093,7 +2093,7 @@ var DesktopManager = class {
         this._fileList.map(f => f.removeFromGrid(false));
         let cornerInversion = Prefs.get_start_corner();
         if (!cornerInversion[0] && !cornerInversion[1]) {
-            this._fileList.sort((a, b) =>   {
+            this._fileList.sort((a, b) => {
                 if (a._x1 < b._x1) {
                     return -1;
                 }
@@ -2110,7 +2110,7 @@ var DesktopManager = class {
             });
         }
         if (cornerInversion[0] && cornerInversion[1]) {
-            this._fileList.sort((a, b) =>   {
+            this._fileList.sort((a, b) => {
                 if (a._x1 < b._x1) {
                     return 1;
                 }
@@ -2127,7 +2127,7 @@ var DesktopManager = class {
             });
         }
         if (cornerInversion[0] && !cornerInversion[1]) {
-            this._fileList.sort((a, b) =>   {
+            this._fileList.sort((a, b) => {
                 if (a._x1 < b._x1) {
                     return 1;
                 }
@@ -2144,7 +2144,7 @@ var DesktopManager = class {
             });
         }
         if (!cornerInversion[0] && cornerInversion[1]) {
-            this._fileList.sort((a, b) =>   {
+            this._fileList.sort((a, b) => {
                 if (a._x1 < b._x1) {
                     return -1;
                 }
@@ -2170,7 +2170,7 @@ var DesktopManager = class {
          * @param b
          */
         function byTime(a, b) {
-            return  a._modifiedTime - b._modifiedTime;
+            return a._modifiedTime - b._modifiedTime;
         }
         this._fileList.sort(byTime);
         this._reassignFilesToDesktop();
@@ -2183,7 +2183,7 @@ var DesktopManager = class {
          * @param b
          */
         function bySize(a, b) {
-            return  a.fileSize - b.fileSize;
+            return a.fileSize - b.fileSize;
         }
         this._fileList.sort(bySize);
         this._reassignFilesToDesktop();
@@ -2267,24 +2267,24 @@ var DesktopManager = class {
             this._fileList.map(f => f.removeFromGrid(false));
         }
         switch (Prefs.getSortOrder()) {
-        case Enums.SortOrder.NAME:
-            this._sortAllFilesFromGridsByName();
-            break;
-        case Enums.SortOrder.DESCENDINGNAME:
-            this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
-            break;
-        case Enums.SortOrder.MODIFIEDTIME:
-            this._sortAllFilesFromGridsByModifiedTime();
-            break;
-        case Enums.SortOrder.KIND:
-            this._sortAllFilesFromGridsByKind();
-            break;
-        case Enums.SortOrder.SIZE:
-            this._sortAllFilesFromGridsBySize();
-            break;
-        default:
-            this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
-            break;
+            case Enums.SortOrder.NAME:
+                this._sortAllFilesFromGridsByName();
+                break;
+            case Enums.SortOrder.DESCENDINGNAME:
+                this._sortAllFilesFromGridsByName(Enums.SortOrder.DESCENDINGNAME);
+                break;
+            case Enums.SortOrder.MODIFIEDTIME:
+                this._sortAllFilesFromGridsByModifiedTime();
+                break;
+            case Enums.SortOrder.KIND:
+                this._sortAllFilesFromGridsByKind();
+                break;
+            case Enums.SortOrder.SIZE:
+                this._sortAllFilesFromGridsBySize();
+                break;
+            default:
+                this._addFilesToDesktop(this._fileList, Enums.StoredCoordinates.PRESERVE);
+                break;
         }
     }
 };

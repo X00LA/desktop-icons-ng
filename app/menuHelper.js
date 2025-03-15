@@ -42,9 +42,9 @@ var MenuHelper = class {
     _newMenuElement(text, action, menu, parameter = null) {
         let item = Gio.MenuItem.new(text, null);
         if (parameter == null) {
-                item.set_detailed_action("app."+action);
+            item.set_detailed_action("app." + action);
         } else {
-                item.set_action_and_target_value("app."+action, parameter);
+            item.set_action_and_target_value("app." + action, parameter);
         }
         menu.append_item(item);
     }
@@ -60,9 +60,9 @@ var MenuHelper = class {
         newAction.connect('activate', callback);
         this._mainApp.add_action(newAction);
         if (accels !== null) {
-            this._mainApp.set_accels_for_action("app."+name, accels);
+            this._mainApp.set_accels_for_action("app." + name, accels);
         }
-        newAction.enabled=true;
+        newAction.enabled = true;
         return newAction;
     }
 
@@ -76,7 +76,7 @@ var MenuHelper = class {
         if (accels !== null) {
             this._mainApp.set_accels_for_action(name, accels);
         }
-        newAction.enabled=true;
+        newAction.enabled = true;
     }
 
     _addNewActionSelection(name, accels = null) {
@@ -89,7 +89,7 @@ var MenuHelper = class {
         if (accels !== null) {
             this._mainApp.set_accels_for_action(name, accels);
         }
-        newAction.enabled=true;
+        newAction.enabled = true;
     }
 
 }
