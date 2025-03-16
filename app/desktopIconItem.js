@@ -99,7 +99,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._icon = null;
         this._iconContainer = null;
         this._label = null;
-        this.iconRectangle = null;
+        this._iconRectangle = null;
         if (this._grid) {
             this._grid.removeItem(this);
             this._grid = null;
@@ -179,7 +179,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
         this.container.add_css_class('file-item');
 
-        this.iconRectangle = new Gdk.Rectangle();
+        this._iconRectangle = new Gdk.Rectangle();
 
         let buttonMainController = new Gtk.GestureClick();
         this.container.add_controller(buttonMainController);
@@ -237,14 +237,17 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
     }
 
+    checkIntersects(rectangle) {
+        return (this._iconRectangle.intersect(rectangle)[0]);
+    }
+
     _calculateIconRectangle() {
-        this.iconwidth = this.container.get_allocated_width();
-        this.iconheight = this.container.get_allocated_height();
-        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this.container);
-        this.iconRectangle.x = x;
-        this.iconRectangle.y = y;
-        this.iconRectangle.width = this.iconwidth;
-        this.iconRectangle.height = this.iconheight;
+        this.iconwidth = this.container.width_request;
+        this.iconheight = this.container.height_request;
+        this._iconRectangle.x = this._x1;
+        this._iconRectangle.y = this._y1;
+        this._iconRectangle.width = this.iconwidth;
+        this._iconRectangle.height = this.iconheight;
     }
 
     _calculateLabelRectangle() {
@@ -319,7 +322,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     _onReleaseButton(controller, n_press, x, y) {
-        let state = this._getControllerStatus(controller);
+        let state = DesktopIconsUtil.getControllerStatus(controller);
         this._doButtonOneReleased(controller, n_press, x, y, state);
     }
 
@@ -335,20 +338,10 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._desktopManager.showFileMenu(this, x, y);
     }
 
-    _getControllerStatus(controller) {
-        let state = controller.get_current_event_state();
-        return {
-            shift: !!(state & Gdk.ModifierType.SHIFT_MASK),
-            control: !!(state & Gdk.ModifierType.CONTROL_MASK),
-            alt: !!(state & Gdk.ModifierType.ALT_MASK),
-            super: !!(state & Gdk.ModifierType.SUPER_MASK)
-        };
-    }
-
     _doButtonOnePressed(controller, n_press, x, y) {
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
-        let status = this._getControllerStatus(controller);
+        let status = DesktopIconsUtil.getControllerStatus(controller);
         if (n_press == 1) {
             this._primaryButtonPressed = true;
             if (status.shift || status.control) {
