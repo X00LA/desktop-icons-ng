@@ -73,6 +73,19 @@ function getTemplatesDir() {
 }
 
 /**
+ * Returns the state of the modifier keys in the controller
+ */
+function getControllerStatus(controller) {
+    let state = controller.get_current_event_state();
+    return {
+        shift: !!(state & Gdk.ModifierType.SHIFT_MASK),
+        control: !!(state & Gdk.ModifierType.CONTROL_MASK),
+        alt: !!(state & Gdk.ModifierType.ALT_MASK),
+        super: !!(state & Gdk.ModifierType.SUPER_MASK)
+    };
+}
+
+/**
  *
  * @param value
  * @param min

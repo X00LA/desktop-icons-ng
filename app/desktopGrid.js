@@ -17,6 +17,7 @@
  */
 /* exported DesktopGrid */
 'use strict';
+const GLib = imports.gi.GLib;
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 
@@ -48,8 +49,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._window = new Gtk.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
         //this._accessibility = this._window.get_accessible();
         //this._accessibility.set_name(_(`Desktop icons`));
+        this._window.set_decorated(false);
         if (this._asDesktop) {
-            this._window.set_decorated(false);
             this._window.set_deletable(false);
             // For Wayland Transparent background, but only if this instance is working as desktop
             this._window.add_css_class('desktopwindow');
@@ -86,19 +87,30 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             }
         });*/
 
-        //this._eventBox = new Gtk.EventBox({visible: true});
-        //this.sizeEventBox();
         this._container = new Gtk.Fixed();
         this._window.set_child(this._container);
         this.gridGlobalRectangle = new Gdk.Rectangle();
         //this.setDropDestination(this._eventBox);
 
         this._selectedList = null;
-        /*this._connectSignal(this._container, 'draw', (widget, cr) => {
+
+        this._paintContainer = new Gtk.DrawingArea();
+        this._paintContainer.set_size_request(this._windowWidth, this._windowHeight);
+        this._paintContainer.set_content_width(this._windowWidth);
+        this._paintContainer.set_content_height(this._windowHeight);
+        this._container.put(this._paintContainer, 0, 0);
+        this._paintContainer.set_draw_func((area, cr, width, height) => {
+            Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
+                red: this._desktopManager.selectColor.red,
+                green: this._desktopManager.selectColor.green,
+                blue: this._desktopManager.selectColor.blue,
+                alpha: 0.6,
+            }));
+            cr.rectangle(0,0,30,30);
+            cr.fill();
             this._doDrawRubberBand(cr);
             cr.$dispose();
-        });*/
-
+        });
         this.setGridStatus();
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
@@ -107,12 +119,34 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.set_default_size(this._windowWidth, this._windowHeight);
 
-        let button_main_controller = new Gtk.GestureClick();
-        button_main_controller.button = 3;
-        this._container.add_controller(button_main_controller);
-        this.connectSignal(button_main_controller, 'pressed', (controller, n_press, x, y) => {
+        let buttonMenuController = new Gtk.GestureClick();
+        buttonMenuController.button = 3;
+        this._container.add_controller(buttonMenuController);
+        this.connectSignal(buttonMenuController, 'pressed', (controller, n_press, x, y) => {
             this._desktopManager.onPressRightButton(controller, x, y, this._container);
+        });
+
+        let buttonMainController = new Gtk.GestureClick();
+        buttonMainController.button = 1;
+        this._container.add_controller(buttonMainController);
+        this.connectSignal(buttonMainController, 'pressed', (controller, n_press, x, y) => {
+            x += this._marginLeft;
+            y += this._marginTop;
+            [x, y] = this.coordinatesLocalToGlobal(x, y);
+            this._desktopManager.onPressMainButton(controller, x, y, this._container);
+        });
+        this.connectSignal(buttonMainController, 'released', (controller, n_press, x, y) => {
+            this._desktopManager.onReleaseMainButton();
+        });
+        let motionController = new Gtk.EventControllerMotion();
+        this._container.add_controller(motionController);
+        this.connectSignal(motionController, 'motion', (controller, x, y) => {
+            x += this._marginLeft;
+            y += this._marginTop;
+            [x, y] = this.coordinatesLocalToGlobal(x, y);
+            this._desktopManager.onMotion(x, y);
         })
+
         /*this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
                                   Gdk.EventMask.BUTTON_PRESS_MASK |
                                   Gdk.EventMask.BUTTON_RELEASE_MASK |
@@ -134,7 +168,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
 
         let keyController = new Gtk.EventControllerKey();
         this._window.add_controller(keyController);
-        //let motionController = Gtk.EventControllerMotion.new(this._window);
         this.connectSignal(keyController, 'key-pressed', (controller, keyval, keycode, state) => {
             this._desktopManager.onKeyPress(keyval, keycode, state, this);
         });
@@ -292,18 +325,18 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             [x, y] = this.coordinatesLocalToGlobal(x, y);
         }
         this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
-        this._window.queue_draw();
+        this._paintContainer.queue_draw();
     }
 
     highLightGridAt(x, y) {
         let selected = this.getGridAt(x, y, false);
         this._selectedList = [selected];
-        this._window.queue_draw();
+        this._paintContainer.queue_draw();
     }
 
     unHighLightGrids() {
         this._selectedList = null;
-        this._window.queue_draw();
+        this._paintContainer.queue_draw();
     }
 
     _getGridCoordinates(x, y) {
@@ -334,7 +367,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
     refreshDrag(selectedList, ox, oy) {
         if (selectedList === null) {
             this._selectedList = null;
-            this._window.queue_draw();
+            this._paintContainer.queue_draw();
             return;
         }
         let newSelectedList = [];
@@ -351,7 +384,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         if (newSelectedList.length == 0) {
             if (this._selectedList !== null) {
                 this._selectedList = null;
-                this._window.queue_draw();
+                this._paintContainer.queue_draw();
             }
             return;
         }
@@ -361,11 +394,11 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             }
         }
         this._selectedList = newSelectedList;
-        this._window.queue_draw();
+        this._paintContainer.queue_draw();
     }
 
     queue_draw() {
-        this._window.queue_draw();
+        this._paintContainer.queue_draw();
     }
 
     _roundedRectangle(cr, x, y, width, height, radius) {

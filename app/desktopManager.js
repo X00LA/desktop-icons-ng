@@ -709,19 +709,14 @@ var DesktopManager = class {
         return null;
     }
 
-    onPressMainButton(x, y, event, grid) {
+    onPressMainButton(controller, x, y, grid) {
         this._pressedMouseButton(x, y);
-        let button = event.get_button()[1];
-        let state = event.get_state()[1];
-        if (button == 1) {
-            let shiftPressed = !!(state & Gdk.ModifierType.SHIFT_MASK);
-            let controlPressed = !!(state & Gdk.ModifierType.CONTROL_MASK);
-            if (!shiftPressed && !controlPressed) {
-                // clear selection
-                this.unselectAll();
-            }
-            this._startRubberband(x, y);
+        let state = DesktopIconsUtil.getControllerStatus(controller);
+        if (!state.shift && !state.control) {
+            // clear selection
+            this.unselectAll();
         }
+        this._startRubberband(x, y);
     }
 
     _pressedMouseButton(x, y) {
@@ -1208,18 +1203,16 @@ var DesktopManager = class {
 
     onMotion(x, y) {
         if (this.rubberBand) {
-            this.x1 = Math.min(x, this.rubberBandInitX);
-            this.x2 = Math.max(x, this.rubberBandInitX);
-            this.y1 = Math.min(y, this.rubberBandInitY);
-            this.y2 = Math.max(y, this.rubberBandInitY);
+            this.x1 = Math.floor(Math.min(x, this.rubberBandInitX));
+            this.x2 = Math.floor(Math.max(x, this.rubberBandInitX));
+            this.y1 = Math.floor(Math.min(y, this.rubberBandInitY));
+            this.y2 = Math.floor(Math.max(y, this.rubberBandInitY));
             this.selectionRectangle = new Gdk.Rectangle({ 'x': this.x1, 'y': this.y1, 'width': this.x2 - this.x1, 'height': this.y2 - this.y1 });
             for (let grid of this._desktops) {
                 grid.queue_draw();
             }
             for (let item of this._fileList) {
-                let labelintersect = item.labelRectangle.intersect(this.selectionRectangle)[0];
-                let iconintersect = item.iconRectangle.intersect(this.selectionRectangle)[0];
-                if (labelintersect || iconintersect) {
+                if (item.checkIntersects(this.selectionRectangle)) {
                     item.setSelected();
                     item.touchedByRubberband = true;
                 } else if (item.touchedByRubberband) {
@@ -1230,7 +1223,7 @@ var DesktopManager = class {
         return false;
     }
 
-    onReleaseButton() {
+    onReleaseMainButton() {
         if (this.rubberBand) {
             this.rubberBand = false;
             this.selectionRectangle = null;
