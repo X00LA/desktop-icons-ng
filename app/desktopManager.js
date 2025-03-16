@@ -2151,18 +2151,17 @@ const DesktopManager = class {
             return;
         }
         let storeMode = this.Enums.StoredCoordinates.PRESERVE;
-        if (opts.monitorschanged || opts.gridschanged || opts.initialRead) {
+        if (opts.monitorschanged ||
+            (opts.gridschanged && this.Prefs.freePositionIcons) ||
+            opts.initialRead) {
             // write the new recomputed positions to metadata when assigned
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
             this._sortByCurrentPosition();
             this._recomputeWindowPositions();
-            console.log('recomputing window positiosn')
         }
         if (opts.gridschanged) {
-            console.log(opts.gridschanged)
-            console.log('recomputing grids')
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
-            this._sortByOriginalPosition();
+            this._sortByCurrentPosition();
             if (!this.Prefs.freePositionIcons)
                 this._recomputeGridPositions();
         }
@@ -2170,7 +2169,6 @@ const DesktopManager = class {
     }
 
     _recomputeGridPositions(fileList) {
-        console.log('recomputing grid postions')
         if (!fileList)
             fileList = this._fileList;
 
@@ -2194,15 +2192,11 @@ const DesktopManager = class {
             const [newGlobalX, newGlobalY] =
                 desktop.recomputeGridPosition(x, y);
 
-                console.log(y)
-                console.log(newGlobalY)
-                console.log(fileItem.fileName);
             fileItem.temporarySavedPosition = [newGlobalX, newGlobalY];
         });
     }
 
     _recomputeWindowPositions(fileList) {
-        console.log('recomputing window positions')
         if (!fileList)
             fileList = this._fileList;
 

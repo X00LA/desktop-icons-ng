@@ -192,7 +192,6 @@ const WindowManager = class {
             ? gridschangedList.some(i => !monitorschangedList.includes(i))
             : false;
 
-        console.log('gridschanged', gridschanged)    
         // redisplay is needed for sorting and stacking. Icons
         // need to be redisplayed if anything changes - the actual fileList
         // has not changed
@@ -209,37 +208,18 @@ const WindowManager = class {
                     desktop.resizeGrid();
                 }
             });
-            // There is a subtle difference here, all information is needed
-            //
-            // gridschanged implies prior grid information is available.
-            // Therefore write mode is 'PRESERVE', recomputed coordintes are not
-            // rewritten to disk, and icons can jump back to the prior 'snap to grid'
-            // postion when grid and margins change again - albeight by only small
-            // relative margin changes :), ie with small dock size or top bar changes,
-            // big changes will still make icons jump snap grid postion row/column.
-            //
-            // FIX ME- in future, as we use relative normalized coordingates,
-            // it may be better to write and save the new coordinates.
-            //
-            // monitors changed implies that all coordintes are rewritten to the
-            // new monitor relative coordinates with a write mode of 'OVERWRITE'
-            //
-            // redisplay re-arranges all the icons on the new desktop monitor,
-            // essential for proper sorting/stacking of icons and arranging of icons
-            // For keep arranged new coordinates are automatically written to
-            // grid. However for stacked co-ordinates- we will neeed to redo the
-            // old coordinates seperately in do stacks with nonitorschanged info
             this._desktopManager._performSanityChecks();
             this._desktopManager._placeAllFilesOnGrids({redisplay, monitorschanged, gridschanged});
         }
 
         if (gridschanged) {
+            this._desktopManager._fileList.forEach(x => x.removeFromGrid());
             this._desktops.forEach((desktop, index) => {
                 desktop.updateGridDescription(this._desktopList[index]);
                 if (gridschangedList.includes(index))
                     desktop.resizeGrid();
-                this._desktopManager._updateDesktop({gridschanged});
             });
+            this._desktopManager._placeAllFilesOnGrids({gridschanged})
         }
     }
 
