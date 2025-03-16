@@ -2,6 +2,8 @@
  *
  * Copyright (C) 2025 Sergio Costas (rastersoft@gmail.com)
  *
+ * Some code from Gtk4 DING version by (C) Sundeep Mediratta (smedius@gmail.com)
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
@@ -42,6 +44,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         );
         this._desktopDir = DesktopIconsUtil.getDesktopDir();
         this._addActions();
+        this._updateClipboard().catch(e => {console.log(`Error updating clipboard: ${e.message}\n${e.stack}`)});
     }
 
     setClickCoordinates(x, y) {
@@ -93,7 +96,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         this._addNewAction('changeDesktopIconSettings', null, Prefs.showPreferences);
         this._addNewAction('new-folder', ["<Control><Shift>n"], () => this._desktopManager.doNewFolder());
         this._addNewAction('create-template', null, this._newDocument.bind(this), 's');
-        this._addNewAction('paste', null, () => this._desktopManager.doPaste());
+        this._pasteAction = this._addNewAction('paste', null, () => this.doPaste(false));
         this._addNewAction('undo', ["<Control>z"], () => {
             DBusUtils.RemoteFileOperations.UndoRemote();
         });
@@ -134,11 +137,132 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         });
     }
 
-    showDesktopMenu(x, y, grid) {
+    _updateClipboard() {
+        return new Promise((resolve, reject) => {
+            let clipboard = Gdk.Display.get_default().get_clipboard();
+            this._isCut = false;
+            this._clipboardFiles = null;
+            /*
+             * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
+             * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
+             * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
+             *
+             *     x-special/nautilus-clipboard
+             *     OPERATION
+             *     FILE_URI
+             *     [FILE_URI]
+             *     [...]
+             *
+             * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
+             * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
+             * shared.
+             *
+             * To maintain compatibility, we first check if there's binary data in that atom, and if not, we check if
+             * there is text data in the old format.
+             */
+            let text = null;
+            let textDecoder = new TextDecoder();
+            if (clipboard.get_formats()) {
+                let mimetypes = clipboard.get_formats().to_string();
+                if (mimetypes.includes('x-special/gnome-copied-files')) {
+                    try {
+                        clipboard.read_async(['x-special/gnome-copied-files'], GLib.PRIORITY_DEFAULT, null, (actor, result) => {
+                            try {
+                                let success = actor.read_finish(result);
+                                let bytes = success[0].read_bytes(8192, null);
+                                text = textDecoder.decode(bytes.get_data());
+                                text = `x-special/nautilus-clipboard\n${text}\n`;
+                                this._setClipboardContent(text);
+                            } catch (e) {
+                                console.log(`Exception while reading clipboard: ${e.message}\n${e.stack}`);
+                                this._setClipboardContent(null);
+                            }
+                            resolve();
+                        });
+                        return;
+                    } catch (e) {
+                        console.log(`Exception while reading clipboard mimetype x-special/gnome-copied-files: ${e.message}\n${e.stack}`);
+                    }
+                } else if (mimetypes.includes('text/plain')) {
+                    try {
+                        clipboard.read_async(['text/plain'], GLib.PRIORITY_DEFAULT, null, (actor, result) => {
+                            try {
+                                let success = actor.read_finish(result);
+                                let bytes = success[0].read_bytes(8192, null);
+                                text = textDecoder.decode(bytes.get_data());
+                                if (text && !text.endsWith('\n'))
+                                    text += '\n';
+                                this._setClipboardContent(text);
+                            } catch (e) {
+                                this._setClipboardContent(null);
+                            }
+                            resolve();
+                        });
+                        return;
+                    } catch (e) {
+                        console.log(`Exception while reading clipboard media-type "text/plain": ${e.message}\n${e.stack}`);
+                    }
+                }
+            }
+            this._setClipboardContent(null);
+            resolve();
+        });
+    }
+
+    _parseClipboardText(text) {
+        if (text === null)
+            return [false, false, null];
+
+        let lines = text.split('\n');
+        let [mime, action, ...files] = lines;
+
+        if (mime !== 'x-special/nautilus-clipboard')
+            return [false, false, null];
+        if (!['copy', 'cut'].includes(action))
+            return [false, false, null];
+        let isCut = action === 'cut';
+
+        /* Last line is empty due to the split */
+        if (files.length <= 1)
+            return [false, false, null];
+        /* Remove last line */
+        files.pop();
+
+        return [true, isCut, files];
+    }
+
+    _setClipboardContent(text) {
+        let [valid, isCut, files] = this._parseClipboardText(text);
+        if (valid) {
+            this._isCut = isCut;
+            this._clipboardFiles = files;
+        } else {
+            this._clipboardFiles = null;
+        }
+        this._pasteAction.enabled = valid;
+    }
+
+    async doPaste(refresh) {
+        if (refresh) {
+            await this._updateClipboard();
+        }
+        if (this._clipboardFiles === null) {
+            return;
+        }
+        let desktopDir = this._desktopDir.get_uri();
+        if (this._isCut) {
+            DBusUtils.RemoteFileOperations.MoveURIsRemote(this._clipboardFiles, desktopDir);
+        } else {
+            DBusUtils.RemoteFileOperations.CopyURIsRemote(this._clipboardFiles, desktopDir);
+        }
+    }
+
+    async showDesktopMenu(x, y, grid) {
+        await this._updateClipboard();
         if (this._lastBgMenu != null) {
             this._lastBgMenu.grid.remove(this._lastBgMenu.menuPopover);
         }
-        let menu = this._createDesktopBackgroundMenu();
+        let menu = await this._createDesktopBackgroundMenu();
         let menuPopover = Gtk.PopoverMenu.new_from_model_full(menu, Gtk.PopoverMenuFlags.NESTED);
         menuPopover.add_css_class('desktopmenu');
         let rect = new Gdk.Rectangle();
@@ -184,7 +308,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         return arrangeSubMenu;
     }
 
-    _createDesktopBackgroundMenu() {
+    async _createDesktopBackgroundMenu() {
         let menuContainer = new Gio.Menu();
         let section = this._newSection(menuContainer);
         this._newMenuElement(_('New Folder'), "new-folder", section);
