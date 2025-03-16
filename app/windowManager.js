@@ -93,6 +93,7 @@ const WindowManager = class {
     }
 
     updateGridWindows(newdesktoplist) {
+        console.log(newdesktoplist);
         this._priorDesktopList = this._desktopList;
         this._desktopList = newdesktoplist;
 
@@ -195,7 +196,7 @@ const WindowManager = class {
         // redisplay is needed for sorting and stacking. Icons
         // need to be redisplayed if anything changes - the actual fileList
         // has not changed
-        const redisplay = monitorschanged;
+        const redisplay = monitorschanged || gridschanged;
 
         if (redisplay) {
             this._desktopManager._fileList.forEach(x => x.removeFromGrid());
@@ -210,6 +211,7 @@ const WindowManager = class {
             });
             this._desktopManager._performSanityChecks();
             this._desktopManager._placeAllFilesOnGrids({redisplay, monitorschanged, gridschanged});
+            return;
         }
 
         if (gridschanged) {

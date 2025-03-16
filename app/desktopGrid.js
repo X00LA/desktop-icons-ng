@@ -272,8 +272,16 @@ const DesktopGrid = class {
         this._elementWidth = Math.floor(this._width / this._maxColumns);
         this._elementHeight = Math.floor(this._height / this._maxRows);
 
-        this.shiftLeft = this._marginLeft - this._marginRight - (this._oldMarginLeft - this._oldMarginRight);
-        this.shiftUp = this._marginTop - this._marginBottom - (this._oldMarginTop - this._oldMarginBottom);
+        this.shiftLeft = this._marginLeft - this._oldMarginLeft;
+        this.shiftUp = this._marginTop - this._oldMarginTop;
+        this.widthChange = this._marginLeft - this._oldMarginLeft - this._marginRight - this._oldMarginLeft;
+        this.heightChange = this._marginTop - this._oldMarginTop - (this._marginBottom - this._oldMarginBottom);
+        this.sizeChange = this.widthChange || this.heightChange;
+        console.log('shiftUp', this.shiftUp)
+        console.log('shiftLeft', this.shiftLeft)
+        console.log('widthChange', this.widthChange)
+        console.log('heightChange', this.heightChange)
+        console.log('sizeChange', this.sizeChange)
     }
 
     _updateGridRectangle() {
@@ -315,20 +323,24 @@ const DesktopGrid = class {
 
     recomputeGridPosition(x, y) {
         let newGlobalX =
-            this.shiftLeft <= 0
-                ? x - this.shiftLeft
-                : x + this.shiftLeft;
+            this.widthChange <= 0
+                ? x - this.widthChange
+                : x + this.widthChange;
         let newGlobalY;
-        const startCorner = this.Prefs.StartCorner;
-        if (startCorner[0] === true ||
-            startCorner[0] === false &&
-            startCorner[1] === true
-        ) 
+        // const startCorner = this.Prefs.StartCorner;
+        // if (startCorner[0] === true ||
+        //     startCorner[0] === false &&
+        //     startCorner[1] === true
+        // ) {
+            console.log('adjusting for startcorner')
+            if (this.shiftUp == 0) {
+                newGlobalY = y
+
+        } else {
             newGlobalY = this.shiftUp <= 0
-                ? y - this.shiftUp
-                : y + this.shiftUp;
-        else
-            newGlobalY = y;
+            ? y - (this.shiftUp - this.heightChange)
+            : y + (this.shiftUp - this.heightChange);
+        }
 
         newGlobalX =
             newGlobalX > this.gridGlobalRectangle.x + this._width

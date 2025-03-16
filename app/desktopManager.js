@@ -2152,18 +2152,21 @@ const DesktopManager = class {
         }
         let storeMode = this.Enums.StoredCoordinates.PRESERVE;
         if (opts.monitorschanged ||
-            (opts.gridschanged && this.Prefs.freePositionIcons) ||
+            opts.gridschanged && this.Prefs.freePositionIcons ||
             opts.initialRead) {
             // write the new recomputed positions to metadata when assigned
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
             this._sortByCurrentPosition();
+            console.log('recomputing window postions')
             this._recomputeWindowPositions();
         }
         if (opts.gridschanged) {
             storeMode = this.Enums.StoredCoordinates.OVERWRITE;
             this._sortByCurrentPosition();
-            if (!this.Prefs.freePositionIcons)
+            if (!this.Prefs.freePositionIcons) {
                 this._recomputeGridPositions();
+                console.log('recomputing grid positions')
+            }
         }
         this._addFilesToDesktop(this._fileList, storeMode);
     }
