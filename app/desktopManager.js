@@ -2288,7 +2288,7 @@ const DesktopManager = class {
             let [itemX, itemY] = fileItem.savedCoordinates;
             let addedToDesktop = false;
             for (let desktop of this._desktops) {
-                if (desktop.coordinatesBelongToThisGridWindow(itemX, itemY) &&
+                if (desktop.fileItemRectangleFitsThisGrid(itemX, itemY) &&
                         desktop.isAvailable()) {
                     addedToDesktop = true;
                     desktop.addFileItemCloseTo(fileItem, itemX, itemY, storeMode);
@@ -2303,10 +2303,30 @@ const DesktopManager = class {
         // Now, assign icons that have landed in changed margins, belong to monitor
         // and the window, however no longer fit on the grid as they overlap margins.
 
-        if (outOfDesktops.length)
-            this._addFilesCloseToAssignedDesktop(outOfDesktops, storeMode, preferredDesktop);
+        if (outOfDesktops.length) {
+            const unassigned = [];
+            for (let fileItem of outOfDesktops) {
+                let addedToDesktop = false;
+                let [itemX, itemY] = fileItem.savedCoordinates;
+                for (let desktop of this._desktops) {
+                    if (desktop.coordinatesBelongToThisGridWindow(itemX, itemY) &&
+                            desktop.isAvailable()) {
+                        addedToDesktop = true;
+                        desktop.addFileItemCloseTo(fileItem, itemX, itemY, storeMode);
+                        break;
+                    }
+                }
 
-        outOfDesktops = [];
+                if (!addedToDesktop)
+                    unassigned.push(fileItem);
+            }
+
+            // Now, assign those icons that are outside the all current monitors, or do not
+            // have space on current monitor, but have assigned saved coordinates
+            if (unassigned.length)
+                this._addFilesCloseToAssignedDesktop(unassigned, storeMode, preferredDesktop);
+            outOfDesktops = [];
+        }
 
         // Now assign those icons that have dropped coordinates
         for (let fileItem of droppedFiles) {
