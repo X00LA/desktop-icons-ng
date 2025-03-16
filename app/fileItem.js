@@ -479,6 +479,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     }
 
     _doButtonOneReleased(controller, n_press, x, y, state) {
+        super._doButtonOneReleased(controller, n_press, x, y);
         // primaryButtonPressed is TRUE only if the user has pressed the button
         // over an icon, and if (s)he has not started a drag&drop operation
         if (!state.shift && !state.control) {
