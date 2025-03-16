@@ -182,12 +182,14 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._iconRectangle = new Gdk.Rectangle();
 
         let buttonMainController = new Gtk.GestureClick();
+        buttonMainController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         this.container.add_controller(buttonMainController);
         buttonMainController.button = 1;
         this.connectSignal(buttonMainController, 'pressed', this._doButtonOnePressed.bind(this));
         this.connectSignal(buttonMainController, 'released', this._onReleaseButton.bind(this));
 
         let buttonMenuController = new Gtk.GestureClick();
+        buttonMenuController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         this.container.add_controller(buttonMenuController);
         buttonMenuController.button = 3;
         this.connectSignal(buttonMenuController, 'pressed', this._doButtonThreePressed.bind(this));
@@ -222,6 +224,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
         this._setDragSource(this._eventBox);
         this._setDragSource(this._labelEventBox);*/
+        this._setDragSource(this.container);
         this.container.show();
     }
 
@@ -327,6 +330,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _doButtonThreePressed(controller, n_press, x, y) {
+        controller.set_state(Gtk.EventSequenceState.CLAIMED);
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
         if (n_press != 1) {
@@ -354,6 +358,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
 
     _doButtonOneReleased(controller, n_press, x, y, state) {
+        controller.set_state(Gtk.EventSequenceState.CLAIMED);
     }
 
     /** *********************
@@ -449,21 +454,23 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _setDragSource(widget) {
-        widget.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, null, Gdk.DragAction.MOVE | Gdk.DragAction.COPY);
-        let targets = new Gtk.TargetList(null);
-        targets.add(Gdk.atom_intern('x-special/ding-icon-list', false),
-            Gtk.TargetFlags.SAME_APP, Enums.DndTargetInfo.DING_ICON_LIST);
-        if ((this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) &&
-            (this._fileExtra != Enums.FileType.USER_DIRECTORY_HOME) &&
-            (this._fileExtra != Enums.FileType.EXTERNAL_DRIVE)) {
-            targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0,
-                Enums.DndTargetInfo.GNOME_ICON_LIST);
-            targets.add(Gdk.atom_intern('text/uri-list', false), 0,
-                Enums.DndTargetInfo.URI_LIST);
-        }
-        widget.drag_source_set_target_list(targets);
-        targets = undefined; // prevent memory leaks
-        this.connectSignal(widget, 'drag-begin', (w, context) => {
+        const dragController = new Gtk.DragSource();
+        dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
+        widget.add_controller(dragController);
+        this.connectSignal(dragController, 'prepare', () => {
+            return this._loadDragData();
+        })
+        this.connectSignal(dragController, 'drag-begin', () => {
+            this._desktopManager.onDragBegin(this);
+        });
+        this.connectSignal(dragController, 'drag-end', () => {
+            this._desktopManager.onDragEnd();
+        });
+
+
+
+
+/*        this.connectSignal(widget, 'drag-begin', (w, context) => {
             const scale = this._icon.get_scale_factor();
             let surf = new Cairo.ImageSurface(Cairo.SurfaceType.IMAGE, this.container.get_allocated_width() * scale, this.container.get_allocated_height() * scale);
             // setDeviceScale was introduced to GJS in version 1.69.2
@@ -514,7 +521,54 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         });
         this.connectSignal(widget, 'drag-end', (w, context) => {
             this._desktopManager.onDragEnd();
-        });
+        });*/
+    }
+
+    _loadDragData() {
+        const textCoder = new TextEncoder();
+
+        const uriList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.DING_ICON_LIST);
+        if (!uriList) {
+            return null;
+        }
+
+        const encodedUriList = textCoder.encode(uriList);
+
+        const dingContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.DING_ICON_LIST,
+            encodedUriList);
+
+        if (this._desktopManager.checkIfSpecialFilesAreSelected()) {
+            return dingContentProvider;
+        }
+
+        const gnomeUriList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.GNOME_ICON_LIST);
+        if (!gnomeUriList) {
+            return null;
+        }
+
+        const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.GNOME_ICON_LIST,
+            textCoder.encode(gnomeUriList));
+
+        const textPathList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN);
+        if (!textPathList) {
+            return null;
+        }
+        const encodedPathList = textCoder.encode(textPathList);
+
+        const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
+            encodedUriList);
+        const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
+            encodedPathList);
+        const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
+            encodedPathList);
+
+        return Gdk.ContentProvider.new_union([
+            dingContentProvider,
+            gnomeContentProvider,
+            textUriListContentProvider,
+            textListContentProvider,
+            textUtf8ListContentProvider,
+        ]);
     }
 
     _calculateOffset(widget) {

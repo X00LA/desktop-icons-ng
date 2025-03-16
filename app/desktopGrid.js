@@ -120,6 +120,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._window.set_default_size(this._windowWidth, this._windowHeight);
 
         let buttonMenuController = new Gtk.GestureClick();
+        buttonMenuController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         buttonMenuController.button = 3;
         this._container.add_controller(buttonMenuController);
         this.connectSignal(buttonMenuController, 'pressed', (controller, n_press, x, y) => {
@@ -127,6 +128,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         });
 
         let buttonMainController = new Gtk.GestureClick();
+        buttonMenuController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         buttonMainController.button = 1;
         this._container.add_controller(buttonMainController);
         this.connectSignal(buttonMainController, 'pressed', (controller, n_press, x, y) => {
@@ -134,6 +136,9 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             y += this._marginTop;
             [x, y] = this.coordinatesLocalToGlobal(x, y);
             this._desktopManager.onPressMainButton(controller, x, y, this._container);
+        });
+        this.connectSignal(buttonMainController, 'cancel', () => {
+            this._desktopManager.onCancelledMainButton();
         });
         this.connectSignal(buttonMainController, 'released', (controller, n_press, x, y) => {
             this._desktopManager.onReleaseMainButton();

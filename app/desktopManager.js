@@ -3,6 +3,7 @@
  * Copyright (C) 2019-2025 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
  * Some code from Gtk4 DING version by (C) Sundeep Mediratta (smedius@gmail.com)
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
@@ -1162,6 +1163,10 @@ var DesktopManager = class {
             }
         }
         return false;
+    }
+
+    onCancelledMainButton() {
+        this.onReleaseMainButton();
     }
 
     onReleaseMainButton() {
