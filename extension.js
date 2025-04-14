@@ -246,8 +246,6 @@ export default class DING extends Extension {
             });
             this.data.desktopGeometry = Gio.SimpleAction.new_stateful('desktopGeometry', new GLib.VariantType('av'), this.getDesktopGeometry());
             this.data.desktopGeometry.set_enabled(true);
-            this.data.doCopyId = this.data.doCopy.connect('activate', (action, parameters) => this.manageCutCopy(action, parameters));
-            this.data.doCutId = this.data.doCut.connect('activate', (action, parameters) => this.manageCutCopy(action, parameters));
             this.data.disableTimerId = this.data.disableTimer.connect('activate', () => {
                 if (this.data.currentProcess && this.data.currentProcess.subprocess) {
                     this.data.currentProcess.cancel_timer();
@@ -265,47 +263,6 @@ export default class DING extends Extension {
             );
             this.launchDesktop();
         }, null);
-    }
-
-    /*
-    * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
-    * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
-    * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
-    *
-    *     x-special/nautilus-clipboard
-    *     OPERATION
-    *     FILE_URI
-    *     [FILE_URI]
-    *     [...]
-    *
-    * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
-    * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
-    * shared.
-    *
-    */
-    /**
-     *
-     * @param action
-     * @param parameters
-     */
-    manageCutCopy(action, parameters) {
-        let content = '';
-        if (action.name == 'doCut') {
-            content += 'cut\n';
-        } else {
-            content += 'copy\n';
-        }
-
-        let first = true;
-        for (let file of parameters.recursiveUnpack()) {
-            if (!first) {
-                content += '\n';
-            }
-            first = false;
-            content += file;
-        }
-        let obj = new TextEncoder();
-        Clipboard.set_content(CLIPBOARD_TYPE, 'x-special/gnome-copied-files', new GLib.Bytes(obj.encode(content)));
     }
 
     /**

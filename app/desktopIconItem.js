@@ -29,8 +29,9 @@ const GObject = imports.gi.GObject;
 const Pango = imports.gi.Pango;
 const GdkPixbuf = imports.gi.GdkPixbuf;
 const Cairo = imports.gi.cairo;
-const DesktopIconsUtil = imports.desktopIconsUtil;
 
+const dndClipboardUtils = imports.dndClipboardUtils;
+const DesktopIconsUtil = imports.desktopIconsUtil;
 const Prefs = imports.preferences;
 const Enums = imports.enums;
 const SignalManager = imports.signalManager;
@@ -97,7 +98,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._labelEventBox = null;
         this._shieldLabelEventBox = null;
         this._icon = null;
-        this._iconContainer = null;
         this._label = null;
         this._iconRectangle = null;
         if (this._grid) {
@@ -139,12 +139,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             can_shrink: false,
             keep_aspect_ratio: true,
             halign: Gtk.Align.CENTER,
-        });
-        this._iconContainer = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            halign: Gtk.Align.CENTER,
-            hexpand: false,
-            baseline_position: Gtk.BaselinePosition.CENTER,
         });
 
         this._label = new Gtk.Label({
@@ -216,14 +210,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this.unHighLightDropTarget();
         });*/
 
-        /*if (this._desktopManager.showDropPlace) {
-            this._setDropDestination(this.container);
-        } else {
-            this._setDropDestination(this._eventBox);
-            this._setDropDestination(this._labelEventBox);
-        }
-        this._setDragSource(this._eventBox);
-        this._setDragSource(this._labelEventBox);*/
         this._setDragSource(this.container);
         this.container.show();
     }
@@ -274,7 +260,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._label.margin_start = margin;
         this._label.margin_end = margin;
         this._label.margin_bottom = margin;
-        this._iconContainer.margin_top = margin;
         this._calculateIconRectangle();
     }
 
@@ -325,7 +310,16 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     _onReleaseButton(controller, n_press, x, y) {
+        print("Release1");
         let state = DesktopIconsUtil.getControllerStatus(controller);
+        if (n_press == 1) {
+            this._primaryButtonPressed = true;
+            if (state.shift || state.control) {
+                this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
+            } else {
+                this._desktopManager.selected(this, Enums.Selection.ALONE);
+            }
+        }
         this._doButtonOneReleased(controller, n_press, x, y, state);
     }
 
@@ -345,15 +339,11 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     _doButtonOnePressed(controller, n_press, x, y) {
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
-        let status = DesktopIconsUtil.getControllerStatus(controller);
-        if (n_press == 1) {
-            this._primaryButtonPressed = true;
-            if (status.shift || status.control) {
-                this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
-            } else {
-                this._desktopManager.selected(this, Enums.Selection.ALONE);
-            }
-        }
+        this.setSelected();
+        // don't manage the click event in the grid.
+        // We can't use EVENT_STOP or similar because that would break
+        // the Drag'n'Drop controller.
+        this._desktopManager.clickCaptured();
     }
 
 
@@ -453,12 +443,16 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.setAccessibleName(this._getVisibleName());
     }
 
+    reveiveDrop() {
+        return false;
+    }
+
     _setDragSource(widget) {
         const dragController = new Gtk.DragSource();
         dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
         widget.add_controller(dragController);
         this.connectSignal(dragController, 'prepare', () => {
-            return this._loadDragData();
+            return dndClipboardUtils.loadDragData({fileList:this._desktopManager.getCurrentSelection(), specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
         })
         this.connectSignal(dragController, 'drag-begin', () => {
             this._desktopManager.onDragBegin(this);
@@ -513,7 +507,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             cr.$dispose();
         });
         this.connectSignal(widget, 'drag-data-get', (w, context, data, info, time) => {
-            let dragData = this._desktopManager.fillDragDataGet(info);
+            let dragData = dndClipboardUtils.fillDragDataGet(info);
             if (dragData != null) {
                 let list = ByteArray.fromString(dragData[1]);
                 data.set(dragData[0], 8, list);
@@ -522,53 +516,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.connectSignal(widget, 'drag-end', (w, context) => {
             this._desktopManager.onDragEnd();
         });*/
-    }
-
-    _loadDragData() {
-        const textCoder = new TextEncoder();
-
-        const uriList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.DING_ICON_LIST);
-        if (!uriList) {
-            return null;
-        }
-
-        const encodedUriList = textCoder.encode(uriList);
-
-        const dingContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.DING_ICON_LIST,
-            encodedUriList);
-
-        if (this._desktopManager.checkIfSpecialFilesAreSelected()) {
-            return dingContentProvider;
-        }
-
-        const gnomeUriList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.GNOME_ICON_LIST);
-        if (!gnomeUriList) {
-            return null;
-        }
-
-        const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.GNOME_ICON_LIST,
-            textCoder.encode(gnomeUriList));
-
-        const textPathList = this._desktopManager.fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN);
-        if (!textPathList) {
-            return null;
-        }
-        const encodedPathList = textCoder.encode(textPathList);
-
-        const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
-            encodedUriList);
-        const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
-            encodedPathList);
-        const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
-            encodedPathList);
-
-        return Gdk.ContentProvider.new_union([
-            dingContentProvider,
-            gnomeContentProvider,
-            textUriListContentProvider,
-            textListContentProvider,
-            textUtf8ListContentProvider,
-        ]);
     }
 
     _calculateOffset(widget) {

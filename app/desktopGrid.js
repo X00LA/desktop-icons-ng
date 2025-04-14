@@ -106,8 +106,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
                 blue: this._desktopManager.selectColor.blue,
                 alpha: 0.6,
             }));
-            cr.rectangle(0,0,30,30);
-            cr.fill();
             this._doDrawRubberBand(cr);
             cr.$dispose();
         });

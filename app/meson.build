@@ -13,6 +13,7 @@ install_data([
     'desktopIconsUtil.js',
     'desktopManager.js',
     'ding.js',
+    'dndClipboardUtils.js',
     'enums.js',
     'fileItem.js',
     'fileItemMenu.js',

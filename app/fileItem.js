@@ -30,6 +30,7 @@ const ShowErrorPopup = imports.showErrorPopup;
 const Prefs = imports.preferences;
 const Enums = imports.enums;
 const DBusUtils = imports.dbusUtils;
+const dndClipboardUtils = imports.dndClipboardUtils;
 
 const Signals = imports.signals;
 const Gettext = imports.gettext.domain('ding');
@@ -111,6 +112,12 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this._updateName();
         if (this._dropCoordinates) {
             this.setSelected();
+        }
+        if (this._desktopManager.showDropPlace) {
+            this._setDropDestination(this.container);
+        } else {
+            this._setDropDestination(this._icon);
+            this._setDropDestination(this._label);
         }
     }
 
@@ -362,6 +369,10 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
          * https://developer.gnome.org/gio/stable/GFile.html#g-file-query-info
          */
         this._isBrokenSymlink = this._isSymlink && this._fileType == Gio.FileType.SYMBOLIC_LINK;
+        this._acceptsDrop = (this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
+                            (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
+                            (this._fileExtra == Enums.FileType.EXTERNAL_DRIVE) ||
+                            this._isDirectory;
     }
 
     _logAndPopupError(title, error, logError) {
@@ -495,7 +506,45 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
      ***********************/
 
     _setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null,
+        if ((this._fileExtra != Enums.FileType.USER_DIRECTORY_TRASH) &&
+            (this._fileExtra != Enums.FileType.USER_DIRECTORY_HOME) &&
+            (this._fileExtra != Enums.FileType.EXTERNAL_DRIVE) &&
+            (!this._isDirectory)) {
+            return;
+        }
+        const dropTarget = new Gtk.DropTargetAsync();
+        const validFormats = Gdk.ContentFormats.new(Enums.MIME_TYPES );
+        dropTarget.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
+        dropTarget.set_formats(validFormats);
+
+        this.connectSignal(dropTarget, 'drag-enter', (widget, drop) => {
+            drop.status(Gdk.DragAction.COPY | Gdk.DragAction.MOVE | Gdk.DragAction.LINK,
+                Gdk.DragAction.MOVE);
+            return Gdk.DragAction.MOVE;
+        });
+
+        this.connectSignal(dropTarget, 'drag-motion', (widget, drop, x, y) => {
+            this.highLightDropTarget(x, y);
+            return Gdk.DragAction.MOVE;
+        });
+
+        this.connectSignal(dropTarget, 'drag-leave', (widget, drop) => {
+            this.unHighLightDropTarget();
+        });
+
+        this.connectSignal(dropTarget, 'drop', (widget, drop, x, y) => {
+            dndClipboardUtils.manageIconDrop(this, drop, x, y);
+            return true;
+        });
+
+        this.connectSignal(dropTarget, 'accept', (widget, drop) => {
+            print("Accept");
+            print(drop.get_formats().get_mime_types());
+            return drop.get_formats().match(validFormats);
+        });
+
+        dropDestination.add_controller(dropTarget);
+        /* dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null,
             Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
         if ((this._fileExtra == Enums.FileType.USER_DIRECTORY_TRASH) ||
             (this._fileExtra == Enums.FileType.USER_DIRECTORY_HOME) ||
@@ -546,7 +595,86 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                     Gtk.drag_finish(context, false, false, time);
                 }
             });
+        } */
+    }
+
+    /*****************
+     * Drag and Drop *
+     *****************/
+
+    async receiveDrop(dropData, acceptFormat, gdkDropAction) {
+        const event = {
+            'parentWindow': this._window,
+            'timestamp': Gdk.CURRENT_TIME,
+        };
+        print("Receivedrop 1");
+        if (!this._acceptsDrop) {
+            return false;
         }
+        print("Receivedrop 2");
+
+        if (acceptFormat !== Enums.DndTargetInfo.DING_ICON_LIST &&
+            acceptFormat !== Enums.DndTargetInfo.GNOME_ICON_LIST &&
+            acceptFormat !== Enums.DndTargetInfo.URI_LIST) {
+            return false;
+        }
+        print("Receivedrop 3");
+
+        const fileList = dndClipboardUtils.makeFileListFromSelection(dropData, acceptFormat);
+        if (!fileList) {
+            return false;
+        }
+        print("Receivedrop 4");
+
+        print("Receivedrop 5");
+
+        if (this._isValidDesktopFile) {
+            // open the desktop file with these dropped files as the arguments
+            this.doOpen(fileList);
+            return Gdk.DragAction.COPY;
+        }
+        print("Receivedrop 6");
+
+        const forceCopy = gdkDropAction === Gdk.DragAction.COPY;
+
+        if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
+            print("Receivedrop 7");
+            this.DBusUtils.RemoteFileOperations.pushEvent(event);
+            this.DBusUtils.RemoteFileOperations.TrashURIsRemote(fileList);
+            if (forceCopy) {
+                print("Receivedrop 8");
+                return Gdk.DragAction.COPY;
+            } else {
+                print("Receivedrop 9");
+                return Gdk.DragAction.MOVE;
+            }
+        }
+        print("Receivedrop 10");
+
+        let returnAction;
+
+        if (gdkDropAction === Gdk.DragAction.MOVE || gdkDropAction === Gdk.DragAction.COPY) {
+            try {
+                returnAction = await this._desktopManager.copyOrMoveUris(fileList,
+                    this._file.get_uri(), event, { forceCopy });
+            } catch (e) {
+                print("Receivedrop 11");
+                console.error(e);
+                return false;
+            }
+        } else {
+            print("Receivedrop 12");
+            if (gdkDropAction >= Gdk.DragAction.LINK)
+                returnAction = Gdk.DragAction.LINK;
+            else
+                returnAction = Gdk.DragAction.COPY;
+            print("Receivedrop 13");
+            this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(),
+                X, Y, x, y, event, { desktopActions: false });
+        }
+        print("Receivedrop 14");
+
+        return returnAction;
     }
 
     _hasToRouteDragToGrid() {

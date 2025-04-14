@@ -27,6 +27,7 @@ const GioUnix = imports.gi.GioUnix;
 const Adw = imports.gi.Adw;
 const ByteArray = imports.byteArray;
 
+const dndClipboardUtils = imports.dndClipboardUtils;
 const FileItem = imports.fileItem;
 const stackItem = imports.stackItem;
 const DesktopGrid = imports.desktopGrid;
@@ -77,6 +78,7 @@ var DesktopManager = class {
             }
         }
         this._selectedFiles = null;
+        this._clickCaptured = false;
         this._popupCounter = 0;
 
         this.dbusManager = dbusManager;
@@ -674,43 +676,15 @@ var DesktopManager = class {
         DesktopIconsUtil.writeTextFileToDesktop(body, filename, dropCoordinates);
     }
 
-    fillDragDataGet(target) {
-        const fileList = this.getCurrentSelection();
-        if (!fileList)
-            return null;
-
-        let uriList = '';
-        let pathList = '';
-
-        switch (target) {
-            case Enums.DndTargetInfo.GNOME_ICON_LIST:
-                for (let fileItem of fileList) {
-                    uriList += fileItem.uri;
-                    const coordinates = fileItem.getCoordinates();
-                    if (coordinates !== null) {
-                        uriList += `\r
-                        ${coordinates[0]}:
-                        ${coordinates[1]}:
-                        ${coordinates[2] - coordinates[0] + 1}:
-                        ${coordinates[3] - coordinates[1] + 1}`;
-                    }
-                    uriList += '\r\n';
-                }
-                return uriList;
-            case Enums.DndTargetInfo.DING_ICON_LIST:
-            case Enums.DndTargetInfo.TEXT_URI_LIST:
-                uriList = fileList.map(f => f.uri).join('\r\n');
-                uriList += '\r\n';
-                return uriList;
-            case Enums.DndTargetInfo.TEXT_PLAIN:
-                pathList = fileList.map(f => f.path).join('n');
-                pathList += '\n';
-                return pathList;
-        }
-        return null;
+    clickCaptured() {
+        this._clickCaptured = true;
     }
 
     onPressMainButton(controller, x, y, grid) {
+        print(this._clickCaptured);
+        if (this._clickCaptured) {
+            return;
+        }
         this._pressedMouseButton(x, y);
         let state = DesktopIconsUtil.getControllerStatus(controller);
         if (!state.shift && !state.control) {
@@ -718,6 +692,18 @@ var DesktopManager = class {
             this.unselectAll();
         }
         this._startRubberband(x, y);
+    }
+
+    onReleaseMainButton() {
+        this._clickCaptured = false;
+        if (this.rubberBand) {
+            this.rubberBand = false;
+            this.selectionRectangle = null;
+        }
+        for (let grid of this._desktops) {
+            grid.queue_draw();
+        }
+        return false;
     }
 
     _pressedMouseButton(x, y) {
@@ -1169,17 +1155,6 @@ var DesktopManager = class {
         this.onReleaseMainButton();
     }
 
-    onReleaseMainButton() {
-        if (this.rubberBand) {
-            this.rubberBand = false;
-            this.selectionRectangle = null;
-        }
-        for (let grid of this._desktops) {
-            grid.queue_draw();
-        }
-        return false;
-    }
-
     _startRubberband(x, y) {
         this.rubberBandInitX = x;
         this.rubberBandInitY = y;
@@ -1577,44 +1552,12 @@ var DesktopManager = class {
         }
     }
 
-    _manageCutCopy(action) {
-        const uriList = this.fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST);
-        if (!uriList?.length)
-            return;
-        const pathList = this.fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN);
-
-        let clipboard = Gdk.Display.get_default().get_clipboard();
-        const textCoder = new TextEncoder();
-
-        let content = action.copy ? 'copy\n' : 'cut\n';
-        content += uriList?.replaceAll('\r', '').trim();
-        const encodedUriList = textCoder.encode(uriList);
-        const encodedPathList = textCoder.encode(pathList);
-
-        const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes('x-special/gnome-copied-files',
-            textCoder.encode(content));
-        const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
-            encodedUriList);
-        const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
-            encodedPathList);
-        const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
-            encodedPathList);
-
-        const clipboardContentProvider = Gdk.ContentProvider.new_union([
-            gnomeContentProvider,
-            textUriListContentProvider,
-            textListContentProvider,
-            textUtf8ListContentProvider,
-        ]);
-        clipboard.set_content(clipboardContentProvider);
-    }
-
     doCopy() {
-        this._manageCutCopy({ copy: true });
+        dndClipboardUtils.manageCutCopy({ copy: true, fileList: this.getCurrentSelection() });
     }
 
     doCut() {
-        this._manageCutCopy({ copy: false });
+        dndClipboardUtils.manageCutCopy({ copy: false, fileList: this.getCurrentSelection() });
     }
 
     doTrash() {
