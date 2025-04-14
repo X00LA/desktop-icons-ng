@@ -101,8 +101,13 @@ var DndTargetInfo = {
     GDKFILELIST: 'GdkFileList',
     GCHARARRAY: 'gchararray',
     GFILE: 'GFile',
-    MIME_TYPES: ['x-special/ding-icon-list', 'x-special/gnome-icon-list', 'text/uri-list', 'text/plain', 'text/plain;charset=utf-8'],
 };
+
+var MIME_TYPES = [DndTargetInfo.DING_ICON_LIST,
+                  DndTargetInfo.GNOME_ICON_LIST,
+                  DndTargetInfo.URI_LIST,
+                  DndTargetInfo.TEXT_PLAIN_UTF8,
+                  DndTargetInfo.TEXT_PLAIN];
 
 var DEFAULT_ATTRIBUTES = 'metadata::*,standard::*,access::*,time::modified,unix::mode';
 var TERMINAL_SCHEMA = 'org.gnome.desktop.default-applications.terminal';
