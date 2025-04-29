@@ -532,8 +532,9 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             this.unHighLightDropTarget();
         });
 
-        this.connectSignal(dropTarget, 'drop', (widget, drop, x, y) => {
-            dndClipboardUtils.manageIconDrop(this, drop, x, y);
+        this.connectSignal(dropTarget, 'drop', async (widget, drop, x, y) => {
+            print("Drop");
+            await dndClipboardUtils.manageIconDrop(this, drop, x, y);
             return true;
         });
 

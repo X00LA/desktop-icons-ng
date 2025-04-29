@@ -19,6 +19,8 @@
 const Enums = imports.enums;
 const GLib = imports.gi.GLib;
 const Gdk = imports.gi.Gdk;
+const Gio = imports.gi.Gio;
+const FileUtils = imports.fileUtils;
 
 function manageCutCopy(action) {
     const uriList = fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST, action.fileList);
@@ -131,7 +133,20 @@ function loadDragData({fileList, specialFilesSelected}) {
     ]);
 }
 
-function manageIconDrop(fileItem, drop, x, y) {
+function _read_drop(drop) {
+    return Promise((accept, reject) => {
+        drop.read_async(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null, (actor, result) => {
+            try {
+                const retval = actor.read_finish(result);
+                accept(retval);
+            } catch (e) {
+                reject(e);
+            }
+        })
+    });
+}
+
+async function manageIconDrop(fileItem, drop, x, y) {
 
     let gdkDropAction = drop.get_actions();
     if (!Gdk.DragAction.is_unique(gdkDropAction)) {
@@ -142,11 +157,28 @@ function manageIconDrop(fileItem, drop, x, y) {
     let gdkReturnAction = Gdk.DragAction.COPY;
 
     try {
-        drop.read_async(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null, async (dropactor, result) => {
-            const [dropData, mimetype] = dropactor.read_finish(result);
-            print("received:");
-            print(mimetype);
-            print(dropData);
+        const [dropData, mimetype] = await drop.read_async_promise(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null);
+        let data = null;
+
+        while (true) {
+            const readData = await FileUtils.readAll(dropData);
+            if (data == null) {
+                data = readData;
+            } else {
+                data += readData;
+            }
+            if (readData.get_size() == 0) {
+                break;
+            }
+        }
+        print("Doing");
+        print(data);
+        print("Done");
+/*            const data = dropData.
+            switch(mimetype) {
+            case DndTargetInfo.DING_ICON_LIST:
+
+            }*/
 
             return false;
             if (!dropData || !acceptFormat) {
@@ -165,7 +197,6 @@ function manageIconDrop(fileItem, drop, x, y) {
                 this._receiveLeave();
                 return false;
             }
-        });
     } catch (e) {
         console.error(e);
         drop.finish(0);
