@@ -20,6 +20,7 @@
 'use strict';
 imports.gi.versions.Gtk = '4.0';
 const Gtk = imports.gi.Gtk;
+const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 
@@ -157,6 +158,7 @@ PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'enumer
 PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'make_directory_async');
 PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'query_info_async');
 PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'set_attributes_async');
+PromiseUtils._promisify({ keepOriginal: true }, Gdk.Drop.prototype, 'read_async');
 
 let localePath = GLib.build_filenamev([codePath, '..', 'locale']);
 if (Gio.File.new_for_path(localePath).query_exists(null)) {

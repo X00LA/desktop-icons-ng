@@ -104,3 +104,12 @@ async function deleteFile(file, info = null, cancellable = null,
             `${file.get_path()} of type ${type} cannot be removed`);
     }
 }
+
+function readAll(stream) {
+    return new Promise((resolve, reject) => {
+        stream.read_bytes_async(1024, Gio.PRIORITY_DEFAULT, null, (obj, result) => {
+            const data = obj.read_bytes_finish(result);
+            resolve(data);
+        });
+    });
+}
