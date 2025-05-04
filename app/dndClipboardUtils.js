@@ -26,7 +26,6 @@ function manageCutCopy(action) {
     const uriList = fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST, action.fileList);
     if (!uriList?.length)
         return;
-    const pathList = fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN, action.fileList);
 
     let clipboard = Gdk.Display.get_default().get_clipboard();
     const textCoder = new TextEncoder();
@@ -34,22 +33,15 @@ function manageCutCopy(action) {
     let content = action.copy ? 'copy\n' : 'cut\n';
     content += uriList?.replaceAll('\r', '').trim();
     const encodedUriList = textCoder.encode(uriList);
-    const encodedPathList = textCoder.encode(pathList);
 
-    const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes('x-special/gnome-copied-files',
+    const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.GNOME_CLIPBOARD,
         textCoder.encode(content));
     const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
         encodedUriList);
-    const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
-        encodedPathList);
-    const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
-        encodedPathList);
 
     const clipboardContentProvider = Gdk.ContentProvider.new_union([
         gnomeContentProvider,
         textUriListContentProvider,
-        textListContentProvider,
-        textUtf8ListContentProvider,
     ]);
     clipboard.set_content(clipboardContentProvider);
 }
@@ -75,12 +67,52 @@ async function readClipboard(mimetypes) {
     return null;
 }
 
+function processFileList(mimetype, data) {
+    const decoder = new TextDecoder();
+    const content = decoder.decode(data);
+    print(content);
+    const retval = {"action": null, "files": []}
+    switch(mimetype) {
+    case Enums.DndTargetInfo.GNOME_CLIPBOARD:
+        let [action, ...clipboarFiles] = content.split('\n');
+        retval.action = action;
+        clipboarFiles.forEach(file => {
+            let file2 = file.replace('\r', '').trim();
+            if (file2 != '') {
+                retval.files.push(file2);
+            }
+        });
+        break;
+    case Enums.DndTargetInfo.DING_ICON_LIST:
+    case Enums.DndTargetInfo.TEXT_URI_LIST:
+        let uriFiles = content.split('\n');
+        retval.action = 'copy';
+        uriFiles.forEach(file => {
+            let file2 = file.replace('\r', '').trim();
+            if (file2 != '') {
+                retval.files.push(file2);
+            }
+        });
+        break;
+    case Enums.DndTargetInfo.GNOME_ICON_LIST:
+        let gnomeFiles = content.split('\n');
+        retval.action = 'copy';
+        gnomeFiles.forEach(file => {
+            let file2 = file.split('\r')[0].trim();
+            if (file2 != '') {
+                retval.files.push(file2);
+            }
+        });
+        break;
+    }
+    return retval;
+}
+
 function fillDragDataGet(target, fileList) {
     if (!fileList)
         return null;
 
     let uriList = '';
-    let pathList = '';
 
     switch (target) {
         case Enums.DndTargetInfo.GNOME_ICON_LIST:
@@ -88,11 +120,7 @@ function fillDragDataGet(target, fileList) {
                 uriList += fileItem.uri;
                 const coordinates = fileItem.getCoordinates();
                 if (coordinates !== null) {
-                    uriList += `\r
-            ${coordinates[0]}:
-            ${coordinates[1]}:
-            ${coordinates[2] - coordinates[0] + 1}:
-            ${coordinates[3] - coordinates[1] + 1}`;
+                    uriList += `\r${coordinates[0]}:${coordinates[1]}:${coordinates[2] - coordinates[0] + 1}:${coordinates[3] - coordinates[1] + 1}`;
                 }
                 uriList += '\r\n';
             }
@@ -102,10 +130,6 @@ function fillDragDataGet(target, fileList) {
             uriList = fileList.map(f => f.uri).join('\r\n');
             uriList += '\r\n';
             return uriList;
-        case Enums.DndTargetInfo.TEXT_PLAIN:
-            pathList = fileList.map(f => f.path).join('\n');
-            pathList += '\n';
-            return pathList;
     }
     return null;
 }
@@ -154,18 +178,6 @@ function loadDragData({fileList, specialFilesSelected}) {
     ]);
 }
 
-function _read_drop(drop) {
-    return Promise((accept, reject) => {
-        drop.read_async(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null, (actor, result) => {
-            try {
-                const retval = actor.read_finish(result);
-                accept(retval);
-            } catch (e) {
-                reject(e);
-            }
-        })
-    });
-}
 
 async function manageIconDrop(fileItem, drop, x, y) {
 
@@ -189,21 +201,11 @@ async function manageIconDrop(fileItem, drop, x, y) {
 
     try {
         const [dropData, mimetype] = await drop.read_async_promise(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null);
-        let data = null;
 
-        while (true) {
-            const readData = await FileUtils.readAll(dropData);
-            if (data == null) {
-                data = readData;
-            } else {
-                data += readData;
-            }
-            if (readData.get_size() == 0) {
-                break;
-            }
-        }
-        print("Doing");
-        print(data);
+        const data = await FileUtils.readAll(dropData);
+        const textDecoder = new TextDecoder();
+        print(`Doing ${mimetype}`);
+        print(textDecoder.decode(data));
         print("Done");
 /*            const data = dropData.
             switch(mimetype) {

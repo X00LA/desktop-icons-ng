@@ -98,9 +98,7 @@ var DndTargetInfo = {
     URI_LIST: 'text/uri-list',
     TEXT_PLAIN: 'text/plain',
     TEXT_PLAIN_UTF8: 'text/plain;charset=utf-8',
-    GDKFILELIST: 'GdkFileList',
-    GCHARARRAY: 'gchararray',
-    GFILE: 'GFile',
+    GNOME_CLIPBOARD: 'x-special/gnome-copied-files',
 };
 
 var MIME_TYPES = [DndTargetInfo.DING_ICON_LIST,
