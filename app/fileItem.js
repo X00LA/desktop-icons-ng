@@ -608,49 +608,38 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             'parentWindow': this._window,
             'timestamp': Gdk.CURRENT_TIME,
         };
-        print("Receivedrop 1");
         if (!this._acceptsDrop) {
             return false;
         }
-        print("Receivedrop 2");
 
         if (acceptFormat !== Enums.DndTargetInfo.DING_ICON_LIST &&
             acceptFormat !== Enums.DndTargetInfo.GNOME_ICON_LIST &&
             acceptFormat !== Enums.DndTargetInfo.URI_LIST) {
             return false;
         }
-        print("Receivedrop 3");
 
         const fileList = dndClipboardUtils.makeFileListFromSelection(dropData, acceptFormat);
         if (!fileList) {
             return false;
         }
-        print("Receivedrop 4");
-
-        print("Receivedrop 5");
 
         if (this._isValidDesktopFile) {
             // open the desktop file with these dropped files as the arguments
             this.doOpen(fileList);
             return Gdk.DragAction.COPY;
         }
-        print("Receivedrop 6");
 
         const forceCopy = gdkDropAction === Gdk.DragAction.COPY;
 
         if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
-            print("Receivedrop 7");
             this.DBusUtils.RemoteFileOperations.pushEvent(event);
             this.DBusUtils.RemoteFileOperations.TrashURIsRemote(fileList);
             if (forceCopy) {
-                print("Receivedrop 8");
                 return Gdk.DragAction.COPY;
             } else {
-                print("Receivedrop 9");
                 return Gdk.DragAction.MOVE;
             }
         }
-        print("Receivedrop 10");
 
         let returnAction;
 
@@ -659,21 +648,17 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 returnAction = await this._desktopManager.copyOrMoveUris(fileList,
                     this._file.get_uri(), event, { forceCopy });
             } catch (e) {
-                print("Receivedrop 11");
                 console.error(e);
                 return false;
             }
         } else {
-            print("Receivedrop 12");
             if (gdkDropAction >= Gdk.DragAction.LINK)
                 returnAction = Gdk.DragAction.LINK;
             else
                 returnAction = Gdk.DragAction.COPY;
-            print("Receivedrop 13");
             this._desktopManager.askWhatToDoWithFiles(fileList, this._file.get_uri(),
                 X, Y, x, y, event, { desktopActions: false });
         }
-        print("Receivedrop 14");
 
         return returnAction;
     }

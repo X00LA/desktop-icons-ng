@@ -443,7 +443,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.setAccessibleName(this._getVisibleName());
     }
 
-    reveiveDrop() {
+    async receiveDrop() {
         return false;
     }
 
