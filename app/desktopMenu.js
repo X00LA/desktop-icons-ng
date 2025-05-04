@@ -29,6 +29,7 @@ const DesktopIconsUtil = imports.desktopIconsUtil;
 const MenuHelper = imports.menuHelper;
 const FileUtils = imports.fileUtils;
 const dndClipboardUtils = imports.dndClipboardUtils;
+const Enums = imports.enums;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -142,20 +143,19 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
     async _updateClipboard() {
         this._clipboardFiles = null;
         this._pasteAction.enabled = false;
-        const clipboardData = await dndClipboardUtils.readClipboard(['x-special/gnome-copied-files']);
+        const clipboardData = await dndClipboardUtils.readClipboard([Enums.DndTargetInfo.GNOME_CLIPBOARD, Enums.DndTargetInfo.URI_LIST]);
         if (clipboardData === null) {
             return;
         }
-        const textDecoder = new TextDecoder();
-        const [action, ...files] = textDecoder.decode(clipboardData.data).split('\n');
-        if (!['cut', 'copy'].includes(action)) {
+        print("Paso 1");
+        const data = dndClipboardUtils.processFileList(clipboardData.mimetype, clipboardData.data);
+        print(data);
+        if (!['cut', 'copy'].includes(data.action)) {
             return;
         }
-        this._isCut = (action === 'cut');
-        while (files[files.length - 1] == '') {
-            files.pop(); // remove blank elements
-        }
-        this._clipboardFiles = files;
+        this._isCut = (data.action === 'cut');
+        print(data.files);
+        this._clipboardFiles = data.files;
         this._pasteAction.enabled = true;
     }
 
