@@ -156,25 +156,13 @@ function loadDragData({fileList, specialFilesSelected}) {
     const gnomeContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.GNOME_ICON_LIST,
         textCoder.encode(gnomeUriList));
 
-    const textPathList = fillDragDataGet(Enums.DndTargetInfo.TEXT_PLAIN, fileList);
-    if (!textPathList) {
-        return null;
-    }
-    const encodedPathList = textCoder.encode(textPathList);
-
     const textUriListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.URI_LIST,
         encodedUriList);
-    const textListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN,
-        encodedPathList);
-    const textUtf8ListContentProvider = Gdk.ContentProvider.new_for_bytes(Enums.DndTargetInfo.TEXT_PLAIN_UTF8,
-        encodedPathList);
 
     return Gdk.ContentProvider.new_union([
         dingContentProvider,
         gnomeContentProvider,
         textUriListContentProvider,
-        textListContentProvider,
-        textUtf8ListContentProvider,
     ]);
 }
 
@@ -188,16 +176,6 @@ async function manageIconDrop(fileItem, drop, x, y) {
         }
     }
     let gdkReturnAction = Gdk.DragAction.COPY;
-
-    const gdkDropFormats = drop.get_formats();
-    if (gdkDropFormats.contain_mime_type(Enums.DndTargetInfo.DING_ICON_LIST)) {
-        try {
-            const data = await drop.read_value_async_promise(GLib.Bytes.$gtype, GLib.PRIORITY_DEFAULT, null);
-            print(data.get_files());
-        } catch(e) {
-            print(e);
-        }
-    }
 
     try {
         const [dropData, mimetype] = await drop.read_async_promise(Enums.MIME_TYPES, GLib.PRIORITY_DEFAULT, null);
