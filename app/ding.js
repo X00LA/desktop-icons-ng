@@ -159,6 +159,8 @@ PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'make_d
 PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'query_info_async');
 PromiseUtils._promisify({ keepOriginal: true }, Gio._LocalFilePrototype, 'set_attributes_async');
 PromiseUtils._promisify({ keepOriginal: true }, Gdk.Drop.prototype, 'read_async');
+PromiseUtils._promisify({ keepOriginal: true }, Gdk.Drop.prototype, 'read_value_async');
+PromiseUtils._promisify({ keepOriginal: true }, Gdk.Clipboard.prototype, 'read_async');
 
 let localePath = GLib.build_filenamev([codePath, '..', 'locale']);
 if (Gio.File.new_for_path(localePath).query_exists(null)) {

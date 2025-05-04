@@ -27,6 +27,7 @@ const Prefs = imports.preferences;
 const TemplatesScriptsManager = imports.templatesScriptsManager;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const MenuHelper = imports.menuHelper;
+const FileUtils = imports.fileUtils;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -137,76 +138,60 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         });
     }
 
-    _updateClipboard() {
-        return new Promise((resolve, reject) => {
-            let clipboard = Gdk.Display.get_default().get_clipboard();
-            this._isCut = false;
-            this._clipboardFiles = null;
-            /*
-             * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
-             * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
-             * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
-             *
-             *     x-special/nautilus-clipboard
-             *     OPERATION
-             *     FILE_URI
-             *     [FILE_URI]
-             *     [...]
-             *
-             * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
-             * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
-             * shared.
-             *
-             * To maintain compatibility, we first check if there's binary data in that atom, and if not, we check if
-             * there is text data in the old format.
-             */
-            let text = null;
-            let textDecoder = new TextDecoder();
-            if (clipboard.get_formats()) {
-                let mimetypes = clipboard.get_formats().to_string();
-                if (mimetypes.includes('x-special/gnome-copied-files')) {
-                    try {
-                        clipboard.read_async(['x-special/gnome-copied-files'], GLib.PRIORITY_DEFAULT, null, (actor, result) => {
-                            try {
-                                let success = actor.read_finish(result);
-                                let bytes = success[0].read_bytes(8192, null);
-                                text = textDecoder.decode(bytes.get_data());
-                                text = `x-special/nautilus-clipboard\n${text}\n`;
-                                this._setClipboardContent(text);
-                            } catch (e) {
-                                console.log(`Exception while reading clipboard: ${e.message}\n${e.stack}`);
-                                this._setClipboardContent(null);
-                            }
-                            resolve();
-                        });
-                        return;
-                    } catch (e) {
-                        console.log(`Exception while reading clipboard mimetype x-special/gnome-copied-files: ${e.message}\n${e.stack}`);
-                    }
-                } else if (mimetypes.includes('text/plain')) {
-                    try {
-                        clipboard.read_async(['text/plain'], GLib.PRIORITY_DEFAULT, null, (actor, result) => {
-                            try {
-                                let success = actor.read_finish(result);
-                                let bytes = success[0].read_bytes(8192, null);
-                                text = textDecoder.decode(bytes.get_data());
-                                if (text && !text.endsWith('\n'))
-                                    text += '\n';
-                                this._setClipboardContent(text);
-                            } catch (e) {
-                                this._setClipboardContent(null);
-                            }
-                            resolve();
-                        });
-                        return;
-                    } catch (e) {
-                        console.log(`Exception while reading clipboard media-type "text/plain": ${e.message}\n${e.stack}`);
-                    }
+    async _updateClipboard() {
+        let clipboard = Gdk.Display.get_default().get_clipboard();
+        this._isCut = false;
+        this._clipboardFiles = null;
+        /*
+        * Before Gnome Shell 40, St API couldn't access binary data in the clipboard, only text data. Also, the
+        * original Desktop Icons was a pure extension, so it was limited to what Clutter and St offered. That was
+        * the reason why Nautilus accepted a text format for CUT and COPY operations in the form
+        *
+        *     x-special/nautilus-clipboard
+        *     OPERATION
+        *     FILE_URI
+        *     [FILE_URI]
+        *     [...]
+        *
+        * In Gnome Shell 40, St was enhanced and now it supports binary data; that's why Nautilus migrated to a
+        * binary format identified by the atom 'x-special/gnome-copied-files', where the CUT or COPY operation is
+        * shared.
+        *
+        * To maintain compatibility, we first check if there's binary data in that atom, and if not, we check if
+        * there is text data in the old format.
+        */
+        let text = null;
+        let textDecoder = new TextDecoder();
+        if (clipboard.get_formats()) {
+            let mimetypes = clipboard.get_formats().to_string();
+            if (mimetypes.includes('x-special/gnome-copied-files')) {
+                try {
+                    let success = await clipboard.read_async_promise(['x-special/gnome-copied-files'], GLib.PRIORITY_DEFAULT, null);
+                    let bytes = await FileUtils.readAll(success[0]);
+                    text = textDecoder.decode(bytes);
+                    text = `x-special/nautilus-clipboard\n${text}\n`;
+                    this._setClipboardContent(text);
+                    print(text);
+                    return;
+                } catch (e) {
+                    console.log(`Exception while reading clipboard mimetype x-special/gnome-copied-files: ${e.message}\n${e.stack}`);
+                }
+            } else if (mimetypes.includes('text/plain')) {
+                try {
+                    let success = await clipboard.read_async_promise(['text/plain'], GLib.PRIORITY_DEFAULT, null);
+                    let bytes = await FileUtils.readAll(success[0]);
+                    text = textDecoder.decode(bytes);
+                    if (text && !text.endsWith('\n'))
+                        text += '\n';
+                    this._setClipboardContent(text);
+                    print(text);
+                    return;
+                } catch (e) {
+                    console.log(`Exception while reading clipboard media-type "text/plain": ${e.message}\n${e.stack}`);
                 }
             }
-            this._setClipboardContent(null);
-            resolve();
-        });
+        }
+        this._setClipboardContent(null);
     }
 
     _parseClipboardText(text) {
