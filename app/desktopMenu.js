@@ -28,6 +28,7 @@ const TemplatesScriptsManager = imports.templatesScriptsManager;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const MenuHelper = imports.menuHelper;
 const FileUtils = imports.fileUtils;
+const dndClipboardUtils = imports.dndClipboardUtils;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -139,71 +140,23 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
     }
 
     async _updateClipboard() {
-        let clipboard = Gdk.Display.get_default().get_clipboard();
-        this._isCut = false;
         this._clipboardFiles = null;
-
-        let textDecoder = new TextDecoder();
-        if (clipboard.get_formats()) {
-            let mimetypes = clipboard.get_formats().to_string();
-            if (mimetypes.includes('x-special/gnome-copied-files')) {
-                try {
-                    let success = await clipboard.read_async_promise(['x-special/gnome-copied-files'], GLib.PRIORITY_DEFAULT, null);
-                    let bytes = await FileUtils.readAll(success[0]);
-                    const text = `x-special/nautilus-clipboard\n${textDecoder.decode(bytes)}\n`;
-                    this._setClipboardContent(text);
-                    return;
-                } catch (e) {
-                    console.log(`Exception while reading clipboard mimetype x-special/gnome-copied-files: ${e.message}\n${e.stack}`);
-                }
-            } else if (mimetypes.includes('text/plain')) {
-                try {
-                    let success = await clipboard.read_async_promise(['text/plain'], GLib.PRIORITY_DEFAULT, null);
-                    let bytes = await FileUtils.readAll(success[0]);
-                    let text = textDecoder.decode(bytes);
-                    if (text && !text.endsWith('\n'))
-                        text += '\n';
-                    this._setClipboardContent(text);
-                    return;
-                } catch (e) {
-                    console.log(`Exception while reading clipboard media-type "text/plain": ${e.message}\n${e.stack}`);
-                }
-            }
+        this._pasteAction.enabled = false;
+        const clipboardData = await dndClipboardUtils.readClipboard(['x-special/gnome-copied-files']);
+        if (clipboardData === null) {
+            return;
         }
-        this._setClipboardContent(null);
-    }
-
-    _parseClipboardText(text) {
-        if (text === null)
-            return [false, false, null];
-
-        let lines = text.split('\n');
-        let [mime, action, ...files] = lines;
-
-        if (mime !== 'x-special/nautilus-clipboard')
-            return [false, false, null];
-        if (!['copy', 'cut'].includes(action))
-            return [false, false, null];
-        let isCut = action === 'cut';
-
-        /* Last line is empty due to the split */
-        if (files.length <= 1)
-            return [false, false, null];
-        /* Remove last line */
-        files.pop();
-
-        return [true, isCut, files];
-    }
-
-    _setClipboardContent(text) {
-        let [valid, isCut, files] = this._parseClipboardText(text);
-        if (valid) {
-            this._isCut = isCut;
-            this._clipboardFiles = files;
-        } else {
-            this._clipboardFiles = null;
+        const textDecoder = new TextDecoder();
+        const [action, ...files] = textDecoder.decode(clipboardData.data).split('\n');
+        if (!['cut', 'copy'].includes(action)) {
+            return;
         }
-        this._pasteAction.enabled = valid;
+        this._isCut = (action === 'cut');
+        while (files[files.length - 1] == '') {
+            files.pop(); // remove blank elements
+        }
+        this._clipboardFiles = files;
+        this._pasteAction.enabled = true;
     }
 
     async doPaste(refresh) {
