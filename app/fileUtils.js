@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 'use strict';
-const { GLib, Gio } = imports.gi;
+const { GLib, Gio, GObject } = imports.gi;
 
 const DEFAULT_ENUMERATE_BATCH_SIZE = 100;
 const DEFAULT_QUERY_ATTRIBUTES = [
@@ -105,11 +105,28 @@ async function deleteFile(file, info = null, cancellable = null,
     }
 }
 
-function readAll(stream) {
-    return new Promise((resolve, reject) => {
-        stream.read_bytes_async(1024, Gio.PRIORITY_DEFAULT, null, (obj, result) => {
-            const data = obj.read_bytes_finish(result);
-            resolve(data);
+/**
+ * Reads all possible data from the passed input stream
+ * @param {Gio.InputStream} stream The stream from where read data
+ * @returns An Uint8Array with all the read data
+ */
+async function readAll(stream) {
+    let returnData = new Uint8Array();
+    while(true) {
+        let readData = await new Promise((resolve, reject) => {
+            stream.read_bytes_async(1024, Gio.PRIORITY_DEFAULT, null, (obj, result) => {
+                const data = obj.read_bytes_finish(result);
+                resolve(data);
+            });
         });
-    });
+        if (readData.get_size() === 0) {
+            break;
+        }
+        const data = readData.get_data();
+        let newData = new Uint8Array(returnData.length + data.length);
+        newData.set(returnData, 0);
+        newData.set(data, returnData.length);
+        returnData = newData;
+    }
+    return returnData;
 }

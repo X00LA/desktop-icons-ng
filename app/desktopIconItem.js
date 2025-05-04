@@ -452,7 +452,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
         widget.add_controller(dragController);
         this.connectSignal(dragController, 'prepare', () => {
-            return dndClipboardUtils.loadDragData({fileList:this._desktopManager.getCurrentSelection(), specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
+            return dndClipboardUtils.loadDragData({fileList:this._desktopManager.getCurrentSelection(false), specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
         })
         this.connectSignal(dragController, 'drag-begin', () => {
             this._desktopManager.onDragBegin(this);
