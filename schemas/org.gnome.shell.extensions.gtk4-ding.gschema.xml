@@ -110,5 +110,11 @@
         <summary>Hide/Show all desktop windows</summary>
         <description>Show the icons on the desktop, or hide them all</description>
     </key>
+        </key>
+        <key type="a{sv}" name="togglevisibility">
+        <default>{}</default>
+        <summary>Application Shortcuts</summary>
+        <description>Override for default application shortcuts</description>
+    </key>
     </schema>
 </schemalist>
