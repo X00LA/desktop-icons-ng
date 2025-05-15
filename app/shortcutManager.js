@@ -247,16 +247,59 @@ class ShortcutViewer extends Adw.PreferencesGroup {
             if (accels.length === 0)
                 continue;
 
-            const actionRow =
-                new EditableShortcutRow(
-                    actionName,
-                    this._actionMap,
-                    this.readaccel.bind(this),
-                    this.writeaccel.bind(this)
-                );
-
+            const actionRow = Adw.ActionRow.new();
+            this._updateRow(actionRow, actionName);
+            this._makeEditable(actionRow, actionName);
             this.add(actionRow);
         }
+    }
+
+
+    _updateRow(row, actionName) {
+        const accels =
+            this._actionMap.get_accels_for_action(`app.${actionName}`);
+
+        let accelText = _('None');
+        if (accels && accels.length)
+            accelText = accels.toString().replace(',', ', ');
+
+        const accelLabel = new Gtk.Label({
+            label: accelText,
+            xalign: 1,
+            css_classes: ['monospace'],
+        });
+
+
+        const description =
+            this._descriptions[actionName].Hint ||
+            this._prettify(actionName);
+
+        row.set_title(description);
+        row.add_suffix(accelLabel);
+        row.activatable = true;
+        row.selectable = true;
+        row.action = actionName;
+        row.accelLabel = accelLabel;
+    }
+
+    _makeEditable(row) {
+        row.use_markup = false;
+        const defaultAccel = this._descriptions[row.action].Accel;
+        const subtitlestring = _('Default Shortcut:');
+        row.set_subtitle(`${subtitlestring} ${defaultAccel}`);
+        const icon = Gtk.Image.new_from_icon_name('document-edit');
+        row.add_prefix(icon);
+        row.set_activatable_widget(icon);
+        row.defaultAccel = defaultAccel;
+        row.connect('activated', () => console.log(row.defaultAccel, row.action, row.accelLabel.label));
+    }
+
+    _prettify(name) {
+        const prettyName =
+            name.charAt(0).toUpperCase() +
+            name.slice(1).replace(/[-_]/g, ' ');
+
+        return prettyName;
     }
 
     readaccel(actionName) {
