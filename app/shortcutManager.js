@@ -22,11 +22,196 @@ import {GlobalShortcuts} from '../dependencies/localFiles.js';
 
 export {ShortcutManager};
 
+const DisplayShortcutRow = GObject.registerClass(
+    class DisplayShortcutRow extends Adw.ActionRow {
+        constructor(actionname, actionmap) {
+            super();
+            this.actionName = actionname;
+            this.actionMap = actionmap;
+            this._descriptions = DefaultShortcuts;
+            this.accelLabel = new Gtk.Label({
+                label: '',
+                xalign: 1,
+                css_classes: ['monospace'],
+            });
+            this.updateRow();
+        }
+
+        updateRow() {
+            const accels =
+                this.actionMap.get_accels_for_action(`app.${this.actionName}`);
+
+            this.accelText = _('None');
+            if (accels && accels.length)
+                this.accelText = accels.toString().replace(',', ', ');
+
+            this.accelLabel.set_label(this.accelText);
+
+            this.description =
+                this._descriptions[this.actionName].Hint ||
+                this._prettify(this.actionName);
+
+            this.set_title(this.description);
+            this.add_suffix(this.accelLabel);
+        }
+
+        _prettify(name) {
+            const prettyName =
+                name.charAt(0).toUpperCase() +
+                name.slice(1).replace(/[-_]/g, ' ');
+
+            return prettyName;
+        }
+    }
+);
+
+const EditableShortcutRow = GObject.registerClass(
+    class EditableShortcutRow extends DisplayShortcutRow {
+        constructor(actionname, actionmap, readaccel, writeaccel) {
+            super(actionname, actionmap);
+            this.writeaccel = writeaccel;
+            this.readaccel = readaccel;
+
+            if (Adw.get_minor_version() > 2)
+                this.set_subtitle_selectable(true);
+
+            this.addEditor();
+        }
+
+        updateRow() {
+            super.updateRow();
+            this.use_markup = false;
+            this.defaultAccel = this._descriptions[this.actionName].Accel;
+            const subtitlestring = _('Default Shortcut:');
+            this.set_subtitle(`${subtitlestring} ${this.defaultAccel}`);
+        }
+
+        addEditor() {
+            const icon = Gtk.Image.new_from_icon_name('document-edit');
+            this.add_prefix(icon);
+            this.set_activatable_widget(this.accelLabel);
+            this.makeActive();
+        }
+
+        makeActive() {
+            this.activatable = true;
+            this.set_sensitive = true;
+            this.connect('activated', () => console.log('activated'));
+        }
+
+        setShortcut() {
+            if (this.changingKey)
+                return;
+
+            this.changingKey = true;
+            this.accelLabel.set_label(_('Type new...'));
+            this.set_subtitle(_('Press Return for None, Space sets default,..'));
+
+            const shortcutEditor = new Gtk.Entry({
+                editable: false,
+                hexpand: false,
+                vexpand: false,
+                halign: Gtk.Align.END,
+                valign: Gtk.Align.CENTER,
+                xalign: 0,  // Right-align
+                placeholder_text:
+                    _('Modifier + Key (e.g. Ctrl + Alt + D)'),
+                width_chars: 30,
+                can_focus: true,
+                has_frame: true,
+            });
+
+            const keyController = new Gtk.EventControllerKey();
+            shortcutEditor.add_controller(keyController);
+
+            let popover = new Gtk.Popover({
+                has_arrow: false,
+                autohide: true,
+                child: shortcutEditor,
+            });
+            popover.set_parent(this.accelLabel);
+            popover.set_position(Gtk.PositionType.BOTTOM);
+            popover.popup();
+
+            shortcutEditor.grab_focus_without_selecting();
+
+            const finishEditing = () => {
+                this.changingKey = false;
+                this.updateRow();
+            };
+
+            shortcutEditor.connect('activate', () => {
+                const newaccelstring = '';
+                shortcutEditor.set_text('');
+                this.writeaccel(this.ationName, newaccelstring);
+                popover.popdown();
+            }); // on Enter
+
+            // On popover close (via outside click)
+            popover.connect('hide', () => {
+                finishEditing();
+                popover.unparent();
+                popover = null;
+            });
+
+            keyController.connect(
+                'key-pressed', (actor, keyval, keycode, state) => {
+                    let newaccelstring;
+
+                    if (keyval === Gdk.KEY_Escape)
+                        popover.popdown();
+
+                    if (keyval === Gdk.KEY_Space) {
+                        this.writeaccel(this.actionName, this.defaultAccel);
+                        popover.hide();
+                        return true;
+                    }
+
+                    if (state &&
+                    keyval !== Gdk.KEY_Shift_L &&
+                    keyval !== Gdk.KEY_Shift_R &&
+                    keyval !== Gdk.KEY_Control_L &&
+                    keyval !== Gdk.KEY_Control_R &&
+                    keyval !== Gdk.KEY_Alt_L &&
+                    keyval !== Gdk.KEY_Alt_R &&
+                    keyval !== Gdk.KEY_Meta_L &&
+                    keyval !== Gdk.KEY_Meta_R &&
+                    keyval !== Gdk.KEY_Super_L &&
+                    keyval !== Gdk.KEY_Super_R &&
+                    keyval !== Gdk.KEY_Caps_Lock &&
+                    keyval !== Gdk.KEY_Num_Lock &&
+                    keyval !== Gdk.KEY_AltGr_L &&
+                    keyval !== Gdk.KEY_AltGr_R &&
+                    keyval !== Gdk.KEY_ISO_Level3_Shift &&
+                    keyval !== Gdk.KEY_ISO_Level3_Lock &&
+                    keyval !== Gdk.KEY_ISO_Level5_Shift &&
+                    keyval !== Gdk.KEY_ISO_Level5_Lock
+                    ) {
+                        const mask =
+                            state & Gtk.accelerator_get_default_mod_mask();
+
+                        newaccelstring = Gtk.accelerator_name(keyval, mask);
+                        shortcutEditor.set_text(newaccelstring);
+                        const oldaccelstring = this.readaccel(this.actionName);
+
+                        if (oldaccelstring !== newaccelstring)
+                            this.writeaccel(this.actionName, newaccelstring);
+
+                        popover.hide();
+                    }
+
+                    return true;
+                });
+        }
+    }
+);
+
+
+
 const ShortcutViewer = GObject.registerClass(
 class ShortcutViewer extends Adw.PreferencesGroup {
     constructor(params = {}) {
         super({...params});
-        this._actionMap = null;
         this.set_title(_('Local Shortcuts'));
         this.set_description(_('Application Keyboard Shortcuts'));
     }
@@ -57,48 +242,32 @@ class ShortcutViewer extends Adw.PreferencesGroup {
             });
 
         for (const actionName of actions) {
-            const accels =
-                this._actionMap.get_accels_for_action(`app.${actionName}`);
+            const accels = this.readaccel(actionName);
 
             if (accels.length === 0)
                 continue;
-            const actionObj = this._actionMap.lookup_action(actionName);
 
-            let title;
+            const actionRow =
+                new EditableShortcutRow(
+                    actionName,
+                    this._actionMap,
+                    this.readaccel.bind(this),
+                    this.writeaccel.bind(this)
+                );
 
-            if (actionObj && actionObj.get_state_hint()) {
-                const hint = actionObj.get_state_hint();
-                title = hint ? hint.get_string()[0] : null;
-            }
-
-            title = title ?? this._descriptions[actionName].Hint;
-
-            const description = title || this._prettify(actionName);
-            const accelText = accels.toString().replace(',', ', ');
-
-            const accelLabel = new Gtk.Label({
-                label: accelText,
-                xalign: 1,
-                css_classes: ['monospace'],
-            });
-
-            const actionRow = Adw.ActionRow.new();
-
-            actionRow.set_title(description);
-            actionRow.add_suffix(accelLabel);
             this.add(actionRow);
         }
     }
 
-    _prettify(name) {
-        const prettyName =
-            name.charAt(0).toUpperCase() +
-            name.slice(1).replace(/[-_]/g, ' ');
-
-        return prettyName;
+    readaccel(actionName) {
+        return this._actionMap.get_accels_for_action(`app.${actionName}`);
     }
-}
-);
+
+    writeaccel(actionName, accelText) {
+        this._actionMap
+        .set_accels_for_action(`app.${actionName}`, [accelText]);
+    }
+});
 
 const GlobalShortcutEditor = GObject.registerClass(
     class GlobalShortcutEditor extends Adw.PreferencesGroup {
