@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-03-29 13:01+0000\n"
-"Last-Translator: Yauhen <bugomol@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2025-05-23 08:41+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Belarusian <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/be/>\n"
 "Language: be\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.11-dev\n"
+"X-Generator: Weblate 5.12-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -128,7 +128,7 @@ msgstr "Паказваць на працоўным стале сеткавыя �
 
 #: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "Дадаваць новыя дыскі на супрацьлеглы бок экрана"
+msgstr "Дадаваць новыя дыскі на супрацьлеглы бок працоўнага стала"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
@@ -426,9 +426,8 @@ msgid "Could not create symbolic link"
 msgstr "Не ўдалося стварыць сімвалічную спасылку"
 
 #: app/desktopManager.js:1199
-#, fuzzy
 msgid "Clear current selection before new search"
-msgstr "Ачысціць бягучы выбар перад новым пошукам"
+msgstr "Ачысціць бягучае вылучэнне перад новым пошукам"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
@@ -552,18 +551,14 @@ msgid "Home"
 msgstr "Хатняя папка"
 
 #: app/fileItem.js:267
-#, fuzzy
 msgid "Broken Link"
-msgstr "Непрацуючая спасылка"
+msgstr "Няспраўная спасылка"
 
 #: app/fileItem.js:268
-#, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr ""
-"Немагчыма адкрыць гэты файл, таму што гэта непрацуючая сімвалічная спасылка"
+msgstr "Немагчыма адкрыць гэты файл, бо сімвалічная спасылка няспраўдная"
 
 #: app/fileItem.js:307
-#, fuzzy
 msgid "Opening File Failed"
 msgstr "Не ўдалося адкрыць файл"
 
