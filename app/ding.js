@@ -133,7 +133,7 @@ function parseCommandLine(argv) {
         /* if no desktop list is provided, like when launching the program in stand-alone mode,
          * configure a 1280x720 desktop
          */
-        desktops.push({ x: 0, y: 0, width: 1280, height: 720, zoom: 1, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, monitorIndex: 0 });
+        desktops.push({ x: 0, y: 0, width: 1600, height: 1200, zoom: 1, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, monitorIndex: 0 });
     }
     for (let desktop of desktops) {
         desktop.primaryMonitor = primaryIndex;

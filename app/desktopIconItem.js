@@ -56,7 +56,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._isSelected = false;
         this._isKeyboardSelected = false;
         this._isSpecial = false;
-        this._primaryButtonPressed = false;
         this._savedCoordinates = null;
         this._dropCoordinates = null;
         this._destroyed = false;
@@ -171,6 +170,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.append(this._icon);
         this.container.append(this._label);
 
+        this._icon.add_css_class('icon-item');
         this.container.add_css_class('file-item');
 
         this._iconRectangle = new Gdk.Rectangle();
@@ -310,10 +310,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     _onReleaseButton(controller, n_press, x, y) {
-        print("Release1");
         let state = DesktopIconsUtil.getControllerStatus(controller);
         if (n_press == 1) {
-            this._primaryButtonPressed = true;
             if (state.shift || state.control) {
                 this._desktopManager.selected(this, Enums.Selection.WITH_SHIFT);
             } else {
@@ -339,7 +337,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     _doButtonOnePressed(controller, n_press, x, y) {
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
-        this.setSelected();
         // don't manage the click event in the grid.
         // We can't use EVENT_STOP or similar because that would break
         // the Drag'n'Drop controller.
@@ -363,7 +360,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _onLeave() {
-        this._primaryButtonPressed = false;
         if (this.container.has_css_class('file-item-hover')) {
             this.container.remove_css_class('file-item-hover');
         }
@@ -423,22 +419,25 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _setSelectedStatus() {
-        if (this._isSelected && !this.container.has_css_class('desktop-icons-selected')) {
-            this.container.add_css_class('desktop-icons-selected');
-            //this._containerAccessibility.grab_focus();
+        if (this._isKeyboardSelected && !this.container.has_css_class('desktop-icons-selected-keyboard')) {
+            this.container.add_css_class('desktop-icons-selected-keyboard');
             if (!this._isKeyboardSelected) {
-                this._containerAccessibility.grab_focus();
+                //this._containerAccessibility.grab_focus();
             }
         }
-        if (!this._isSelected && this.container.has_css_class('desktop-icons-selected')) {
-            this.container.remove_css_class('desktop-icons-selected');
+        if (!this._isKeyboardSelected && this.container.has_css_class('desktop-icons-selected-keyboard')) {
+            this.container.remove_css_class('desktop-icons-selected-keyboard');
         }
-        if (this._isKeyboardSelected && !this._fullStyleContext.has_class('desktop-icons-keyboard-selected')) {
-            this._fullStyleContext.add_class('desktop-icons-keyboard-selected');
-            this._containerAccessibility.grab_focus();
+        if (this._isSelected && !this._icon.has_css_class('desktop-icons-selected')) {
+            this._icon.add_css_class('desktop-icons-selected');
+            this._label.add_css_class('desktop-icons-selected');
+            if (!this._isKeyboardSelected) {
+                //this._containerAccessibility.grab_focus();
+            }
         }
-        if (!this._isKeyboardSelected && this._fullStyleContext.has_class('desktop-icons-keyboard-selected')) {
-            this._fullStyleContext.remove_class('desktop-icons-keyboard-selected');
+        if (!this._isSelected && this._icon.has_css_class('desktop-icons-selected')) {
+            this._icon.remove_css_class('desktop-icons-selected');
+            this._label.remove_css_class('desktop-icons-selected');
         }
         this.setAccessibleName(this._getVisibleName());
     }
@@ -666,72 +665,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         } else {
             return iconPaintable;
         }
-    }
-
-    _copyAndResizeIfNeeded(pixbuf) {
-        /**
-         * If the pixbuf is the original from the theme, copies it into a new one, to be able
-         * to paint the emblems without altering the cached pixbuf in the theme object.
-         * Also, ensures that the copied pixbuf is, at least, as big as the desired icon size,
-         * to ensure that the emblems fit.
-         */
-
-        if (this._copiedPixbuf) {
-            return pixbuf;
-        }
-
-        this._copiedPixbuf = true;
-        let minsize = Prefs.get_icon_size();
-        if ((pixbuf.width < minsize) || (pixbuf.height < minsize)) {
-            let width = pixbuf.width < minsize ? minsize : pixbuf.width;
-            let height = pixbuf.height < minsize ? minsize : pixbuf.height;
-            let newpixbuf = GdkPixbuf.Pixbuf.new(pixbuf.colorspace, true, pixbuf.bits_per_sample, width, height);
-            newpixbuf.fill(0);
-            let x = Math.floor((width - pixbuf.width) / 2);
-            let y = Math.floor((height - pixbuf.height) / 2);
-            pixbuf.composite(newpixbuf, x, y, pixbuf.width, pixbuf.height, x, y, 1, 1, GdkPixbuf.InterpType.NEAREST, 255);
-            return newpixbuf;
-        } else {
-            return pixbuf.copy();
-        }
-    }
-
-    _addEmblemsToPixbufIfNeeded(pixbuf) {
-        const scale = this._icon.get_scale_factor();
-        this._copiedPixbuf = false;
-        let emblem = null;
-        let finalSize = Math.floor(Prefs.get_icon_size() / 3) * scale;
-
-        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile)) {
-            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
-            pixbuf.saturate_and_pixelate(pixbuf, 0.5, true);
-            emblem = Gio.ThemedIcon.new('emblem-unreadable');
-            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
-            let theme = Gtk.IconTheme.get_default();
-            let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
-            emblemIcon.composite(pixbuf, pixbuf.width - finalSize, pixbuf.height - finalSize, finalSize, finalSize, pixbuf.width - finalSize, pixbuf.height - finalSize, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
-        }
-
-        if (this._isSymlink && (this._desktopManager.showLinkEmblem || this._isBrokenSymlink)) {
-            if (this._isBrokenSymlink) {
-                emblem = Gio.ThemedIcon.new('emblem-unreadable');
-            } else {
-                emblem = Gio.ThemedIcon.new('emblem-symbolic-link');
-            }
-            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
-            let theme = Gtk.IconTheme.get_default();
-            let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
-            emblemIcon.composite(pixbuf, pixbuf.width - finalSize, pixbuf.height - finalSize, finalSize, finalSize, pixbuf.width - finalSize, pixbuf.height - finalSize, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
-        }
-
-        if (this.isStackTop && !this.stackUnique) {
-            pixbuf = this._copyAndResizeIfNeeded(pixbuf);
-            let theme = Gtk.IconTheme.get_default();
-            emblem = Gio.ThemedIcon.new('emblem-downloads');
-            let emblemIcon = theme.lookup_by_gicon_for_scale(emblem, finalSize / scale, scale, Gtk.IconLookupFlags.FORCE_SIZE).load_icon();
-            emblemIcon.composite(pixbuf, 0, 0, finalSize, finalSize, 0, 0, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255);
-        }
-        return pixbuf;
     }
 
     _createEmblemedIcon(icon, iconName) {
