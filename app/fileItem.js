@@ -533,8 +533,19 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         });
 
         this.connectSignal(dropTarget, 'drop', async (widget, drop, x, y) => {
-            print("Drop");
-            await dndClipboardUtils.manageIconDrop(this, drop, x, y);
+            const dropInfo = await dndClipboardUtils.manageIconDrop(this, drop, x, y);
+            if (dropInfo === null) {
+                return false;
+            }
+            try {
+                if (dropInfo.action === Gdk.DragAction.MOVE) {
+                    DBusUtils.RemoteFileOperations.MoveURIsRemote(dropInfo.filelist, this.uri);
+                } else {
+                    DBusUtils.RemoteFileOperations.CopyURIsRemote(dropInfo.filelist, this.uri);
+                }
+            } catch(e) {
+                print(`Error: ${e}\n`);
+            }
             return true;
         });
 

@@ -327,7 +327,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             y = this._elementHeight * Math.floor(y / this._elementHeight);
             [x, y] = this.coordinatesLocalToGlobal(x, y);
         }
-        this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
+        //this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
         this._paintContainer.queue_draw();
     }
 
