@@ -182,38 +182,37 @@ async function manageIconDrop(fileItem, drop, x, y) {
 
         const data = await FileUtils.readAll(dropData);
         const textDecoder = new TextDecoder();
-        print(`Doing ${mimetype}`);
-        print(textDecoder.decode(data));
-        print("Done");
-/*            const data = dropData.
-            switch(mimetype) {
-            case DndTargetInfo.DING_ICON_LIST:
-
-            }*/
-
-            return false;
-            if (!dropData || !acceptFormat) {
-                drop.finish(0);
-                this._receiveLeave();
-                return false;
-            }
-
-            gdkReturnAction = await fileItem.receiveDrop(dropData, acceptFormat, gdkDropAction);
-            if (gdkReturnAction) {
-                drop.finish(gdkReturnAction);
-                this._receiveLeave();
-                return true;
-            } else {
-                drop.finish(0);
-                this._receiveLeave();
-                return false;
-            }
+        const decodedData = textDecoder.decode(data);
+        let file_list = [];
+        switch (mimetype) {
+            case Enums.DndTargetInfo.DING_ICON_LIST:
+            case Enums.DndTargetInfo.TEXT_URI_LIST:
+                for (let item of decodedData.split("\n")) {
+                    if (item !== '') {
+                        file_list.push(item.replace('\r', ''));
+                    }
+                }
+                break;
+            case Enums.DndTargetInfo.GNOME_ICON_LIST:
+                for (let item of decodedData.split("\n")) {
+                    let item2 = item.split("\r")[0];
+                    if (item2 !== '') {
+                        file_list.push(item2);
+                    }
+                }
+                break;
+        }
+        drop.finish(gdkReturnAction);
+        return {
+            'action': gdkDropAction,
+            'mimetype': mimetype,
+            'filelist': file_list
+        };
     } catch (e) {
         console.error(e);
         drop.finish(0);
-        this._receiveLeave();
     }
-    return false;
+    return null;
 }
 
 function makeFileListFromSelection(dropData, acceptFormat) {
