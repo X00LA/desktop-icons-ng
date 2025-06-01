@@ -8,6 +8,10 @@
     color: black;
 }
 
+.icon-item {
+    padding: 4px;
+}
+
 .file-item {
     padding: 2px;
     border-radius: 10px;
@@ -34,4 +38,8 @@ window.testwindow {
 
 .desktop-icons-selected {
     background-color: @desktop_icons_bg_color;
+}
+
+.desktop-icons-selected-keyboard {
+    background-color: alpha(@desktop_icons_bg_color, 0.8);
 }

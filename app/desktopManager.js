@@ -681,7 +681,6 @@ var DesktopManager = class {
     }
 
     onPressMainButton(controller, x, y, grid) {
-        print(this._clickCaptured);
         if (this._clickCaptured) {
             return;
         }
@@ -791,6 +790,9 @@ var DesktopManager = class {
         if (this._popupCounter != 0)
             return false;
 
+        const isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+        const isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+
         if ((keyval == Gdk.KEY_Left) || (keyval == Gdk.KEY_Right) ||
         (keyval == Gdk.KEY_Up) || (keyval == Gdk.KEY_Down)) {
             let selected = this._getCurrentKeyboardIcon();
@@ -862,9 +864,9 @@ var DesktopManager = class {
     onKeyPress(keyval, keycode, state, grid) {
         if (this._popupCounter != 0)
             return false;
-        let isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
-        let isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
-        let isAlt = (state & Gdk.ModifierType.MOD1_MASK) != 0;
+        const isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
+        const isShift = (state & Gdk.ModifierType.SHIFT_MASK) != 0;
+        const isAlt = (state & Gdk.ModifierType.MOD1_MASK) != 0;
         let selection = this.getCurrentSelection(false);
         if (keyval == Gdk.KEY_Home) {
             this._setIconAsSelected(this._getTopLeftIcon());
