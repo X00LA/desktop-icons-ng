@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2025-08-26 04:04+0000\n"
+"Last-Translator: Babos Máté <miafasz17@gmail.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/hu/>\n"
 "Language: hu\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.13\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -231,7 +231,7 @@ msgstr "Problémák"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Hibák jelentése a hibakövetőn"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
@@ -245,15 +245,15 @@ msgstr "Engedély"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "Fordítás"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Segíts a fordításban a böngésződben"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Fordítás"
 
 #: app/appChooser.js:54
 #, fuzzy
@@ -687,6 +687,10 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
+"Ez a .desktop fájl hibás vagy egy engedély nélküli programra mutat. Nem "
+"lehet futtatni.\n"
+"\n"
+"\t<b>Szerkeszd a fájlt, hogy a megfelelő programra mutasson.</b>"
 
 #: app/fileItem.js:357
 #, fuzzy
@@ -729,6 +733,10 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
+"Ez a .desktop fájl nem megbízható, nem lehet elindítani. Az indításhoz jobb "
+"klikkeljen, és:\n"
+"\n"
+"<b>Engedélyezze az \"Allow Launching\"-ot</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
