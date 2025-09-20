@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-08-15 15:02+0000\n"
+"PO-Revision-Date: 2025-09-20 13:02+0000\n"
 "Last-Translator: Coeur Noir <gerald.maruccia@yahoo.fr>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/fr/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.13\n"
+"X-Generator: Weblate 5.14-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -42,9 +42,8 @@ msgid "Desktop Settings"
 msgstr "Paramètres du bureau"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "Paramètres du programme de bureau"
+msgstr "Paramètres du programme Bureau"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
@@ -193,9 +192,8 @@ msgid "Show hidden files"
 msgstr "Afficher les fichiers cachés"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
-msgstr "Ouvrir les dossiers en faisant glisser la souris"
+msgstr "Ouvrir les dossiers au survol de la souris"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
