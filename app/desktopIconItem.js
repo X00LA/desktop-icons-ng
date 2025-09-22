@@ -19,7 +19,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-import {Gtk, Gdk, Gio, Graphene, Gsk, GLib, Pango, GdkPixbuf}
+import {GObject, Gsk, Adw, Gtk, Gdk, Gio, Graphene, GLib, Pango, GdkPixbuf}
     from '../dependencies/gi.js';
 
 import {_} from '../dependencies/gettext.js';
@@ -985,4 +985,164 @@ const DesktopIconItem = class {
         this._monitorIndex = index;
     }
 };
+
+// ZoomBox.gjs
+
+export const ZoomBox = GObject.registerClass({
+    Properties: {
+        'scale': GObject.ParamSpec.double(
+            'scale', 'scale', 'visual scale',
+            GObject.ParamFlags.READWRITE | GObject.ParamFlags.EXPLICIT_NOTIFY,
+            0.1, 4.0, 1.0
+        ),
+        'show-overlay': GObject.ParamSpec.boolean(
+            'show-overlay', 'show-overlay', 'draw overlay ring on top',
+            GObject.ParamFlags.READWRITE | GObject.ParamFlags.EXPLICIT_NOTIFY,
+            false
+        ),
+        'overlay-color': GObject.ParamSpec.boxed(
+            'overlay-color', 'overlay-color', 'Gdk.RGBA overlay color',
+            GObject.ParamFlags.READWRITE | GObject.ParamFlags.EXPLICIT_NOTIFY,
+            Gdk.RGBA
+        ),
+    },
+}, class ZoomBox extends Gtk.Box {
+    constructor(params = {}) {
+        super(params);
+        this._scale = 1.0;
+        this._showOverlay = false;
+        this._overlayColor = new Gdk.RGBA({
+            red: 1.0, green: 1.0, blue: 1.0, alpha: 0.35,
+        });
+        this._anim = null;
+        this._onChanged = 0;
+        this._onDone = 0;
+    }
+
+    // ---- properties ----
+    get scale() {
+        return this._scale;
+    }
+
+    set scale(v) {
+        v = Number(v);
+        if (v === this._scale)
+            return;
+        this._scale = v;
+        this.notify('scale');
+        this.queue_draw();
+    }
+
+    get show_overlay() {
+        return this._showOverlay;
+    }
+
+    set show_overlay(v) {
+        v = Boolean(v);
+        if (v === this._showOverlay)
+            return;
+        this._showOverlay = v;
+        this.notify('show-overlay');
+        this.queue_draw();
+    }
+
+    get overlay_color() {
+        return this._overlayColor;
+    }
+
+    set overlay_color(c) {
+        if (c && (!this._overlayColor || !c.equal(this._overlayColor))) {
+            this._overlayColor = c;
+            this.notify('overlay-color');
+            if (this._showOverlay)
+                this.queue_draw();
+        }
+    }
+
+    vfunc_snapshot(snapshot) {
+        const a = this.get_allocation();
+        if (a.width <= 0 || a.height <= 0)
+            return;
+
+        Gtk.Widget.prototype.vfunc_snapshot.call(this, snapshot);
+
+        const cx = a.width / 2;
+        const cy = a.height / 2;
+
+        snapshot.save();
+        try {
+            snapshot.translate(new Graphene.Point({x: cx, y: cy}));
+            snapshot.scale(this._scale, this._scale);
+            snapshot.translate(new Graphene.Point({x: -cx, y: -cy}));
+
+            const child = this.get_first_child();
+
+            if (child)
+                this.snapshot_child(child, snapshot);
+        } finally {
+            snapshot.restore();
+        }
+
+        if (this._showOverlay) {
+            const rr = new Gsk.RoundedRect();
+            rr.init(
+                {x: 0.5, y: 0.5, width: a.width - 1, height: a.height - 1},
+                6
+            );
+            const thick = [2, 2, 2, 2];
+            const c = this._overlayColor;
+            snapshot.append_border(rr, thick, [c, c, c, c]);
+        }
+    }
+
+    // Animation
+    animate_to(
+        target,
+        {duration = 150, easing = Adw.Easing.EASE_OUT_CUBIC} = {}
+    ) {
+        const from = this._scale;
+        const to = Number(target);
+
+        this._stopAnim();
+
+        if (duration <= 0 || from === to) {
+            this.scale = to;
+            return;
+        }
+
+        this._anim = new Adw.TimedAnimation({
+            widget: this,
+            value_from: from,
+            value_to: to,
+            duration,
+            easing,
+        });
+
+        this._onChanged =
+            this._anim.connect('value-changed', (_a, value) => {
+                this.scale = value;
+            });
+
+        this._onDone =
+            this._anim.connect('done', () => this._stopAnim());
+
+        this._anim.play();
+    }
+
+    _stopAnim() {
+        if (!this._anim)
+            return;
+        if (this._onChanged) {
+            this._anim.disconnect(this._onChanged);
+            this._onChanged = 0;
+        }
+        if (this._onDone)    {
+            this._anim.disconnect(this._onDone);
+            this._onDone = 0;
+        }
+        this._anim = null;
+    }
+});
+
+
 Signals.addSignalMethods(DesktopIconItem.prototype);
