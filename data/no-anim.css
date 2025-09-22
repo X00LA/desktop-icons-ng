@@ -1,0 +1,21 @@
+/* ==== CSS override NO animation ==== */
+
+#file-item { transition: none; }
+
+.desktop-icons-selected {
+    padding: 8px;
+    background-color: alpha(@desktop_icons_bg_color, 0.22);
+}
+
+.desktop-icons-selected picture {
+    -gtk-icon-transform: none;
+    transition: none;
+}
+
+.desktop-icons-selected > label.file-label,
+.desktop-icons-selected > label.file-label-vertical {
+    transition: none;
+    font-weight: bold;
+    font-size: 1.05em;
+    color: @desktop_icons_fg_color;
+}
