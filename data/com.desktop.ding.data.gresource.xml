@@ -18,6 +18,7 @@
     <file compressed="true" alias='icons/symbolic/apps/window-pop-out-symbolic.svg'>icons/window-pop-out-symbolic.svg</file>
     <file compressed="true" alias='icons/hicolor/scalable/apps/com.desktop.ding.svg'>icons/com.desktop.ding.svg</file>
     <file compressed="true">stylesheet.css</file>
+    <file compressed="true">noanim.css</file>
     <file compressed="true">com.desktop.ding.desktop</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/ding-app-chooser.ui</file>
   </gresource>
