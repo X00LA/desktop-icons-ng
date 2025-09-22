@@ -131,7 +131,7 @@ const DesktopIconItem = class {
             halign: Gtk.Align.CENTER,
         });
 
-        this._iconContainer = new Gtk.Box({
+        this._iconContainer = new ZoomBox({
             orientation: Gtk.Orientation.HORIZONTAL,
             halign: Gtk.Align.CENTER,
             hexpand: false,
