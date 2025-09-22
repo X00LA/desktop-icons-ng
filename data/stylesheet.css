@@ -96,3 +96,30 @@ box > #file-item.desktop-icons-selected {
     min-height: 36px;
     -gtk-icon-size: 32px;
 }
+
+/* ==== Animation Overrides ==== */
+
+#file-item {
+    transition: padding 150ms ease, background-color 150ms ease;
+}
+
+/* Add padding to grow icon */
+.desktop-icons-selected {
+    padding: 8px;
+    background-color: alpha(@desktop_icons_bg_color, 0.22);
+}
+
+/* Picture pop  */
+.desktop-icons-selected picture {
+    -gtk-icon-transform: scale(1.10);
+    transition: -gtk-icon-transform 150ms ease;
+}
+
+/* Label emphasis */
+.desktop-icons-selected > label.file-label,
+.desktop-icons-selected > label.file-label-vertical {
+    font-weight: bold;
+    font-size: 1.05em;
+    color: @desktop_icons_fg_color;
+    transition: font-size 150ms ease, color 150ms ease;
+}
