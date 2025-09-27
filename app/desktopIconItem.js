@@ -536,6 +536,14 @@ const DesktopIconItem = class {
             .includes('desktop-icons-selected')
         )
             this._labelContainer.add_css_class('desktop-icons-selected');
+
+        this._iconContainer.show_overlay = true;
+        this._iconContainer.overlay_color = this.Prefs.selectColor;
+
+        if (this.Prefs.GlobalAnimations)
+            this._iconContainer.animate_to(1.05, {duration: 150});
+        else
+            this._iconContainer.scale = 1.08;
     }
 
     setUnHighLighted() {
@@ -550,6 +558,8 @@ const DesktopIconItem = class {
             .includes('desktop-icons-selected')
         )
             this._labelContainer.remove_css_class('desktop-icons-selected');
+        this._iconContainer.scale = 1.0;
+        this._iconContainer.show_overlay = false;
     }
 
     highLightDropTarget() {
@@ -824,7 +834,6 @@ const DesktopIconItem = class {
 
         const iconPaintableSnapshot = Gtk.Snapshot.new();
         iconPaintable.snapshot(iconPaintableSnapshot, iconWidth, iconHeight);
-        iconPaintableSnapshot.save();
 
         if (!this._emblemX) {
             const desiredWidth = this.Prefs.DesiredWidth - 8;
@@ -839,7 +848,6 @@ const DesktopIconItem = class {
 
         iconPaintableSnapshot.translate(new Graphene.Point({x, y}));
         iconPaintableSnapshot.append_node(emblemNode);
-        iconPaintableSnapshot.restore();
 
         return iconPaintableSnapshot.to_paintable(null);
     }
@@ -1071,6 +1079,22 @@ export const ZoomBox = GObject.registerClass({
 
         snapshot.save();
         try {
+            const clearRect = new Graphene.Rect();
+            clearRect.init(0, 0, a.width, a.height);
+            console.log(this._overlayColor.to_string());
+
+            const fillColor = new Gdk.RGBA({
+                red: this._overlayColor.red,
+                green: this._overlayColor.green,
+                blue: this._overlayColor.blue,
+                alpha: 0.15,
+            });
+
+            snapshot.append_color(
+                fillColor,
+                clearRect
+            );
+
             snapshot.translate(new Graphene.Point({x: cx, y: cy}));
             snapshot.scale(this._scale, this._scale);
             snapshot.translate(new Graphene.Point({x: -cx, y: -cy}));
@@ -1083,15 +1107,36 @@ export const ZoomBox = GObject.registerClass({
             snapshot.restore();
         }
 
-        if (this._showOverlay) {
-            const rr = new Gsk.RoundedRect();
-            rr.init(
-                {x: 0.5, y: 0.5, width: a.width - 1, height: a.height - 1},
-                6
-            );
-            const thick = [2, 2, 2, 2];
-            const c = this._overlayColor;
-            snapshot.append_border(rr, thick, [c, c, c, c]);
+        if (this._showOverlay && this._scale !== 1) {
+            const w = a.width, h = a.height;
+
+            const radius = 5;
+
+            const rect = new Graphene.Rect();
+            rect.init(-2, -2, w, h);
+
+            const outline = new Gsk.RoundedRect();
+            if (typeof outline.init_from_rect === 'function') {
+                outline.init_from_rect(rect, radius);
+            } else {
+                const r = new Graphene.Size();
+                r.init(radius, radius);
+                outline.init(rect, r, r, r, r);
+            }
+
+            const spread = 3;
+            const blur   = 6;
+
+            const base = this._overlayColor;
+            const glow = new Gdk.RGBA({
+                red: base.red,
+                green: base.green,
+                blue: base.blue,
+                alpha: Math.min(0.18, base.alpha),
+            });
+
+            const node = Gsk.InsetShadowNode.new(outline, glow, 0, 0, spread, blur);
+            snapshot.append_node(node);
         }
     }
 
