@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-09-29 22:31+0000\n"
-"Last-Translator: Hidden Name <hidden.e-mail@posteo.me>\n"
+"PO-Revision-Date: 2025-10-15 19:07+0000\n"
+"Last-Translator: Captain Falcon <percy@eris23.de>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/de/>\n"
 "Language: de\n"
@@ -22,7 +22,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
-msgstr "Desktop"
+msgstr "Schreibtisch"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
@@ -38,19 +38,16 @@ msgid "About"
 msgstr "Über"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
-msgstr "Desktop-Einstellungen"
+msgstr "Einstellungen des Schreibtischs"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
 msgstr "Einstellungen für das Desktop-Programm"
 
 #: app/adwPreferencesWindow.js:202
-#, fuzzy
 msgid "Volumes"
-msgstr "Bände"
+msgstr "Laufwerke"
 
 #: app/adwPreferencesWindow.js:203
 #, fuzzy
@@ -60,17 +57,16 @@ msgstr "Desktop-Volumes werden angezeigt"
 #: app/adwPreferencesWindow.js:207
 #, fuzzy
 msgid "Files Settings"
-msgstr "Dateieinstellungen"
+msgstr "Datei-Einstellungen"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
 msgid "Settings shared with Gnome Files"
-msgstr "Mit Gnome Files geteilte Einstellungen"
+msgstr "Mit Gnome-Dateimanager geteilte Einstellungen"
 
 #: app/adwPreferencesWindow.js:213
 #, fuzzy
 msgid "Miscellaneous Tweaks"
-msgstr "Verschiedene Optimierungen"
+msgstr "Verschiedene Anpassungen"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -97,81 +93,66 @@ msgid "New icons alignment"
 msgstr "Ausrichtung der Arbeitsflächensymbole"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
 msgid "Top left corner"
 msgstr "Obere linke Ecke"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
 msgid "Top right corner"
 msgstr "Obere rechte Ecke"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
 msgstr "Untere linke Ecke"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
 msgstr "Rechte untere Ecke"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
-"Fügen Sie neue Symbole zunächst zu sekundären Monitoren hinzu, sofern "
-"verfügbar"
+"Neue Symbole zunächst zu sekundären Monitoren hinzufügen, sofern verfügbar"
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
 msgid "Show the personal folder on the desktop"
-msgstr "Zeigen Sie den persönlichen Ordner auf dem Desktop an"
+msgstr "Persönlichen Ordner auf dem Desktop anzeigen"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
-msgstr "Zeigen Sie das Papierkorbsymbol auf dem Desktop an"
+msgstr "Papierkorbsymbol auf dem Desktop anzeigen"
 
 #: app/adwPreferencesWindow.js:246
 #, fuzzy
 msgid "Show external drives on the desktop"
-msgstr "Externe Laufwerke auf dem Desktop anzeigen"
+msgstr "Externe Laufwerke auf der Arbeitsfläche anzeigen"
 
 #: app/adwPreferencesWindow.js:247
 #, fuzzy
 msgid "Show network drives on the desktop"
-msgstr "Netzlaufwerke auf dem Desktop anzeigen"
+msgstr "Netzwerk-Laufwerke auf der Arbeitsfläche anzeigen"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
-msgstr ""
-"Fügen Sie neue Laufwerke auf der gegenüberliegenden Seite des Desktops hinzu"
+msgstr "Neue Laufwerke auf der gegenüberliegenden Seite des Desktops hinzufügen"
 
 #: app/adwPreferencesWindow.js:250
-#, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr "Markieren Sie das Drop-Raster beim Drag-and-Drop"
+msgstr "Das Raster während Drag & Drop anzeigen"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
-#, fuzzy
 msgid "Use Nemo to open folders"
-msgstr "Verwenden Sie Nemo, um Ordner zu öffnen"
+msgstr "Ordner mit Nemo öffnen"
 
 #: app/adwPreferencesWindow.js:252
-#, fuzzy
 msgid "Add an emblem to soft links"
-msgstr "Fügen Sie Softlinks ein Emblem hinzu"
+msgstr "Softlinks mit einem Emblem anzeigen"
 
 #: app/adwPreferencesWindow.js:253
-#, fuzzy
 msgid "Use dark text in icon labels"
-msgstr "Verwenden Sie dunklen Text in Symbolbeschriftungen"
+msgstr "Symbolbeschriftung mit dunklem Text"
 
 #: app/adwPreferencesWindow.js:257
-#, fuzzy
 msgid "Action to Open Items"
 msgstr "Aktion zum Öffnen von Elementen"
 
@@ -192,7 +173,6 @@ msgid "Always"
 msgstr "Alle Dateien"
 
 #: app/adwPreferencesWindow.js:267
-#, fuzzy
 msgid "On this computer only"
 msgstr "Nur auf diesem Computer"
 
@@ -209,9 +189,8 @@ msgid "Show hidden files"
 msgstr "Verborgene Dateien anzeigen"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
-msgstr "Öffnen Sie Ordner beim Ziehen mit der Maus"
+msgstr "Ordner beim Ziehen mit der Maus öffnen"
 
 #: app/adwPreferencesWindow.js:274
 #, fuzzy
@@ -224,16 +203,14 @@ msgid "Visit"
 msgstr "Besuchen"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Issues"
-msgstr "Themen"
+msgstr "Probleme"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Probleme melden"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
 msgstr "Bericht"
 
@@ -248,11 +225,11 @@ msgstr "Übersetzung"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Hilf mit, zu übersetzen (im Webbrowser)"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Übersetzen"
 
 #: app/appChooser.js:54
 #, fuzzy
@@ -260,9 +237,8 @@ msgid "Choose an application to open <b>{foo}</b>"
 msgstr "Wählen Sie eine Anwendung zum Öffnen von <b>{foo}</b>"
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "Offene Posten"
+msgstr "Offene Punkte"
 
 #: app/appChooser.js:64
 #, fuzzy
@@ -275,12 +251,10 @@ msgid "Open File"
 msgstr "Datei öffnen"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
 msgstr "Fehler beim Ändern der Standardanwendung"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
 msgstr "Fehler beim Festlegen von {foo} als Standardanwendung für {mimetype}"
 
@@ -315,7 +289,6 @@ msgstr ""
 "roller und/oder gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
-#, fuzzy
 msgid "Extracting files"
 msgstr "Entpacke Dateien"
 
@@ -330,24 +303,20 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 #: app/autoAr.js:311 app/autoAr.js:608
-#, fuzzy
 msgid "Enter a password here"
-msgstr "Geben Sie hier ein Passwort ein"
+msgstr "Passwort hier eingeben"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "Teildatei „${outputFile}“ wird entfernt"
+msgstr "Teildatei '${outputFile}' wird entfernt"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
 msgstr "Zielordner erstellen"
 
 #: app/autoAr.js:405
-#, fuzzy
 msgid "Extracting files into '${outputPath}'"
-msgstr "Extrahieren von Dateien nach „${outputPath}“"
+msgstr "Extrahieren von Dateien nach '${outputPath}'"
 
 #: app/autoAr.js:435
 #, fuzzy
@@ -355,19 +324,16 @@ msgid "Extraction completed"
 msgstr "Extraktion abgeschlossen"
 
 #: app/autoAr.js:436
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "Das Extrahieren von „${fullPathFile}“ wurde abgeschlossen."
+msgstr "Das Extrahieren von '${fullPathFile}' wurde abgeschlossen."
 
 #: app/autoAr.js:442
-#, fuzzy
 msgid "Extraction cancelled"
 msgstr "Extraktion abgebrochen"
 
 #: app/autoAr.js:443
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr "Das Extrahieren von „${fullPathFile}“ wurde vom Benutzer abgebrochen."
+msgstr "Das Extrahieren von '${fullPathFile}' wurde vom Benutzer abgebrochen."
 
 #: app/autoAr.js:453
 #, fuzzy
@@ -380,19 +346,16 @@ msgid "Error during extraction"
 msgstr "Fehler beim Extrahieren"
 
 #: app/autoAr.js:483
-#, fuzzy
 msgid "Compressing files into '${outputFile}'"
-msgstr "Komprimieren von Dateien in „${outputFile}“"
+msgstr "Dateien nach '${outputFile}' komprimieren"
 
 #: app/autoAr.js:496
-#, fuzzy
 msgid "Compression completed"
 msgstr "Komprimierung abgeschlossen"
 
 #: app/autoAr.js:497
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr "Das Komprimieren der Dateien in „${outputFile}“ wurde abgeschlossen."
+msgstr "Das Komprimieren der Dateien nach '${outputFile}' wurde abgeschlossen."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 #, fuzzy
@@ -400,21 +363,18 @@ msgid "Cancelled compression"
 msgstr "Komprimierung abgebrochen"
 
 #: app/autoAr.js:502
-#, fuzzy
 msgid "The output file '${outputFile}' already exists."
-msgstr "Die Ausgabedatei „${outputFile}“ existiert bereits."
+msgstr "Die Ausgabedatei '${outputFile}' existiert bereits."
 
 #: app/autoAr.js:509
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
 msgstr ""
-"Das Komprimieren von Dateien in „${outputFile}“ wurde vom Benutzer "
+"Das Komprimieren von Dateien nach '${outputFile}' wurde vom Benutzer "
 "abgebrochen."
 
 #: app/autoAr.js:512
-#, fuzzy
 msgid "Error during compression"
-msgstr "Fehler beim Komprimieren"
+msgstr "Fehler bei der Komprimierung"
 
 #: app/autoAr.js:547
 #, fuzzy
@@ -458,28 +418,24 @@ msgid "Smaller archives but must be installed on Windows and Mac."
 msgstr "Kleinere Archive, müssen aber unter Windows und Mac installiert werden."
 
 #: app/desktopManager.js:134
-#, fuzzy
 msgid "GNOME Files not found"
-msgstr "GNOME-Dateien nicht gefunden"
+msgstr "GNOME-Dateimanager nicht gefunden"
 
 #: app/desktopManager.js:135
-#, fuzzy
 msgid "The GNOME Files application is required by Desktop Icons NG."
-msgstr "Die Anwendung „GNOME Files“ ist für Desktop Icons NG erforderlich."
+msgstr "Der GNOME-Dateimanager „Dateien“ ist für Desktop Icons NG erforderlich."
 
 #: app/desktopManager.js:799
-#, fuzzy
 msgid "Move"
-msgstr "Umzug"
+msgstr "Verschieben"
 
 #: app/desktopManager.js:800 app/fileItemMenu.js:361
 msgid "Copy"
 msgstr "Kopieren"
 
 #: app/desktopManager.js:801
-#, fuzzy
 msgid "Link"
-msgstr "Verknüpfung"
+msgstr "Link"
 
 #: app/desktopManager.js:804
 #, fuzzy
@@ -487,19 +443,16 @@ msgid "Choose Action for Files"
 msgstr "Wählen Sie Aktion für Dateien"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
-#, fuzzy
 msgid "Making SymLink Failed"
-msgstr "Das Erstellen von SymLink ist fehlgeschlagen"
+msgstr "Das Erstellen des symbolischen Links ist fehlgeschlagen"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
-#, fuzzy
 msgid "Could not create symbolic link"
 msgstr "Symbolischer Link konnte nicht erstellt werden"
 
 #: app/desktopManager.js:1199
-#, fuzzy
 msgid "Clear current selection before new search"
-msgstr "Aktuelle Auswahl vor neuer Suche löschen"
+msgstr "Aktuelle Auswahl vor einer neuen Suche löschen"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
@@ -511,14 +464,12 @@ msgid "Name"
 msgstr "Name"
 
 #: app/desktopManager.js:1501
-#, fuzzy
 msgid "Name Z-A"
-msgstr "Nennen Sie Z-A"
+msgstr "Name Z-A"
 
 #: app/desktopManager.js:1502
-#, fuzzy
 msgid "Modified Time"
-msgstr "Geänderte Zeit"
+msgstr "Geändert"
 
 #: app/desktopManager.js:1503
 #, fuzzy
@@ -531,14 +482,12 @@ msgid "Size"
 msgstr "Größe"
 
 #: app/desktopManager.js:1507
-#, fuzzy
 msgid "Keep Arranged…"
-msgstr "Bleiben Sie arrangiert …"
+msgstr "Angeordnet halten…"
 
 #: app/desktopManager.js:1511
-#, fuzzy
 msgid "Keep Stacked by Type…"
-msgstr "Nach Typ gestapelt bleiben…"
+msgstr "Nach Typ gestapelt halten…"
 
 #: app/desktopManager.js:1512
 #, fuzzy
@@ -579,12 +528,10 @@ msgid "Arrange By…"
 msgstr "Anordnen nach…"
 
 #: app/desktopManager.js:1546
-#, fuzzy
 msgid "Show Desktop In GNOME Files"
-msgstr "Desktop in GNOME-Dateien anzeigen"
+msgstr "Desktop in GNOME-Dateimanager anzeigen"
 
 #: app/desktopManager.js:1547
-#, fuzzy
 msgid "Open In Terminal"
 msgstr "Im Terminal öffnen"
 
@@ -631,7 +578,6 @@ msgid "Template Creation Error"
 msgstr "Fehler bei der Vorlagenerstellung"
 
 #: app/desktopManager.js:2604
-#, fuzzy
 msgid "Could not create document"
 msgstr "Dokument konnte nicht erstellt werden"
 
@@ -646,11 +592,10 @@ msgid "Broken Link"
 msgstr "Defekter Link"
 
 #: app/fileItem.js:268
-#, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
 msgstr ""
-"Diese Datei kann nicht geöffnet werden, da es sich um einen defekten Symlink "
-"handelt"
+"Diese Datei kann nicht geöffnet werden, da es sich um einen defekten "
+"symbolischen Link handelt"
 
 #: app/fileItem.js:307
 #, fuzzy
@@ -664,9 +609,8 @@ msgstr ""
 "Es ist keine Anwendung zum Öffnen von Dateien des Typs „{foo}“ installiert"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
-#, fuzzy
 msgid "Could not open File"
-msgstr "Konnte die Datei nicht öffnen"
+msgstr "Datei konnte nicht geöffnet werden"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 #, fuzzy
@@ -685,17 +629,22 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
+"Diese .desktop Datei ist fehlerhaft oder verweist auf eine Anwendung ohne "
+"Berechtigungen. Sie kann nicht ausgeführt werden.\n"
+"\n"
+"\t<b>Bearbeiten Sie die Datei und setzen Sie die richtige Anwendung .</b>"
 
 #: app/fileItem.js:357
-#, fuzzy
 msgid "Invalid Permissions on Desktop File"
-msgstr "Ungültige Berechtigungen für die Desktop-Datei"
+msgstr "Ungültige Berechtigungen für Desktop-Datei"
 
 #: app/fileItem.js:358
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
 "Properties, then:\n"
 msgstr ""
+"Diese .desktop Datei hat falsche Berechtigungen. Klicken Sie auf die rechte "
+"Maustaste, um die Eigentschaften zu bearbeiten und dann:\n"
 
 #: app/fileItem.js:360
 #, fuzzy
@@ -724,6 +673,11 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
+"Diese .desktop-Datei ist nicht vertrauenswürdig und kann nicht gestartet "
+"werden. Um den Start zu aktivieren, klicken Sie mit der rechten Maustaste "
+"darauf und wählen Sie dann:\n"
+"\n"
+"<b>„Start zulassen“ aktivieren</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
@@ -736,9 +690,8 @@ msgid "Open All..."
 msgstr "Alle öffnen ..."
 
 #: app/fileItemMenu.js:308
-#, fuzzy
 msgid "Run"
-msgstr "Laufen"
+msgstr "Ausführen"
 
 #: app/fileItemMenu.js:310
 #, fuzzy
