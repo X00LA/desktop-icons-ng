@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-10-15 19:07+0000\n"
-"Last-Translator: Captain Falcon <percy@eris23.de>\n"
+"PO-Revision-Date: 2025-10-20 04:53+0000\n"
+"Last-Translator: Hidden Name <hidden.e-mail@posteo.me>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/de/>\n"
 "Language: de\n"
@@ -47,7 +47,7 @@ msgstr "Einstellungen für das Desktop-Programm"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
-msgstr "Laufwerke"
+msgstr "Datenträger"
 
 #: app/adwPreferencesWindow.js:203
 #, fuzzy
@@ -225,7 +225,7 @@ msgstr "Übersetzung"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr "Hilf mit, zu übersetzen (im Webbrowser)"
+msgstr "Hilf mit bei der Übersetzung in deinem Webbrowser"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
@@ -632,7 +632,7 @@ msgstr ""
 "Diese .desktop Datei ist fehlerhaft oder verweist auf eine Anwendung ohne "
 "Berechtigungen. Sie kann nicht ausgeführt werden.\n"
 "\n"
-"\t<b>Bearbeiten Sie die Datei und setzen Sie die richtige Anwendung .</b>"
+"\t<b>Bearbeite die Datei und setze die richtige Anwendung .</b>"
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
@@ -674,8 +674,8 @@ msgid ""
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
 "Diese .desktop-Datei ist nicht vertrauenswürdig und kann nicht gestartet "
-"werden. Um den Start zu aktivieren, klicken Sie mit der rechten Maustaste "
-"darauf und wählen Sie dann:\n"
+"werden. Um den Start zu aktivieren, klicke mit der rechten Maustaste darauf "
+"und wähle dann:\n"
 "\n"
 "<b>„Start zulassen“ aktivieren</b>"
 
@@ -1009,8 +1009,8 @@ msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
 msgstr ""
-"Beim Anordnen der Schreibtischsymbole: Zum Sortieren und Ändern der Position "
-"von Home, Papierkorb und eingehängten/externen Laufwerken "
+"Beim Anordnen der Arbeitsflächensymbole: Zum Sortieren und Ändern der "
+"Position von Home, Papierkorb und eingehängten/externen Laufwerken"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 msgid "Keep Icons Arranged"
