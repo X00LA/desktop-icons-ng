@@ -184,9 +184,10 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
                 break;
             }
         }
-        const accessible = this._containerAccessibility.get_accessible();
+        /** TRANSLATORS: the "selected" string is for screen readers. It is added at the end of the speaked sentence when the icon
+            is selected. */
         const visibleNameAndRole = name.replace('${VisibleName}', filename);
-        accessible.set_name(visibleNameAndRole);
+        this.container.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [visibleNameAndRole, ""]);
     }
 
     setRenamePopup(renameWindow) {
