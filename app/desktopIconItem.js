@@ -151,21 +151,12 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             justify: Gtk.Justification.CENTER,
             lines: 2,
         });
-        /*this._containerAccessibility = this._iconContainer;
-        this._containerAccessibility.set_can_focus(true);
-        this._labelContainer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, halign: Gtk.Align.CENTER});*/
 
         if (this._desktopManager.darkText) {
             this._label.add_css_class('file-label-dark');
         } else {
             this._label.add_css_class('file-label');
         }
-        this._label.set_ellipsize(Pango.EllipsizeMode.END);
-        this._label.set_wrap(true);
-        this._label.set_wrap_mode(Pango.WrapMode.WORD_CHAR);
-        this._label.set_yalign(0.0);
-        this._label.set_justify(Gtk.Justification.CENTER);
-        this._label.set_lines(2);
 
         this.container.append(this._icon);
         this.container.append(this._label);
@@ -303,6 +294,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             }
         }
         this._label.label = newText;
+        this.setAccessibleName();
     }
 
     /** *********************
@@ -421,8 +413,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     _setSelectedStatus() {
         if (this._isKeyboardSelected && !this.container.has_css_class('desktop-icons-selected-keyboard')) {
             this.container.add_css_class('desktop-icons-selected-keyboard');
-            if (!this._isKeyboardSelected) {
-                //this._containerAccessibility.grab_focus();
+            if (this._isKeyboardSelected) {
+                this.container.grab_focus();
             }
         }
         if (!this._isKeyboardSelected && this.container.has_css_class('desktop-icons-selected-keyboard')) {
@@ -431,8 +423,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         if (this._isSelected && !this._icon.has_css_class('desktop-icons-selected')) {
             this._icon.add_css_class('desktop-icons-selected');
             this._label.add_css_class('desktop-icons-selected');
-            if (!this._isKeyboardSelected) {
-                //this._containerAccessibility.grab_focus();
+            if (this._isKeyboardSelected) {
+                this.container.grab_focus();
             }
         }
         if (!this._isSelected && this._icon.has_css_class('desktop-icons-selected')) {
