@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-01-12 01:44+0000\n"
-"Last-Translator: Demirhan Altunel <demirhan.altunel+838rye0x@gmail.com>\n"
+"PO-Revision-Date: 2025-10-25 19:11+0000\n"
+"Last-Translator: Hasan Kalaman <hasankalaman@gmail.com>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/tr/>\n"
 "Language: tr\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.10-dev\n"
+"X-Generator: Weblate 5.14.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -37,9 +37,8 @@ msgstr "Dosyalar"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "ince ayarlar"
+msgstr "İnce Ayarlar"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
@@ -72,14 +71,12 @@ msgid "Files Settings"
 msgstr "Dosya Ayarları"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
 msgid "Settings shared with Gnome Files"
-msgstr "Gnome Files ile paylaşılan ayarlar"
+msgstr "Gnome Dosyaları ile paylaşılan ayarlar"
 
 #: app/adwPreferencesWindow.js:213
-#, fuzzy
 msgid "Miscellaneous Tweaks"
-msgstr "Çeşitli Düzenlemeler"
+msgstr "Çeşitli İnce Ayarlar"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -106,52 +103,42 @@ msgid "New icons alignment"
 msgstr "Yeni simge hizalaması"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
 msgid "Top left corner"
 msgstr "Sol üst köşe"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
 msgid "Top right corner"
 msgstr "Sağ üst köşe"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
 msgstr "Sol alt köşe"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
 msgstr "Sağ alt köşe"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "Varsa, önce İkincil Monitörlere yeni simgeler ekleyin"
+msgstr "Varsa, önce ikincil monitörlere yeni simgeler ekleyin"
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
 msgid "Show the personal folder on the desktop"
-msgstr "Kişisel klasörü masaüstünde göster"
+msgstr "Masaüstünde kişisel klasörü göster"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
-msgstr "Çöp simgesini masaüstünde göster"
+msgstr "Masaüstünde çöp simgesini göster"
 
 #: app/adwPreferencesWindow.js:246
-#, fuzzy
 msgid "Show external drives on the desktop"
-msgstr "Harici sürücüleri masaüstünde göster"
+msgstr "Masaüstünde harici sürücüleri göster"
 
 #: app/adwPreferencesWindow.js:247
-#, fuzzy
 msgid "Show network drives on the desktop"
-msgstr "Ağ sürücülerini masaüstünde göster"
+msgstr "Masaüstünde ağ sürücülerini göster"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "Masaüstünün karşı tarafına yeni sürücüler ekleyin"
 
@@ -174,9 +161,8 @@ msgid "Use dark text in icon labels"
 msgstr "Simge etiketlerinde koyu metin kullan"
 
 #: app/adwPreferencesWindow.js:257
-#, fuzzy
 msgid "Action to Open Items"
-msgstr "Öğeleri Açma Eylemi"
+msgstr "Açık Öğeleri Açma Eylemi"
 
 #: app/adwPreferencesWindow.js:259
 msgid "Single click"
@@ -251,7 +237,7 @@ msgstr "Çeviri"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr "Web tarayıcıda çeviriye yardımcı ol"
+msgstr "Web tarayıcınızda çeviriye yardımcı olun"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
