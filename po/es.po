@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2024-06-12 18:10+0000\n"
-"Last-Translator: Josman Goncalves Bravo <josmangoncalvesbravo@hotmail.com>\n"
+"PO-Revision-Date: 2025-11-04 14:51+0000\n"
+"Last-Translator: Marcos <yasif90@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/es/>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.6-dev\n"
+"X-Generator: Weblate 5.14.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -157,7 +157,7 @@ msgstr "Click simple"
 
 #: app/adwPreferencesWindow.js:260
 msgid "Double click"
-msgstr "Click doble"
+msgstr "Doble click"
 
 #: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
@@ -199,9 +199,8 @@ msgid "Visit"
 msgstr "Visita"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Issues"
-msgstr "Asuntos"
+msgstr "Problemas"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
@@ -510,8 +509,9 @@ msgid "Show Desktop In GNOME Files"
 msgstr "Mostrar el escritorio en GNOME Files"
 
 #: app/desktopManager.js:1547
+#, fuzzy
 msgid "Open In Terminal"
-msgstr "Abrir en un terminal"
+msgstr "Abrir en una terminal"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
@@ -655,7 +655,7 @@ msgstr "Abrir todo..."
 #: app/fileItemMenu.js:308
 #, fuzzy
 msgid "Run"
-msgstr "Correr"
+msgstr "Ejecutar"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
@@ -778,12 +778,13 @@ msgid "Properties"
 msgstr "Propiedades"
 
 #: app/fileItemMenu.js:429
+#, fuzzy
 msgid "Show All in Files"
-msgstr "Mostrar todo en Files"
+msgstr "Mostrar todo en Archivos"
 
 #: app/fileItemMenu.js:429
 msgid "Show in Files"
-msgstr "Mostrar en Files"
+msgstr "Mostrar en Archivos"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
