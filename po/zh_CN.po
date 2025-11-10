@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2024-10-17 05:16+0000\n"
-"Last-Translator: 张育旸 <chinacardidi@gmail.com>\n"
+"PO-Revision-Date: 2025-11-06 04:51+0000\n"
+"Last-Translator: imnotlxy <contact@lxy.cc>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.8-rc\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -99,47 +99,38 @@ msgid "Top left corner"
 msgstr "左上角"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
 msgid "Top right corner"
 msgstr "右上角"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
 msgstr "左下角"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
 msgstr "右下角"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "首先将新图标添加到辅助监视器（如果有）"
+msgstr "优先将新图标添加至第二块显示器(如果存在)"
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
 msgid "Show the personal folder on the desktop"
-msgstr "在桌面上显示个人文件夹"
+msgstr "在桌面上显示家目录"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
-msgstr "在桌面上显示垃圾桶图标"
+msgstr "在桌面上显示回收站图标"
 
 #: app/adwPreferencesWindow.js:246
-#, fuzzy
 msgid "Show external drives on the desktop"
-msgstr "在桌面上显示外部驱动器"
+msgstr "在桌面上显示外置驱动器"
 
 #: app/adwPreferencesWindow.js:247
-#, fuzzy
 msgid "Show network drives on the desktop"
 msgstr "在桌面上显示网络驱动器"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
 msgstr "将新驱动器添加到桌面的另一侧"
 
