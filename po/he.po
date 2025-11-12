@@ -8,41 +8,36 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2025-11-12 09:52+0000\n"
+"Last-Translator: \"Omer I.S.\" <omeritzicschwartz@gmail.com>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/he/>\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && "
-"n % 10 == 0) ? 2 : 3));\n"
-"X-Generator: Weblate 5.1.1\n"
+"Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : "
+"((n > 10 && n % 10 == 0) ? 2 : 3));\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
-#, fuzzy
 msgid "Desktop"
 msgstr "שולחן עבודה"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
-#, fuzzy
 msgid "Files"
 msgstr "קבצים"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "תיקונים"
+msgstr "התאמות"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
 msgstr "על אודות"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
 msgstr "הגדרות שולחן העבודה"
 
@@ -52,7 +47,6 @@ msgid "Settings for the Desktop Program"
 msgstr "הגדרות עבור תוכנית שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:202
-#, fuzzy
 msgid "Volumes"
 msgstr "כרכים"
 
@@ -62,19 +56,16 @@ msgid "Desktop volumes display"
 msgstr "הצגת נפחי שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:207
-#, fuzzy
 msgid "Files Settings"
 msgstr "הגדרות קבצים"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
 msgid "Settings shared with Gnome Files"
-msgstr "הגדרות משותפות עם Gnome Files"
+msgstr ""
 
 #: app/adwPreferencesWindow.js:213
-#, fuzzy
 msgid "Miscellaneous Tweaks"
-msgstr "שינויים שונים"
+msgstr "התאמות שונות"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -97,9 +88,8 @@ msgid "Large"
 msgstr "גדול"
 
 #: app/adwPreferencesWindow.js:234
-#, fuzzy
 msgid "New icons alignment"
-msgstr "יישור אייקונים חדש"
+msgstr ""
 
 #: app/adwPreferencesWindow.js:236
 #, fuzzy
@@ -112,7 +102,6 @@ msgid "Top right corner"
 msgstr "בפינה הימנית העליונה"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
 msgstr "פינה שמאלית תחתונה"
 
@@ -132,19 +121,16 @@ msgid "Show the personal folder on the desktop"
 msgstr "הצג את התיקיה האישית בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
-msgstr "הצג את סמל האשפה בשולחן העבודה"
+msgstr "הצגת סמל האשפה בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:246
-#, fuzzy
 msgid "Show external drives on the desktop"
-msgstr "הצג כוננים חיצוניים על שולחן העבודה"
+msgstr "הצגת כוננים חיצוניים בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:247
-#, fuzzy
 msgid "Show network drives on the desktop"
-msgstr "הצג כונני רשת בשולחן העבודה"
+msgstr "הצגת כונני רשת בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:248
 #, fuzzy
@@ -158,9 +144,8 @@ msgstr "הדגש את רשת השחרור במהלך גרירה ושחרור"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
-#, fuzzy
 msgid "Use Nemo to open folders"
-msgstr "השתמש ב-Nemo כדי לפתוח תיקיות"
+msgstr "פתיחת תיקיות עם Nemo"
 
 #: app/adwPreferencesWindow.js:252
 #, fuzzy
@@ -194,7 +179,6 @@ msgid "Always"
 msgstr "תמיד"
 
 #: app/adwPreferencesWindow.js:267
-#, fuzzy
 msgid "On this computer only"
 msgstr "במחשב זה בלבד"
 
@@ -217,28 +201,25 @@ msgid "Open folders on drag hover"
 msgstr "פתח תיקיות בגרור ריחוף"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "אתר אינטרנט"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Visit"
-msgstr "לְבַקֵר"
+msgstr "ביקור"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Issues"
-msgstr "נושאים"
+msgstr "בעיות"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
 msgstr ""
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
-msgstr "להגיש תלונה"
+msgstr "דיווח"
 
 #: app/adwPreferencesWindow.js:276
 #, fuzzy
@@ -247,35 +228,31 @@ msgstr "רישיון"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "תרגום"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "עזרו לנו לשפר את התרגום מדפדפן האינטרנט שלכם"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "תרגום"
 
 #: app/appChooser.js:54
-#, fuzzy
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr "בחר אפליקציה לפתיחת <b>{foo}</b>"
+msgstr ""
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "פתח פריטים"
+msgstr "פתיחת פריטים"
 
 #: app/appChooser.js:64
-#, fuzzy
 msgid "Open Folder"
-msgstr "תיקייה פתוחה"
+msgstr "פתיחת תיקייה"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
-#, fuzzy
 msgid "Open File"
-msgstr "קובץ פתוח"
+msgstr "פתיחת קובץ"
 
 #: app/appChooser.js:106
 #, fuzzy
@@ -304,9 +281,8 @@ msgid "Rename"
 msgstr "שינוי שם"
 
 #: app/autoAr.js:71
-#, fuzzy
 msgid "AutoAr is not installed"
-msgstr "AutoAr אינו מותקן"
+msgstr ""
 
 #: app/autoAr.js:72
 #, fuzzy
@@ -318,14 +294,12 @@ msgstr ""
 "2-gnomeAutoAr"
 
 #: app/autoAr.js:203
-#, fuzzy
 msgid "Extracting files"
-msgstr "חילוץ קבצים"
+msgstr "הקבצים מחולצים"
 
 #: app/autoAr.js:220
-#, fuzzy
 msgid "Compressing files"
-msgstr "דחיסת קבצים"
+msgstr "הקבצים נדחסים"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
 #: app/desktopManager.js:1243 app/fileItemMenu.js:633
@@ -333,9 +307,8 @@ msgid "Cancel"
 msgstr "ביטול"
 
 #: app/autoAr.js:311 app/autoAr.js:608
-#, fuzzy
 msgid "Enter a password here"
-msgstr "הזן סיסמה כאן"
+msgstr "נא להקליד כאן סיסמה"
 
 #: app/autoAr.js:354
 #, fuzzy
@@ -353,7 +326,6 @@ msgid "Extracting files into '${outputPath}'"
 msgstr "חילוץ קבצים לתוך '${outputPath}'"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
 msgstr "החילוץ הושלם"
 
@@ -363,7 +335,6 @@ msgid "Extracting '${fullPathFile}' has been completed."
 msgstr "חילוץ '${fullPathFile}' הושלם."
 
 #: app/autoAr.js:442
-#, fuzzy
 msgid "Extraction cancelled"
 msgstr "החילוץ בוטל"
 
@@ -388,7 +359,6 @@ msgid "Compressing files into '${outputFile}'"
 msgstr "דחיסת קבצים לתוך '${outputFile}'"
 
 #: app/autoAr.js:496
-#, fuzzy
 msgid "Compression completed"
 msgstr "הדחיסה הושלמה"
 
@@ -398,9 +368,8 @@ msgid "Compressing files into '${outputFile}' has been completed."
 msgstr "דחיסת הקבצים לתוך '${outputFile}' הושלמה."
 
 #: app/autoAr.js:501 app/autoAr.js:508
-#, fuzzy
 msgid "Cancelled compression"
-msgstr "דחיסה בוטלה"
+msgstr "הדחיסה בוטלה"
 
 #: app/autoAr.js:502
 #, fuzzy
@@ -423,12 +392,10 @@ msgid "Create archive"
 msgstr "צור ארכיון"
 
 #: app/autoAr.js:571
-#, fuzzy
 msgid "Archive name"
-msgstr "שם הארכיון"
+msgstr "שם ארכיון"
 
 #: app/autoAr.js:604
-#, fuzzy
 msgid "Password"
 msgstr "סיסמה"
 
@@ -438,7 +405,6 @@ msgid "Create"
 msgstr "לִיצוֹר"
 
 #: app/autoAr.js:688
-#, fuzzy
 msgid "Compatible with all operating systems."
 msgstr "תואם לכל מערכות ההפעלה."
 
@@ -458,9 +424,8 @@ msgid "Smaller archives but must be installed on Windows and Mac."
 msgstr "ארכיונים קטנים יותר אך חייבים להיות מותקן ב-Windows וב-Mac."
 
 #: app/desktopManager.js:134
-#, fuzzy
 msgid "GNOME Files not found"
-msgstr "קבצי GNOME לא נמצאו"
+msgstr "לא נמצא יישום „קבצים” של GNOME"
 
 #: app/desktopManager.js:135
 #, fuzzy
@@ -477,7 +442,6 @@ msgid "Copy"
 msgstr "העתקה"
 
 #: app/desktopManager.js:801
-#, fuzzy
 msgid "Link"
 msgstr "קישור"
 
@@ -507,14 +471,12 @@ msgid "Find Files on Desktop"
 msgstr "מצא קבצים בשולחן העבודה"
 
 #: app/desktopManager.js:1500
-#, fuzzy
 msgid "Name"
-msgstr "שֵׁם"
+msgstr "בסדר אלפביתי (א-ת)"
 
 #: app/desktopManager.js:1501
-#, fuzzy
 msgid "Name Z-A"
-msgstr "שם Z-A"
+msgstr "בסדר אלפביתי (ת-א)"
 
 #: app/desktopManager.js:1502
 #, fuzzy
@@ -522,12 +484,10 @@ msgid "Modified Time"
 msgstr "זמן שונה"
 
 #: app/desktopManager.js:1503
-#, fuzzy
 msgid "Type"
-msgstr "סוּג"
+msgstr "סוג"
 
 #: app/desktopManager.js:1504
-#, fuzzy
 msgid "Size"
 msgstr "גודל"
 
@@ -567,9 +527,8 @@ msgid "Redo"
 msgstr "ביצוע חוזר"
 
 #: app/desktopManager.js:1532
-#, fuzzy
 msgid "Select All"
-msgstr "בחר הכל"
+msgstr "לבחור הכול"
 
 #: app/desktopManager.js:1537
 #, fuzzy
@@ -596,9 +555,8 @@ msgid "Change Background…"
 msgstr "שינוי הרקע…"
 
 #: app/desktopManager.js:1557
-#, fuzzy
 msgid "Desktop Icon Settings"
-msgstr "הגדרות סמל שולחן העבודה"
+msgstr "הגדרות הסמלים בשולחן העבודה"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
@@ -644,9 +602,8 @@ msgid "Home"
 msgstr "בית"
 
 #: app/fileItem.js:267
-#, fuzzy
 msgid "Broken Link"
-msgstr "לינק שבור"
+msgstr "קישור שבור"
 
 #: app/fileItem.js:268
 #, fuzzy
@@ -810,14 +767,12 @@ msgid "Cut"
 msgstr "גזירה"
 
 #: app/fileItemMenu.js:365
-#, fuzzy
 msgid "Move to..."
-msgstr "לעבור ל..."
+msgstr "העברה אל..."
 
 #: app/fileItemMenu.js:366
-#, fuzzy
 msgid "Copy to..."
-msgstr "העתק אל..."
+msgstr "העתקה אל..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
