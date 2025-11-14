@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-12 09:52+0000\n"
+"PO-Revision-Date: 2025-11-14 16:52+0000\n"
 "Last-Translator: \"Omer I.S.\" <omeritzicschwartz@gmail.com>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/he/>\n"
@@ -22,7 +22,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
-msgstr "שולחן עבודה"
+msgstr "שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
@@ -42,18 +42,16 @@ msgid "Desktop Settings"
 msgstr "הגדרות שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "הגדרות עבור תוכנית שולחן העבודה"
+msgstr "הגדרות לתוכנית שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
 msgstr "כרכים"
 
 #: app/adwPreferencesWindow.js:203
-#, fuzzy
 msgid "Desktop volumes display"
-msgstr "הצגת נפחי שולחן העבודה"
+msgstr "הצגת כרכים בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:207
 msgid "Files Settings"
@@ -61,7 +59,7 @@ msgstr "הגדרות קבצים"
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
-msgstr ""
+msgstr "הגדרות משותפות עם „קבצים” מבית GNOME"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
@@ -89,36 +87,31 @@ msgstr "גדול"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr ""
+msgstr "יישור סמלים חדשים"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
 msgid "Top left corner"
 msgstr "פינה שמאלית עליונה"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
 msgid "Top right corner"
-msgstr "בפינה הימנית העליונה"
+msgstr "פינה ימנית עליונה"
 
 #: app/adwPreferencesWindow.js:238
 msgid "Bottom left corner"
 msgstr "פינה שמאלית תחתונה"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
-msgstr "בפינה הימנית התחתונה"
+msgstr "פינה ימנית תחתונה"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "הוסף תחילה סמלים חדשים לצגים משניים, אם זמינים"
+msgstr "הוספת סמלים חדשים לצגים המשניים תחילה, אם הם זמינים"
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
 msgid "Show the personal folder on the desktop"
-msgstr "הצג את התיקיה האישית בשולחן העבודה"
+msgstr "הצגת התיקייה האישית בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:245
 msgid "Show the trash icon on the desktop"
@@ -133,9 +126,8 @@ msgid "Show network drives on the desktop"
 msgstr "הצגת כונני רשת בשולחן העבודה"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "הוסף כוננים חדשים לצד הנגדי של שולחן העבודה"
+msgstr "הוספת כוננים חדשים לצד הנגדי של שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:250
 #, fuzzy
@@ -153,12 +145,10 @@ msgid "Add an emblem to soft links"
 msgstr "הוסף סמל לקישורים רכים"
 
 #: app/adwPreferencesWindow.js:253
-#, fuzzy
 msgid "Use dark text in icon labels"
-msgstr "השתמש בטקסט כהה בתוויות סמלים"
+msgstr "שימוש בטקסט כהה לתוויות הסמלים"
 
 #: app/adwPreferencesWindow.js:257
-#, fuzzy
 msgid "Action to Open Items"
 msgstr "פעולה לפתיחת פריטים"
 
@@ -187,18 +177,16 @@ msgid "Never"
 msgstr "אף פעם"
 
 #: app/adwPreferencesWindow.js:270
-#, fuzzy
 msgid "Show a context menu item to delete permanently"
-msgstr "הצג פריט בתפריט ההקשר למחיקה לצמיתות"
+msgstr "הצגת אפשרות בתפריט ההקשר למחיקה לצמיתות"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
 msgstr "הצגת קבצים מוסתרים"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
-msgstr "פתח תיקיות בגרור ריחוף"
+msgstr "פתיחת תיקיות בעת גרירה וריחוף מעליהן"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
@@ -215,14 +203,13 @@ msgstr "בעיות"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "דיווח על בעיות באתר מעקב הבעיות"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report"
 msgstr "דיווח"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "רישיון"
 
@@ -240,7 +227,7 @@ msgstr "תרגום"
 
 #: app/appChooser.js:54
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr ""
+msgstr "נא לבחור יישום לפתיחת <b>{foo}</b>"
 
 #: app/appChooser.js:62
 msgid "Open Items"
@@ -255,14 +242,12 @@ msgid "Open File"
 msgstr "פתיחת קובץ"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
-msgstr "שגיאה בשינוי יישום ברירת המחדל"
+msgstr "שגיאה בהחלפת יישום ברירת המחדל"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr "שגיאה בעת הגדרת {foo} כיישום ברירת המחדל עבור {mimetype}"
+msgstr "שגיאה במהלך הגדרת {foo} כיישום ברירת המחדל עבור {mimetype}"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -282,16 +267,15 @@ msgstr "שינוי שם"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr ""
+msgstr "‏AutoAr אינו מותקן"
 
 #: app/autoAr.js:72
-#, fuzzy
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"כדי להיות מסוגל לעבוד עם קבצים דחוסים, התקן קובץ רולר ו/או gir-1."
-"2-gnomeAutoAr"
+"בשביל שיהיה אפשר לעבוד עם קבצים דחוסים, נא להתקין את file-roller ו/או "
+"gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
 msgid "Extracting files"
@@ -311,96 +295,82 @@ msgid "Enter a password here"
 msgstr "נא להקליד כאן סיסמה"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "מסיר קובץ חלקי '${outputFile}'"
+msgstr "מוסר הקובץ החלקי '${outputFile}'"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
-msgstr "יצירת תיקיית יעד"
+msgstr "נוצרת תיקיית היעד"
 
 #: app/autoAr.js:405
-#, fuzzy
 msgid "Extracting files into '${outputPath}'"
-msgstr "חילוץ קבצים לתוך '${outputPath}'"
+msgstr "הקבצים מחולצים אל '${outputPath}'"
 
 #: app/autoAr.js:435
 msgid "Extraction completed"
 msgstr "החילוץ הושלם"
 
 #: app/autoAr.js:436
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "חילוץ '${fullPathFile}' הושלם."
+msgstr "הושלם חילוץ '${fullPathFile}'."
 
 #: app/autoAr.js:442
 msgid "Extraction cancelled"
 msgstr "החילוץ בוטל"
 
 #: app/autoAr.js:443
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
 msgstr "חילוץ '${fullPathFile}' בוטל על ידי המשתמש."
 
 #: app/autoAr.js:453
-#, fuzzy
 msgid "Passphrase required for ${filename}"
-msgstr "נדרש ביטוי סיסמה עבור ${filename}"
+msgstr "נדרשת סיסמה עבור ${filename}"
 
 #: app/autoAr.js:456
-#, fuzzy
 msgid "Error during extraction"
 msgstr "שגיאה במהלך החילוץ"
 
 #: app/autoAr.js:483
-#, fuzzy
 msgid "Compressing files into '${outputFile}'"
-msgstr "דחיסת קבצים לתוך '${outputFile}'"
+msgstr "הקבצים נדחסים אל '${outputFile}'"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
 msgstr "הדחיסה הושלמה"
 
 #: app/autoAr.js:497
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr "דחיסת הקבצים לתוך '${outputFile}' הושלמה."
+msgstr "הושלמה דחיסת הקבצים אל '${outputFile}'."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
 msgstr "הדחיסה בוטלה"
 
 #: app/autoAr.js:502
-#, fuzzy
 msgid "The output file '${outputFile}' already exists."
 msgstr "קובץ הפלט '${outputFile}' כבר קיים."
 
 #: app/autoAr.js:509
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "דחיסת קבצים לתוך '${outputFile}' בוטלה על ידי המשתמש."
+msgstr "דחיסת הקבצים אל '${outputFile}' בוטלה על ידי המשתמש."
 
 #: app/autoAr.js:512
-#, fuzzy
 msgid "Error during compression"
 msgstr "שגיאה במהלך הדחיסה"
 
 #: app/autoAr.js:547
-#, fuzzy
 msgid "Create archive"
-msgstr "צור ארכיון"
+msgstr "יצירת ארכיון"
 
 #: app/autoAr.js:571
 msgid "Archive name"
-msgstr "שם ארכיון"
+msgstr "שם הארכיון"
 
 #: app/autoAr.js:604
 msgid "Password"
 msgstr "סיסמה"
 
 #: app/autoAr.js:617
-#, fuzzy
 msgid "Create"
 msgstr "לִיצוֹר"
 
@@ -409,14 +379,12 @@ msgid "Compatible with all operating systems."
 msgstr "תואם לכל מערכות ההפעלה."
 
 #: app/autoAr.js:694
-#, fuzzy
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr "‎.zip מוגן בסיסמה, חייב להיות מותקן ב-Windows וב-Mac."
+msgstr "קובץ .zip מוגן בסיסמה, אמור להיות מותקן ב־Windows ו־Mac."
 
 #: app/autoAr.js:700
-#, fuzzy
 msgid "Smaller archives but Linux and Mac only."
-msgstr "ארכיונים קטנים יותר אבל לינוקס ו-Mac בלבד."
+msgstr "ארכיונים קטנים יותר אך תואמים ללינוקס ו־Mac בלבד."
 
 #: app/autoAr.js:706
 #, fuzzy
@@ -425,7 +393,7 @@ msgstr "ארכיונים קטנים יותר אך חייבים להיות מות
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
-msgstr "לא נמצא יישום „קבצים” של GNOME"
+msgstr "לא נמצא יישום „קבצים” מבית GNOME"
 
 #: app/desktopManager.js:135
 #, fuzzy
@@ -433,9 +401,8 @@ msgid "The GNOME Files application is required by Desktop Icons NG."
 msgstr "היישום GNOME Files נדרש על ידי Desktop Icons NG."
 
 #: app/desktopManager.js:799
-#, fuzzy
 msgid "Move"
-msgstr "מהלך \\ לזוז \\ לעבור"
+msgstr "העברה"
 
 #: app/desktopManager.js:800 app/fileItemMenu.js:361
 msgid "Copy"
@@ -446,9 +413,8 @@ msgid "Link"
 msgstr "קישור"
 
 #: app/desktopManager.js:804
-#, fuzzy
 msgid "Choose Action for Files"
-msgstr "בחר פעולה עבור קבצים"
+msgstr "נא לבחור פעולה לקבצים"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 #, fuzzy
@@ -461,14 +427,12 @@ msgid "Could not create symbolic link"
 msgstr "לא ניתן ליצור קישור סמלי"
 
 #: app/desktopManager.js:1199
-#, fuzzy
 msgid "Clear current selection before new search"
-msgstr "נקה את הבחירה הנוכחית לפני חיפוש חדש"
+msgstr "ניקוי הבחירה הנוכחית לפני חיפוש חדש"
 
 #: app/desktopManager.js:1245
-#, fuzzy
 msgid "Find Files on Desktop"
-msgstr "מצא קבצים בשולחן העבודה"
+msgstr "איתור קבצים בשולחן העבודה"
 
 #: app/desktopManager.js:1500
 msgid "Name"
@@ -479,9 +443,8 @@ msgid "Name Z-A"
 msgstr "בסדר אלפביתי (ת-א)"
 
 #: app/desktopManager.js:1502
-#, fuzzy
 msgid "Modified Time"
-msgstr "זמן שונה"
+msgstr "מועד השינוי האחרון"
 
 #: app/desktopManager.js:1503
 msgid "Type"
@@ -492,19 +455,16 @@ msgid "Size"
 msgstr "גודל"
 
 #: app/desktopManager.js:1507
-#, fuzzy
 msgid "Keep Arranged…"
-msgstr "שמור על סדר…"
+msgstr "להשאיר מסודר…"
 
 #: app/desktopManager.js:1511
-#, fuzzy
 msgid "Keep Stacked by Type…"
-msgstr "שמור על ערימה לפי סוג…"
+msgstr "קיבוץ קבצים לפי סוג…"
 
 #: app/desktopManager.js:1512
-#, fuzzy
 msgid "Sort Home/Drives/Trash…"
-msgstr "מיין בית/כוננים/אשפה…"
+msgstr "מיון תיקיית הבית/כוננים/אשפה…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -531,14 +491,12 @@ msgid "Select All"
 msgstr "לבחור הכול"
 
 #: app/desktopManager.js:1537
-#, fuzzy
 msgid "Arrange Icons"
-msgstr "סידור אייקונים"
+msgstr "סידור סמלים"
 
 #: app/desktopManager.js:1541
-#, fuzzy
 msgid "Arrange By…"
-msgstr "לסדר לפי…"
+msgstr "סידור לפי…"
 
 #: app/desktopManager.js:1546
 #, fuzzy
@@ -546,9 +504,8 @@ msgid "Show Desktop In GNOME Files"
 msgstr "הצג את שולחן העבודה בקבצי GNOME"
 
 #: app/desktopManager.js:1547
-#, fuzzy
 msgid "Open In Terminal"
-msgstr "פתח בטרמינל"
+msgstr "פתיחה במסוף"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
@@ -556,19 +513,17 @@ msgstr "שינוי הרקע…"
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
-msgstr "הגדרות הסמלים בשולחן העבודה"
+msgstr "הגדרות סמלים בשולחן העבודה"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
 msgstr "הגדרות תצוגה"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "Preferences Window is Open"
 msgstr "חלון ההעדפות פתוח"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "This Window is open. Please switch to the active window."
 msgstr "חלון זה פתוח. נא לעבור לחלון הפעיל."
 
@@ -577,24 +532,20 @@ msgid "Settings"
 msgstr "הגדרות"
 
 #: app/desktopManager.js:2559
-#, fuzzy
 msgid "Folder Creation Failed"
 msgstr "יצירת התיקייה נכשלה"
 
 #: app/desktopManager.js:2560
-#, fuzzy
 msgid "Could not create folder"
-msgstr "לא ניתן ליצור תיקיה"
+msgstr "לא היה ניתן ליצור את התיקייה"
 
 #: app/desktopManager.js:2603
-#, fuzzy
 msgid "Template Creation Error"
-msgstr "שגיאה ביצירת תבנית"
+msgstr "שגיאה ביצירת התבנית"
 
 #: app/desktopManager.js:2604
-#, fuzzy
 msgid "Could not create document"
-msgstr "לא ניתן ליצור מסמך"
+msgstr "לא היה ניתן ליצור את המסמך"
 
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
@@ -608,22 +559,19 @@ msgstr "קישור שבור"
 #: app/fileItem.js:268
 #, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr "לא ניתן לפתוח את הקובץ הזה מכיוון שהוא קישור סימול שבור"
+msgstr "לא יכול לפתוח את הקובץ הזה כי הוא שבור"
 
 #: app/fileItem.js:307
-#, fuzzy
 msgid "Opening File Failed"
 msgstr "פתיחת הקובץ נכשלה"
 
 #: app/fileItem.js:309
-#, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr "לא מותקן יישום לפתיחת קבצים מסוג \"{foo}\"."
+msgstr "לא מותקן יישום לפתיחת קבצים מסוג „{foo}”"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
-#, fuzzy
 msgid "Could not open File"
-msgstr "לא ניתן לפתוח את הקובץ"
+msgstr "לא היה ניתן לפתוח את הקובץ"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 #, fuzzy
@@ -631,9 +579,8 @@ msgid "${appName} can not open files of this Type!"
 msgstr "${appName} לא יכול לפתוח קבצים מסוג זה!"
 
 #: app/fileItem.js:350
-#, fuzzy
 msgid "Broken Desktop File"
-msgstr "קובץ שולחן עבודה שבור"
+msgstr "קובץ פגום של רשומת שולחן העבודה"
 
 #: app/fileItem.js:351
 #, fuzzy
@@ -649,9 +596,8 @@ msgstr ""
 "<b>ערוך את הקובץ כדי להגדיר את תוכנית ההפעלה הנכונה.</b>"
 
 #: app/fileItem.js:357
-#, fuzzy
 msgid "Invalid Permissions on Desktop File"
-msgstr "הרשאות לא חוקיות בקובץ שולחן העבודה"
+msgstr "הרשאות לא תקניות בקובץ רשומת שולחן העבודה"
 
 #: app/fileItem.js:358
 #, fuzzy
@@ -706,37 +652,32 @@ msgid "Open All..."
 msgstr "לפתוח הכול..."
 
 #: app/fileItemMenu.js:308
-#, fuzzy
 msgid "Run"
-msgstr "לָרוּץ"
+msgstr "הרצה"
 
 #: app/fileItemMenu.js:310
-#, fuzzy
 msgid "Open with {foo}"
-msgstr "פתח עם {foo}"
+msgstr "פתיחה עם {foo}"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
 msgstr "פתיחה"
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
-#, fuzzy
 msgid "Extract Here"
-msgstr "לחלץ כאן"
+msgstr "חילוץ לכאן"
 
 #: app/fileItemMenu.js:327
-#, fuzzy
 msgid "Extract To..."
-msgstr "לחלץ ל..."
+msgstr "חילוץ אל..."
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
 msgstr "לפתוח הכול באמצעות יישום אחר..."
 
 #: app/fileItemMenu.js:332
-#, fuzzy
 msgid "Open With..."
-msgstr "לפתוח עם..."
+msgstr "פתיחה באמצעות..."
 
 #: app/fileItemMenu.js:335
 #, fuzzy
@@ -744,19 +685,16 @@ msgid "Launch using Dedicated Graphics Card"
 msgstr "הפעל באמצעות כרטיס גרפי ייעודי"
 
 #: app/fileItemMenu.js:342
-#, fuzzy
 msgid "Stack This Type"
-msgstr "ערימת סוג זה"
+msgstr "קיבוץ סוג זה"
 
 #: app/fileItemMenu.js:342
-#, fuzzy
 msgid "Unstack This Type"
-msgstr "בטל ערימה מסוג זה"
+msgstr "ביטול הקיבוץ של הסוג הזה"
 
 #: app/fileItemMenu.js:353
-#, fuzzy
 msgid "Run as a Program"
-msgstr "הפעל כתוכנית"
+msgstr "הרצה כתוכנית"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
@@ -779,18 +717,16 @@ msgid "Rename…"
 msgstr "שינוי שם…"
 
 #: app/fileItemMenu.js:373
-#, fuzzy
 msgid "Create Link..."
-msgstr "צור קישור..."
+msgstr "יצירת קישור..."
 
 #: app/fileItemMenu.js:378
-#, fuzzy
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] "דחוס את התיקיה {0}"
-msgstr[1] "דחוס {0} תיקיות"
-msgstr[2] ""
-msgstr[3] "דחוס {0} תיקיות"
+msgstr[0] "דחיסת תיקייה אחת"
+msgstr[1] "דחיסת {0} תיקיות"
+msgstr[2] "דחיסת {0} תיקיות"
+msgstr[3] "דחיסת {0} תיקיות"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
@@ -801,14 +737,12 @@ msgstr[2] "דחיסת {0} קבצים"
 msgstr[3] "דחיסת {0} קבצים"
 
 #: app/fileItemMenu.js:392
-#, fuzzy
 msgid "Email to..."
-msgstr "שלח דואר אלקטרוני אל..."
+msgstr "שליחת דוא״ל אל..."
 
 #: app/fileItemMenu.js:397
-#, fuzzy
 msgid "Send to Mobile Device"
-msgstr "שלח למכשיר נייד"
+msgstr "שליחה לנייד"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
@@ -839,7 +773,6 @@ msgid "Unmount"
 msgstr "ניתוק"
 
 #: app/fileItemMenu.js:428
-#, fuzzy
 msgid "Common Properties"
 msgstr "מאפיינים נפוצים"
 
@@ -848,63 +781,52 @@ msgid "Properties"
 msgstr "מאפיינים"
 
 #: app/fileItemMenu.js:429
-#, fuzzy
 msgid "Show All in Files"
-msgstr "הצג הכל בקבצים"
+msgstr "להציג הכול ביישום „קבצים”"
 
 #: app/fileItemMenu.js:429
-#, fuzzy
 msgid "Show in Files"
-msgstr "הצג בקבצים"
+msgstr "הצגה בקבצים"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
 msgstr "פתיחה במסוף"
 
 #: app/fileItemMenu.js:551
-#, fuzzy
 msgid "Extraction Cancelled"
 msgstr "החילוץ בוטל"
 
 #: app/fileItemMenu.js:552
-#, fuzzy
 msgid "Unable to extract File, no destination folder"
-msgstr "לא ניתן לחלץ את הקובץ, אין תיקיית יעד"
+msgstr "אין אפשרות לחלץ את הקובץ, אין תיקיית יעד"
 
 #: app/fileItemMenu.js:584
-#, fuzzy
 msgid "Move Cancelled"
 msgstr "ההעברה בוטלה"
 
 #: app/fileItemMenu.js:585
-#, fuzzy
 msgid "Unable to move Files, no destination folder"
-msgstr "לא ניתן להעביר קבצים, אין תיקיית יעד"
+msgstr "אין אפשרות להעביר את הקבצים, אין תיקיית יעד"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
-#, fuzzy
 msgid "Select Destination"
-msgstr "בחר יעד"
+msgstr "בחירת יעד"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
-#, fuzzy
 msgid "Select"
-msgstr "בחר"
+msgstr "בחירה"
 
 #: app/fileItemMenu.js:671
-#, fuzzy
 msgid "Copy Cancelled"
-msgstr "העותק בוטל"
+msgstr "ההעתקה בוטלה"
 
 #: app/fileItemMenu.js:672
-#, fuzzy
 msgid "Unable to copy Files, no destination folder"
-msgstr "לא ניתן להעתיק קבצים, אין תיקיית יעד"
+msgstr "אין אפשרות להעתיק את הקבצים, אין תיקיית יעד"
 
 #: app/fileItemMenu.js:699
-#, fuzzy
 msgid "Can not email a Directory"
-msgstr "לא יכול לשלוח מדריך בדוא\"ל"
+msgstr "לא ניתן לשלוח תיקייה בדוא״ל"
 
 #: app/fileItemMenu.js:700
 #, fuzzy
@@ -912,14 +834,12 @@ msgid "Selection includes a Directory, compress the directory to a file first."
 msgstr "הבחירה כוללת ספרייה, תחילה דחוס את הספרייה לקובץ."
 
 #: app/showErrorPopup.js:41
-#, fuzzy
 msgid "Close"
-msgstr "סגור"
+msgstr "סגירה"
 
 #: app/utils/dbusUtils.js:59
-#, fuzzy
 msgid "\"${programName}\" is needed for Desktop Icons"
-msgstr "\"${programName}\" נדרש עבור סמלי שולחן העבודה"
+msgstr "‏\"${programName}\" נדרש עבור סמלי שולחן העבודה"
 
 #: app/utils/dbusUtils.js:60
 #, fuzzy
@@ -935,94 +855,79 @@ msgid "Command not found"
 msgstr "הפקודה לא נמצאה"
 
 #: app/resources/ui/ding-app-chooser.ui:47
-#, fuzzy
 msgid "Choose an app to open the selected files."
-msgstr "בחר אפליקציה כדי לפתוח את הקבצים שנבחרו."
+msgstr "נא לבחור יישום לפתיחת הקבצים שנבחרו."
 
 #: app/resources/ui/ding-app-chooser.ui:81
-#, fuzzy
 msgid "Always use for this file type"
-msgstr "השתמש תמיד עבור סוג קובץ זה"
+msgstr "תמיד להשתמש לסוג קובץ זה"
 
 #: app/resources/ui/ding-app-chooser.ui:104
-#, fuzzy
 msgid "_Cancel"
-msgstr "_לְבַטֵל"
+msgstr "בי_טול"
 
 #: app/resources/ui/ding-app-chooser.ui:110
-#, fuzzy
 msgid "_Open"
-msgstr "_לִפְתוֹחַ"
+msgstr "_פתיחה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:25
 msgid "Icon size"
 msgstr "גודל הסמלים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
-#, fuzzy
 msgid "Set the size for the desktop icons."
-msgstr "הגדר את הגודל עבור סמלי שולחן העבודה."
+msgstr "קביעת הגודל לסמלים בשולחן העבודה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:30
 msgid "Show personal folder"
 msgstr "הצגת התיקייה האישית"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
-#, fuzzy
 msgid "Show the personal folder in the desktop."
-msgstr "הצג את התיקיה האישית בשולחן העבודה."
+msgstr "הצגת התיקייה האישית בשולחן העבודה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
 msgstr "הצגת סמל האשפה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:36
-#, fuzzy
 msgid "Show the trash icon in the desktop."
-msgstr "הצג את סמל האשפה בשולחן העבודה."
+msgstr "הצגת סמל האשפה בשולחן העבודה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
-#, fuzzy
 msgid "New icons start corner"
-msgstr "פינת התחלה של אייקונים חדשים"
+msgstr "הוספת סמלים חדשים לפינה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
-#, fuzzy
 msgid "Set the corner from where the icons will start to be placed."
-msgstr "הגדר את הפינה ממנה יתחילו להציב את הסמלים."
+msgstr "הגדרת הפינה שממנה יתחיל סדר הסמלים."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
-#, fuzzy
 msgid "Show external drives in the desktop"
-msgstr "הצג כוננים חיצוניים בשולחן העבודה"
+msgstr "הצגת כוננים חיצוניים בשולחן העבודה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:46
-#, fuzzy
 msgid "Show the disk drives connected to the computer."
-msgstr "הצג את כונני הדיסקים המחוברים למחשב."
+msgstr "הצגת הכוננים שמחוברים למחשב."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:50
-#, fuzzy
 msgid "Show network drives in the desktop"
-msgstr "הצג כונני רשת בשולחן העבודה"
+msgstr "הצגת כונני רשת בשולחן העבודה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:51
-#, fuzzy
 msgid "Show mounted network volumes in the desktop."
-msgstr "הצג אמצעי אחסון רכובים ברשת בשולחן העבודה."
+msgstr "הצגת כרכי רשת מעוגנים בשולחן העבודה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:55
-#, fuzzy
 msgid "Add new drives to the opposite side of the screen"
-msgstr "הוסף כוננים חדשים לצד הנגדי של המסך"
+msgstr "הוספת כוננים חדשים לצד הנגדי של המסך"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:56
-#, fuzzy
 msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
 msgstr ""
-"בעת הוספת כוננים ואמצעי אחסון לשולחן העבודה, הוסף אותם לצד הנגדי של המסך."
+"בעת הוספת כוננים וכרכים לשולחן העבודה, יש להוסיף אותם לצד הנגדי של המסך."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 #, fuzzy
@@ -1030,12 +935,12 @@ msgid "Shows a rectangle in the destination place during DnD"
 msgstr "מציג מלבן במקום היעד במהלך DnD"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
-#, fuzzy
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
-"בעת ביצוע פעולת Drag'n'Drop, מסמן את המקום ברשת בו הסמל ימוקם במלבן חצי שקוף."
+"בעת ביצוע פעולת גרירה ושחרור, אפשרות זו מסמנת בטבלה את המקום שבו יופיע הסמל "
+"בעזרת מלבן שקוף למחצה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 #, fuzzy
@@ -1052,9 +957,8 @@ msgstr ""
 "האשפה וכונני הרשת או החיצוניים המותקנות"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
-#, fuzzy
 msgid "Keep Icons Arranged"
-msgstr "שמור על סמלים מסודרים"
+msgstr "לשמור על סמלים מסודרים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:71
 #, fuzzy
@@ -1062,9 +966,8 @@ msgid "Always keep Icons Arranged by the last arranged order"
 msgstr "שמור תמיד על סמלים מסודרים לפי הסדר האחרון המסודר"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
-#, fuzzy
 msgid "Arrange Order"
-msgstr "ארגן סדר"
+msgstr "סידור לפי סדר אחר"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
 #, fuzzy
@@ -1072,9 +975,8 @@ msgid "Icons Arranged by this property"
 msgstr "סמלים מסודרים לפי נכס זה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
-#, fuzzy
 msgid "Keep Icons Stacked"
-msgstr "שמור על סמלים מוערמים"
+msgstr "להשאיר את הסמלים מקובצים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
 #, fuzzy
@@ -1082,9 +984,8 @@ msgid "Always keep Icons Stacked, Similar types are grouped"
 msgstr "שמור תמיד את הסמלים בערימה, סוגים דומים מקובצים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
-#, fuzzy
 msgid "Type of Files to not Stack"
-msgstr "סוג קבצים שלא צריך לערום"
+msgstr "סוג של קבצים שלא יקובצו"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
 #, fuzzy
@@ -1097,9 +998,8 @@ msgid "Use Nemo instead of Nautilus to open folders."
 msgstr "השתמש ב-Nemo במקום ב-Nautilus כדי לפתוח תיקיות."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:95
-#, fuzzy
 msgid "Add an emblem to links"
-msgstr "הוסף סמל לקישורים"
+msgstr "הוספת סמל לקישורים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:96
 #, fuzzy
