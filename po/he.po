@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-14 16:52+0000\n"
+"PO-Revision-Date: 2025-11-15 22:54+0000\n"
 "Last-Translator: \"Omer I.S.\" <omeritzicschwartz@gmail.com>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/he/>\n"
@@ -130,9 +130,8 @@ msgid "Add new drives to the opposite side of the desktop"
 msgstr "הוספת כוננים חדשים לצד הנגדי של שולחן העבודה"
 
 #: app/adwPreferencesWindow.js:250
-#, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr "הדגש את רשת השחרור במהלך גרירה ושחרור"
+msgstr "הדגשת הרשת לשחרור קבצים במהלך ביצוע פעולת גרירה ושחרור של קבצים"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
@@ -197,7 +196,6 @@ msgid "Visit"
 msgstr "ביקור"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Issues"
 msgstr "בעיות"
 
@@ -387,18 +385,16 @@ msgid "Smaller archives but Linux and Mac only."
 msgstr "ארכיונים קטנים יותר אך תואמים ללינוקס ו־Mac בלבד."
 
 #: app/autoAr.js:706
-#, fuzzy
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr "ארכיונים קטנים יותר אך חייבים להיות מותקן ב-Windows וב-Mac."
+msgstr "ארכיונים קטנים יותר אך אמורים להיות מותקנים ב־Windows ו־Mac."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
 msgstr "לא נמצא יישום „קבצים” מבית GNOME"
 
 #: app/desktopManager.js:135
-#, fuzzy
 msgid "The GNOME Files application is required by Desktop Icons NG."
-msgstr "היישום GNOME Files נדרש על ידי Desktop Icons NG."
+msgstr "יישום „קבצים” מבית GNOME נחוץ לתוסף Desktop Icons NG."
 
 #: app/desktopManager.js:799
 msgid "Move"
@@ -417,14 +413,12 @@ msgid "Choose Action for Files"
 msgstr "נא לבחור פעולה לקבצים"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
-#, fuzzy
 msgid "Making SymLink Failed"
-msgstr "ביצוע SymLink נכשל"
+msgstr "נכשלה יצירת הקישור הסימבולי"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
-#, fuzzy
 msgid "Could not create symbolic link"
-msgstr "לא ניתן ליצור קישור סמלי"
+msgstr "לא היה ניתן ליצור את הקישור הסימבולי"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
@@ -468,7 +462,7 @@ msgstr "מיון תיקיית הבית/כוננים/אשפה…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
-msgstr "תיקיה חדשה"
+msgstr "תיקייה חדשה"
 
 #: app/desktopManager.js:1521
 msgid "New Document"
@@ -499,9 +493,8 @@ msgid "Arrange By…"
 msgstr "סידור לפי…"
 
 #: app/desktopManager.js:1546
-#, fuzzy
 msgid "Show Desktop In GNOME Files"
-msgstr "הצג את שולחן העבודה בקבצי GNOME"
+msgstr "הצגת תיקיית שולחן העבודה ביישום „קבצים” מבית GNOME"
 
 #: app/desktopManager.js:1547
 msgid "Open In Terminal"
@@ -557,9 +550,8 @@ msgid "Broken Link"
 msgstr "קישור שבור"
 
 #: app/fileItem.js:268
-#, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr "לא יכול לפתוח את הקובץ הזה כי הוא שבור"
+msgstr "לא ניתן לפתוח קובץ זה מכיוון שהוא מכיל קישור סימבולי שבור"
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
@@ -574,9 +566,8 @@ msgid "Could not open File"
 msgstr "לא היה ניתן לפתוח את הקובץ"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
-#, fuzzy
 msgid "${appName} can not open files of this Type!"
-msgstr "${appName} לא יכול לפתוח קבצים מסוג זה!"
+msgstr "אין באפשרות ${appName} לפתוח קבצים מסוג זה!"
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
@@ -642,10 +633,10 @@ msgstr ""
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] "תיקיה חדשה עם פריט {0}"
-msgstr[1] "תיקיה חדשה עם {0} פריטים"
-msgstr[2] "תיקיה חדשה עם {0} פריטים"
-msgstr[3] "תיקיה חדשה עם {0} פריטים"
+msgstr[0] "תיקייה חדשה עם פריט אחד"
+msgstr[1] "תיקייה חדשה עם {0} פריטים"
+msgstr[2] "תיקייה חדשה עם {0} פריטים"
+msgstr[3] "תיקייה חדשה עם {0} פריטים"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
@@ -829,9 +820,8 @@ msgid "Can not email a Directory"
 msgstr "לא ניתן לשלוח תיקייה בדוא״ל"
 
 #: app/fileItemMenu.js:700
-#, fuzzy
 msgid "Selection includes a Directory, compress the directory to a file first."
-msgstr "הבחירה כוללת ספרייה, תחילה דחוס את הספרייה לקובץ."
+msgstr "הבחירה כוללת תיקיה, יש לדחוס את התיקייה לתוך קובץ תחילה."
 
 #: app/showErrorPopup.js:41
 msgid "Close"
@@ -842,13 +832,12 @@ msgid "\"${programName}\" is needed for Desktop Icons"
 msgstr "‏\"${programName}\" נדרש עבור סמלי שולחן העבודה"
 
 #: app/utils/dbusUtils.js:60
-#, fuzzy
 msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
-"כדי שפונקציונליות זו תפעל באייקוני שולחן העבודה, עליך להתקין את \""
-"${programName}\" במערכת שלך."
+"בשביל שיכולת זו תעבוד בתוסף הסמלים בשולחן העבודה, יש להתקין את "
+"\"${programName}\" על המערכת."
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
@@ -930,67 +919,60 @@ msgstr ""
 "בעת הוספת כוננים וכרכים לשולחן העבודה, יש להוסיף אותם לצד הנגדי של המסך."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
-#, fuzzy
 msgid "Shows a rectangle in the destination place during DnD"
-msgstr "מציג מלבן במקום היעד במהלך DnD"
+msgstr "מציג מלבן במיקום היעד במהלך ביצוע פעולת גרירה ושחרור קבצים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
-"בעת ביצוע פעולת גרירה ושחרור, אפשרות זו מסמנת בטבלה את המקום שבו יופיע הסמל "
-"בעזרת מלבן שקוף למחצה."
+"בעת ביצוע פעולת גרירה ושחרור קבצים, אפשרות זו מסמנת בטבלה את המקום שבו יופיע "
+"הסמל בעזרת מלבן שקוף למחצה."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
-#, fuzzy
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr "מיין תיקיות מיוחדות - כונני בית/אשפה."
+msgstr "מיון תיקיות מיוחדות - בית/אשפה וכוננים."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
-#, fuzzy
 msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
 msgstr ""
-"בעת סידור אייקונים על שולחן העבודה, כדי למיין ולשנות את המיקום של הבית, "
-"האשפה וכונני הרשת או החיצוניים המותקנות"
+"בעת סידור הסמלים בשולחן העבודה, למיין ולשנות את המיקום של תיקיית הבית, האשפה "
+"והכוננים החיצוניים או כונני הרשת המעוגנים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 msgid "Keep Icons Arranged"
 msgstr "לשמור על סמלים מסודרים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:71
-#, fuzzy
 msgid "Always keep Icons Arranged by the last arranged order"
-msgstr "שמור תמיד על סמלים מסודרים לפי הסדר האחרון המסודר"
+msgstr "תמיד להשאיר את הסמלים מסודרים לפי הסדר האחרון שנבחר"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
 msgid "Arrange Order"
 msgstr "סידור לפי סדר אחר"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
-#, fuzzy
 msgid "Icons Arranged by this property"
-msgstr "סמלים מסודרים לפי נכס זה"
+msgstr "סידור הסמלים לפי מאפיין זה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
 msgid "Keep Icons Stacked"
 msgstr "להשאיר את הסמלים מקובצים"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
-#, fuzzy
 msgid "Always keep Icons Stacked, Similar types are grouped"
-msgstr "שמור תמיד את הסמלים בערימה, סוגים דומים מקובצים"
+msgstr "תמיד להשאיר סמלים מקובצים, קבצים מסוגים דומים יקובצו"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
 msgid "Type of Files to not Stack"
 msgstr "סוג של קבצים שלא יקובצו"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
-#, fuzzy
 msgid "An Array of strings types, Don't Stack these types of files"
-msgstr "מערך של סוגי מחרוזות, אל תערום קבצים מסוג זה"
+msgstr "מערך של סוגי מחרוזות נתונים, אין לקבץ קבצים מסוגים אלה"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:91
 #, fuzzy
@@ -1007,28 +989,25 @@ msgid "Add an emblem to allow to identify soft links."
 msgstr "הוסף סמל כדי לאפשר לזהות קישורים רכים."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:100
-#, fuzzy
 msgid "Use black for label text"
-msgstr "השתמש בשחור לטקסט התווית"
+msgstr "שימוש בטקסט שחור לתוויות"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:101
-#, fuzzy
 msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
-msgstr "צבע את טקסט התווית בשחור במקום לבן. שימושי בעת שימוש ברקע בהיר."
+msgstr ""
+"הצגת טקסט התווית בצבע שחור במקום לבן. שימושי כאשר משתמשים ברקעים בהירים."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
-#, fuzzy
 msgid "Show new icons on non primary monitor if connected"
-msgstr "הצג סמלים חדשים בצג שאינו ראשי אם מחובר"
+msgstr "הצגת סמלים חדשים על הצג המשני אם מחובר"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:106
-#, fuzzy
 msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
-msgstr "אם צג שני מחובר, סמלים חדשים ממוקמים על הצג הלא ראשי"
+msgstr "אם מחובר צג שני, סמלים חדשים יתווספו לצג שאינו הראשי"
 
 #, fuzzy
 #~ msgid "No Extraction Folder"

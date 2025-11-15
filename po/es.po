@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-04 14:51+0000\n"
-"Last-Translator: Marcos <yasif90@gmail.com>\n"
+"PO-Revision-Date: 2025-11-15 22:53+0000\n"
+"Last-Translator: Deleted User <noreply+48943@weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/es/>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.14.1-dev\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -54,7 +54,7 @@ msgstr "Visualización de volúmenes de escritorio"
 
 #: app/adwPreferencesWindow.js:207
 msgid "Files Settings"
-msgstr "Configuración de archivos"
+msgstr "Ajustes de archivos"
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
@@ -86,7 +86,7 @@ msgstr "Grande"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr "Alineamiento de nuevos iconos"
+msgstr "Alineamiento de iconos nuevos"
 
 #: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
@@ -157,7 +157,7 @@ msgstr "Click simple"
 
 #: app/adwPreferencesWindow.js:260
 msgid "Double click"
-msgstr "Doble click"
+msgstr "Pulsación doble"
 
 #: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
@@ -184,35 +184,30 @@ msgid "Show hidden files"
 msgstr "Mostrar archivos ocultos"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
-msgstr "Abrir carpetas al arrastrar el cursor"
+msgstr "Abrir carpetas al arrastrar flotador"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "Sitio web"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Visit"
 msgstr "Visita"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Issues"
-msgstr "Problemas"
+msgstr "Asuntos"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr "Informar de fallos en el rastreador de problemas"
+msgstr "Asuntos del informe sobre seguimiento del asunto"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
 msgstr "Informe"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "Licencia"
 
@@ -229,35 +224,29 @@ msgid "Translate"
 msgstr "Traducir"
 
 #: app/appChooser.js:54
-#, fuzzy
 msgid "Choose an application to open <b>{foo}</b>"
 msgstr "Elija una aplicación para abrir <b>{foo}</b>"
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "Artículos abiertos"
+msgstr "Elementos abiertos"
 
 #: app/appChooser.js:64
-#, fuzzy
 msgid "Open Folder"
-msgstr "Carpeta abierta"
+msgstr "Abrir carpeta"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
-#, fuzzy
 msgid "Open File"
-msgstr "Abrir documento"
+msgstr "Abrir un archivo"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
 msgstr "Error al cambiar la aplicación predeterminada"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
 msgstr ""
-"Error al configurar {foo} como aplicación predeterminada para {mimetype}"
+"Error al establecer {foo} como aplicación predeterminada para {mimetype}"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -338,11 +327,11 @@ msgstr "Se necesita una contraseña para ${filename}"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr "Error durante la extracción"
+msgstr "Error durante extracción"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
-msgstr "Comprimir archivos en '${outputFile}'"
+msgstr "Comprimir archivos en «${outputFile}»"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
@@ -362,11 +351,13 @@ msgstr "El archivo de salida '${outputFile}' ya existe."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "El usuario canceló la compresión de archivos en '${outputFile}'."
+msgstr ""
+"La compresión de archivos en «${outputFile}» ha sido cancelada por el "
+"usuario."
 
 #: app/autoAr.js:512
 msgid "Error during compression"
-msgstr "Error durante la compresión"
+msgstr "Error durante compresión"
 
 #: app/autoAr.js:547
 msgid "Create archive"
@@ -418,7 +409,7 @@ msgstr "Copiar"
 
 #: app/desktopManager.js:801
 msgid "Link"
-msgstr "Enlazar"
+msgstr "Enlace"
 
 #: app/desktopManager.js:804
 msgid "Choose Action for Files"
@@ -426,7 +417,7 @@ msgstr "Elegir acción para archivos"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr "No se ha podido crear el enlace simbólico"
+msgstr "Creación Incorrecta de Enlace Simbólico"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
@@ -438,7 +429,7 @@ msgstr "Borre la selección actual antes de comenzar una nueva búsqueda"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
-msgstr "Buscar ficheros en el Escritorio"
+msgstr "Buscar archivos en Escritorio"
 
 #: app/desktopManager.js:1500
 msgid "Name"
@@ -509,7 +500,6 @@ msgid "Show Desktop In GNOME Files"
 msgstr "Mostrar el escritorio en GNOME Files"
 
 #: app/desktopManager.js:1547
-#, fuzzy
 msgid "Open In Terminal"
 msgstr "Abrir en una terminal"
 
@@ -535,7 +525,7 @@ msgstr "Esta ventana está abierta. Cambie a la ventana activa."
 
 #: app/desktopManager.js:1615
 msgid "Settings"
-msgstr "Preferencias"
+msgstr "Ajustes"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
@@ -564,18 +554,15 @@ msgstr "Enlace roto"
 
 #: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr "No se puede abrir este fichero porque es un enlace roto"
+msgstr "No se puede abrir este Archivo porque es un Enlace Roto"
 
 #: app/fileItem.js:307
-#, fuzzy
 msgid "Opening File Failed"
-msgstr "Error al abrir el archivo"
+msgstr "Apertura de Archivo Incorrecta"
 
 #: app/fileItem.js:309
-#, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr ""
-"No hay ninguna aplicación instalada para abrir archivos de tipo \"{foo}\""
+msgstr "No hay ninguna aplicación instalada para abrir archivos de tipo «{foo}»"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
@@ -587,7 +574,7 @@ msgstr "¡${appName} no puede abrir archivos de este tipo!"
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
-msgstr "Fichero .desktop dañado"
+msgstr "Archivo de Escritorio Dañado"
 
 #: app/fileItem.js:351
 msgid ""
@@ -596,14 +583,14 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
-"Este fichero .desktop tiene errores o apunta a un programa sin los permisos "
-"necesarios. No se puede lanzar.\n"
+"Este archivo .desktop tiene errores o apunta a un programa sin permisos. No "
+"puede ser ejecutado.\n"
 "\n"
-"\t<b>Edita el fichero para que apunte al ejecutable correcto.</b>"
+"\t<b>Edite el archivo para que apunte al Programa ejecutable correcto.</b>"
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
-msgstr "Permisos no válidos en el fichero .desktop"
+msgstr "Permisos no válidos en el Archivo de Escritorio"
 
 #: app/fileItem.js:358
 msgid ""
@@ -637,10 +624,11 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
-"Este fichero .desktop no es confiable, por lo que no se puede lanzar. Para "
-"permitirlo, haz click con el botón derecho, y luego:\n"
+"Este archivo .desktop no es confiable, por lo que no puede ser lanzado. Para "
+"permitirlo, pulse\n"
+"sobre el botón secundario, y luego:\n"
 "\n"
-"<b>Escoge \"Permitir lanzar\"</b>"
+"<b>Habilite «Permitir lanzar»</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
@@ -653,7 +641,6 @@ msgid "Open All..."
 msgstr "Abrir todo..."
 
 #: app/fileItemMenu.js:308
-#, fuzzy
 msgid "Run"
 msgstr "Ejecutar"
 
@@ -735,7 +722,7 @@ msgstr[1] "Comprimir {0} archivos"
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr "Enviar por correo a..."
+msgstr "Enviar correo-e a..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
@@ -751,7 +738,7 @@ msgstr "Borrar permanentemente"
 
 #: app/fileItemMenu.js:409
 msgid "Don't Allow Launching"
-msgstr "No permitir lanzar"
+msgstr "No conceder lanzado"
 
 #: app/fileItemMenu.js:409
 msgid "Allow Launching"
@@ -771,14 +758,13 @@ msgstr "Desmontar"
 
 #: app/fileItemMenu.js:428
 msgid "Common Properties"
-msgstr "Propiedades Comunes"
+msgstr "Características comunes"
 
 #: app/fileItemMenu.js:428
 msgid "Properties"
 msgstr "Propiedades"
 
 #: app/fileItemMenu.js:429
-#, fuzzy
 msgid "Show All in Files"
 msgstr "Mostrar todo en Archivos"
 
@@ -852,24 +838,20 @@ msgid "Command not found"
 msgstr "Comando no encontrado"
 
 #: app/resources/ui/ding-app-chooser.ui:47
-#, fuzzy
 msgid "Choose an app to open the selected files."
 msgstr "Elija una aplicación para abrir los archivos seleccionados."
 
 #: app/resources/ui/ding-app-chooser.ui:81
-#, fuzzy
 msgid "Always use for this file type"
 msgstr "Usar siempre para este tipo de archivo"
 
 #: app/resources/ui/ding-app-chooser.ui:104
-#, fuzzy
 msgid "_Cancel"
 msgstr "_Cancelar"
 
 #: app/resources/ui/ding-app-chooser.ui:110
-#, fuzzy
 msgid "_Open"
-msgstr "_Abierto"
+msgstr "_Abrir"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:25
 msgid "Icon size"
@@ -897,7 +879,7 @@ msgstr "Mostrar la papelera en el escritorio."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
 msgid "New icons start corner"
-msgstr "Esquina para los nuevos iconos"
+msgstr "Esquina inicial para iconos nuevos"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
@@ -966,11 +948,11 @@ msgstr "Mantener los iconos ordenados según la última opción utilizada"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
 msgid "Arrange Order"
-msgstr "Orden para los iconos"
+msgstr "Ordenar pedido"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
 msgid "Icons Arranged by this property"
-msgstr "Ordenar los iconos en base a esta propiedad"
+msgstr "Iconos ordenados por esta propiedad"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
 msgid "Keep Icons Stacked"
@@ -986,8 +968,7 @@ msgstr "Tipos de ficheros que no se deben apilar"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
 msgid "An Array of strings types, Don't Stack these types of files"
-msgstr ""
-"Un array de cadenas con tipos de fichero, No apilar estos tipos de fichero"
+msgstr "Una matriz de los tipos de cadenas, No apile estos tipos de archivos"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:91
 msgid "Use Nemo instead of Nautilus to open folders."
@@ -1023,7 +1004,8 @@ msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
 msgstr ""
-"Si hay un monitor secundario conectado, se añadirán los nuevos iconos en él"
+"Si hay un monitor secundario conectado, se añadirán los iconos nuevos en el "
+"monitor no primario"
 
 #~ msgid "No Extraction Folder"
 #~ msgstr "No hay carpeta de extracción"
