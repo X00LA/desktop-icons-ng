@@ -1067,7 +1067,6 @@ const DisplayGrid = class {
     }
 };
 
-
 const DrawGrid =  class extends DisplayGrid {
     constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
         super(desktopManager, desktopName, desktopDescription, asDesktop);
@@ -1280,7 +1279,12 @@ const ControlGrid = class extends DrawGrid {
         this._eventKey.connect(
             'key-pressed',
             (actor, keyval, keycode, state) => {
-                this._desktopManager.onKeyPress(keyval, keycode, state, this);
+                this._desktopManager.onKeyPress(
+                    keyval,
+                    keycode,
+                    state,
+                    this
+                );
             }
         );
 
@@ -2286,7 +2290,92 @@ const OffsetPicture = GObject.registerClass({
     }
 });
 
-const DesktopGrid = class extends ControlGrid {
+// Adds an auxiliary fixed layer that can sit above/below the icon grid.
+const WidgetGrid = class extends ControlGrid {
+    constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
+        super(desktopManager, desktopName, desktopDescription, asDesktop);
+
+        this._widgetContainer = new Gtk.Fixed();
+        this._sizeContainer(this._widgetContainer);
+        this._widgetContainerOnTop = true;
+        this.lowerWidgetContainer();
+    }
+
+    get widgetContainer() {
+        return this._widgetContainer;
+    }
+
+    isWidgetContainerOnTop() {
+        return this._widgetContainerOnTop;
+    }
+
+    raiseWidgetContainer() {
+        this._setWidgetContainerLayer(true);
+    }
+
+    lowerWidgetContainer() {
+        this._setWidgetContainerLayer(false);
+    }
+
+    setWidgetContainerOnTop(onTop = true) {
+        this._setWidgetContainerLayer(onTop);
+    }
+
+    toggleWidgetLayer() {
+        this.setWidgetContainerOnTop(!this._widgetContainerOnTop);
+    }
+
+    resizeGrid() {
+        super.resizeGrid();
+        this._sizeContainer(this._widgetContainer);
+    }
+
+    _clearOverlayStack() {
+        const overlayChild =
+            typeof this._overlay.get_child === 'function'
+                ? this._overlay.get_child()
+                : null;
+
+        if (overlayChild)
+            this._overlay.set_child(null);
+
+        if (this._widgetContainer.get_parent() === this._overlay)
+            this._overlay.remove_overlay(this._widgetContainer);
+
+        if (this._container.get_parent() === this._overlay)
+            this._overlay.remove_overlay(this._container);
+
+        if (this._drawArea.get_parent() === this._overlay)
+            this._overlay.remove_overlay(this._drawArea);
+    }
+
+    _setWidgetContainerLayer(onTop) {
+        if (onTop === this._widgetContainerOnTop)
+            return;
+
+        this._clearOverlayStack();
+
+        if (onTop) {
+            this._overlay.set_child(this._container);
+            this._overlay.add_overlay(this._drawArea);
+            this._overlay.add_overlay(this._widgetContainer);
+            this._widgetContainer.set_can_target(true);
+            this._widgetContainer.set_sensitive(true);
+            this._container.set_sensitive(false);
+        } else {
+            this._overlay.set_child(this._widgetContainer);
+            this._overlay.add_overlay(this._container);
+            this._overlay.add_overlay(this._drawArea);
+            this._widgetContainer.set_can_target(false);
+            this._widgetContainer.set_sensitive(false);
+            this._container.set_sensitive(true);
+        }
+
+        this._widgetContainerOnTop = onTop;
+    }
+};
+
+const DesktopGrid = class extends WidgetGrid {
     constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
         super(desktopManager, desktopName, desktopDescription, asDesktop);
         this._snapshotPic = new OffsetPicture();
