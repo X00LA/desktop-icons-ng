@@ -22,6 +22,7 @@ const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const FileUtils = imports.fileUtils;
 
+// Prepares a file list for cut or copy
 function manageCutCopy(action) {
     const uriList = fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST, action.fileList);
     if (!uriList?.length)
@@ -46,6 +47,7 @@ function manageCutCopy(action) {
     clipboard.set_content(clipboardContentProvider);
 }
 
+// Reads the clipboard for any of the supported mimetypes and returns the first matching type
 async function readClipboard(mimetypes) {
     let clipboard = Gdk.Display.get_default().get_clipboard();
     const formats = clipboard.get_formats();
@@ -70,7 +72,7 @@ async function readClipboard(mimetypes) {
 function processFileList(mimetype, data) {
     const decoder = new TextDecoder();
     const content = decoder.decode(data);
-    print(content);
+
     const retval = {"action": null, "files": []}
     switch(mimetype) {
     case Enums.DndTargetInfo.GNOME_CLIPBOARD:
@@ -166,9 +168,8 @@ function loadDragData({fileList, specialFilesSelected}) {
     ]);
 }
 
-
+// manages the drop action over an icon (a folder, for example)
 async function manageIconDrop(fileItem, drop, x, y) {
-
     let gdkDropAction = drop.get_actions();
     if (!Gdk.DragAction.is_unique(gdkDropAction)) {
         if (((gdkDropAction & Gdk.DragAction.COPY) != 0) && ((gdkDropAction & Gdk.DragAction.MOVE) != 0)) {
