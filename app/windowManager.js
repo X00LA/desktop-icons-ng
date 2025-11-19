@@ -47,6 +47,7 @@ const WindowManager = class {
         this._differentZooms = false;
         this._hidden = false;
 
+        this._registerWidgetLayerAction();
         this._dbusAdvertiseUpdate();
     }
 
@@ -321,6 +322,19 @@ const WindowManager = class {
             this.show();
         else
             this.hide();
+    }
+
+    toggleWidgetLayers() {
+        this._desktops.forEach(desktop => desktop.toggleWidgetLayer());
+    }
+
+    _registerWidgetLayerAction() {
+        const action = new Gio.SimpleAction({name: 'toggleWidgetLayer'});
+        action.connect('activate', () => {
+            this.toggleWidgetLayers();
+        });
+
+        this._desktopManager.mainApp.add_action(action);
     }
 
     _getPreferredDisplayDesktop() {
