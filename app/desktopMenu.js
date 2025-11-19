@@ -147,14 +147,11 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
         if (clipboardData === null) {
             return;
         }
-        print("Paso 1");
         const data = dndClipboardUtils.processFileList(clipboardData.mimetype, clipboardData.data);
-        print(data);
         if (!['cut', 'copy'].includes(data.action)) {
             return;
         }
         this._isCut = (data.action === 'cut');
-        print(data.files);
         this._clipboardFiles = data.files;
         this._pasteAction.enabled = true;
     }
