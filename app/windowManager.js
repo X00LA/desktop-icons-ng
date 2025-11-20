@@ -293,13 +293,14 @@ const WindowManager = class {
                     : `DING ${desktopIndex}`;
 
             this._desktops.push(
-                new DesktopGrid.DesktopGrid(
-                    this._desktopManager,
+                new DesktopGrid.DesktopGrid({
+                    desktopManager: this._desktopManager,
                     desktopName,
-                    desktop,
-                    this._asDesktop,
-                    this._hidden
-                )
+                    desktopDescription: desktop,
+                    asDesktop: this._asDesktop,
+                    hidden: this._hidden,
+                    desktopIndex,
+                })
             );
         });
 

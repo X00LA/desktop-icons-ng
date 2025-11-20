@@ -23,7 +23,15 @@ export {DesktopGrid};
 
 // eslint-disable-next-line no-unused-vars
 const DisplayGrid = class {
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop, hidden = false) {
+    constructor(params) {
+        const {
+            desktopManager,
+            desktopName,
+            desktopDescription,
+            asDesktop,
+            hidden = false,
+            desktopIndex = 0,
+        } = params;
         this._destroying = false;
         this._desktopManager = desktopManager;
         this._dragManager = desktopManager.dragManager;
@@ -34,6 +42,7 @@ const DisplayGrid = class {
         this.elementSpacing = this.Enums.GRID_ELEMENT_SPACING;
         this.gridPadding = this.Enums.GRID_PADDING;
         this._desktopName = desktopName;
+        this._desktopIndex = desktopIndex;
         this._asDesktop = asDesktop;
         this._desktopDescription = desktopDescription;
         this._using_X11 = this.DesktopIconsUtil.usingX11();
@@ -1065,11 +1074,19 @@ const DisplayGrid = class {
     get monitorIndex() {
         return this._monitor;
     }
+
+    get index() {
+        return this._desktopIndex;
+    }
+
+    get name() {
+        return this._desktopName;
+    }
 };
 
 const DrawGrid =  class extends DisplayGrid {
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
-        super(desktopManager, desktopName, desktopDescription, asDesktop);
+    constructor(params) {
+        super(params);
 
         this._drawArea = new Gtk.DrawingArea();
         this._drawArea.set_content_height(this._windowHeight);
@@ -1267,8 +1284,8 @@ const DrawGrid =  class extends DisplayGrid {
 
 
 const ControlGrid = class extends DrawGrid {
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
-        super(desktopManager, desktopName, desktopDescription, asDesktop);
+    constructor(params) {
+        super(params);
         this._addDragControllers();
     }
 
@@ -2292,8 +2309,8 @@ const OffsetPicture = GObject.registerClass({
 
 // Adds an auxiliary fixed layer that can sit above/below the icon grid.
 const WidgetGrid = class extends ControlGrid {
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
-        super(desktopManager, desktopName, desktopDescription, asDesktop);
+    constructor(params) {
+        super(params);
 
         this._widgetContainer = new Gtk.Fixed();
         this._sizeContainer(this._widgetContainer);
@@ -2376,8 +2393,8 @@ const WidgetGrid = class extends ControlGrid {
 };
 
 const DesktopGrid = class extends WidgetGrid {
-    constructor(desktopManager, desktopName, desktopDescription, asDesktop) {
-        super(desktopManager, desktopName, desktopDescription, asDesktop);
+    constructor(params) {
+        super(params);
         this._snapshotPic = new OffsetPicture();
         this._oldMargins = null;
         this._animationInProgress = false;
