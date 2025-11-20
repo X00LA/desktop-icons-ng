@@ -149,7 +149,7 @@ const WindowManager = class {
             this._priorDesktopList.length === 0;
 
         if (firstDesktop) {
-            this._desktopManager._displayList.forEach(x => x.removeFromGrid());
+            this._desktopManager.clearAllLayersFromGrids();
             this.createGridWindows();
 
             // sanity checks and icons placment on grid will be done by
@@ -161,13 +161,12 @@ const WindowManager = class {
         // by creating new desktops
         if (this._priorDesktopList.length !== this._desktopList.length) {
             // monitor has been plugged in or removed.
-            this._desktopManager._displayList.forEach(x => x.removeFromGrid());
+            this._desktopManager.clearAllLayersFromGrids();
             this.createGridWindows();
-            this._desktopManager._performSanityChecks();
 
             // If valid fileList is available, no change in fileList
             // recompute postion of all icons for new geometry
-            this._desktopManager.reFrameDesktop({
+            await this._desktopManager.applyDesktopLayoutChange({
                 redisplay: true,
                 monitorschanged: true,
                 gridschanged: true,
@@ -224,7 +223,7 @@ const WindowManager = class {
 
         if (redisplay) {
             await this._displayDesktopSnapShots();
-            this._desktopManager._displayList.forEach(x => x.removeFromGrid());
+            this._desktopManager.clearAllLayersFromGrids();
 
             this._desktops.forEach((desktop, index) => {
                 desktop.updateGridDescription(this._desktopList[index]);
@@ -252,10 +251,11 @@ const WindowManager = class {
             // For keep arranged new coordinates are automatically written to
             // grid. However for stacked co-ordinates- we will neeed to redo the
             // old coordinates seperately in do stacks with nonitorschanged info
-            this._desktopManager._performSanityChecks();
-
-            await this._desktopManager
-            .reFrameDesktop({redisplay, monitorschanged, gridschanged});
+            await this._desktopManager.applyDesktopLayoutChange({
+                redisplay,
+                monitorschanged,
+                gridschanged,
+            });
 
             this._displayAnimationToLive();
         }

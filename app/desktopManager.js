@@ -434,6 +434,29 @@ const DesktopManager = class {
         return false;
     }
 
+    clearAllLayersFromGrids() {
+        // Icons: clear from all grids
+        this._displayList.forEach(x => x.removeFromGrid());
+
+        // Widgets: detach widget actors here via WidgetManager.
+    }
+
+    async applyDesktopLayoutChange({redisplay, monitorschanged, gridschanged}) {
+        this._performSanityChecks();
+
+        // Icons first
+        await this.reFrameDesktop({
+            redisplay,
+            monitorschanged,
+            gridschanged,
+        });
+
+        // Widgets:
+        //  - push the current _desktopList into WidgetManager
+        //  - update monitor geometry
+        //  - recompute and apply widget frames on each monitor.
+    }
+
 
     // Destktop Icon Placement and Display
     // ********************************************************************** */
