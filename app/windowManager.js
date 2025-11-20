@@ -139,15 +139,22 @@ const WindowManager = class {
             return false;
         });
 
-        // Allow initial startup if no desktops defined on initiation
-        const firstDesktop =
-            this._priorDesktopList.some(
-                d => {
-                    return typeof d !== 'object' || d == null;
-                }
-            ) ||
-            this._priorDesktopList.length === 0;
+        const {
+            firstDesktop,
+            monitorCountChanged,
+            monitorschangedList,
+            gridschangedList,
+            monitorschanged,
+            gridschanged,
+            redisplay,
+        } = this._computeDesktopChangeInfo(
+            this._priorDesktopList,
+            this._desktopList,
+            this._priorPrimaryMonitorIndex,
+            this._primaryMonitorIndex
+        );
 
+        // Allow initial startup if no desktops defined on initiation
         if (firstDesktop) {
             this._desktopManager.clearAllLayersFromGrids();
             this.createGridWindows();
@@ -159,7 +166,7 @@ const WindowManager = class {
 
         // If any new monitors plugged in or removed
         // by creating new desktops
-        if (this._priorDesktopList.length !== this._desktopList.length) {
+        if (monitorCountChanged) {
             // monitor has been plugged in or removed.
             this._desktopManager.clearAllLayersFromGrids();
             this.createGridWindows();
@@ -174,52 +181,6 @@ const WindowManager = class {
 
             return;
         }
-
-        // if no change in monitors, check if any change in monitor geometry
-        // or if any change in grid geometry
-
-        const monitorschangedList = [];
-        const gridschangedList = [];
-
-        this._desktopList.forEach((area, index) => {
-            const area2 = this._priorDesktopList[index];
-            if ((area.x !== area2.x) ||
-                (area.y !== area2.y) ||
-                (area.width !== area2.width) ||
-                (area.height !== area2.height) ||
-                (area.zoom !== area2.zoom) ||
-                (area.monitorIndex !== area2.monitorIndex)
-            ) {
-                monitorschangedList.push(index);
-                gridschangedList.push(index);
-
-                return;
-            }
-
-            if ((area.marginTop !== area2.marginTop) ||
-                (area.marginBottom !== area2.marginBottom) ||
-                (area.marginLeft !== area2.marginLeft) ||
-                (area.marginRight !== area2.marginRight)
-            ) {
-                if (!gridschangedList.includes(index))
-                    gridschangedList.push(index);
-            }
-        });
-
-        // indexchanged implies monitors have changed
-        // monitors changed or index changed implies grids have changed
-        // as there may be other actors on the new monitor edge
-        const monitorschanged = !!monitorschangedList.length || indexChanged;
-
-        // only the grids have changed, no monitor changes
-        const gridschanged = gridschangedList.length
-            ? gridschangedList.some(i => !monitorschangedList.includes(i))
-            : false;
-
-        // redisplay is needed for sorting and stacking. Icons
-        // need to be redisplayed if anything changes - the actual fileList
-        // has not changed
-        const redisplay = monitorschanged || gridschanged;
 
         if (redisplay) {
             await this._displayDesktopSnapShots();
@@ -260,6 +221,88 @@ const WindowManager = class {
             this._displayAnimationToLive();
         }
     }
+
+    _computeDesktopChangeInfo(priorDesktopList, newDesktopList,
+        priorPrimaryMonitorIndex, primaryMonitorIndex) {
+
+        // Allow initial startup if no desktops defined on initiation
+        const firstDesktop =
+            priorDesktopList.some(d => typeof d !== 'object' || d == null) ||
+            priorDesktopList.length === 0;
+
+        const monitorCountChanged = priorDesktopList.length !== newDesktopList.length;
+
+        // If this is the first desktop, we don't need finer diffing;
+        if (firstDesktop) {
+            return {
+                firstDesktop,
+                monitorCountChanged,
+                monitorschangedList: [],
+                gridschangedList: [],
+                monitorschanged: false,
+                gridschanged: false,
+                redisplay: false,
+            };
+        }
+
+        const monitorschangedList = [];
+        const gridschangedList = [];
+
+        // if no change in monitors, check if any change in monitor geometry
+        // or if any change in grid geometry
+        newDesktopList.forEach((area, index) => {
+            const area2 = priorDesktopList[index];
+
+            if ((area.x !== area2.x) ||
+                (area.y !== area2.y) ||
+                (area.width !== area2.width) ||
+                (area.height !== area2.height) ||
+                (area.zoom !== area2.zoom) ||
+                (area.monitorIndex !== area2.monitorIndex)
+            ) {
+                monitorschangedList.push(index);
+                gridschangedList.push(index);
+                return;
+            }
+
+            if ((area.marginTop !== area2.marginTop) ||
+                (area.marginBottom !== area2.marginBottom) ||
+                (area.marginLeft !== area2.marginLeft) ||
+                (area.marginRight !== area2.marginRight)
+            ) {
+                if (!gridschangedList.includes(index))
+                    gridschangedList.push(index);
+            }
+        });
+
+        const indexChanged = priorPrimaryMonitorIndex !== primaryMonitorIndex;
+
+        // indexChanged implies monitors have changed
+        // monitors changed or index changed implies grids have changed
+        // as there may be other actors on the new monitor edge
+        const monitorschanged = !!monitorschangedList.length || indexChanged;
+
+        // only the grids have changed, no monitor changes
+        const gridschanged = gridschangedList.length
+            ? gridschangedList.some(i => !monitorschangedList.includes(i))
+            : false;
+
+        // redisplay is needed for sorting and stacking. Icons
+        // need to be redisplayed if anything changes - the actual fileList
+        // has not changed
+        const redisplay = monitorschanged || gridschanged;
+
+        return {
+            firstDesktop,
+            monitorCountChanged,
+            monitorschangedList,
+            gridschangedList,
+            monitorschanged,
+            gridschanged,
+            redisplay,
+        };
+    }
+
 
     async _displayDesktopSnapShots() {
         const array = this._desktops.map(
