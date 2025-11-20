@@ -25,6 +25,8 @@ const Prefs = imports.preferences;
 const Enums = imports.enums;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const SignalManager = imports.signalManager;
+const dndClipboardUtils = imports.dndClipboardUtils;
+const DBusUtils = imports.dbusUtils;
 
 const Gettext = imports.gettext.domain('ding');
 
@@ -90,7 +92,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._container = new Gtk.Fixed();
         this._window.set_child(this._container);
         this.gridGlobalRectangle = new Gdk.Rectangle();
-        //this.setDropDestination(this._eventBox);
+        this.setDropDestination(this._container);
 
         this._selectedList = null;
 
@@ -150,24 +152,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             this._desktopManager.onMotion(x, y);
         })
 
-        /*this._eventBox.add_events(Gdk.EventMask.BUTTON_MOTION_MASK |
-                                  Gdk.EventMask.BUTTON_PRESS_MASK |
-                                  Gdk.EventMask.BUTTON_RELEASE_MASK |
-                                  Gdk.EventMask.KEY_RELEASE_MASK);
-        this.connectSignal(this._eventBox, 'button-press-event', (actor, event) => {
-            let [a, x, y] = event.get_coords();
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
-            this._desktopManager.onPressButton(x, y, event, this);
-            return false;
-        });
-        this.connectSignal(this._eventBox, 'motion-notify-event', (actor, event) => {
-            let [a, x, y] = event.get_coords();
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
-            this._desktopManager.onMotion(x, y);
-        });
-        this.connectSignal(this._eventBox, 'button-release-event', (actor, event) => {
-            this._desktopManager.onReleaseButton(this);
-        });*/
 
         let keyController = new Gtk.EventControllerKey();
         this._window.add_controller(keyController);
@@ -278,7 +262,52 @@ var DesktopGrid = class extends SignalManager.SignalManager {
     }
 
     setDropDestination(dropDestination) {
-        dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
+
+        const dropTarget = new Gtk.DropTargetAsync();
+        const validFormats = Gdk.ContentFormats.new(Enums.MIME_TYPES );
+        dropTarget.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
+        dropTarget.set_formats(validFormats);
+
+        this.connectSignal(dropTarget, 'drag-enter', (widget, drop) => {
+            drop.status(Gdk.DragAction.COPY | Gdk.DragAction.MOVE | Gdk.DragAction.LINK,
+                Gdk.DragAction.MOVE);
+            return Gdk.DragAction.MOVE;
+        });
+
+        this.connectSignal(dropTarget, 'drag-motion', (widget, drop, x, y) => {
+            //this.highLightDropTarget(x, y);
+            return Gdk.DragAction.MOVE;
+        });
+
+        this.connectSignal(dropTarget, 'drag-leave', (widget, drop) => {
+            //this.unHighLightDropTarget();
+        });
+
+        this.connectSignal(dropTarget, 'drop', async (widget, drop, x, y) => {
+            const dropInfo = await dndClipboardUtils.manageIconDrop(this, drop, x, y);
+            if (dropInfo === null) {
+                return false;
+            }
+            try {
+                if (dropInfo.action === Gdk.DragAction.MOVE) {
+                    DBusUtils.RemoteFileOperations.MoveURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
+                } else {
+                    DBusUtils.RemoteFileOperations.CopyURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
+                }
+            } catch(e) {
+                print(`Error: ${e}\n`);
+            }
+            return true;
+        });
+
+        this.connectSignal(dropTarget, 'accept', (widget, drop) => {
+            return drop.get_formats().match(validFormats);
+        });
+
+        dropDestination.add_controller(dropTarget);
+
+
+        /*dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
         let targets = new Gtk.TargetList(null);
         targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP,
             Enums.DndTargetInfo.DING_ICON_LIST);
@@ -305,7 +334,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this.connectSignal(dropDestination, 'drag-data-received', (widget, context, x, y, selection, info, time) => {
             const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
             this.receiveDrop(context, x, y, selection, info, false, forceCopy);
-        });
+        });*/
     }
 
     receiveLeave() {

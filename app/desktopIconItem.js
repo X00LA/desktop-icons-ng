@@ -183,23 +183,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container.add_controller(motionController);
         this.connectSignal(motionController, 'enter', this._onEnter.bind(this));
         this.connectSignal(motionController, 'leave', this._onLeave.bind(this));
-        /*
-        this.connectSignal(this._eventBox, 'drag-motion', (widget, context, x, y, time) => {
-            this.highLightDropTarget(x, y);
-            this._updateDragStatus(context, time);
-        });
-        this.connectSignal(this._eventBox, 'drag-leave', () => {
-            this.unHighLightDropTarget();
-        });
-        this.connectSignal(this._eventBox, 'size-allocate', () => this._calculateIconRectangle());
-
-        this.connectSignal(this.container, 'drag-motion', (widget, context, x, y, time) => {
-            this.highLightDropTarget(x, y);
-            this._updateDragStatus(context, time);
-        });
-        this.connectSignal(this.container, 'drag-leave', () => {
-            this.unHighLightDropTarget();
-        });*/
 
         this._setDragSource(this.container);
         this.container.show();
@@ -451,62 +434,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.connectSignal(dragController, 'drag-end', () => {
             this._desktopManager.onDragEnd();
         });
-
-
-
-
-/*        this.connectSignal(widget, 'drag-begin', (w, context) => {
-            const scale = this._icon.get_scale_factor();
-            let surf = new Cairo.ImageSurface(Cairo.SurfaceType.IMAGE, this.container.get_allocated_width() * scale, this.container.get_allocated_height() * scale);
-            // setDeviceScale was introduced to GJS in version 1.69.2
-            if (scale != 1.0 && surf.setDeviceScale !== undefined) {
-                surf.setDeviceScale(scale, scale);
-            }
-            let cr = new Cairo.Context(surf);
-            this.container.draw(cr);
-            let itemnumber = this._desktopManager.getNumberOfSelectedItems();
-            if (itemnumber > 1) {
-                Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
-                    red: this._desktopManager.selectColor.red,
-                    green: this._desktopManager.selectColor.green,
-                    blue: this._desktopManager.selectColor.blue,
-                    alpha: 0.6,
-                })
-                );
-                itemnumber -= 1;
-                switch (itemnumber.toString().length) {
-                    case 1:
-                        cr.rectangle(1, 1, 30, 20);
-                        break;
-                    case 2:
-                        cr.rectangle(1, 1, 40, 20);
-                        break;
-                    default:
-                        cr.rectangle(1, 1, 50, 20);
-                        break;
-                }
-                cr.fill();
-                cr.setFontSize(18);
-                Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({ red: 1.0, green: 1.0, blue: 1.0, alpha: 1 }));
-                cr.moveTo(1, 17);
-                cr.showText(`+${itemnumber}`);
-            }
-            Gtk.drag_set_icon_surface(context, surf);
-            let [x, y] = this._calculateOffset(widget);
-            context.set_hotspot(x, y);
-            this._desktopManager.onDragBegin(this);
-            cr.$dispose();
-        });
-        this.connectSignal(widget, 'drag-data-get', (w, context, data, info, time) => {
-            let dragData = dndClipboardUtils.fillDragDataGet(info);
-            if (dragData != null) {
-                let list = ByteArray.fromString(dragData[1]);
-                data.set(dragData[0], 8, list);
-            }
-        });
-        this.connectSignal(widget, 'drag-end', (w, context) => {
-            this._desktopManager.onDragEnd();
-        });*/
     }
 
     _calculateOffset(widget) {

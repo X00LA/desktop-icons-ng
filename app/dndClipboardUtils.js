@@ -24,7 +24,7 @@ const FileUtils = imports.fileUtils;
 
 // Prepares a file list for cut or copy
 function manageCutCopy(action) {
-    const uriList = fillDragDataGet(Enums.DndTargetInfo.TEXT_URI_LIST, action.fileList);
+    const uriList = fillDragDataGet(Enums.DndTargetInfo.URI_LIST, action.fileList);
     if (!uriList?.length)
         return;
 
@@ -86,7 +86,7 @@ function processFileList(mimetype, data) {
         });
         break;
     case Enums.DndTargetInfo.DING_ICON_LIST:
-    case Enums.DndTargetInfo.TEXT_URI_LIST:
+    case Enums.DndTargetInfo.URI_LIST:
         let uriFiles = content.split('\n');
         retval.action = 'copy';
         uriFiles.forEach(file => {
@@ -128,7 +128,7 @@ function fillDragDataGet(target, fileList) {
             }
             return uriList;
         case Enums.DndTargetInfo.DING_ICON_LIST:
-        case Enums.DndTargetInfo.TEXT_URI_LIST:
+        case Enums.DndTargetInfo.URI_LIST:
             uriList = fileList.map(f => f.uri).join('\r\n');
             uriList += '\r\n';
             return uriList;
@@ -187,7 +187,7 @@ async function manageIconDrop(fileItem, drop, x, y) {
         let file_list = [];
         switch (mimetype) {
             case Enums.DndTargetInfo.DING_ICON_LIST:
-            case Enums.DndTargetInfo.TEXT_URI_LIST:
+            case Enums.DndTargetInfo.URI_LIST:
                 for (let item of decodedData.split("\n")) {
                     if (item !== '') {
                         file_list.push(item.replace('\r', ''));
@@ -201,6 +201,9 @@ async function manageIconDrop(fileItem, drop, x, y) {
                         file_list.push(item2);
                     }
                 }
+                break;
+            default:
+                console.log(`Unknown mime type for DnD: ${mimetype}`);
                 break;
         }
         drop.finish(gdkReturnAction);
