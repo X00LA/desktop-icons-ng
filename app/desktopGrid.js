@@ -2316,6 +2316,13 @@ const WidgetGrid = class extends ControlGrid {
         this._sizeContainer(this._widgetContainer);
         this._widgetContainerOnTop = true;
         this.lowerWidgetContainer();
+
+        const drag = new Gtk.GestureDrag();
+        this._widgetContainer.add_controller(drag);
+
+        drag.connect('drag-begin', this._onWidgetDragBegin.bind(this));
+        drag.connect('drag-update', this._onWidgetDragUpdate.bind(this));
+        drag.connect('drag-end', this._onWidgetDragEnd.bind(this));
     }
 
     get widgetContainer() {
@@ -2389,6 +2396,111 @@ const WidgetGrid = class extends ControlGrid {
         }
 
         this._widgetContainerOnTop = onTop;
+    }
+
+    _onWidgetDragBegin(gesture, startX, startY) {
+        this._dragStartX = startX;
+        this._dragStartY = startY;
+        const [lx, ly] = this._coordinatesGlobalToLocal(startX, startY);
+
+        this._draggedWidget = this._findWidgetAt(lx, ly);
+        this._dragPointerOffsetX = 0;
+        this._dragPointerOffsetY = 0;
+
+        if (!this._draggedWidget) {
+            gesture.set_state(Gtk.EventSequenceState.DENIED);
+            return;
+        }
+
+        const instanceId = this._draggedWidget.widgetInstanceId;
+        const frame =
+            this._desktopManager.widgetManager.getInstanceFrame(instanceId);
+
+        if (frame) {
+            this._dragPointerOffsetX = lx - frame.x;
+            this._dragPointerOffsetY = ly - frame.y;
+        }
+
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
+    }
+
+    _findWidgetAt(lx, ly) {
+        const picked = this._widgetContainer.pick(lx, ly, Gtk.PickFlags.DEFAULT);
+
+        if (!picked)
+            return null;
+
+        // We only want to return a direct child in widgetContainer,
+        let w = picked;
+        while (w && w !== this._widgetContainer) {
+            if (w.get_parent() === this._widgetContainer)
+                return w;
+
+            w = w.get_parent();
+        }
+
+        return null;
+    }
+
+    _onWidgetDragUpdate(gesture, offsetX, offsetY) {
+        if (!this._draggedWidget)
+            return;
+
+        const ox = this._dragStartX + offsetX;
+        const oy = this._dragStartY + offsetY;
+
+        const [lx, ly] = this._coordinatesGlobalToLocal(ox, oy);
+
+        // get instance via WidgetManager
+        const instanceId = this._draggedWidget.widgetInstanceId;
+        const [offX, offY] = this._getWidgetOffsets(instanceId);
+
+        const newLocalX = lx - offX;
+        const newLocalY = ly - offY;
+
+        this._widgetContainer.move(this._draggedWidget, newLocalX, newLocalY);
+    }
+
+    _onWidgetDragEnd(gesture, offsetX, offsetY) {
+        if (!this._draggedWidget)
+            return;
+
+        const ox = this._dragStartX + offsetX;
+        const oy = this._dragStartY + offsetY;
+
+        const [lx, ly] = this._coordinatesGlobalToLocal(ox, oy);
+
+        const instanceId = this._draggedWidget.widgetInstanceId;
+        const [offX, offY] = this._getWidgetOffsets(instanceId);
+        const newLocalX = lx - offX;
+        const newLocalY = ly - offY;
+
+        this._desktopManager.widgetManager.setInstanceFrame(
+            instanceId,
+            newLocalX,
+            newLocalY
+        );
+
+        this._draggedWidget = null;
+        this._dragPointerOffsetX = null;
+        this._dragPointerOffsetY = null;
+    }
+
+    _getWidgetOffsets(instanceId) {
+        const inst = this._desktopManager.widgetManager.getInstance(instanceId);
+        const fallbackOffsetX = inst ? inst.width / 2 : 0;
+        const fallbackOffsetY = inst ? inst.height / 2 : 0;
+
+        const offsetX =
+            typeof this._dragPointerOffsetX === 'number'
+                ? this._dragPointerOffsetX
+                : fallbackOffsetX;
+        const offsetY =
+            typeof this._dragPointerOffsetY === 'number'
+                ? this._dragPointerOffsetY
+                : fallbackOffsetY;
+
+        return [offsetX, offsetY];
     }
 };
 
