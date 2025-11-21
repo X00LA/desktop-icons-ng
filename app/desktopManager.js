@@ -150,6 +150,18 @@ const DesktopManager = class {
         // normalized coordinates and monitor information.
 
         this.widgetManager.applyLayoutChange(this._desktops, {redisplay: true});
+
+        // Example: drop a test widget on the primary monitor at ~center
+        if (this.widgetManager) {
+            const primary = this._desktops[0];
+
+            if (primary) {
+                const monitorIndex = primary.monitorIndex;
+
+                this.widgetManager.createInstance('test-widget', monitorIndex,
+                    400, 200, 200, 100);
+            }
+        }
     }
 
     async _performSanityChecks() {
