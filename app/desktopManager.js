@@ -29,7 +29,8 @@ import {
     ShowErrorPopup,
     StackItem,
     TemplatesScriptsManager,
-    WindowManager
+    WindowManager,
+    WidgetManager
 } from '../dependencies/localFiles.js';
 
 import {Adw, Gtk, Gdk, Gio, GLib, GLibUnix} from '../dependencies/gi.js';
@@ -81,6 +82,7 @@ const DesktopManager = class {
         this.desktopMenuManager = new DesktopMenu.DesktopBackgroundMenu(this);
         this.Prefs.init(this);
         this.shortcutManager = new ShortcutManager(this);
+        this.widgetManager = new WidgetManager.WidgetManager(this);
 
         // Init Variables
         this._clickX = null;
@@ -146,6 +148,8 @@ const DesktopManager = class {
         // desktopdir, even if a prior fileList was read, the
         // forced new read will recalculate and resave new
         // normalized coordinates and monitor information.
+
+        this.widgetManager.applyLayoutChange(this._desktops, {redisplay: true});
     }
 
     async _performSanityChecks() {
@@ -438,7 +442,8 @@ const DesktopManager = class {
         // Icons: clear from all grids
         this._displayList.forEach(x => x.removeFromGrid());
 
-        // Widgets: detach widget actors here via WidgetManager.
+        // Widgets: clear from all grids
+        this.widgetManager.clearFromGrids();
     }
 
     async applyDesktopLayoutChange({redisplay, monitorschanged, gridschanged}) {
@@ -451,10 +456,7 @@ const DesktopManager = class {
             gridschanged,
         });
 
-        // Widgets:
-        //  - push the current _desktopList into WidgetManager
-        //  - update monitor geometry
-        //  - recompute and apply widget frames on each monitor.
+        this.widgetManager.applyLayoutChange(this._desktops, {redisplay});
     }
 
 

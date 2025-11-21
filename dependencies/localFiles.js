@@ -33,3 +33,4 @@ export {SpecialFolderIcon} from '../app/specialFolderIcon.js';
 export {ShortcutManager} from '../app/shortcutManager.js';
 export {DefaultShortcuts} from '../app/shortcuts.js';
 export {GlobalShortcuts} from '../app/shortcuts.js';
+export * as WidgetManager from '../app/widgetManager.js';
