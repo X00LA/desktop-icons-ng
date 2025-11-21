@@ -120,71 +120,98 @@ const WindowManager = class {
 
         // Allow initial startup if no desktops defined on initiation
         if (firstDesktop) {
-            this._desktopManager.clearAllLayersFromGrids();
-            this.createGridWindows();
-
-            // sanity checks and icons placment on grid will be done by
-            // desktopManager in sync startup
+            this._handleFirstDesktop();
             return;
         }
 
         // If any new monitors plugged in or removed
         // by creating new desktops
         if (monitorCountChanged) {
-            // monitor has been plugged in or removed.
-            this._desktopManager.clearAllLayersFromGrids();
-            this.createGridWindows();
-
-            // If valid fileList is available, no change in fileList
-            // recompute postion of all icons for new geometry
-            await this._desktopManager.applyDesktopLayoutChange({
-                redisplay: true,
-                monitorschanged: true,
-                gridschanged: true,
-            });
-
+            await this._handleMonitorCountChange();
             return;
         }
 
         if (redisplay) {
-            await this._displayDesktopSnapShots();
-            this._desktopManager.clearAllLayersFromGrids();
-
-            this._desktops.forEach((desktop, index) => {
-                desktop.updateGridDescription(this._desktopList[index]);
-
-                if (monitorschangedList.includes(index)) {
-                    desktop.resizeWindow();
-                    desktop.resizeGrid();
-                } else if (gridschangedList.includes(index)) {
-                    desktop.resizeGrid();
-                }
-            });
-
-            // There is a subtle difference here, all information is needed
-            //
-            // gridschanged implies prior grid information is available.
-            // Therefore write mode is 'PRESERVE' initially
-            //
-            // monitors changed implies that all coordintes are rewritten to the
-            // new monitor relative coordinates with a write mode of 'OVERWRITE'
-            //
-            // redisplay re-arranges all the icons on the new desktop monitor,
-            // essential for proper sorting/stacking of icons and arranging of
-            // icons
-            //
-            // For keep arranged new coordinates are automatically written to
-            // grid. However for stacked co-ordinates- we will neeed to redo the
-            // old coordinates seperately in do stacks with nonitorschanged info
-            await this._desktopManager.applyDesktopLayoutChange({
-                redisplay,
+            await this._handleRedisplay({
+                monitorschangedList,
+                gridschangedList,
                 monitorschanged,
                 gridschanged,
+                redisplay,
             });
-
-            this._displayAnimationToLive();
         }
     }
+
+    _handleFirstDesktop() {
+        this._desktopManager.clearAllLayersFromGrids();
+        this.createGridWindows();
+
+        // sanity checks and icons placement on grid will be done by
+        // desktopManager in sync startup
+    }
+
+    async _handleMonitorCountChange() {
+        // monitor has been plugged in or removed.
+        this._desktopManager.clearAllLayersFromGrids();
+        this.createGridWindows();
+
+        // If valid fileList is available, no change in fileList
+        // recompute position of all icons for new geometry
+        await this._desktopManager.applyDesktopLayoutChange({
+            redisplay: true,
+            monitorschanged: true,
+            gridschanged: true,
+        });
+    }
+
+    async _handleRedisplay({
+        monitorschangedList,
+        gridschangedList,
+        monitorschanged,
+        gridschanged,
+        redisplay,
+    }) {
+        if (!redisplay)
+            return;
+
+        await this._displayDesktopSnapShots();
+        this._desktopManager.clearAllLayersFromGrids();
+
+        this._desktops.forEach((desktop, index) => {
+            desktop.updateGridDescription(this._desktopList[index]);
+
+            if (monitorschangedList.includes(index)) {
+                desktop.resizeWindow();
+                desktop.resizeGrid();
+            } else if (gridschangedList.includes(index)) {
+                desktop.resizeGrid();
+            }
+        });
+
+        // There is a subtle difference here, all information is needed
+        //
+        // gridschanged implies prior grid information is available.
+        // Therefore write mode is 'PRESERVE' initially
+        //
+        // monitors changed implies that all coordintes are rewritten to the
+        // new monitor relative coordinates with a write mode of 'OVERWRITE'
+        //
+        // redisplay re-arranges all the icons on the new desktop monitor,
+        // essential for proper sorting/stacking of icons and arranging of
+        // icons
+        //
+        // For keep arranged new coordinates are automatically written to
+        // grid. However for stacked co-ordinates- we will neeed to redo the
+        // old coordinates seperately in do stacks with nonitorschanged info
+        await this._desktopManager.applyDesktopLayoutChange({
+            redisplay,
+            monitorschanged,
+            gridschanged,
+        });
+
+        this._displayAnimationToLive();
+    }
+
 
     _updatePrimaryStateAndZoomInfo(newdesktoplist) {
         // Save prior primary state
