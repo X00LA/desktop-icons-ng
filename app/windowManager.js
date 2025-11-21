@@ -105,39 +105,8 @@ const WindowManager = class {
     }
 
     async updateGridWindows(newdesktoplist) {
-        this._priorDesktopList = this._desktopList;
-        this._desktopList = newdesktoplist;
-
-        this._priorPrimaryIndex = this._primaryIndex ?? null;
-
-        let newPrimaryIndex;
-
-        if ((newdesktoplist.length > 0) &&
-            ('primaryMonitor' in newdesktoplist[0])
-        )
-            newPrimaryIndex = newdesktoplist[0].primaryMonitor ?? null;
-
-        if (newPrimaryIndex !== this._priorPrimaryIndex)
-            this._primaryIndex = newPrimaryIndex;
-
-        this._priorPrimaryMonitorIndex = this._primaryMonitorIndex ?? 0;
-
-        // Find the new primary monitor
-        this._primaryScreen = this._desktopList[this._primaryIndex] ?? null;
-        this._primaryMonitorIndex = this._primaryScreen.monitorIndex ?? null;
-
-        const indexChanged = this._priorPrimaryMonitorIndex !==
-            this._primaryMonitorIndex;
-
-        // See if there are different zooms in the desktops
-        this._differentZooms = this._desktopList.some((d, index) => {
-            const nextd = this._desktopList[index + 1];
-
-            if (nextd != null)
-                return d.zoom !== nextd.zoom;
-
-            return false;
-        });
+        const changeInfo =
+            this._computeDesktopChangeInfo(newdesktoplist);
 
         const {
             firstDesktop,
@@ -147,12 +116,7 @@ const WindowManager = class {
             monitorschanged,
             gridschanged,
             redisplay,
-        } = this._computeDesktopChangeInfo(
-            this._priorDesktopList,
-            this._desktopList,
-            this._priorPrimaryMonitorIndex,
-            this._primaryMonitorIndex
-        );
+        } = changeInfo;
 
         // Allow initial startup if no desktops defined on initiation
         if (firstDesktop) {
@@ -222,31 +186,66 @@ const WindowManager = class {
         }
     }
 
-    _computeDesktopChangeInfo(priorDesktopList, newDesktopList,
-        priorPrimaryMonitorIndex, primaryMonitorIndex) {
+    _updatePrimaryStateAndZoomInfo(newdesktoplist) {
+        // Save prior primary state
+        this._priorPrimaryIndex = this._primaryIndex ?? null;
+        this._priorPrimaryMonitorIndex = this._primaryMonitorIndex ?? 0;
+
+        // Compute new primary index
+        let newPrimaryIndex;
+
+        if (newdesktoplist.length > 0 &&
+            ('primaryMonitor' in newdesktoplist[0]))
+            newPrimaryIndex = newdesktoplist[0].primaryMonitor ?? null;
+
+        // Update primary index if changed
+        if (newPrimaryIndex !== this._priorPrimaryIndex)
+            this._primaryIndex = newPrimaryIndex;
+
+        // Find the new primary monitor
+        this._primaryScreen = this._desktopList[this._primaryIndex] ?? null;
+        this._primaryMonitorIndex = this._primaryScreen.monitorIndex ?? null;
+
+        // See if there are different zooms in the desktops
+        this._differentZooms = this._desktopList.some((d, index) => {
+            const nextd = this._desktopList[index + 1];
+            if (nextd != null)
+                return d.zoom !== nextd.zoom;
+            return false;
+        });
+    }
+
+    _computeDesktopChangeInfo(newDesktopList) {
+        const priorDesktopList = this._desktopList;
+        this._priorDesktopList = priorDesktopList;
+
+        this._desktopList = newDesktopList;
+
+        this._updatePrimaryStateAndZoomInfo(newDesktopList);
 
         // Allow initial startup if no desktops defined on initiation
         const firstDesktop =
             priorDesktopList.some(d => typeof d !== 'object' || d == null) ||
             priorDesktopList.length === 0;
 
-        const monitorCountChanged = priorDesktopList.length !== newDesktopList.length;
+        const monitorCountChanged =
+            priorDesktopList.length !== newDesktopList.length;
+
+        const monitorschangedList = [];
+        const gridschangedList = [];
 
         // If this is the first desktop, we don't need finer diffing;
         if (firstDesktop) {
             return {
                 firstDesktop,
                 monitorCountChanged,
-                monitorschangedList: [],
-                gridschangedList: [],
+                monitorschangedList,
+                gridschangedList,
                 monitorschanged: false,
                 gridschanged: false,
                 redisplay: false,
             };
         }
-
-        const monitorschangedList = [];
-        const gridschangedList = [];
 
         // if no change in monitors, check if any change in monitor geometry
         // or if any change in grid geometry
@@ -275,7 +274,8 @@ const WindowManager = class {
             }
         });
 
-        const indexChanged = priorPrimaryMonitorIndex !== primaryMonitorIndex;
+        const indexChanged =
+            this._priorPrimaryMonitorIndex !== this._primaryMonitorIndex;
 
         // indexChanged implies monitors have changed
         // monitors changed or index changed implies grids have changed
@@ -302,7 +302,6 @@ const WindowManager = class {
             redisplay,
         };
     }
-
 
     async _displayDesktopSnapShots() {
         const array = this._desktops.map(
