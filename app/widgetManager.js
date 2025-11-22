@@ -299,9 +299,7 @@ const WidgetManager = class {
         box.set_margin_start(2);
         box.set_margin_end(2);
 
-        const styleContext = box.get_style_context();
-        styleContext.add_class('widget-box');
-        styleContext.add_class('desktop-icon');
+        box.set_name('ding-widget');
 
         inst.actor = box;
 

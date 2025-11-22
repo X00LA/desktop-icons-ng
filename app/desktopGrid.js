@@ -2421,6 +2421,7 @@ const WidgetGrid = class extends ControlGrid {
             this._dragPointerOffsetY = startY - frame.y;
         }
 
+        this._setWidgetDraggingState(true);
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
     }
 
@@ -2477,9 +2478,21 @@ const WidgetGrid = class extends ControlGrid {
             newLocalY
         );
 
+        this._setWidgetDraggingState(false);
         this._draggedWidget = null;
         this._dragPointerOffsetX = null;
         this._dragPointerOffsetY = null;
+    }
+
+    _setWidgetDraggingState(isDragging) {
+        if (!this._draggedWidget)
+            return;
+
+        const ctx = this._draggedWidget.get_style_context();
+        if (isDragging)
+            ctx.add_class('dragging');
+        else
+            ctx.remove_class('dragging');
     }
 
     _getWidgetOffsets(instanceId) {

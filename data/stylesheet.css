@@ -100,3 +100,11 @@ box > #file-item.desktop-icons-selected {
     min-height: 36px;
     -gtk-icon-size: 32px;
 }
+
+
+#ding-widget.dragging {
+    outline: 2px solid rgba(0, 120, 255, 0.8);
+    background-color: rgba(0, 120, 255, 0.15);
+    border-radius: 6px;
+    transform: scale(1.04);
+}
