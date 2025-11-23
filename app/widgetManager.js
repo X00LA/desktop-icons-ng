@@ -268,6 +268,10 @@ const WidgetManager = class {
         const ctx = inst.actor.get_style_context();
         ctx.add_class('ding-widget-selected');
 
+        // Focus the actor so keyboard events go to it
+        if (typeof inst.actor.grab_focus === 'function')
+            inst.actor.grab_focus();
+
         this._ensureChrome();
         this._attachChromeToInstance(inst);
     }
@@ -348,6 +352,8 @@ const WidgetManager = class {
     }
 
     _createActorForInstance(inst) {
+        // TODO: swap this to the real HTML widget creation logic.
+
         // Placeholder: create a simple colored box as the widget actor.
         const color = new Gdk.RGBA();
         color.parse('#3498db');
@@ -367,9 +373,10 @@ const WidgetManager = class {
 
         inst.actor = box;
 
-        // In real code, we would create the actual widget content here,
-
-        // TODO: swap this to the real HTML widget creation logic.
+        // In real code, we would create the actual widget content here, and
+        // Make it focusable so click can focus it
+        if (typeof box.set_focusable === 'function')
+            box.set_focusable(true);
     }
 
 
