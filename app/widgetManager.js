@@ -59,6 +59,8 @@ const WidgetManager = class {
         //   config,
         // }
         this._instances = new Map();
+        this._selectedWidget = null;
+        this._chrome = null;
     }
 
     clearFromGrids() {
@@ -124,7 +126,6 @@ const WidgetManager = class {
 
         this._instances.set(instanceId, instance);
 
-        // Create and attach an actor immediately.
         this._ensureInstanceActor(instance);
         this._positionInstanceActor(instance);
 
@@ -136,10 +137,14 @@ const WidgetManager = class {
         if (!inst)
             return;
 
-        if (inst.actor && inst.actor.get_parent())
-            inst.actor.get_parent().remove_child(inst.actor);
+        if (inst.actor) {
+            if (inst.actor.get_parent())
+                inst.actor.get_parent().remove(inst.actor);
 
-        // If the actor had explicit destroy or disposal, call it here.
+            if (typeof inst.actor.destroy === 'function')
+                inst.actor.destroy();
+        }
+
         inst.actor = null;
 
         this._instances.delete(instanceId);
@@ -156,7 +161,6 @@ const WidgetManager = class {
 
         const {grid} = surface;
 
-        // Convert local coords back to normalized using the grid's API.
         let [normX, normY] = grid.getNormalizedCoordinates(x, y);
 
         // Clamp to [0, 1] so we don't drift outside range.
@@ -172,7 +176,6 @@ const WidgetManager = class {
         if (height !== null)
             inst.height = height;
 
-        // Immediately move the actor.
         this._positionInstanceActor(inst);
     }
 
@@ -201,7 +204,6 @@ const WidgetManager = class {
 
         const {grid} = surface;
 
-        // Use the grid helper instead of manual multiplication
         let [x, y] = grid.setNormalizedCoordinates(inst.normX, inst.normY);
 
         const wNorm = grid.normalizedWidth;
@@ -234,6 +236,68 @@ const WidgetManager = class {
 
     getInstance(instanceId) {
         return this._instances.get(instanceId) || null;
+    }
+
+    getSelectedInstanceId() {
+        return this._selectedInstanceId;
+    }
+
+    selectInstance(instanceId) {
+        // Clear previous selection
+        if (this._selectedInstanceId &&
+            this._selectedInstanceId !== instanceId
+        ) {
+            const oldInst = this._instances.get(this._selectedInstanceId);
+            if (oldInst?.actor) {
+                const ctx = oldInst.actor.get_style_context();
+                ctx.remove_class('ding-widget-selected');
+            }
+        }
+
+        this._selectedInstanceId = instanceId || null;
+
+        if (!instanceId) {
+            this._detachChrome();
+            return;
+        }
+
+        const inst = this._instances.get(instanceId);
+        if (!inst?.actor)
+            return;
+
+        const ctx = inst.actor.get_style_context();
+        ctx.add_class('ding-widget-selected');
+
+        this._ensureChrome();
+        this._attachChromeToInstance(inst);
+    }
+
+    hideSelectionChromeDuringDrag() {
+        if (this._chrome)
+            this._chrome.hide();
+
+        if (this._selectedInstanceId) {
+            const inst = this._instances.get(this._selectedInstanceId);
+            if (inst?.actor) {
+                const ctx = inst.actor.get_style_context();
+                ctx.remove_class('ding-widget-selected');
+            }
+        }
+    }
+
+    updateSelectionChromePositionFor(instanceId) {
+        if (!instanceId || instanceId !== this._selectedInstanceId)
+            return;
+
+        const inst = this._instances.get(instanceId);
+        if (!inst)
+            return;
+
+        const ctx = inst.actor.get_style_context();
+        ctx.add_class('ding-widget-selected');
+
+        this._ensureChrome();
+        this._attachChromeToInstance(inst);
     }
 
     // =====================================================================
@@ -328,5 +392,67 @@ const WidgetManager = class {
             widgetContainer.put(inst.actor, x, y);
         else
             widgetContainer.move(inst.actor, x, y);
+    }
+
+    _ensureChrome() {
+        if (this._chrome)
+            return;
+
+        const btn = new Gtk.Button();
+        btn.set_name('ding-widget-close-button');
+        btn.set_can_focus(false);
+        btn.set_focus_on_click(false);
+
+        const img = Gtk.Image.new_from_icon_name('window-close-symbolic');
+        btn.set_child(img);
+
+        btn.connect('clicked', () => {
+            if (!this._selectedInstanceId)
+                return;
+
+            const toRemove = this._selectedInstanceId;
+
+            // Clear selection first so CSS + chrome go away.
+            this.selectInstance(null);
+            this.removeInstance(toRemove);
+        });
+
+        this._chrome = btn;
+    }
+
+    _attachChromeToInstance(inst) {
+        if (!this._chrome)
+            return;
+
+        const surface = this._surfaces.get(inst.monitorIndex);
+        if (!surface)
+            return;
+
+        const {widgetContainer} = surface;
+        const frame = this.getInstanceFrame(inst.instanceId);
+        if (!frame)
+            return;
+
+        const size = 28; // matches CSS button size
+        const x = frame.x + (frame.width / 2) - (size / 2);
+        const y = frame.y - size - 6;
+
+        if (!this._chrome.get_parent())
+            widgetContainer.put(this._chrome, x, y);
+        else
+            widgetContainer.move(this._chrome, x, y);
+
+        this._chrome.show();
+    }
+
+    _detachChrome() {
+        if (!this._chrome)
+            return;
+
+        const parent = this._chrome.get_parent();
+        if (parent)
+            parent.remove(this._chrome);
+
+        this._chrome = null;
     }
 };

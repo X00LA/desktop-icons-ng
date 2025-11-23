@@ -2320,9 +2320,19 @@ const WidgetGrid = class extends ControlGrid {
         const drag = new Gtk.GestureDrag();
         this._widgetContainer.add_controller(drag);
 
+        this._selectedWidget = null;   // instanceId
+        this._draggedWidget = null;    // instanceId
+
         drag.connect('drag-begin', this._onWidgetDragBegin.bind(this));
         drag.connect('drag-update', this._onWidgetDragUpdate.bind(this));
         drag.connect('drag-end', this._onWidgetDragEnd.bind(this));
+
+        const click = new Gtk.GestureClick();
+        click.set_button(0);
+        click.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        this._widgetContainer.add_controller(click);
+
+        click.connect('pressed', this._onClick.bind(this));
     }
 
     get widgetContainer() {
@@ -2421,6 +2431,9 @@ const WidgetGrid = class extends ControlGrid {
             this._dragPointerOffsetY = startY - frame.y;
         }
 
+        if (this._selectedWidget === instanceId)
+            this._desktopManager.widgetManager.hideSelectionChromeDuringDrag();
+
         this._setWidgetDraggingState(true);
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
     }
@@ -2450,7 +2463,6 @@ const WidgetGrid = class extends ControlGrid {
         const lx = this._dragStartX + offsetX;
         const ly = this._dragStartY + offsetY;
 
-        // get instance via WidgetManager
         const instanceId = this._draggedWidget.widgetInstanceId;
         const [offX, offY] = this._getWidgetOffsets(instanceId);
 
@@ -2477,6 +2489,11 @@ const WidgetGrid = class extends ControlGrid {
             newLocalX,
             newLocalY
         );
+
+        if (this._selectedWidget === instanceId) {
+            this._desktopManager.widgetManager
+                .updateSelectionChromePositionFor(instanceId);
+        }
 
         this._setWidgetDraggingState(false);
         this._draggedWidget = null;
@@ -2510,6 +2527,22 @@ const WidgetGrid = class extends ControlGrid {
                 : fallbackOffsetY;
 
         return [offsetX, offsetY];
+    }
+
+    _onClick(gesture, nPress, x, y) {
+        const widget = this._findWidgetAt(x, y);
+        if (!widget) {
+            this._selectedWidget = null;
+            this._desktopManager.widgetManager.selectInstance(null);
+            return;
+        }
+
+        const instanceId = widget.widgetInstanceId;
+        if (!instanceId)
+            return;
+
+        this._selectedWidget = instanceId;
+        this._desktopManager.widgetManager.selectInstance(instanceId);
     }
 };
 
