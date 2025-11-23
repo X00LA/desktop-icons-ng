@@ -187,7 +187,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         /** TRANSLATORS: the "selected" string is for screen readers. It is added at the end of the speaked sentence when the icon
             is selected. */
         const visibleNameAndRole = name.replace('${VisibleName}', filename);
-        this.container.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [visibleNameAndRole, ""]);
+        this._accessibleBox.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [visibleNameAndRole, ""]);
     }
 
     setRenamePopup(renameWindow) {
