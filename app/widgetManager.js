@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Gdk, Gtk, GLib} from '../dependencies/gi.js';
+import {Gdk, Gio, GLib, Gtk} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 
 
@@ -61,6 +61,10 @@ const WidgetManager = class {
         this._instances = new Map();
         this._selectedWidget = null;
         this._chrome = null;
+
+        const closeWidget = Gio.SimpleAction.new('closeWidget', null);
+        closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
+        this._desktopManager.mainApp.add_action(closeWidget);
     }
 
     clearFromGrids() {
@@ -148,6 +152,19 @@ const WidgetManager = class {
         inst.actor = null;
 
         this._instances.delete(instanceId);
+    }
+
+    deleteSelectedInstance() {
+        if (!this._selectedInstanceId)
+            return false;
+
+        const toRemove = this._selectedInstanceId;
+
+        // Clear selection first so CSS + chrome are detached.
+        this.selectInstance(null);
+        this.removeInstance(toRemove);
+
+        return true;
     }
 
     setInstanceFrame(instanceId, x, y, width = null, height = null) {
@@ -240,6 +257,18 @@ const WidgetManager = class {
 
     getSelectedInstanceId() {
         return this._selectedInstanceId;
+    }
+
+    clearSelectedInstance() {
+        const oldInst = this._instances.get(this._selectedInstanceId);
+
+        if (oldInst?.actor) {
+            const ctx = oldInst.actor.get_style_context();
+            ctx.remove_class('ding-widget-selected');
+        }
+
+        this._selectedInstanceId = null;
+        this._detachChrome();
     }
 
     selectInstance(instanceId) {
@@ -413,17 +442,7 @@ const WidgetManager = class {
         const img = Gtk.Image.new_from_icon_name('window-close-symbolic');
         btn.set_child(img);
 
-        btn.connect('clicked', () => {
-            if (!this._selectedInstanceId)
-                return;
-
-            const toRemove = this._selectedInstanceId;
-
-            // Clear selection first so CSS + chrome go away.
-            this.selectInstance(null);
-            this.removeInstance(toRemove);
-        });
-
+        btn.connect('clicked', this.deleteSelectedInstance.bind(this));
         this._chrome = btn;
     }
 

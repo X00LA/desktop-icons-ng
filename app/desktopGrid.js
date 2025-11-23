@@ -2402,6 +2402,7 @@ const WidgetGrid = class extends ControlGrid {
             this._overlay.add_overlay(this._drawArea);
             this._widgetContainer.set_can_target(false);
             this._widgetContainer.set_sensitive(false);
+            this._desktopManager.widgetManager?.clearSelectedInstance();
             this._container.set_sensitive(true);
         }
 

@@ -74,6 +74,7 @@ export const DefaultShortcuts = {
     bulkCopy: {Hint: 'Copy to', Accel: '', Edit: true},
     bulkMove: {Hint: 'Move to', Accel: '', Edit: true},
     onScriptClicked: {Hint: 'Run Script', Accel: ''},
+    closeWidget: {Hint: 'Close Selected Widget', Accel: '<Shift><Control>X', Edit: true},
 };
 
 // Following Global shortcuts will be added for editing and are editable
