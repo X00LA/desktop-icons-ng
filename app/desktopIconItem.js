@@ -123,9 +123,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this.container = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
             halign: Gtk.Align.CENTER,
-            focusable: true,
-            can_focus: true,
-            accessible_role: Gtk.AccessibleRole.LABEL,
         });
         this.connectSignal(this.container, 'destroy', () => this._onDestroy());
 
@@ -151,6 +148,11 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             justify: Gtk.Justification.CENTER,
             lines: 2,
         });
+        this._accessibleBox = new Gtk.Box({
+            focusable: true,
+            can_focus: true,
+            accessible_role: Gtk.AccessibleRole.LABEL,
+        });
 
         if (this._desktopManager.darkText) {
             this._label.add_css_class('file-label-dark');
@@ -160,6 +162,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
         this.container.append(this._icon);
         this.container.append(this._label);
+        this.container.append(this._accessibleBox);
 
         this._icon.add_css_class('icon-item');
         this.container.add_css_class('file-item');
@@ -277,7 +280,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             }
         }
         this._label.label = newText;
-        this.setAccessibleName();
     }
 
     /** *********************
@@ -394,10 +396,11 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _setSelectedStatus() {
+        let grab_focus = false;
         if (this._isKeyboardSelected && !this.container.has_css_class('desktop-icons-selected-keyboard')) {
             this.container.add_css_class('desktop-icons-selected-keyboard');
             if (this._isKeyboardSelected) {
-                this.container.grab_focus();
+                grab_focus = true;
             }
         }
         if (!this._isKeyboardSelected && this.container.has_css_class('desktop-icons-selected-keyboard')) {
@@ -407,14 +410,17 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this._icon.add_css_class('desktop-icons-selected');
             this._label.add_css_class('desktop-icons-selected');
             if (this._isKeyboardSelected) {
-                this.container.grab_focus();
+                grab_focus = true;
             }
         }
         if (!this._isSelected && this._icon.has_css_class('desktop-icons-selected')) {
             this._icon.remove_css_class('desktop-icons-selected');
             this._label.remove_css_class('desktop-icons-selected');
         }
-        this.setAccessibleName(this._getVisibleName());
+        if (grab_focus) {
+            this.setAccessibleName(this._getVisibleName());
+            this._accessibleBox.grab_focus();
+        }
     }
 
     async receiveDrop() {
