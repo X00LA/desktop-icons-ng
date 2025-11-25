@@ -275,7 +275,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         });
 
         this.connectSignal(dropTarget, 'drag-motion', (widget, drop, x, y) => {
-            //this.highLightDropTarget(x, y);
+            this._desktopManager.onDragMotion(x, y);
             return Gdk.DragAction.MOVE;
         });
 
@@ -304,50 +304,12 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         });
 
         dropDestination.add_controller(dropTarget);
-
-
-        /*dropDestination.drag_dest_set(Gtk.DestDefaults.MOTION | Gtk.DestDefaults.DROP, null, Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.DEFAULT);
-        let targets = new Gtk.TargetList(null);
-        targets.add(Gdk.atom_intern('x-special/ding-icon-list', false), Gtk.TargetFlags.SAME_APP,
-            Enums.DndTargetInfo.DING_ICON_LIST);
-        targets.add(Gdk.atom_intern('x-special/gnome-icon-list', false), 0,
-            Enums.DndTargetInfo.GNOME_ICON_LIST);
-        targets.add(Gdk.atom_intern('text/uri-list', false), 0,
-            Enums.DndTargetInfo.URI_LIST);
-        targets.add(Gdk.atom_intern('text/plain', false), 0,
-            Enums.DndTargetInfo.TEXT_PLAIN);
-        dropDestination.drag_dest_set_target_list(targets);
-        targets = undefined; // to avoid memory leaks
-        this.connectSignal(dropDestination, 'drag-motion', (widget, context, x, y, time) => {
-            this.receiveMotion(x, y);
-
-            if (DesktopIconsUtil.getModifiersInDnD(context, Gdk.ModifierType.CONTROL_MASK)) {
-                Gdk.drag_status(context, Gdk.DragAction.COPY, time);
-            } else {
-                Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
-            }
-        });
-        this.connectSignal(this._container, 'drag-leave', (widget, context, time) => {
-            this.receiveLeave();
-        });
-        this.connectSignal(dropDestination, 'drag-data-received', (widget, context, x, y, selection, info, time) => {
-            const forceCopy = context.get_selected_action() === Gdk.DragAction.COPY;
-            this.receiveDrop(context, x, y, selection, info, false, forceCopy);
-        });*/
     }
 
     receiveLeave() {
         this._desktopManager.onDragLeave();
     }
 
-    receiveMotion(x, y, global) {
-        if (!global) {
-            x = this._elementWidth * Math.floor(x / this._elementWidth);
-            y = this._elementHeight * Math.floor(y / this._elementHeight);
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
-        }
-        this._desktopManager.onDragMotion(x, y);
-    }
 
     receiveDrop(context, x, y, selection, info, forceLocal, forceCopy) {
         if (!forceLocal) {
@@ -403,8 +365,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         }
         let newSelectedList = [];
         for (let [x, y] of selectedList) {
-            x += this._elementWidth / 2;
-            y += this._elementHeight / 2;
             x += ox;
             y += oy;
             let r = this.getGridAt(x, y);
