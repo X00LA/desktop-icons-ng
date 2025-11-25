@@ -423,10 +423,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
     }
 
-    async receiveDrop() {
-        return false;
-    }
-
     _setDragSource(widget) {
         const dragController = new Gtk.DragSource();
         dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);

@@ -288,12 +288,11 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             if (dropInfo === null) {
                 return false;
             }
+            x = this._elementWidth * Math.floor(x / this._elementWidth);
+            y = this._elementHeight * Math.floor(y / this._elementHeight);
+            [x, y] = this.coordinatesLocalToGlobal(x, y);
             try {
-                if (dropInfo.action === Gdk.DragAction.MOVE) {
-                    DBusUtils.RemoteFileOperations.MoveURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
-                } else {
-                    DBusUtils.RemoteFileOperations.CopyURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
-                }
+                this._desktopManager.onDragDataReceived(dropInfo, x, y, dropInfo.action === Gdk.DragAction.MOVE);
             } catch(e) {
                 print(`Error: ${e}\n`);
             }

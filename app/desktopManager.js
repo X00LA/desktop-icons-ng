@@ -587,49 +587,30 @@ var DesktopManager = class {
         this.dragItem = null;
     }
 
-    onDragDataReceived(context, xDestination, yDestination, selection, info, forceLocal, forceCopy) {
+    onDragDataReceived(dropInfo, xDestination, yDestination, forceMove) {
         this.onDragLeave();
-        let fileList = DesktopIconsUtil.getFilesFromNautilusDnD(selection, info);
-        if (forceLocal) {
-            info = Enums.DndTargetInfo.DING_ICON_LIST;
+        if (dropInfo.filelist.length == 0) {
+            return;
         }
-        switch (info) {
+        switch (dropInfo.mimetype) {
             case Enums.DndTargetInfo.DING_ICON_LIST:
-                if (fileList.length != 0) {
-                    let [xOrigin, yOrigin, a, b, c] = this.dragItem.getCoordinates();
-                    this.doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination);
-                    Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
-                }
+                let [xOrigin, yOrigin, a, b, c] = this.dragItem.getCoordinates();
+                this.doMoveWithDragAndDrop(xOrigin, yOrigin, xDestination, yDestination);
                 break;
             case Enums.DndTargetInfo.GNOME_ICON_LIST:
             case Enums.DndTargetInfo.URI_LIST:
-                if (fileList.length != 0) {
-                    this.clearFileCoordinates(fileList, [xDestination, yDestination]);
-                    let data = Gio.File.new_for_uri(fileList[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
-                    let idFS = data.get_attribute_string('id::filesystem');
-                    if ((this.desktopFsId == idFS) && !forceCopy) {
-                        DBusUtils.RemoteFileOperations.MoveURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
-                        Gtk.drag_finish(context, true, true, Gtk.get_current_event_time());
-                    } else {
-                        DBusUtils.RemoteFileOperations.CopyURIsRemote(fileList, `file://${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)}`);
-                        Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
-                    }
+                this.clearFileCoordinates(dropInfo.filelist, [xDestination, yDestination]);
+                let data = Gio.File.new_for_uri(dropInfo.filelist[0]).query_info('id::filesystem', Gio.FileQueryInfoFlags.NONE, null);
+                let idFS = data.get_attribute_string('id::filesystem');
+                if ((this.desktopFsId == idFS) || forceMove) {
+                    DBusUtils.RemoteFileOperations.MoveURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
                 } else {
-                    Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
+                    DBusUtils.RemoteFileOperations.CopyURIsRemote(dropInfo.filelist, DesktopIconsUtil.getDesktopDir().get_uri());
                 }
                 break;
             case Enums.DndTargetInfo.TEXT_PLAIN:
-                if (fileList.length != 0) {
-                    let dropCoordinates = [xDestination, yDestination];
-                    this.detectURLorText(fileList, dropCoordinates);
-                    Gtk.drag_finish(context, true, false, Gtk.get_current_event_time());
-                } else {
-                    Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
-                }
-                break;
-
-            default:
-                Gtk.drag_finish(context, false, false, Gtk.get_current_event_time());
+                let dropCoordinates = [xDestination, yDestination];
+                this.detectURLorText(dropInfo.filelist, dropCoordinates);
                 break;
         }
     }
