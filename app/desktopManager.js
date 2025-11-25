@@ -1599,7 +1599,7 @@ var DesktopManager = class {
                 }
             }
         }
-        if (listToTrash.length != 0) {
+        if (listToTrash.length !== 0) {
             return listToTrash;
         } else {
             return null;

@@ -425,10 +425,16 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _setDragSource(widget) {
         const dragController = new Gtk.DragSource();
+        dragController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
         widget.add_controller(dragController);
         this.connectSignal(dragController, 'prepare', () => {
-            return dndClipboardUtils.loadDragData({fileList:this._desktopManager.getCurrentSelection(false), specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
+            let selection = this._desktopManager.getCurrentSelection(false);
+            if (!selection) {
+                this.setSelected()
+                selection = this._desktopManager.getCurrentSelection(false);
+            }
+            return dndClipboardUtils.loadDragData({fileList:selection, specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
         })
         this.connectSignal(dragController, 'drag-begin', () => {
             this._desktopManager.onDragBegin(this);
