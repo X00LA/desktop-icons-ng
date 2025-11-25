@@ -659,7 +659,6 @@ var DesktopManager = class {
 
     clickCaptured() {
         this._clickCaptured = true;
-        print("Captured");
     }
 
     onPressMainButton(controller, x, y, grid) {
