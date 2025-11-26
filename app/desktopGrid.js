@@ -224,7 +224,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this.gridGlobalRectangle.height = this._height;
     }
 
-    sizeEventBox() {
+    setSizeContainer() {
         this._container.margin_top = this._marginTop;
         this._container.margin_bottom = this._marginBottom;
         const leftToRight =
@@ -252,7 +252,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
         this.updateGridRectangle();
-        this.sizeEventBox();
+        this.setSizeContainer();
         this.setGridStatus();
     }
 
