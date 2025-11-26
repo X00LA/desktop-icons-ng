@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-10-11 16:07+0000\n"
+"PO-Revision-Date: 2025-11-24 20:51+0000\n"
 "Last-Translator: Adam Lewicki <a.lewicki95@gmail.com>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/pl/>\n"
@@ -20,20 +20,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural="
 "(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.14-dev\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
 msgstr "Pulpit"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
-#, fuzzy
 msgid "Files"
-msgstr "Akta"
+msgstr "Pliki"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
 msgstr "Poprawki"
 
@@ -43,14 +41,12 @@ msgid "About"
 msgstr "O"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
 msgstr "Ustawienia pulpitu"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "Ustawienia programu komputerowego"
+msgstr "Ustawienia programu pulpitu"
 
 #: app/adwPreferencesWindow.js:202
 #, fuzzy
@@ -63,19 +59,16 @@ msgid "Desktop volumes display"
 msgstr "Wyświetlanie woluminów pulpitu"
 
 #: app/adwPreferencesWindow.js:207
-#, fuzzy
 msgid "Files Settings"
 msgstr "Ustawienia plików"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
 msgid "Settings shared with Gnome Files"
-msgstr "Ustawienia udostępnione plikom Gnome"
+msgstr "Ustawienia udostępnione plikom GNOME"
 
 #: app/adwPreferencesWindow.js:213
-#, fuzzy
 msgid "Miscellaneous Tweaks"
-msgstr "Różne poprawki"
+msgstr "Różne usprawnienia"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -102,7 +95,6 @@ msgid "New icons alignment"
 msgstr "Wyrównanie nowych ikon"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
 msgid "Top left corner"
 msgstr "Górny lewy róg"
 
