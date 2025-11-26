@@ -97,9 +97,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._selectedList = null;
 
         this._paintContainer = new Gtk.DrawingArea();
-        this._paintContainer.set_size_request(this._windowWidth, this._windowHeight);
-        this._paintContainer.set_content_width(this._windowWidth);
-        this._paintContainer.set_content_height(this._windowHeight);
         this._container.put(this._paintContainer, 0, 0);
         this._paintContainer.set_draw_func((area, cr, width, height) => {
             Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
@@ -218,8 +215,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
     }
 
     updateGridRectangle() {
-        this.gridGlobalRectangle.x = this._x + this._marginLeft;
-        this.gridGlobalRectangle.y = this._y + this._marginTop;
+        this.gridGlobalRectangle.x = this._x;
+        this.gridGlobalRectangle.y = this._y;
         this.gridGlobalRectangle.width = this._width;
         this.gridGlobalRectangle.height = this._height;
     }
@@ -236,6 +233,9 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             this._container.margin_start = this._marginRight;
             this._container.margin_end = this._marginLeft;
         }
+        this._paintContainer.set_size_request(this._windowWidth - this._marginLeft - this._marginRight, this._windowHeight - this._marginTop - this._marginBottom);
+        this._paintContainer.set_content_width(this._windowWidth - this._marginLeft - this._marginRight);
+        this._paintContainer.set_content_height(this._windowHeight - this._marginTop - this._marginBottom);
     }
 
     setGridStatus() {
@@ -275,7 +275,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         });
 
         this.connectSignal(dropTarget, 'drag-motion', (widget, drop, x, y) => {
-            this._desktopManager.onDragMotion(x + this._container.margin_start, y + this._container.marginTop);
+            this._desktopManager.onDragMotion(x, y);
             return Gdk.DragAction.MOVE;
         });
 
