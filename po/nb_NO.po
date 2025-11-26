@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2024-03-27 12:43+0000\n"
-"Last-Translator: Allan Nordhøy <epost@anotheragency.no>\n"
+"PO-Revision-Date: 2025-11-24 20:51+0000\n"
+"Last-Translator: Jon Magne Bøe <jonmagne@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/nb_NO/>\n"
 "Language: nb_NO\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.5-dev\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -80,7 +80,7 @@ msgstr "Størrelse på skrivebordsikoner"
 
 #: app/adwPreferencesWindow.js:226
 msgid "Tiny"
-msgstr "Knøtt"
+msgstr "Bitte små"
 
 #: app/adwPreferencesWindow.js:227
 msgid "Small"
@@ -88,7 +88,7 @@ msgstr "Små"
 
 #: app/adwPreferencesWindow.js:228
 msgid "Standard"
-msgstr "Vanlig"
+msgstr "Standard"
 
 #: app/adwPreferencesWindow.js:229
 msgid "Large"
@@ -96,7 +96,7 @@ msgstr "Store"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr "Plassering av nye ikoner"
+msgstr "Justering av nye ikoner"
 
 #: app/adwPreferencesWindow.js:236
 #, fuzzy
@@ -197,7 +197,7 @@ msgstr "Aldri"
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr "Vis en bindeleddsmeny-element for å slette for godt"
+msgstr "Vis en oppføring i kontekstmenyen for å slette for godt"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
@@ -325,9 +325,8 @@ msgid "Enter a password here"
 msgstr "Skriv inn et passord her"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "Fjerner delvis fil '${outputFile}'"
+msgstr "Fjerner partiell fil '${outputFile}'"
 
 #: app/autoAr.js:373
 msgid "Creating destination folder"

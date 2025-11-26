@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-15 22:54+0000\n"
-"Last-Translator: zhongweixiao5 <zhongweixiao5@qq.com>\n"
+"PO-Revision-Date: 2025-11-26 19:04+0000\n"
+"Last-Translator: remyxo <remyxo2000@sina.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -375,9 +375,8 @@ msgid "Compressing files into '${outputFile}' has been completed."
 msgstr "将文件压缩到“${outputFile}”已完成。"
 
 #: app/autoAr.js:501 app/autoAr.js:508
-#, fuzzy
 msgid "Cancelled compression"
-msgstr "取消压缩"
+msgstr "压缩已取消"
 
 #: app/autoAr.js:502
 #, fuzzy
@@ -410,9 +409,8 @@ msgid "Password"
 msgstr "密码"
 
 #: app/autoAr.js:617
-#, fuzzy
 msgid "Create"
-msgstr "创造"
+msgstr "创建"
 
 #: app/autoAr.js:688
 #, fuzzy
@@ -454,9 +452,8 @@ msgid "Copy"
 msgstr "复制"
 
 #: app/desktopManager.js:801
-#, fuzzy
 msgid "Link"
-msgstr "关联"
+msgstr "链接"
 
 #: app/desktopManager.js:804
 #, fuzzy
@@ -508,19 +505,16 @@ msgid "Size"
 msgstr "尺寸"
 
 #: app/desktopManager.js:1507
-#, fuzzy
 msgid "Keep Arranged…"
-msgstr "保持安排…"
+msgstr "保持排列…"
 
 #: app/desktopManager.js:1511
-#, fuzzy
 msgid "Keep Stacked by Type…"
-msgstr "保持按类型堆叠…"
+msgstr "继续按类型堆叠…"
 
 #: app/desktopManager.js:1512
-#, fuzzy
 msgid "Sort Home/Drives/Trash…"
-msgstr "排序首页/驱动器/垃圾箱…"
+msgstr "排序家/驱动器/回收站…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -551,14 +545,12 @@ msgid "Arrange Icons"
 msgstr "图标排序"
 
 #: app/desktopManager.js:1541
-#, fuzzy
 msgid "Arrange By…"
-msgstr "安排方式…"
+msgstr "排列…"
 
 #: app/desktopManager.js:1546
-#, fuzzy
 msgid "Show Desktop In GNOME Files"
-msgstr "在 GNOME 文件中显示桌面"
+msgstr "在 GNOME 文件管理器中显示桌面"
 
 #: app/desktopManager.js:1547
 #, fuzzy
@@ -636,7 +628,6 @@ msgid "There is no application installed to open \"{foo}\" type of files"
 msgstr "没有安装用于打开“{foo}”类型文件的应用程序"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
-#, fuzzy
 msgid "Could not open File"
 msgstr "无法打开文件"
 
@@ -693,10 +684,10 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
-"此 .desktop "
-"文件是没有被信任的，它不能被执行。为使它能够被执行，右键点击属性，然后：\n"
+"此 .desktop 文件是没有被信任的，它不能被执行。为使它能够被执行，右键点击属性"
+"，然后：\n"
 "\n"
-"<b>勾选允许执行文件</b>"
+"<b>勾选“允许执行”</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
@@ -775,7 +766,7 @@ msgstr "复制到..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
-msgstr "重命名……"
+msgstr "重命名…"
 
 #: app/fileItemMenu.js:373
 #, fuzzy
