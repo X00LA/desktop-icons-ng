@@ -312,6 +312,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _doButtonOnePressed(controller, n_press, x, y) {
+        this.setSelected();
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
         // don't manage the click event in the grid.
