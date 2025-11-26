@@ -263,7 +263,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
     }
 
     setDropDestination(dropDestination) {
-
         const dropTarget = new Gtk.DropTargetAsync();
         const validFormats = Gdk.ContentFormats.new(Enums.MIME_TYPES );
         dropTarget.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
@@ -297,6 +296,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             } catch(e) {
                 print(`Error: ${e}\n`);
             }
+            this._paintContainer.queue_draw();
             return true;
         });
 
@@ -309,17 +309,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
 
     receiveLeave() {
         this._desktopManager.onDragLeave();
-    }
-
-
-    receiveDrop(context, x, y, selection, info, forceLocal, forceCopy) {
-        if (!forceLocal) {
-            x = this._elementWidth * Math.floor(x / this._elementWidth);
-            y = this._elementHeight * Math.floor(y / this._elementHeight);
-            [x, y] = this.coordinatesLocalToGlobal(x, y);
-        }
-        //this._desktopManager.onDragDataReceived(context, x, y, selection, info, forceLocal, forceCopy);
-        this._paintContainer.queue_draw();
     }
 
     highLightGridAt(x, y) {
@@ -475,21 +464,15 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         return Math.pow(x - (this._x + this._windowWidth * this._zoom / 2), 2) + Math.pow(x - (this._y + this._windowHeight * this._zoom / 2), 2);
     }
 
-    coordinatesGlobalToLocal(X, Y, widget = null) {
+    coordinatesGlobalToLocal(X, Y) {
         X -= this._x;
         Y -= this._y;
-        if (!widget) {
-            widget = this._container;
-        }
-        let [belong, x, y] = this._window.translate_coordinates(widget, X, Y);
+        let [belong, x, y] = this._window.translate_coordinates(this._container, X, Y);
         return [x, y];
     }
 
-    coordinatesLocalToGlobal(x, y, widget = null) {
-        if (!widget) {
-            widget = this._container;
-        }
-        let [belongs, X, Y] = widget.translate_coordinates(this._window, x, y);
+    coordinatesLocalToGlobal(x, y) {
+        let [belongs, X, Y] = this._container.translate_coordinates(this._window, x, y);
         return [X + this._x, Y + this._y];
     }
 
