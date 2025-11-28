@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-15 22:54+0000\n"
+"PO-Revision-Date: 2025-11-28 20:01+0000\n"
 "Last-Translator: \"Omer I.S.\" <omeritzicschwartz@gmail.com>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/"
 "gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/he/>\n"
@@ -294,7 +294,7 @@ msgstr "נא להקליד כאן סיסמה"
 
 #: app/autoAr.js:354
 msgid "Removing partial file '${outputFile}'"
-msgstr "מוסר הקובץ החלקי '${outputFile}'"
+msgstr "מוסר הקובץ החלקי ‚${outputFile}’"
 
 #: app/autoAr.js:373
 msgid "Creating destination folder"
@@ -302,7 +302,7 @@ msgstr "נוצרת תיקיית היעד"
 
 #: app/autoAr.js:405
 msgid "Extracting files into '${outputPath}'"
-msgstr "הקבצים מחולצים אל '${outputPath}'"
+msgstr "הקבצים מחולצים אל ‚${outputPath}’"
 
 #: app/autoAr.js:435
 msgid "Extraction completed"
@@ -310,7 +310,7 @@ msgstr "החילוץ הושלם"
 
 #: app/autoAr.js:436
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "הושלם חילוץ '${fullPathFile}'."
+msgstr "הושלם חילוץ ‚${fullPathFile}’."
 
 #: app/autoAr.js:442
 msgid "Extraction cancelled"
