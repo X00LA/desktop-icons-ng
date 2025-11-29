@@ -486,7 +486,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._setGridUse(column, row, fileItem);
         this._fileItems[fileItem.uri] = [column, row, fileItem];
         let [x, y] = this.coordinatesLocalToGlobal(localX + elementSpacing, localY + elementSpacing);
-        fileItem.setCoordinates(x,
+        fileItem.setCoordinates(
+            x,
             y,
             this._elementWidth - 2 * elementSpacing,
             this._elementHeight - 2 * elementSpacing,

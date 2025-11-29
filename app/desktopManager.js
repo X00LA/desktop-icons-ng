@@ -177,6 +177,9 @@ var DesktopManager = class {
                 }
                 this._fileList.forEach(x => x.updateIcon());
                 this._placeAllFilesOnGrids(true);
+                this._updateDesktop().catch(e => {
+                    print(`Exception while updating Desktop after Show Emblems changed: ${e.message}\n${e.stack}`);
+                });
                 return;
             }
             if (key == Enums.SortOrder.ORDER) {
@@ -354,7 +357,9 @@ var DesktopManager = class {
                 this._primaryScreen = null;
             }
             this._createGridWindows();
-            this._placeAllFilesOnGrids(true);
+            this._updateDesktop().catch(e => {
+                print(`Exception while updating Desktop after Show Emblems changed: ${e.message}\n${e.stack}`);
+            });
             return;
         }
         let monitorschanged = [];
@@ -392,7 +397,9 @@ var DesktopManager = class {
                 desktop.resizeGrid();
             }
             this._desktopList = newdesktoplist;
-            this._placeAllFilesOnGrids(true);
+            this._updateDesktop().catch(e => {
+                print(`Exception while updating Desktop after Show Emblems changed: ${e.message}\n${e.stack}`);
+            });
         }
         if (this._primaryIndex < this._desktopList.length) {
             this._primaryScreen = this._desktopList[this._primaryIndex];
