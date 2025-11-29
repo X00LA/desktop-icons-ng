@@ -122,13 +122,19 @@ const DisplayGrid = class {
             }
         );
 
+        // New: one fixed root that contains both layers
+        this._rootFixed = new Gtk.Fixed();
+
         this._container = new Gtk.Fixed();
         this._containerContext = this._container.get_style_context();
         this._containerContext.add_class('unhighlightdroptarget');
         this._sizeContainer(this._container);
 
+        // icon grid goes in rootFixed
+        this._rootFixed.put(this._container, 0, 0);
+
         this._overlay = new Gtk.Overlay();
-        this._overlay.set_child(this._container);
+        this._overlay.set_child(this._rootFixed);
         if (this._asDesktop) {
             this._window.set_content(this._overlay);
         } else {
@@ -2316,6 +2322,8 @@ const WidgetGrid = class extends ControlGrid {
 
         this._widgetContainer = new Gtk.Fixed();
         this._sizeContainer(this._widgetContainer);
+        this._rootFixed.put(this._widgetContainer, 0, 0);
+        this._widgetContainer.set_name('widget-container');
         this._widgetContainerOnTop = true;
         this.lowerWidgetContainer();
 
@@ -2364,51 +2372,42 @@ const WidgetGrid = class extends ControlGrid {
         this._sizeContainer(this._widgetContainer);
     }
 
-    _clearOverlayStack() {
-        const overlayChild =
-            typeof this._overlay.get_child === 'function'
-                ? this._overlay.get_child()
-                : null;
-
-        if (overlayChild)
-            this._overlay.set_child(null);
-
-        if (this._widgetContainer.get_parent() === this._overlay)
-            this._overlay.remove_overlay(this._widgetContainer);
-
-        if (this._container.get_parent() === this._overlay)
-            this._overlay.remove_overlay(this._container);
-
-        if (this._drawArea.get_parent() === this._overlay)
-            this._overlay.remove_overlay(this._drawArea);
-    }
-
     _setWidgetContainerLayer(onTop) {
         if (onTop === this._widgetContainerOnTop)
             return;
 
-        this._clearOverlayStack();
+        this._widgetContainerOnTop = onTop;
 
         if (onTop) {
-            this._overlay.set_child(this._container);
-            this._overlay.add_overlay(this._drawArea);
-            this._overlay.add_overlay(this._widgetContainer);
-            this._widgetContainer.set_can_target(false);
-            this._widgetContainer.set_focus_on_click(true);
-            this._container.set_sensitive(false);
+        // Widgets above icons (edit mode)
+        // Draw order: icons (bottom), widgets (top)
+
+            // Reorder without unparenting:
+            // place widgetContainer after container in _rootFixed
+            this._widgetContainer.insert_after(this._rootFixed, this._container);
+
+            this._widgetContainer.add_css_class('widgets-on-top');
+
+            // Input: widget layer active, icons inert
+            this._container.set_can_target(false);
+            this._widgetContainer.set_can_target(true);
         } else {
-            this._overlay.set_child(this._widgetContainer);
-            this._overlay.add_overlay(this._container);
-            this._overlay.add_overlay(this._drawArea);
+        // Icons above widgets (normal mode)
+        // Draw order: widgets (bottom), icons (top)
+
+            // Reorder the other way: container after widgetContainer
+            this._container.insert_after(this._rootFixed, this._widgetContainer);
+
+            this._widgetContainer.remove_css_class('widgets-on-top');
+
+            // Input: icons active, widget layer background only
+            this._container.set_can_target(true);
             this._widgetContainer.set_can_target(false);
-            this._widgetContainer.set_focus_on_click(false);
 
             this._desktopManager.widgetManager?.clearSelectedInstance();
-            this._container.set_sensitive(true);
         }
-
-        this._widgetContainerOnTop = onTop;
     }
+
 
     _onWidgetDragBegin(gesture, startX, startY) {
         this._dragStartX = startX;
