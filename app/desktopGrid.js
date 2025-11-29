@@ -170,15 +170,15 @@ var DesktopGrid = class extends SignalManager.SignalManager {
 
     updateWindowGeometry() {
         this._zoom = this._desktopDescription.scaleFactor;
-        this._x = this._desktopDescription.x;
-        this._y = this._desktopDescription.y;
+        this._x = this._desktopDescription.x + this._desktopDescription.windowMarginLeft;
+        this._y = this._desktopDescription.y + this._desktopDescription.windowMarginTop;
         this._monitor = this._desktopDescription.monitorIndex;
         this._size_divisor = this._zoom;
         if (this._asDesktop && this._desktopManager.using_X11) {
             this._size_divisor = this._zoom;
         }
-        this._windowWidth = Math.floor(this._desktopDescription.width / this._size_divisor);
-        this._windowHeight = Math.floor(this._desktopDescription.height / this._size_divisor);
+        this._windowWidth = Math.floor((this._desktopDescription.width - (this._desktopDescription.windowMarginRight + this._desktopDescription.windowMarginLeft)) / this._size_divisor);
+        this._windowHeight = Math.floor((this._desktopDescription.height - (this._desktopDescription.windowMarginTop + this._desktopDescription.windowMarginBottom)) / this._size_divisor);
     }
 
     resizeWindow() {
@@ -193,12 +193,12 @@ var DesktopGrid = class extends SignalManager.SignalManager {
     }
 
     updateUnscaledHeightWidthMargins() {
-        this._marginTop = this._desktopDescription.marginTop;
-        this._marginBottom = this._desktopDescription.marginBottom;
-        this._marginLeft = this._desktopDescription.marginLeft;
-        this._marginRight = this._desktopDescription.marginRight;
-        this._width = this._desktopDescription.width - this._marginLeft - this._marginRight;
-        this._height = this._desktopDescription.height - this._marginTop - this._marginBottom;
+        this._marginTop = this._desktopDescription.marginTop - this._desktopDescription.windowMarginTop;
+        this._marginBottom = this._desktopDescription.marginBottom - this._desktopDescription.windowMarginBottom;
+        this._marginLeft = this._desktopDescription.marginLeft - this._desktopDescription.windowMarginLeft;
+        this._marginRight = this._desktopDescription.marginRight - this._desktopDescription.windowMarginRight;
+        this._width = this._desktopDescription.width - this._desktopDescription.marginLeft - this._desktopDescription.marginRight;
+        this._height = this._desktopDescription.height - this._desktopDescription.marginTop - this._desktopDescription.marginBottom;
     }
 
     createGrids() {

@@ -205,8 +205,8 @@ class ManageWindow {
                 try {
                     const desktopIndex = parseInt(title.substring(14).trim());
                     const desktopData = this._X11Emulator.getMonitorData(desktopIndex - 1);
-                    this._x = desktopData.x;
-                    this._y = desktopData.y;
+                    this._x = desktopData.x + desktopData.windowMarginLeft;
+                    this._y = desktopData.y + desktopData.windowMarginTop;
                 } catch (e) {
                     console.log(`Exception ${e.message}.\n${e.stack}`);
                 }
