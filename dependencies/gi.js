@@ -38,6 +38,8 @@ const GioUnix = await import('gi://GioUnix?version=2.0')
         console.log('GioUnix not found, falling back to Gio...');
     });
 
+import WebKit from 'gi://WebKit';
+
 var DesktopAppInfo;
 // Prefer GioUnix if available (newer GLib ≥ 2.80)
 if (GioUnix?.DesktopAppInfo)
@@ -67,5 +69,6 @@ export {
     Gsk,
     Gtk,
     Pango,
-    Poppler
+    Poppler,
+    WebKit
 };

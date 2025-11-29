@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Gdk, Gio, GLib, Gtk} from '../dependencies/gi.js';
+import {Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 
 
@@ -65,6 +65,8 @@ const WidgetManager = class {
         const closeWidget = Gio.SimpleAction.new('closeWidget', null);
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
+
+        this._webcontext = null;
     }
 
     clearFromGrids() {
@@ -381,31 +383,32 @@ const WidgetManager = class {
     }
 
     _createActorForInstance(inst) {
-        // TODO: swap this to the real HTML widget creation logic.
-
-        // Placeholder: create a simple colored box as the widget actor.
-        const color = new Gdk.RGBA();
-        color.parse('#3498db');
-
         const frame = this.getInstanceFrame(inst.instanceId);
         if (!frame)
             return;
 
-        const box = new Gtk.Frame();
-        box.set_size_request(frame.width, frame.height);
-        box.set_margin_top(2);
-        box.set_margin_bottom(2);
-        box.set_margin_start(2);
-        box.set_margin_end(2);
+        const kind = this._getWidgetKind(inst.widgetId);
 
-        box.set_name('ding-widget');
+        let actor = null;
+        if (kind === 'html') {
+            actor = this._createHtmlActorForInstance(inst, frame);
+        } else if (kind === 'gtk') {
+            actor = this._createGtkActorForInstance(inst, frame);
+        } else {
+            console.error(
+                `WidgetManager: unknown widget kind for ${inst.widgetId}`
+            );
+        }
 
-        inst.actor = box;
+        if (!actor)
+            return;
 
-        // In real code, we would create the actual widget content here, and
-        // Make it focusable so click can focus it
-        if (typeof box.set_focusable === 'function')
-            box.set_focusable(true);
+        actor.set_name('ding-widget');
+        // if (typeof actor.set_focusable === 'function')
+        //     actor.set_focusable(true);
+
+        actor.instanceId = inst.instanceId;
+        inst.actor = actor;
     }
 
 
@@ -480,5 +483,89 @@ const WidgetManager = class {
             parent.remove(this._chrome);
 
         this._chrome = null;
+    }
+
+    _ensureWebContext() {
+        if (this._webContext)
+            return this._webContext;
+
+        this._webContext = new WebKit.WebContext();
+        // ToDo: data dir, extensions, sandboxing etc.
+
+        return this._webContext;
+    }
+
+    _getWidgetKind(_widgetId) {
+        // Stub for future GTK widgets. For now, everything is HTML.
+        //
+        return 'html';
+    }
+
+    _createGtkActorForInstance(inst, _frame) {
+        // GTK stub for later: we could create a native Gtk.Widget here, e.g.:
+        console.warn(
+            `WidgetManager: GTK widget kind requested for ${inst.widgetId}, ` +
+            'but GTK widget support is not implemented yet'
+        );
+        return null;
+    }
+
+    _createHtmlActorForInstance(inst, frame) {
+        const box = new Gtk.Frame();
+        box.set_size_request(frame.width, frame.height);
+        box.set_margin_top(2);
+        box.set_margin_bottom(2);
+        box.set_margin_start(2);
+        box.set_margin_end(2);
+
+        box.set_name('ding-widget');
+
+        const webContext = this._ensureWebContext();
+
+        const webView = new WebKit.WebView({
+            web_context: webContext,
+        });
+
+        box.set_child(webView);
+
+        // TODO: load real widget HTML from a manifest using inst.widgetId.
+        // For now, just show a debug HTML page.
+        const html = `
+            <!doctype html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-family: system-ui, sans-serif;
+                        background: transparent;
+                        color: #fff;
+                    }
+                    .widget-debug {
+                        padding: 8px 12px;
+                        border-radius: 8px;
+                        background: rgba(0, 0, 0, 0.4);
+                        font-size: 11px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="widget-debug">
+                    HTML widget: ${inst.widgetId}<br>
+                    id: ${inst.instanceId.slice(0, 8)}
+                </div>
+            </body>
+            </html>
+        `;
+
+        webView.load_html(html, null);
+        return box;
     }
 };

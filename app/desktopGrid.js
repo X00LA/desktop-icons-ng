@@ -2311,6 +2311,8 @@ const OffsetPicture = GObject.registerClass({
 const WidgetGrid = class extends ControlGrid {
     constructor(params) {
         super(params);
+        this._selectedWidget = null;   // instanceId
+        this._draggedWidget = null;    // instanceId
 
         this._widgetContainer = new Gtk.Fixed();
         this._sizeContainer(this._widgetContainer);
@@ -2320,16 +2322,14 @@ const WidgetGrid = class extends ControlGrid {
         const drag = new Gtk.GestureDrag();
         this._widgetContainer.add_controller(drag);
 
-        this._selectedWidget = null;   // instanceId
-        this._draggedWidget = null;    // instanceId
-
+        drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         drag.connect('drag-begin', this._onWidgetDragBegin.bind(this));
         drag.connect('drag-update', this._onWidgetDragUpdate.bind(this));
         drag.connect('drag-end', this._onWidgetDragEnd.bind(this));
 
         const click = new Gtk.GestureClick();
         click.set_button(0);
-        click.set_propagation_phase(Gtk.PropagationPhase.BUBBLE);
+        click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(click);
 
         click.connect('pressed', this._onClick.bind(this));
@@ -2393,15 +2393,16 @@ const WidgetGrid = class extends ControlGrid {
             this._overlay.set_child(this._container);
             this._overlay.add_overlay(this._drawArea);
             this._overlay.add_overlay(this._widgetContainer);
-            this._widgetContainer.set_can_target(true);
-            this._widgetContainer.set_sensitive(true);
+            this._widgetContainer.set_can_target(false);
+            this._widgetContainer.set_focus_on_click(true);
             this._container.set_sensitive(false);
         } else {
             this._overlay.set_child(this._widgetContainer);
             this._overlay.add_overlay(this._container);
             this._overlay.add_overlay(this._drawArea);
             this._widgetContainer.set_can_target(false);
-            this._widgetContainer.set_sensitive(false);
+            this._widgetContainer.set_focus_on_click(false);
+
             this._desktopManager.widgetManager?.clearSelectedInstance();
             this._container.set_sensitive(true);
         }
