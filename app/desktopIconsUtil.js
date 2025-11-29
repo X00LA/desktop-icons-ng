@@ -369,10 +369,12 @@ function windowHidePagerTaskbarModal(window, modal) {
         window.set_title(title);
     }
     if (modal) {
-        window.connect('focus-out-event', () => {
-            window.set_keep_above(true);
-            window.stick();
-            window.grab_focus();
+        window.connect('notify::has_focus', () => {
+            if (!window.has_focus()) {
+                window.set_keep_above(true);
+                window.stick();
+                window.grab_focus();
+            }
         });
         window.grab_focus();
     }

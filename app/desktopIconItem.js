@@ -547,8 +547,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this._icon.show();
             return true;
         } catch (e) {
-            if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                throw e;
+            if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
+                return;
+            }
 
             console.error(e, `Error while loading ${imageFile.get_uri()} as icon`);
             return false;

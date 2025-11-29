@@ -100,7 +100,7 @@ function showPreferences() {
     DesktopIconsUtil.windowHidePagerTaskbarModal(prefsWindow, true);
     let frame = PrefsWindow.preferencesFrame(Gtk, desktopSettings, nautilusSettings, gtkSettings);
     prefsWindow.add(frame);
-    prefsWindow.show_all();
+    prefsWindow.show();
 }
 
 /**
