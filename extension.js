@@ -316,6 +316,10 @@ export default class DING extends Extension {
                 'marginRight': area.marginRight,
                 monitorIndex,
                 'primaryMonitor': Main.layoutManager.primaryIndex,
+                'windowMarginTop': area.windowMarginTop,
+                'windowMarginBottom': area.windowMarginBottom,
+                'windowMarginLeft': area.windowMarginLeft,
+                'windowMarginRight': area.windowMarginRight,
             };
             let desktopListElement = new GLib.Variant('a{sd}', monitorData);
             desktopVariantList.push(desktopListElement);
