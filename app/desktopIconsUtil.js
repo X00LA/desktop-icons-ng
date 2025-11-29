@@ -351,33 +351,18 @@ function writeTextFileToDesktop(text, filename, dropCoordinates) {
  * @param modal
  */
 function windowHidePagerTaskbarModal(window, modal) {
-    let usingX11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';
-    if (usingX11) {
-        window.set_type_hint(Gdk.WindowTypeHint.NORMAL);
-        window.set_skip_taskbar_hint(true);
-        window.set_skip_pager_hint(true);
-    } else {
-        let title = window.get_title();
-        if (title == null) {
-            title = '';
-        }
-        if (modal) {
-            title += '  ';
-        } else {
-            title += ' ';
-        }
-        window.set_title(title);
+    let title = window.get_title();
+    if (title == null) {
+        title = '';
     }
     if (modal) {
-        window.connect('notify::has_focus', () => {
-            if (!window.has_focus()) {
-                window.set_keep_above(true);
-                window.stick();
-                window.grab_focus();
-            }
-        });
-        window.grab_focus();
+        title += '  ';
+    } else {
+        title += ' ';
     }
+    window.set_title(title);
+    window.set_modal(modal);
+    window.grab_focus();
 }
 
 /**
