@@ -2418,7 +2418,9 @@ const WidgetGrid = class extends ControlGrid {
         this._dragPointerOffsetX = 0;
         this._dragPointerOffsetY = 0;
 
-        if (!this._draggedWidget) {
+        if (!this._draggedWidget ||
+            this._isWidgetChromeActor(this._draggedWidget)
+        ) {
             gesture.set_state(Gtk.EventSequenceState.DENIED);
             return;
         }
@@ -2440,8 +2442,13 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _findWidgetAt(lx, ly) {
-        const picked = this._widgetContainer.pick(lx, ly, Gtk.PickFlags.DEFAULT);
+        const picked =
+            this._widgetContainer.pick(lx, ly, Gtk.PickFlags.DEFAULT);
 
+        return this._widgetFromPickedActor(picked);
+    }
+
+    _widgetFromPickedActor(picked) {
         if (!picked)
             return null;
 
@@ -2532,11 +2539,15 @@ const WidgetGrid = class extends ControlGrid {
 
     _onClick(gesture, nPress, x, y) {
         const widget = this._findWidgetAt(x, y);
+
         if (!widget) {
             this._selectedWidget = null;
             this._desktopManager.widgetManager.selectInstance(null);
             return;
         }
+
+        if (this._isWidgetChromeActor(widget))
+            return;
 
         const instanceId = widget.widgetInstanceId;
         if (!instanceId)
@@ -2544,6 +2555,10 @@ const WidgetGrid = class extends ControlGrid {
 
         this._selectedWidget = instanceId;
         this._desktopManager.widgetManager.selectInstance(instanceId);
+    }
+
+    _isWidgetChromeActor(actor) {
+        return actor.get_name?.() === 'ding-widget-close-button';
     }
 };
 

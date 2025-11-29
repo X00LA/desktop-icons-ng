@@ -18,7 +18,6 @@
 import {Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 
-
 /**
  * WidgetManager
  *
