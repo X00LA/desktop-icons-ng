@@ -46,7 +46,7 @@ var NotifyX11UnderWayland = class {
         this.deleteButton.add_css_class('suggested-action');
         this._stopShowing = new Gtk.CheckButton({ label: _("Don't show this message anymore.") });
         area.add(this._stopShowing);
-        this._window.show_all();
+        this._window.show();
     }
 
     _destroy(closeCB) {

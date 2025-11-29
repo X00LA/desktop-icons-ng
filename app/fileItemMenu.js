@@ -550,7 +550,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
         dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
         DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
-        dialog.show_all();
+        dialog.show();
         dialog.connect('close', () => {
             dialog.response(Gtk.ResponseType.CANCEL);
         });
