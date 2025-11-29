@@ -312,7 +312,6 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _doButtonOnePressed(controller, n_press, x, y) {
-        this.setSelected();
         this._buttonPressInitialX = x;
         this._buttonPressInitialY = y;
         // don't manage the click event in the grid.
@@ -375,7 +374,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             this._grid.receiveLeave();
             return;
         }
-        if (!this._isSelected && this.container.has_css_class('desktop-icons-selected')) {
+        if (this.container.has_css_class('desktop-icons-selected')) {
             this.container.remove_css_class('desktop-icons-selected');
         }
         this._grid.unHighLightGrids();
@@ -426,15 +425,13 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _setDragSource(widget) {
         const dragController = new Gtk.DragSource();
-        dragController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
         dragController.set_actions(Gdk.DragAction.MOVE | Gdk.DragAction.COPY | Gdk.DragAction.ASK);
         widget.add_controller(dragController);
         this.connectSignal(dragController, 'prepare', () => {
-            let selection = this._desktopManager.getCurrentSelection(false);
-            if (!selection) {
-                this.setSelected()
-                selection = this._desktopManager.getCurrentSelection(false);
+            if (!this.isSelected) {
+                this.setSelected();
             }
+            let selection = this._desktopManager.getCurrentSelection(false);
             return dndClipboardUtils.loadDragData({fileList:selection, specialFilesSelected: this._desktopManager.checkIfSpecialFilesAreSelected()});
         })
         this.connectSignal(dragController, 'drag-begin', () => {
