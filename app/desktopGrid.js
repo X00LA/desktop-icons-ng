@@ -2321,8 +2321,8 @@ const WidgetGrid = class extends ControlGrid {
         this._draggedWidget = null;    // instanceId
 
         this._widgetContainer = new Gtk.Fixed();
-        this._sizeContainer(this._widgetContainer);
         this._rootFixed.put(this._widgetContainer, 0, 0);
+        this.resizeGrid();
         this._widgetContainer.set_name('widget-container');
         this._widgetContainerOnTop = true;
         this.lowerWidgetContainer();
@@ -2369,6 +2369,12 @@ const WidgetGrid = class extends ControlGrid {
 
     resizeGrid() {
         super.resizeGrid();
+
+        this._widgetContainer.set_size_request(
+            this._windowWidth,
+            this._windowHeight
+        );
+
         this._sizeContainer(this._widgetContainer);
     }
 
