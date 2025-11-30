@@ -23,6 +23,7 @@ const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
+const Adw = imports.gi.Adw;
 
 let desktops = [];
 let lastCommand = null;
@@ -121,6 +122,10 @@ function parseCommandLine(argv) {
                     marginLeft: parseInt(data[7]),
                     marginRight: parseInt(data[8]),
                     monitorIndex: parseInt(data[9]),
+                    windowMarginTop: 0,
+                    windowMarginBottom: 0,
+                    windowMarginLeft: 0,
+                    windowMarginRight: 0,
                 });
                 break;
             case '-M':
@@ -133,7 +138,21 @@ function parseCommandLine(argv) {
         /* if no desktop list is provided, like when launching the program in stand-alone mode,
          * configure a 1280x720 desktop
          */
-        desktops.push({ x: 0, y: 0, width: 1600, height: 1200, zoom: 1, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, monitorIndex: 0 });
+        desktops.push({
+            x: 0,
+            y: 0,
+            width: 1600,
+            height: 1200,
+            zoom: 1,
+            marginTop: 0,
+            marginBottom: 0,
+            marginLeft: 0,
+            marginRight: 0,
+            monitorIndex: 0,
+            windowMarginTop: 0,
+            windowMarginBottom: 0,
+            windowMarginLeft: 0,
+            windowMarginRight: 0, });
     }
     for (let desktop of desktops) {
         desktop.primaryMonitor = primaryIndex;

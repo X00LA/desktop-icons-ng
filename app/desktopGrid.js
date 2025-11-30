@@ -129,8 +129,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         buttonMainController.button = 1;
         this._container.add_controller(buttonMainController);
         this.connectSignal(buttonMainController, 'pressed', (controller, n_press, x, y) => {
-            //x += this._marginLeft;
-            //y += this._marginTop;
             [x, y] = this.coordinatesLocalToGlobal(x, y);
             this._desktopManager.onPressMainButton(controller, x, y, this._container);
         });
@@ -143,8 +141,6 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         let motionController = new Gtk.EventControllerMotion();
         this._container.add_controller(motionController);
         this.connectSignal(motionController, 'motion', (controller, x, y) => {
-            //x += this._marginLeft;
-            //y += this._marginTop;
             [x, y] = this.coordinatesLocalToGlobal(x, y);
             this._desktopManager.onMotion(x, y);
         })
@@ -604,7 +600,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         }
 
         if (!found) {
-            throw new Error('Not enough place at monitor');
+            print("Not enough place at monitor");
         }
 
         return [resColumn, resRow];
