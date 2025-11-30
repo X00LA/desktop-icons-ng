@@ -42,6 +42,8 @@ export {WidgetManager};
 const WidgetManager = class {
     constructor(desktopManager) {
         this._desktopManager = desktopManager;
+        this._preferences = desktopManager.Prefs;
+        this._desktopIconsUtil = desktopManager.DesktopIconsUtil;
 
         // monitorIndex -> { grid, widgetContainer }
         this._surfaces = new Map();
@@ -49,6 +51,7 @@ const WidgetManager = class {
         // instanceId -> {
         //   instanceId,
         //   widgetId,
+        //   kind,
         //   monitorIndex,
         //   normX,
         //   normY,
@@ -60,18 +63,27 @@ const WidgetManager = class {
         this._instances = new Map();
         this._selectedWidget = null;
         this._chrome = null;
+        this._selectedInstanceId = null;
+
+        // When true, suppress emitting stateChanged events
+        this._suppressStateEvents = false;
 
         const closeWidget = Gio.SimpleAction.new('closeWidget', null);
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
 
         this._webcontext = null;
+
+        this.loadState(
+            this._preferences.widgetState
+        );
     }
 
     clearFromGrids() {
         for (const inst of this._instances.values()) {
-            if (inst.actor && inst.actor.get_parent())
-                inst.actor.get_parent().remove_child(inst.actor);
+            const parent = inst.actor?.get_parent?.();
+            if (parent?.remove)
+                parent.remove(inst.actor);
         }
     }
 
@@ -134,25 +146,14 @@ const WidgetManager = class {
         this._ensureInstanceActor(instance);
         this._positionInstanceActor(instance);
 
+        this._stateChanged();
+
         return instance;
     }
 
     removeInstance(instanceId) {
-        const inst = this._instances.get(instanceId);
-        if (!inst)
-            return;
-
-        if (inst.actor) {
-            if (inst.actor.get_parent())
-                inst.actor.get_parent().remove(inst.actor);
-
-            if (typeof inst.actor.destroy === 'function')
-                inst.actor.destroy();
-        }
-
-        inst.actor = null;
-
-        this._instances.delete(instanceId);
+        this._removeActor(instanceId);
+        this._stateChanged();
     }
 
     deleteSelectedInstance() {
@@ -185,14 +186,29 @@ const WidgetManager = class {
         normX = Math.max(0, Math.min(1, normX));
         normY = Math.max(0, Math.min(1, normY));
 
+        const EPSILON = 1e-4;
+        const normXChanged = Math.abs(inst.normX - normX) > EPSILON;
+        const normYChanged = Math.abs(inst.normY - normY) > EPSILON;
+        let sizeChanged = false;
+
+        if (width !== null && width !== inst.width) {
+            inst.width = width;
+            sizeChanged = true;
+        }
+
+        if (height !== null && height !== inst.height) {
+            inst.height = height;
+            sizeChanged = true;
+        }
+
+        // Don't reposition if nothing changed, to avoid unnecessary state
+        // updates that write the json file with new postion triggering UI
+        // to refresh.
+        if (!normXChanged && !normYChanged && !sizeChanged)
+            return;
+
         inst.normX = normX;
         inst.normY = normY;
-
-        // Size remains absolute; widget controls its own content.
-        if (width !== null)
-            inst.width = width;
-        if (height !== null)
-            inst.height = height;
 
         this._positionInstanceActor(inst);
     }
@@ -335,6 +351,140 @@ const WidgetManager = class {
     }
 
     // =====================================================================
+    // Widget state persistence API
+    // =====================================================================
+
+    /*
+     * Load widget instances from a JSON-compatible object.
+     *
+     * Schema:
+     * {
+     *   version: 1,
+     *   instances: [
+     *     {
+     *       instanceId, widgetId, kind,
+     *       monitorIndex, normX, normY,
+     *       width, height,
+     *       config: { ... }   // author-defined future fields
+     *     },
+     *     ...
+     *   ]
+     * }
+     */
+    loadState(state) {
+        if (!state || typeof state !== 'object')
+            return;
+
+        if (state.version !== 1) {
+            console.warn(
+                `WidgetManager loadState: Unknown state version ${state.version}`
+            );
+        }
+
+        if (!Array.isArray(state.instances))
+            return;
+
+        const prevSelection = this._selectedInstanceId;
+
+        const previousSuppressionState = this._suppressStateEvents;
+        this._suppressStateEvents = true;
+
+        const seen = new Set();
+
+        for (const instData of state.instances) {
+            if (!instData.instanceId || !instData.widgetId)
+                continue;
+
+            let instance = this._instances.get(instData.instanceId);
+
+            if (instance) {
+                instance.widgetId = instData.widgetId;
+                instance.monitorIndex = instData.monitorIndex ?? 0;
+                instance.kind = instData.kind ?? 'html';
+                instance.normX = instData.normX ?? 0;
+                instance.normY = instData.normY ?? 0;
+                instance.width = instData.width ?? 200;
+                instance.height = instData.height ?? 150;
+                instance.config = instData.config ?? {};
+            } else {
+                instance = {
+                    instanceId: instData.instanceId,
+                    widgetId: instData.widgetId,
+                    monitorIndex: instData.monitorIndex ?? 0,
+                    kind: instData.kind ?? 'html',
+                    normX: instData.normX ?? 0,
+                    normY: instData.normY ?? 0,
+                    width: instData.width ?? 200,
+                    height: instData.height ?? 150,
+                    actor: null,
+                    config: instData.config ?? {},
+                };
+
+                this._instances.set(instance.instanceId, instance);
+            }
+
+            seen.add(instance.instanceId);
+
+            this._ensureInstanceActor(instance);
+            this._positionInstanceActor(instance);
+        }
+
+        for (const instanceId of this._instances.keys()) {
+            if (seen.has(instanceId))
+                continue;
+
+            this._removeActor(instanceId);
+        }
+
+        if (prevSelection && this._instances.has(prevSelection))
+            this.selectInstance(prevSelection);
+        else
+            this.selectInstance(null);
+
+        this._suppressStateEvents = previousSuppressionState;
+    }
+
+    /**
+     * Export the full current widget state as a JSON-compatible object.
+     *
+     * The saved schema is identical to loadState().
+     */
+    exportState() {
+        const out = {
+            version: 1,
+            instances: [],
+        };
+
+        for (const inst of this._instances.values()) {
+            out.instances.push({
+                instanceId: inst.instanceId,
+                widgetId: inst.widgetId,
+                monitorIndex: inst.monitorIndex,
+                kind: inst.kind,
+                normX: inst.normX,
+                normY: inst.normY,
+                width: inst.width,
+                height: inst.height,
+                config: inst.config ?? {},
+            });
+        }
+
+        return out;
+    }
+
+    /**
+     * Notify Preferences that widget state has changed.
+     * Triggers async write to $XDG_DATA_HOME/<app-id>/widgets.json
+     */
+    _stateChanged() {
+        if (this._suppressStateEvents || !this._preferences)
+            return;
+
+        const stateObj = this.exportState();
+        this._preferences.widgetState = stateObj;
+    }
+
+    // =====================================================================
     // Internal helpers
     // =====================================================================
     _rebuildSurfacesFrom(desktops) {
@@ -410,6 +560,21 @@ const WidgetManager = class {
         inst.actor = actor;
     }
 
+    _removeActor(instanceId) {
+        const inst = this._instances.get(instanceId);
+        if (!inst)
+            return;
+
+        const parent = inst.actor?.get_parent?.();
+        if (parent?.remove)
+            parent.remove(inst.actor);
+
+        if (typeof inst.actor?.destroy === 'function')
+            inst.actor.destroy();
+
+        this._instances.delete(instanceId);
+        inst.actor = null;
+    }
 
     _positionInstanceActor(inst) {
         if (!inst.actor)
@@ -426,10 +591,12 @@ const WidgetManager = class {
         const {widgetContainer} = surface;
         const {x, y} = frame;
 
-        if (!inst.actor.get_parent())
+        if (!inst.actor.get_parent()) {
             widgetContainer.put(inst.actor, x, y);
-        else
+        } else {
             widgetContainer.move(inst.actor, x, y);
+            this._stateChanged();
+        }
     }
 
     _ensureChrome() {
@@ -527,9 +694,15 @@ const WidgetManager = class {
 
         box.set_child(webView);
 
-        // TODO: load real widget HTML from a manifest using inst.widgetId.
-        // For now, just show a debug HTML page.
-        const html = `
+        const html = this._buildFallbackWidgetHtml(inst);
+        webView.load_html(html, null);
+        return box;
+    }
+
+    _buildFallbackWidgetHtml(inst) {
+        const widgetId = inst?.widgetId ?? 'unknown';
+        const instanceId = inst?.instanceId?.slice(0, 8) ?? '--------';
+        return `
             <!doctype html>
             <html>
             <head>
@@ -557,14 +730,11 @@ const WidgetManager = class {
             </head>
             <body>
                 <div class="widget-debug">
-                    HTML widget: ${inst.widgetId}<br>
-                    id: ${inst.instanceId.slice(0, 8)}
+                    HTML widget: ${widgetId}<br>
+                    id: ${instanceId}
                 </div>
             </body>
             </html>
         `;
-
-        webView.load_html(html, null);
-        return box;
     }
 };
