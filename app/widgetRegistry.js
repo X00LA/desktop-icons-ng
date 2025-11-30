@@ -76,6 +76,7 @@ const WidgetRegistry = class  {
      *   isUser: boolean,
      *   defaultWidth: number | null,
      *   defaultHeight: number | null,
+     *   defaultConfig: object | null,
      *   "name_localized": {
      *     "fr": "Horloge analogique"
      *   },
@@ -317,6 +318,11 @@ const WidgetRegistry = class  {
                         Number.isFinite(manifest.defaultHeight)
                             ? manifest.defaultHeight
                             : null;
+                    const defaultConfig =
+                        manifest.defaultConfig &&
+                        typeof manifest.defaultConfig === 'object'
+                            ? manifest.defaultConfig
+                            : null;
 
                     const desc = {
                         id,
@@ -327,6 +333,7 @@ const WidgetRegistry = class  {
                         isUser,
                         defaultWidth,
                         defaultHeight,
+                        defaultConfig,
                         name_localized: manifest.name_localized ?? null,
                         description: manifest.description ?? null,
                         description_localized:
