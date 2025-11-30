@@ -59,10 +59,10 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         });
         label.add_css_class("title-2");
         contentBox.append(label);
-        //contentBox.get_accessible().add_relationship(Atk.RelationType.LABELLED_BY, label.get_accessible());
         this._textArea = new Gtk.Entry({
             margin_bottom: 12,
         });
+        this._textArea.update_property([Gtk.AccessibleProperty.LABEL], [_("New filename")]);
         this._textArea.text = fileItem.fileName;
         this._textArea.set_width_chars(DesktopIconsUtil.clamp(fileItem.displayName, RENAME_ENTRY_MIN_CHARS, RENAME_ENTRY_MAX_CHARS))
         contentBox.append(this._textArea);
