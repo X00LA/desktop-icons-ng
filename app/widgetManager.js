@@ -17,6 +17,7 @@
 
 import {Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
+import {WidgetRegistry} from '../dependencies/localFiles.js';
 
 /**
  * WidgetManager
@@ -44,6 +45,7 @@ const WidgetManager = class {
         this._desktopManager = desktopManager;
         this._preferences = desktopManager.Prefs;
         this._desktopIconsUtil = desktopManager.DesktopIconsUtil;
+        this._widgetRegistry = new WidgetRegistry(this._desktopIconsUtil);
 
         // monitorIndex -> { grid, widgetContainer }
         this._surfaces = new Map();
