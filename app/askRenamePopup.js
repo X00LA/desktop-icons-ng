@@ -21,12 +21,16 @@
 const Gtk = imports.gi.Gtk;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
+const Adw = imports.gi.Adw;
 const DBusUtils = imports.dbusUtils;
 const DesktopIconsUtil = imports.desktopIconsUtil;
 const Gettext = imports.gettext.domain('ding');
 const SignalManager = imports.signalManager;
 
 const _ = Gettext.gettext;
+
+const RENAME_ENTRY_MIN_CHARS=30;
+const RENAME_ENTRY_MAX_CHARS=50;
 
 var AskRenamePopup = class extends SignalManager.SignalManager {
     constructor(extensionManager, fileItem, allowReturnOnSameName, closeCB) {
@@ -39,23 +43,35 @@ var AskRenamePopup = class extends SignalManager.SignalManager {
         this._popover = new Gtk.Popover();
         this._popover.set_parent(fileItem.container);
         this._popover.set_position((fileItem.relativeX > 0.5) ? Gtk.PositionType.LEFT : Gtk.PositionType.RIGHT);
-        let contentBox = new Gtk.Grid({
-            row_spacing: 6,
-            column_spacing: 6,
+        let contentBox = new Gtk.Box({
+            margin_start: 18,
+            margin_end: 18,
+            margin_top: 18,
+            margin_bottom: 18,
+            orientation: Gtk.Orientation.VERTICAL,
         });
         this._popover.set_child(contentBox);
-        let label = new Gtk.Label({
-            label: fileItem.isDirectory ? _('Folder name') : _('File name'),
-            justify: Gtk.Justification.LEFT,
-            halign: Gtk.Align.START,
+        const label = new Gtk.Label({
+            label: fileItem.isDirectory ? _('Rename folder') : _('Rename file'),
+            justify: Gtk.Justification.CENTER,
+            halign: Gtk.Align.CENTER,
+            margin_bottom: 12,
         });
-        contentBox.attach(label, 0, 0, 2, 1);
+        label.add_css_class("title-2");
+        contentBox.append(label);
         //contentBox.get_accessible().add_relationship(Atk.RelationType.LABELLED_BY, label.get_accessible());
-        this._textArea = new Gtk.Entry();
+        this._textArea = new Gtk.Entry({
+            margin_bottom: 12,
+        });
         this._textArea.text = fileItem.fileName;
-        contentBox.attach(this._textArea, 0, 1, 1, 1);
-        this._button = new Gtk.Button({ label: allowReturnOnSameName ? _('OK') : _('Rename') });
-        contentBox.attach(this._button, 1, 1, 1, 1);
+        this._textArea.set_width_chars(DesktopIconsUtil.clamp(fileItem.displayName, RENAME_ENTRY_MIN_CHARS, RENAME_ENTRY_MAX_CHARS))
+        contentBox.append(this._textArea);
+        this._button = new Gtk.Button({
+            label: allowReturnOnSameName ? _('OK') : _('Rename'),
+            halign: Gtk.Align.END,
+        });
+        this._button.add_css_class("suggested-action");
+        contentBox.append(this._button);
         this.connectSignal(this._button, 'clicked', this._do_rename.bind(this));
         this.connectSignal(this._textArea, 'changed', this._validate.bind(this));
         this.connectSignal(this._textArea, 'activate', this._do_rename.bind(this));
