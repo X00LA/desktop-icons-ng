@@ -327,6 +327,15 @@ const WidgetRegistry = class  {
                         isUser,
                         defaultWidth,
                         defaultHeight,
+                        name_localized: manifest.name_localized ?? null,
+                        description: manifest.description ?? null,
+                        description_localized:
+                            manifest.description_localized ?? null,
+                        category: manifest.category ?? null,
+                        author: manifest.author ?? null,
+                        version: manifest.version ?? null,
+                        homepage: manifest.homepage ?? null,
+                        license: manifest.license ?? null,
                     };
 
                     // User widgets override system widgets with same id.
