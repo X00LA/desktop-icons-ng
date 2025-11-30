@@ -110,6 +110,15 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             file.unmount();
         }, 's');
 
+        this._addNewAction('extract-here-autoar', null, (action) => {
+            
+        });
+        this._addNewAction('extract-here', null, (action) => {
+            this._extractFileFromSelection(true);
+        });
+        this._addNewAction('extract-to', null, (action) => {
+            this._extractFileFromSelection(false);
+        });
         this._addNewAction('show-properties', null, this._onPropertiesClicked.bind(this));
 
         this._addNewAction('show-files-in-files', null, this._onShowInFilesClicked.bind(this));
