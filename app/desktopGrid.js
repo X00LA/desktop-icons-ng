@@ -48,9 +48,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this.updateUnscaledHeightWidthMargins();
         this.createGrids();
 
+        // we don't use Adw.ApplicationWindow because it has rounded corners, which is something that we don't want for the desktop
         this._window = new Gtk.ApplicationWindow({ application: desktopManager.mainApp, 'title': desktopName });
-        //this._accessibility = this._window.get_accessible();
-        //this._accessibility.set_name(_(`Desktop icons`));
         this._window.set_decorated(false);
         if (this._asDesktop) {
             this._window.set_deletable(false);
@@ -76,7 +75,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             this._window.add_css_class('testwindow');
         }
         this._window.set_resizable(false);
-        /*this._connectSignal(this._window, 'delete-event', () => {
+        this.connectSignal(this._window, 'close-request', () => {
             if (this._destroying) {
                 return false;
             }
@@ -87,7 +86,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
                 // Exit if this instance is working as an stand-alone window
                 return false;
             }
-        });*/
+        });
 
         this._container = new Gtk.Fixed();
         this._window.set_child(this._container);
