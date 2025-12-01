@@ -127,6 +127,11 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             this._mailFilesFromSelection();
         });
 
+        this._addNewAction('new-folder-from-selection', null, (action, parameter) => {
+            const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            this._doNewFolderFromSelection(file);
+        }, 's');
+
         this._addNewAction('show-properties', null, this._onPropertiesClicked.bind(this));
 
         this._addNewAction('show-files-in-files', null, this._onShowInFilesClicked.bind(this));
