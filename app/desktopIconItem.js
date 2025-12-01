@@ -397,23 +397,23 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
     _setSelectedStatus() {
         let grab_focus = false;
-        if (this._isKeyboardSelected && !this.container.has_css_class('desktop-icons-selected-keyboard')) {
+        if (this._isKeyboardSelected && this.container && !this.container.has_css_class('desktop-icons-selected-keyboard')) {
             this.container.add_css_class('desktop-icons-selected-keyboard');
             if (this._isKeyboardSelected) {
                 grab_focus = true;
             }
         }
-        if (!this._isKeyboardSelected && this.container.has_css_class('desktop-icons-selected-keyboard')) {
+        if (!this._isKeyboardSelected && this.container && this.container.has_css_class('desktop-icons-selected-keyboard')) {
             this.container.remove_css_class('desktop-icons-selected-keyboard');
         }
-        if (this._isSelected && !this._icon.has_css_class('desktop-icons-selected')) {
+        if (this._isSelected && this._icon && !this._icon.has_css_class('desktop-icons-selected')) {
             this._icon.add_css_class('desktop-icons-selected');
             this._label.add_css_class('desktop-icons-selected');
             if (this._isKeyboardSelected) {
                 grab_focus = true;
             }
         }
-        if (!this._isSelected && this._icon.has_css_class('desktop-icons-selected')) {
+        if (!this._isSelected && this._icon && this._icon.has_css_class('desktop-icons-selected')) {
             this._icon.remove_css_class('desktop-icons-selected');
             this._label.remove_css_class('desktop-icons-selected');
         }
