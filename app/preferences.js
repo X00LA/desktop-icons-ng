@@ -901,7 +901,14 @@ const Preferences = class {
 
         const file = this._desktopIconsUtil.getWidgetsStateFile();
         this._widgetState =
-            await this._desktopIconsUtil.readJsonFile(file, cancellable);
+            await this._desktopIconsUtil.readJsonFile(file, cancellable)
+            .catch(e => {
+                console.log(
+                    'Error reading widget state from widgets.json:',
+                    e.message ?? e
+                );
+                return null;
+            });
         this._applyWidgetStateToManager();
     }
 

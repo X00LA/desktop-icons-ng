@@ -163,6 +163,9 @@ const WidgetManager = class {
             console.error(`Descriptor load failed for ${widgetId}:`, e);
         }
 
+        if (!descriptor)
+            return null;
+
         const kind          = descriptor?.kind          ?? 'html';
         const defaultWidth  = descriptor?.defaultWidth  ?? 200;
         const defaultHeight = descriptor?.defaultHeight ?? 150;
@@ -432,7 +435,7 @@ const WidgetManager = class {
         if (!this._widgetRegistry)
             return [];
 
-        const widgets = await this._widgetRegistry.listWidgets().catch((e) => {
+        const widgets = await this._widgetRegistry.listWidgets().catch(e => {
             console.error('WidgetManager: listAvailableWidgets failed:', e);
             return [];
         });

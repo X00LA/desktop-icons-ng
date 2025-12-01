@@ -995,7 +995,9 @@ const DesktopIconsUtil = class {
 
             return JSON.parse(text);
         } catch (e) {
-            console.error(`readJsonFile(${file.get_path?.() ?? '??'}):`, e);
+            if (!Gio.IOErrorEnum.matches(e, Gio.IOErrorEnum.NOT_FOUND))
+                console.error(`readJsonFile(${file.get_path?.() ?? '??'}):`, e);
+
             return null;
         }
     }
