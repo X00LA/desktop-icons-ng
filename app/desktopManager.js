@@ -1041,8 +1041,14 @@ var DesktopManager = class {
         this._findFileSignalManager = new SignalManager.SignalManager();
         this._findFileSignalManager.connectSignal(this._findFileTextArea, 'activate', () => {
             if (this._findFileButton.sensitive) {
-                this._findFileWindow.response(Gtk.ResponseType.OK);
+                this._closeFindFiles(false);
             }
+        });
+        this._findFileSignalManager.connectSignal(this._findFileButton, 'clicked', () => {
+            this._closeFindFiles(false);
+        });
+        this._findFileSignalManager.connectSignal(cancelButton, 'clicked', () => {
+            this._closeFindFiles(true);
         });
         this._findFileSignalManager.connectSignal(this._findFileTextArea, 'changed', () => {
             if (this.scanForFiles(this._findFileTextArea.text, true)) {
@@ -1079,6 +1085,15 @@ var DesktopManager = class {
             this._findFileWindow.destroy();
             this._findFileWindow = null;
         });*/
+    }
+
+    _closeFindFiles(cancelled) {
+        if (cancelled) {
+            this.unselectAll();
+        }
+        this._findFileSignalManager.disconnectAllSignals();
+        this._findFileWindow.close();
+        this._findFileWindow = null;
     }
 
     scanForFiles(text, setselected) {
