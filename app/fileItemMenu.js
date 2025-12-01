@@ -123,6 +123,10 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             this._extractFileFromSelection(false);
         });
 
+        this._addNewAction('send-to', null, (action) => {
+            this._mailFilesFromSelection();
+        });
+
         this._addNewAction('show-properties', null, this._onPropertiesClicked.bind(this));
 
         this._addNewAction('show-files-in-files', null, this._onShowInFilesClicked.bind(this));
@@ -214,8 +218,6 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         let selectedItemsNum = this._desktopManager.getNumberOfSelectedItems();
 
         const menu = new Gio.Menu();
-        // menu.add_css_class('desktopmenu');
-        // menu.add_css_class('fileitemmenu');
 
         let section = this._newSection(menu);
         let added_element = false;
@@ -227,12 +229,6 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             );
             added_element = true;
         }
-
-        /*menuSignals.connectSignal(menu, 'selection-done', () => {
-            menuSignals.disconnectAllSignals();
-            menu.destroy();
-            menu = null;
-        }, {after: true});*/
 
         let keepStacked = Prefs.desktopSettings.get_boolean('keep-stacked');
         if (keepStacked && !fileItem.stackUnique) {
@@ -252,7 +248,6 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         if (fileItem.isAllSelectable && !fileItem.isStackMarker) {
             let submenu = this._scriptsMonitor.createMenu();
             if (submenu !== null) {
-                //this._newMenuElement(_('Scripts')).set_submenu(submenu);
                 added_element = true;
             }
             if (added_element) {
