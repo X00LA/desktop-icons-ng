@@ -41,6 +41,83 @@ import {HtmlWidgetHost} from '../dependencies/localFiles.js';
  */
 export {WidgetManager};
 
+const WIDGET_API =
+`(function() {
+    if (window.ding)
+        return;
+
+    function post(message) {
+        try {
+            if (!window.webkit ||
+                !window.webkit.messageHandlers ||
+                !window.webkit.messageHandlers.dingWidget)
+                return;
+
+            window.webkit.messageHandlers.dingWidget.postMessage(
+                JSON.stringify(message)
+            );
+        } catch (e) {
+            console.error('ding: post failed', e);
+        }
+    }
+
+    const pending = new Map();
+    let msgCounter = 1;
+
+    window.addEventListener('message', event => {
+        const data = event.data;
+        if (!data || data._dingInternal !== true)
+            return;
+
+        const {requestId, config} = data;
+
+        const resolver = pending.get(requestId);
+        if (resolver) {
+            pending.delete(requestId);
+            resolver(config);
+        }
+    });
+
+    window.ding = {
+        instanceId: null,
+
+        saveConfig(config) {
+            if (!this.instanceId)
+                return;
+
+            post({
+                type: 'updateConfig',
+                instanceId: this.instanceId,
+                config: config || {},
+            });
+        },
+
+        log(message) {
+            post({
+                type: 'log',
+                instanceId: this.instanceId,
+                message: String(message),
+            });
+        },
+
+        getConfig() {
+            if (!this.instanceId)
+                return Promise.resolve(null);
+
+            const requestId = msgCounter++;
+            return new Promise(resolve => {
+                pending.set(requestId, resolve);
+
+                post({
+                    type: 'getConfig',
+                    instanceId: this.instanceId,
+                    requestId,
+                });
+            });
+        }
+    };
+})();`;
+
 const WidgetManager = class {
     constructor(desktopManager) {
         this._desktopManager = desktopManager;
@@ -75,22 +152,10 @@ const WidgetManager = class {
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
 
-        this._webContext = new WebKit.WebContext();
-        this._userContentManager = new WebKit.UserContentManager();
+        this._webContext = null;
+        this._userContentManager = null;
 
-        try {
-            this._userContentManager.register_script_message_handler('dingWidget');
-        } catch (e) {
-            console.error(
-                'WidgetManager: failed to register dingWidget handler:',
-                e
-            );
-        }
-
-        this._userContentManager.connect(
-            'script-message-received::dingWidget',
-            this._onWidgetScriptMessage.bind(this)
-        );
+        this._initWebKitRuntime();
 
         this.loadState(
             this._preferences.widgetState
@@ -822,6 +887,54 @@ const WidgetManager = class {
     /* ====================================================================
      * WebKit WebContext HTML widget support
      * ===================================================================== */
+
+    _initWebKitRuntime() {
+        if (this._webContext && this._userContentManager)
+            return;
+
+        // Shared WebKit plumbing: one WebContext, one UserContentManager
+        this._webContext = new WebKit.WebContext();
+        this._userContentManager = new WebKit.UserContentManager();
+
+        const defaultWorld = null; // default world
+        try {
+            this._userContentManager.register_script_message_handler(
+                'dingWidget',
+                defaultWorld
+            );
+        } catch (e) {
+            console.error(
+                'WidgetManager: failed to register dingWidget handler:',
+                e
+            );
+        }
+
+        this._userContentManager.connect(
+            'script-message-received::dingWidget',
+            this._onWidgetScriptMessage.bind(this)
+        );
+
+        // Inject widget API: window.ding
+        const apiSource = WIDGET_API;
+
+        const whitelist = null;
+        const blacklist = null;
+        try {
+            const userScript = WebKit.UserScript.new(
+                apiSource,
+                WebKit.UserContentInjectedFrames.ALL_FRAMES,
+                WebKit.UserScriptInjectionTime.START,
+                whitelist,
+                blacklist,
+            );
+            this._userContentManager.add_script(userScript);
+        } catch (e) {
+            console.error(
+                'WidgetManager: failed to install ding user script:',
+                e
+            );
+        }
+    }
 
     _onWidgetScriptMessage(_manager, jsResult) {
         let value;
