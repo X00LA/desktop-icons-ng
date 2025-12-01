@@ -54,11 +54,18 @@ const HtmlWidgetHost = class {
 
         this._frame.set_child(this._webView);
 
+        this._frame.instanceId = this._instanceId;
+        this._frame.widgetId = this._widgetId;
+
         this._loadHtml();
     }
 
     get actor() {
         return this._frame;
+    }
+
+    get webView() {
+        return this._webView;
     }
 
     updateFrame(frameRect) {
