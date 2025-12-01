@@ -964,14 +964,56 @@ const WidgetManager = class {
         if (!payload || typeof payload !== 'object')
             return;
 
-        const {instanceId, type, config} = payload;
+        const {instanceId, type, config, message, requestId} = payload;
 
         if (!instanceId || typeof instanceId !== 'string')
             return;
 
-        if (type === 'updateConfig' &&
-            config && typeof config === 'object') {
-            this._updateInstanceConfig(instanceId, config);
+        const inst = this._instances.get(instanceId);
+        if (!inst)
+            return;
+
+        switch (type) {
+        case 'updateConfig':
+            if (config && typeof config === 'object')
+                this._updateInstanceConfig(instanceId, config);
+            break;
+
+        case 'log':
+            if (message !== undefined)
+                console.log(`Widget[${instanceId}]`, message);
+            break;
+
+        case 'getConfig':
+            // host → widget reply via DOM window message
+            this._doWidgetGetConfig(instanceId, requestId, inst);
+            break;
+        }
+    }
+
+    _doWidgetGetConfig(instanceId, requestId, inst) {
+        const frame = this._actors.get(instanceId)?._frame;
+        if (!frame)
+            return;
+
+        const webView = frame.get_first_child();
+        if (!webView)
+            return;
+
+        const reply = {
+            _dingInternal: true,
+            requestId,
+            config: inst.config || {},
+        };
+
+        try {
+            webView.run_javascript(
+                `window.postMessage(${JSON.stringify(reply)}, "*");`,
+                null,
+                null
+            );
+        } catch (e) {
+            console.error('WidgetManager: failed to send config reply:', e);
         }
     }
 
