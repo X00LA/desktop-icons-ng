@@ -114,40 +114,100 @@ const WidgetManager = class {
     // Public instance API
     // =====================================================================
 
-    createInstance(widgetId, monitorIndex, x, y, width, height) {
+    /**
+     * Create a **brand-new** instance of a widget defined in the WidgetRegistry.
+     *
+     * ALL properties (kind, width, height, config, placement, monitorIndex) come
+     * strictly from the registry descriptor and sane fallback defaults.
+     *
+     * User cannot override anything here — this function is only for creating a
+     * new widget the first time. Existing widgets are restored only by loadState().
+     *
+     * @param {string} widgetId  – registry key / folder name
+     * @returns {object|null} instance record or null on failure
+     */
+    async createInstanceForWidget(widgetId) {
+        if (!widgetId) {
+            console.error('createInstanceForWidget: missing widgetId');
+            return null;
+        }
+
+        if (!this._widgetRegistry) {
+            console.error('createInstanceForWidget: widgetRegistry missing');
+            return null;
+        }
+
+        //
+        // 1. Load descriptor (or create a fallback one)
+        //
+        let descriptor = null;
+        try {
+            descriptor = await this._widgetRegistry.getDescriptor(widgetId);
+        } catch (e) {
+            console.error(`Descriptor load failed for ${widgetId}:`, e);
+        }
+
+        const kind          = descriptor?.kind          ?? 'html';
+        const defaultWidth  = descriptor?.defaultWidth  ?? 200;
+        const defaultHeight = descriptor?.defaultHeight ?? 150;
+        const defaultConfig = descriptor?.defaultConfig ?? {};
+
+        //
+        // 2. Choose monitor index (always first monitor for new widgets)
+        //
+        const iter = this._surfaces.keys().next();
+        if (iter.done) {
+            console.error(
+                `createInstanceForWidget: no monitors available for ${widgetId}`
+            );
+            return null;
+        }
+        const monitorIndex = iter.value;
+
         const surface = this._surfaces.get(monitorIndex);
         if (!surface) {
             console.error(
-                `WidgetManager.createInstance: unknown monitorIndex ${monitorIndex}`
+                `createInstanceForWidget: invalid monitorIndex ${monitorIndex}`
             );
             return null;
         }
 
         const {grid} = surface;
 
-        // Convert local coords to normalized using existing grid plumbing.
-        // This uses normalizedWidth/Height internally.
-        const [normX, normY] = grid.getNormalizedCoordinates(x, y);
+        //
+        // 3. Size from registry defaults
+        //
+        const width  = defaultWidth;
+        const height = defaultHeight;
 
-        const instanceId = GLib.uuid_string_random();
+        //
+        // 4. Compute default placement
+        //    (centered horizontally, above vertical center)
+        //
+        const wNorm = grid.normalizedWidth;
+        const hNorm = grid.normalizedHeight;
 
-        const instance = {
-            instanceId,
+        const x = Math.max(0, (wNorm - width) / 2);
+        const y = Math.max(0, (hNorm - height) / 3);
+
+        //
+        // 5. Create the actual instance (generates UUID, attaches actor)
+        //
+        const instance = this._createInstance(
             widgetId,
             monitorIndex,
-            normX,
-            normY,
+            x,
+            y,
             width,
             height,
-            actor: null,
-            config: {},
-        };
+            defaultConfig,
+            kind
+        );
 
-        this._instances.set(instanceId, instance);
+        if (!instance)
+            return null;
 
-        this._ensureInstanceActor(instance);
-        this._positionInstanceActor(instance);
-
+        // Persist config addition
         this._stateChanged();
 
         return instance;
@@ -352,6 +412,19 @@ const WidgetManager = class {
         this._attachChromeToInstance(inst);
     }
 
+    async listAvailableWidgets() {
+        if (!this._widgetRegistry)
+            return [];
+
+        const widgets = await this._widgetRegistry.listWidgets().catch((e) => {
+            console.error('WidgetManager: listAvailableWidgets failed:', e);
+            return [];
+        });
+
+        return widgets;
+    }
+
+
     // =====================================================================
     // Widget state persistence API
     // =====================================================================
@@ -489,6 +562,46 @@ const WidgetManager = class {
     // =====================================================================
     // Internal helpers
     // =====================================================================
+    _createInstance(widgetId, monitorIndex, x, y, width, height,
+        config = {}, kind) {
+        const surface = this._surfaces.get(monitorIndex);
+        if (!surface) {
+            console.error(
+                `WidgetManager.createInstance:
+                    unknown monitorIndex ${monitorIndex}`
+            );
+            return null;
+        }
+
+        const {grid} = surface;
+
+        // Convert local coords to normalized using existing grid plumbing.
+        // This uses normalizedWidth/Height internally.
+        const [normX, normY] = grid.getNormalizedCoordinates(x, y);
+
+        const instanceId = GLib.uuid_string_random();
+
+        const instance = {
+            instanceId,
+            widgetId,
+            monitorIndex,
+            normX,
+            normY,
+            width,
+            height,
+            actor: null,
+            config,
+            kind,
+        };
+
+        this._instances.set(instanceId, instance);
+
+        this._ensureInstanceActor(instance);
+        this._positionInstanceActor(instance);
+
+        return instance;
+    }
+
     _rebuildSurfacesFrom(desktops) {
         this._surfaces.clear();
 
