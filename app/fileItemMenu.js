@@ -111,14 +111,18 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         }, 's');
 
         this._addNewAction('extract-here-autoar', null, (action) => {
-            
+            this._desktopManager.getCurrentSelection(false).forEach(f =>
+                this._desktopManager.autoAr.extractFile(f.fileName));
         });
+
         this._addNewAction('extract-here', null, (action) => {
             this._extractFileFromSelection(true);
         });
+
         this._addNewAction('extract-to', null, (action) => {
             this._extractFileFromSelection(false);
         });
+
         this._addNewAction('show-properties', null, this._onPropertiesClicked.bind(this));
 
         this._addNewAction('show-files-in-files', null, this._onShowInFilesClicked.bind(this));
