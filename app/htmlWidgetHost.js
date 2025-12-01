@@ -114,9 +114,10 @@ const HtmlWidgetHost = class {
         this._webView.load_html(html, null);
     }
 
-    _buildFallbackWidgetHtml() {
-        const widgetId = this._widgetId ?? 'unknown';
-        const shortId = this._instanceId?.slice(0, 8) ?? '--------';
+    _buildFallbackWidgetHtml(inst) {
+        const widgetId = inst?.widgetId ?? 'unknown';
+        const instanceId = inst?.instanceId ?? '';
+        const shortId = instanceId.slice(0, 8) || '--------';
 
         return `
             <!doctype html>
@@ -145,29 +146,31 @@ const HtmlWidgetHost = class {
                     }
                 </style>
                 <script>
+                    function init() {
+                        if (window.ding) {
+                            window.ding.instanceId = '${instanceId}';
+                            window.ding.getConfig().then(cfg => {
+                                console.log('Initial config for ${shortId}:', cfg);
+                            });
+                        }
+                    }
+
                     function saveDemoConfig() {
                         try {
-                            if (window.webkit &&
-                                window.webkit.messageHandlers &&
-                                window.webkit.messageHandlers.dingWidget) {
-                                window.webkit.messageHandlers.dingWidget.postMessage(
-                                    JSON.stringify({
-                                        instanceId: '${this._instanceId}',
-                                        type: 'updateConfig',
-                                        config: {
-                                            lastClicked: Date.now(),
-                                            note: 'Saved from fallback widget UI'
-                                        }
-                                    })
-                                );
+                            if (window.ding && typeof window.ding.saveConfig === 'function') {
+                                window.ding.instanceId = '${instanceId}';
+                                window.ding.saveConfig({
+                                    lastClicked: Date.now(),
+                                    note: 'Saved from fallback widget UI'
+                                });
                             }
                         } catch (e) {
-                            console.error('ding demo saveConfig failed', e);
+                            console.error('ding fallback saveConfig failed', e);
                         }
                     }
                 </script>
             </head>
-            <body>
+            <body onload="init()">
                 <div class="widget-debug" onclick="saveDemoConfig()">
                     HTML widget: ${widgetId}<br>
                     id: ${shortId}<br>
