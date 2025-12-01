@@ -18,6 +18,7 @@
 import {Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 import {WidgetRegistry} from '../dependencies/localFiles.js';
+import {HtmlWidgetHost} from '../dependencies/localFiles.js';
 
 /**
  * WidgetManager
@@ -74,8 +75,22 @@ const WidgetManager = class {
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
 
-        this._webcontext = null;
-        this._userContentManager = null;
+        this._webContext = new WebKit.WebContext();
+        this._userContentManager = new WebKit.UserContentManager();
+
+        try {
+            this._userContentManager.register_script_message_handler('dingWidget');
+        } catch (e) {
+            console.error(
+                'WidgetManager: failed to register dingWidget handler:',
+                e
+            );
+        }
+
+        this._userContentManager.connect(
+            'script-message-received::dingWidget',
+            this._onWidgetScriptMessage.bind(this)
+        );
 
         this.loadState(
             this._preferences.widgetState
@@ -656,7 +671,17 @@ const WidgetManager = class {
 
         let actor = null;
         if (kind === 'html') {
-            actor = this._createHtmlActorForInstance(inst, frame);
+            const host = new HtmlWidgetHost({
+                instanceId: inst.instanceId,
+                widgetId: inst.widgetId,
+                frameRect: frame,
+                widgetRegistry: this._widgetRegistry,
+                webContext: this._webContext,
+                userContentManager: this._userContentManager,
+            });
+
+            inst.host = host;
+            actor = host.actor;
         } else if (kind === 'gtk') {
             actor = this._createGtkActorForInstance(inst, frame);
         } else {
@@ -684,6 +709,9 @@ const WidgetManager = class {
         const parent = inst.actor?.get_parent?.();
         if (parent?.remove)
             parent.remove(inst.actor);
+
+        if (inst.host && typeof inst.host.destroy === 'function')
+            inst.host.destroy();
 
         if (typeof inst.actor?.destroy === 'function')
             inst.actor.destroy();
@@ -789,84 +817,46 @@ const WidgetManager = class {
     }
 
     /* ====================================================================
-     * WebKit WebContext management and HTML widget support
+     * WebKit WebContext HTML widget support
      * ===================================================================== */
 
-    _ensureWebContext() {
-        if (this._webContext)
-            return this._webContext;
-
-        this._webContext = new WebKit.WebContext();
-        // ToDo: data dir, extensions, sandboxing etc.
-
-        return this._webContext;
-    }
-
-    _ensureUserContentManager() {
-        if (this._userContentManager)
-            return this._userContentManager;
-
-        const ucm = new WebKit.UserContentManager();
+    _onWidgetScriptMessage(_manager, jsResult) {
+        let value;
 
         try {
-            // Widgets call:
-            //  window.webkit.messageHandlers.dingWidget
-            // .postMessage(JSON.stringify({...}));
-            ucm.register_script_message_handler('dingWidget');
+            if (typeof jsResult.get_js_value === 'function')
+                value = jsResult.get_js_value();
+            else if (typeof jsResult.get_value === 'function')
+                value = jsResult.get_value();
         } catch (e) {
-            console.error('WidgetManager: failed to register script handler:', e);
-        }
-
-        ucm.connect(
-            'script-message-received::dingWidget',
-            this._onScriptMessageReceived.bind(this)
-        );
-
-        this._userContentManager = ucm;
-        return ucm;
-    }
-
-    _onScriptMessageReceived(_manager, message) {
-        let instanceId = null;
-
-        try {
-            // Map message → instance via the WebView we created.
-            const webView = message.get_web_view?.();
-            instanceId =
-                webView?.widgetInstanceId ??
-                webView?.get_parent?.()?.widgetInstanceId ??
-                null;
-        } catch (e) {
-            console
-            .error('WidgetManager: failed to resolve instance for message:', e);
-
+            console.error('WidgetManager: failed to read widget message:', e);
             return;
         }
 
-        if (!instanceId)
+        const json = value?.toString?.() ?? value;
+        if (typeof json !== 'string')
             return;
 
-        let payload = null;
-
+        let payload;
         try {
-            const jsValue = message.get_value?.();
-            const json = jsValue?.to_string?.();
-            if (!json)
-                return;
-
             payload = JSON.parse(json);
         } catch (e) {
-            console.error('WidgetManager: invalid widget message payload:', e);
+            console.error('WidgetManager: invalid widget JSON payload:', e);
             return;
         }
 
         if (!payload || typeof payload !== 'object')
             return;
 
-        if (payload.type === 'updateConfig' &&
-            payload.config && typeof payload.config === 'object'
-        )
-            this._updateInstanceConfig(instanceId, payload.config);
+        const {instanceId, type, config} = payload;
+
+        if (!instanceId || typeof instanceId !== 'string')
+            return;
+
+        if (type === 'updateConfig' &&
+            config && typeof config === 'object') {
+            this._updateInstanceConfig(instanceId, config);
+        }
     }
 
     _updateInstanceConfig(instanceId, newConfig) {
@@ -876,126 +866,5 @@ const WidgetManager = class {
 
         inst.config = newConfig;
         this._stateChanged();
-    }
-
-    _createHtmlActorForInstance(inst, frame) {
-        const box = new Gtk.Frame();
-        box.set_size_request(frame.width, frame.height);
-        box.set_margin_top(2);
-        box.set_margin_bottom(2);
-        box.set_margin_start(2);
-        box.set_margin_end(2);
-
-        box.set_name('ding-widget');
-
-        const webContext = this._ensureWebContext();
-        const userContentManager = this._ensureUserContentManager();
-
-        const webView = new WebKit.WebView({
-            web_context: webContext,
-            user_content_manager: userContentManager,
-        });
-
-        // Allow us to map script messages back to this instance.
-        box.widgetInstanceId = inst.instanceId;
-        webView.widgetInstanceId = inst.instanceId;
-
-        box.set_child(webView);
-
-        // Asynchronous HTML loading from widget registry.
-        this._loadHtmlForInstance(inst, webView);
-
-        return box;
-    }
-
-    async _loadHtmlForInstance(inst, webView) {
-        if (!this._widgetRegistry) {
-            const html = this._buildFallbackWidgetHtml(inst);
-            webView.load_html(html, null);
-            return;
-        }
-
-        try {
-            const entryFile =
-                await this._widgetRegistry.getHtmlEntryFile(inst.widgetId);
-
-            if (entryFile) {
-                const uri = entryFile.get_uri();
-                webView.load_uri(uri);
-                return;
-            }
-        } catch (e) {
-            console.error(
-                'WidgetManager: failed to load HTML entry for',
-                inst.widgetId,
-                e
-            );
-        }
-
-        const html = this._buildFallbackWidgetHtml(inst);
-        webView.load_html(html, null);
-    }
-
-    _buildFallbackWidgetHtml(inst) {
-        const widgetId = inst?.widgetId ?? 'unknown';
-        // Debug short instance id
-        const instanceId = inst?.instanceId?.slice(0, 8) ?? '--------';
-        return `
-            <!doctype html>
-            <html>
-            <head>
-                <meta charset="utf-8">
-                <style>
-                    html, body {
-                        margin: 0;
-                        padding: 0;
-                        width: 100%;
-                        height: 100%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        font-family: system-ui, sans-serif;
-                        background: transparent;
-                        color: #fff;
-                    }
-                    .widget-debug {
-                        padding: 8px 12px;
-                        border-radius: 8px;
-                        background: rgba(0, 0, 0, 0.4);
-                        font-size: 11px;
-                        cursor: pointer;
-                    }
-                </style>
-                <script>
-                    function saveDemoConfig() {
-                        try {
-                            if (window.webkit &&
-                                window.webkit.messageHandlers &&
-                                window.webkit.messageHandlers.dingWidget) {
-                                window.webkit.messageHandlers.dingWidget.postMessage(
-                                    JSON.stringify({
-                                        type: 'updateConfig',
-                                        config: {
-                                            lastClicked: Date.now(),
-                                            note: 'Saved from fallback widget UI'
-                                        }
-                                    })
-                                );
-                            }
-                        } catch (e) {
-                            console.error('ding demo saveConfig failed', e);
-                        }
-                    }
-                </script>
-            </head>
-            <body>
-                <div class="widget-debug" onclick="saveDemoConfig()">
-                    HTML widget: ${widgetId}<br>
-                    id: ${instanceId}<br>
-                    (click to send a config update)
-                </div>
-            </body>
-            </html>
-        `;
     }
 };
