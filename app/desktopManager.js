@@ -849,7 +849,7 @@ var DesktopManager = class {
         return false;
     }
 
-    onKeyPress(keyval, keycode, state, grid) {
+    onKeyPress(keyval, keycode, state, grid, window) {
         if (this._popupCounter != 0)
             return false;
         const isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
@@ -1011,20 +1011,32 @@ var DesktopManager = class {
     }
 
     findFiles(window, text) {
-        this._findFileWindow = new Gtk.Dialog({
-            transientFor: window,
-            use_header_bar: true,
-            resizable: false,
+        this._findFileWindow = new Adw.Dialog({
+            'title': _('Find Files on Desktop'),
         });
-        this._findFileButton = this._findFileWindow.add_button(_('OK'), Gtk.ResponseType.OK);
+        const container = new Gtk.Box({
+            'orientation': Gtk.Orientation.VERTICAL,
+        });
+        this._findFileWindow.set_child(container);
+        const topBar = new Adw.HeaderBar({
+            'show-title': true,
+            'decoration-layout': '',
+        });
+        this._findFileButton = Gtk.Button.new_with_label(_('OK'));
         this._findFileButton.sensitive = false;
-        this._findFileWindow.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
-        this._findFileWindow.set_modal(true);
-        this._findFileWindow.set_title(_('Find Files on Desktop'));
-        DesktopIconsUtil.windowHidePagerTaskbarModal(this._findFileWindow, true);
-        let contentArea = this._findFileWindow.get_content_area();
-        this._findFileTextArea = new Gtk.Entry();
-        contentArea.append(this._findFileTextArea);
+        topBar.pack_end(this._findFileButton);
+        const cancelButton = Gtk.Button.new_with_label(_('Cancel'));
+        topBar.pack_start(cancelButton);
+        container.append(topBar);
+
+        this._findFileTextArea = new Gtk.Entry({
+            margin_start: 18,
+            margin_end: 18,
+            margin_top: 18,
+            margin_bottom: 18,
+        });
+        container.append(this._findFileTextArea);
+
         this._findFileSignalManager = new SignalManager.SignalManager();
         this._findFileSignalManager.connectSignal(this._findFileTextArea, 'activate', () => {
             if (this._findFileButton.sensitive) {
@@ -1046,25 +1058,26 @@ var DesktopManager = class {
             }
             this._refreshSearchTimeout();
         });
-        this._findFileTextArea.grab_focus_without_selecting();
+        this._findFileWindow.show();
+        this._findFileWindow.present(window);
+        this._findFileTextArea.grab_focus();
         if (text) {
             this._findFileTextArea.set_text(text);
             this._findFileTextArea.set_position(text.length);
         } else {
             this.scanForFiles(null);
         }
-        this._findFileWindow.show();
-        this._findFileSignalManager.connectSignal(this._findFileWindow, 'close', () => {
+        /*this._findFileSignalManager.connectSignal(this._findFileWindow, 'close', () => {
             this._findFileWindow.response(Gtk.ResponseType.CANCEL);
-        });
-        this._findFileSignalManager.connectSignal(this._findFileWindow, 'response', (actor, retval) => {
+        });*/
+        /*this._findFileSignalManager.connectSignal(this._findFileWindow, 'response', (actor, retval) => {
             if (retval == Gtk.ResponseType.CANCEL) {
                 this.unselectAll();
             }
             this._findFileSignalManager.disconnectAllSignals();
             this._findFileWindow.destroy();
             this._findFileWindow = null;
-        });
+        });*/
     }
 
     scanForFiles(text, setselected) {
