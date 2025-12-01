@@ -52,6 +52,7 @@ const _ = Gettext.gettext;
 var DesktopManager = class {
     constructor(mainApp, dbusManager, desktopList, codePath, asDesktop, primaryIndex) {
         this.mainApp = mainApp;
+        this.dbusManager = dbusManager;
         this._lastSelected = null;
         this._desktopMenu = new DesktopMenu.DesktopMenu(this, mainApp, dbusManager);
         this.using_X11 = Gdk.Display.get_default().constructor.$gtype.name === 'GdkX11Display';

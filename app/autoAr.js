@@ -234,19 +234,15 @@ var AutoAr = class {
         this._desktopManager.dbusManager.doNotify(title, text);
     }
 
-    getProgressElements() {
-        return this._progressContainer.get_children();
-    }
-
     addProgress(progressElement, message) {
-        this._progressContainer.pack_start(progressElement, false, true, 0);
+        this._progressContainer.append(progressElement);
         if (this._progressElements == 0) {
             this._inhibitCookie = this._desktopManager.mainApp.inhibit(null,
                 Gtk.ApplicationInhibitFlags.LOGOUT | Gtk.ApplicationInhibitFlags.SUSPEND,
                 message);
         }
         this._progressElements++;
-        this._progressWindow.show_all();
+        this._progressWindow.show();
         this._progressWindow.present();
         this.emit('progress-elements-changed', this._progressElements);
     }
@@ -323,28 +319,20 @@ const progressDialog = class {
             secondary_icon_activatable: true,
             secondary_icon_sensitive: true,
         });
-        container3.pack_start(this._processLabel, false, true, 0);
-        container3.pack_start(this._processBar, false, true, 0);
-        container3.pack_start(this._passEntry, false, true, 0);
-        container2.pack_start(container3, false, true, 0);
-        container2.pack_start(this._passOkButton, false, false, 0);
-        container2.pack_start(this._cancelButton, false, false, 0);
-        this._container.pack_start(container2, false, false, 0);
+        container3.append(this._processLabel);
+        container3.append(this._processBar);
+        container3.append(this._passEntry);
+        container2.append(container3);
+        container2.append(this._passOkButton);
+        container2.append(this._cancelButton);
+        this._container.append(container2);
         this._passEntry.connect('icon-release', () => {
             this._passEntry.visibility = !this._passEntry.visibility;
         });
         this._passEntry.connect('activate', passOKfunc);
 
         const separator = new Gtk.Separator({ orientation: Gtk.Orientation.HORIZONTAL });
-        this._container.pack_start(separator, false, true, 4);
-        const updateSeparatorVisibility = () => {
-            const progressElements = this._autoAr.getProgressElements();
-            separator.visible = progressElements.length &&
-                this._container != progressElements[progressElements.length - 1];
-        };
-        updateSeparatorVisibility();
-        this._elementsChangedId = this._autoAr.connect('progress-elements-changed',
-            updateSeparatorVisibility);
+        this._container.append(separator);
 
         this._cancellable = new Gio.Cancellable();
         this._autoAr.addProgress(this._container, message);
@@ -536,9 +524,8 @@ const progressDialog = class {
     }
 
     _destroy() {
-        this._autoAr.disconnect(this._elementsChangedId);
         this._cancellable.cancel();
-        this._autoAr.removeProgress(this);
+        this._autoAr.removeProgress(this._container);
     }
 };
 
@@ -638,14 +625,14 @@ const CompressDialog = class {
         this._cancelButton = this._dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
         this._cancelButton.set_receives_default(true);
         this._fillComboBox();
-        this._dialog.show_all();
+        this._dialog.show();
         this._updateStatus();
         this._extensionDropdown.connect('clicked', () => {
             this._extensionPopover.connect('closed', () => {
                 this._desktopManager.hidePopup();
             });
             this._desktopManager.showPopup();
-            this._extensionPopoverContainer.show_all();
+            this._extensionPopoverContainer.show();
             this._extensionPopover.popup();
             for (let index in this._compressOptions) {
                 const data = this._compressOptions[index];
