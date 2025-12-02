@@ -605,7 +605,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         return [resColumn, resRow];
     }
 
-    get window() {
+    get Window() {
         return this._window;
     }
 };

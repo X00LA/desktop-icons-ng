@@ -127,6 +127,11 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             this._mailFilesFromSelection();
         });
 
+        this._addNewAction('compress-file', null, (action, parameter) => {
+            const fileObj = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
+            this._doCompressFilesFromSelection(fileObj.grid);
+        }, 's');
+
         this._addNewAction('new-folder-from-selection', null, (action, parameter) => {
             const file = this._desktopManager.getFileItemFromURI(parameter.get_string()[0]);
             this._doNewFolderFromSelection(file);
@@ -412,8 +417,9 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                     Gettext.ngettext(
                         'Compress {0} folder', 'Compress {0} folders', selectedItemsNum).replace(
                             '{0}', selectedItemsNum),
-                    "compress-folder",
-                    section
+                    "compress-file",
+                    section,
+                    GLib.Variant.new("s", fileItem.uri)
                 );
             } else {
                 this._newMenuElement(
@@ -421,7 +427,8 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                         'Compress {0} file', 'Compress {0} files', selectedItemsNum).replace(
                             '{0}', selectedItemsNum),
                     "compress-file",
-                    section
+                    section,
+                    GLib.Variant.new("s", fileItem.uri)
                 );
             }
 
@@ -618,7 +625,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         DesktopIconsUtil.trySpawn(null, xdgEmailCommand);
     }
 
-    _doCompressFilesFromSelection() {
+    _doCompressFilesFromSelection(grid) {
         let desktopFolder = DesktopIconsUtil.getDesktopDir();
         if (desktopFolder) {
             if (DBusUtils.GnomeArchiveManager.isAvailable) {
@@ -626,9 +633,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
                 DBusUtils.RemoteFileOperations.CompressRemote(toCompress, desktopFolder.get_uri(), true);
             } else {
                 const toCompress = this._desktopManager.getCurrentSelection(false);
-                this._desktopManager.autoAr.compressFileItems(toCompress,
-                    desktopFolder.get_path(),
-                    this._currentFileItem.container.get_root());
+                this._desktopManager.autoAr.compressFileItems(toCompress, desktopFolder.get_path(), grid);
             }
         }
         this._desktopManager.unselectAll();

@@ -634,6 +634,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._state = state;
     }
 
+    get grid() {
+        return this._grid;
+    }
     get isDrive() {
         return this._fileExtra == Enums.FileType.EXTERNAL_DRIVE;
     }
