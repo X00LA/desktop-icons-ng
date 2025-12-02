@@ -155,12 +155,8 @@ const DesktopManager = class {
         if (this.widgetManager) {
             const primary = this._desktops[0];
 
-            if (primary) {
-                const monitorIndex = primary.monitorIndex;
-
-                this.widgetManager.createInstance('test-widget', monitorIndex,
-                    400, 200, 200, 100);
-            }
+            if (primary)
+                this.widgetManager.createInstanceForWidget('test-widget');
         }
     }
 
