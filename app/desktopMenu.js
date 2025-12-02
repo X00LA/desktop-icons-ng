@@ -20,6 +20,7 @@
 const DBusUtils = imports.dbusUtils;
 const GLib = imports.gi.GLib;
 const Gio = imports.gi.Gio;
+const GioUnix = imports.gi.GioUnix;
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Prefs = imports.preferences;
@@ -117,14 +118,14 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
             DesktopIconsUtil.launchTerminal(this._desktopDir.get_path(), null);
         });
         this._addNewAction('change-background', null, () => {
-            const desktopFile = Gio.DesktopAppInfo.new('gnome-background-panel.desktop');
+            const desktopFile = GioUnix.DesktopAppInfo.new('gnome-background-panel.desktop');
             const context = Gdk.Display.get_default().get_app_launch_context();
             context.set_timestamp(Gdk.CURRENT_TIME);
             desktopFile.launch([], context);
         });
         this._addNewAction('show-settings', null, () => {
             if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
-                const desktopFile = Gio.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
+                const desktopFile = GioUnix.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
                 const context = Gdk.Display.get_default().get_app_launch_context();
                 context.set_timestamp(Gtk.get_current_event_time());
                 desktopFile.launch([], context);
@@ -133,7 +134,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
             }
         });
         this._addNewAction('display-settings', null, () => {
-            let desktopFile = Gio.DesktopAppInfo.new('gnome-display-panel.desktop');
+            let desktopFile = GioUnix.DesktopAppInfo.new('gnome-display-panel.desktop');
             const context = Gdk.Display.get_default().get_app_launch_context();
             context.set_timestamp(Gdk.CURRENT_TIME);
             desktopFile.launch([], context);
