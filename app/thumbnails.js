@@ -42,7 +42,6 @@ var ThumbnailLoader = class {
             this._thumbnailFactoryLarge = GnomeDesktop.DesktopThumbnailFactory.new(GnomeDesktop.DesktopThumbnailSize.LARGE);
             if (this._thumbnailFactoryLarge.generate_thumbnail_async) {
                 this._useAsyncAPI = true;
-                print('Detected async api for thumbnails');
             } else {
                 this._useAsyncAPI = false;
                 print('Failed to detected async api for thumbnails');
