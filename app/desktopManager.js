@@ -87,7 +87,6 @@ var DesktopManager = class {
         this._adwStyleManager = Adw.StyleManager.get_default();
         try {
             if (this._adwStyleManager.get_system_supports_accent_colors()) {
-                console.log('System supports accent colors');
                 this._accentColorsAvailable = true;
                 this._adwStyleManager.connect('notify', (obj, spec) => {
                     if ((spec.get_name() === 'accent-color') || (spec.get_name() === 'accent-color-rgba')) {
