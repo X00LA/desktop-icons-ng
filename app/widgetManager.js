@@ -160,6 +160,8 @@ const WidgetManager = class {
         this.loadState(
             this._preferences.widgetState
         );
+
+        this._addWidgetPickerAction();
     }
 
     clearFromGrids() {
@@ -168,6 +170,11 @@ const WidgetManager = class {
             if (parent?.remove)
                 parent.remove(inst.actor);
         }
+
+        for (const surface of this._surfaces.values())
+            this._teardownSurface(surface);
+
+        this._surfaces.clear();
     }
 
     /**
@@ -196,18 +203,21 @@ const WidgetManager = class {
     // =====================================================================
 
     /**
-     * Create a **brand-new** instance of a widget defined in the WidgetRegistry.
+     * High-level helper: create a new instance for a widget from the registry.
      *
-     * ALL properties (kind, width, height, config, placement, monitorIndex) come
-     * strictly from the registry descriptor and sane fallback defaults.
+     * @param {string} widgetId - ID from WidgetRegistry (usually folder name).
+     * @param {object} opts
+     *   {
+     *     monitorIndex?: number,  // optional, defaults to first available
+     *     x?: number,             // local coords in widgetContainer space
+     *     y?: number,
+     *     width?: number,         // override defaultWidth/defaultHeight
+     *     height?: number,
+     *   }
      *
-     * User cannot override anything here — this function is only for creating a
-     * new widget the first time. Existing widgets are restored only by loadState().
-     *
-     * @param {string} widgetId  – registry key / folder name
-     * @returns {object|null} instance record or null on failure
+     * Returns the created instance object or null.
      */
-    async createInstanceForWidget(widgetId) {
+    async createInstanceForWidget(widgetId, opts = {}) {
         if (!widgetId) {
             console.error('createInstanceForWidget: missing widgetId');
             return null;
@@ -218,9 +228,7 @@ const WidgetManager = class {
             return null;
         }
 
-        //
         // 1. Load descriptor (or create a fallback one)
-        //
         let descriptor = null;
         try {
             descriptor = await this._widgetRegistry.getDescriptor(widgetId);
@@ -228,25 +236,22 @@ const WidgetManager = class {
             console.error(`Descriptor load failed for ${widgetId}:`, e);
         }
 
-        if (!descriptor)
-            return null;
-
-        const kind          = descriptor?.kind          ?? 'html';
-        const defaultWidth  = descriptor?.defaultWidth  ?? 200;
-        const defaultHeight = descriptor?.defaultHeight ?? 150;
-        const defaultConfig = descriptor?.defaultConfig ?? {};
-
-        //
-        // 2. Choose monitor index (always first monitor for new widgets)
-        //
-        const iter = this._surfaces.keys().next();
-        if (iter.done) {
-            console.error(
-                `createInstanceForWidget: no monitors available for ${widgetId}`
+        let kind = 'html';
+        if (!descriptor) {
+            console.warn(
+                `createInstanceForWidget: no descriptor for ${widgetId},` +
+                ' using fallback html kind'
             );
-            return null;
+        } else {
+            kind = descriptor.kind || 'html';
         }
-        const monitorIndex = iter.value;
+
+        // 2. Choose monitor index: caller hint or first available surface
+        let monitorIndex = opts.monitorIndex;
+        if (monitorIndex === undefined || monitorIndex === null) {
+            const iter = this._surfaces.keys().next();
+            monitorIndex = !iter.done ? iter.value : 0;
+        }
 
         const surface = this._surfaces.get(monitorIndex);
         if (!surface) {
@@ -258,25 +263,28 @@ const WidgetManager = class {
 
         const {grid} = surface;
 
-        //
-        // 3. Size from registry defaults
-        //
-        const width  = defaultWidth;
-        const height = defaultHeight;
+        // 3. Size from opts or registry defaults
+        const width = opts.width ??
+            descriptor?.defaultWidth ??
+            200;
 
-        //
-        // 4. Compute default placement
-        //    (centered horizontally, above vertical center)
-        //
-        const wNorm = grid.normalizedWidth;
-        const hNorm = grid.normalizedHeight;
+        const height = opts.height ??
+            descriptor?.defaultHeight ??
+            150;
 
-        const x = Math.max(0, (wNorm - width) / 2);
-        const y = Math.max(0, (hNorm - height) / 3);
+        // 4. Compute placement
+        let x = opts.x;
+        let y = opts.y;
 
-        //
+        if (x === undefined || y === undefined) {
+            const wNorm = grid.normalizedWidth;
+            const hNorm = grid.normalizedHeight;
+
+            x = Math.max(0, (wNorm - width) / 2);
+            y = Math.max(0, (hNorm - height) / 3);
+        }
+
         // 5. Create the actual instance (generates UUID, attaches actor)
-        //
         const instance = this._createInstance(
             widgetId,
             monitorIndex,
@@ -284,14 +292,14 @@ const WidgetManager = class {
             y,
             width,
             height,
-            defaultConfig,
+            descriptor?.defaultConfig ?? {},
             kind
         );
 
         if (!instance)
             return null;
 
-        // Persist config addition
+        // Persist creation
         this._stateChanged();
 
         return instance;
@@ -326,11 +334,7 @@ const WidgetManager = class {
 
         const {grid} = surface;
 
-        let [normX, normY] = grid.getNormalizedCoordinates(x, y);
-
-        // Clamp to [0, 1] so we don't drift outside range.
-        normX = Math.max(0, Math.min(1, normX));
-        normY = Math.max(0, Math.min(1, normY));
+        const [normX, normY] = grid.getNormalizedCoordinates(x, y);
 
         const EPSILON = 1e-4;
         const normXChanged = Math.abs(inst.normX - normX) > EPSILON;
@@ -454,8 +458,11 @@ const WidgetManager = class {
         }
 
         const inst = this._instances.get(instanceId);
-        if (!inst?.actor)
+        if (!inst?.actor || inst._isAddButton) {
+            this._selectedInstanceId = null;
+            this._detachChrome();
             return;
+        }
 
         const ctx = inst.actor.get_style_context();
         ctx.add_class('ding-widget-selected');
@@ -588,7 +595,11 @@ const WidgetManager = class {
             this._positionInstanceActor(instance);
         }
 
-        for (const instanceId of this._instances.keys()) {
+        for (const instanceId of [...this._instances.keys()]) {
+            const instance = this._instances.get(instanceId);
+            if (instance?._isAddButton)
+                continue;
+
             if (seen.has(instanceId))
                 continue;
 
@@ -615,6 +626,8 @@ const WidgetManager = class {
         };
 
         for (const inst of this._instances.values()) {
+            if (inst._isAddButton)
+                continue;
             out.instances.push({
                 instanceId: inst.instanceId,
                 widgetId: inst.widgetId,
@@ -687,6 +700,15 @@ const WidgetManager = class {
     }
 
     _rebuildSurfacesFrom(desktops) {
+        const existingButtons = new Map();
+        for (const inst of this._instances.values()) {
+            if (inst._isAddButton)
+                existingButtons.set(inst.monitorIndex, inst);
+        }
+
+        for (const surface of this._surfaces.values())
+            this._teardownSurface(surface);
+
         this._surfaces.clear();
 
         for (const grid of desktops) {
@@ -708,11 +730,168 @@ const WidgetManager = class {
                 continue;
             }
 
-            this._surfaces.set(monitorIndex, {
+            const surface = {
                 grid,
                 widgetContainer,
-            });
+                monitorIndex,
+                addButton: null,
+            };
+
+            this._surfaces.set(monitorIndex, surface);
+
+            const existingInst = existingButtons.get(monitorIndex);
+            this._ensureAddWidgetButton(surface, existingInst);
         }
+    }
+
+    _teardownSurface(surface) {
+        if (!surface)
+            return;
+
+        if (surface.addButton) {
+            const parent = surface.addButton.get_parent?.();
+            if (parent?.remove)
+                parent.remove(surface.addButton);
+
+            surface.addButton = null;
+        }
+
+        const addButtonInstanceId = this._getAddButtonInstanceId(surface.monitorIndex);
+        const addInst = addButtonInstanceId
+            ? this._instances.get(addButtonInstanceId)
+            : null;
+        if (addInst?._isAddButton)
+            addInst.actor = null;
+        else if (addButtonInstanceId)
+            this._instances.delete(addButtonInstanceId);
+    }
+
+    _getAddButtonInstanceId(monitorIndex) {
+        if (monitorIndex === undefined || monitorIndex === null)
+            return null;
+        return `__ding-add-button-${monitorIndex}`;
+    }
+
+    _ensureAddWidgetButton(surface, existingInst = null) {
+        if (!surface?.widgetContainer)
+            return;
+
+        const instanceId = this._getAddButtonInstanceId(surface.monitorIndex);
+
+        if (surface.addButton) {
+            this._raiseAddButton(surface);
+            return;
+        }
+
+        const button = new Gtk.Button();
+        button.set_name('ding-widget-add-button');
+        button.set_can_focus(false);
+        button.set_focus_on_click(false);
+        button.set_tooltip_text(_('Add Widget'));
+
+        const icon = Gtk.Image.new_from_icon_name('list-add-symbolic');
+        button.set_child(icon);
+
+        button.widgetInstanceId = instanceId;
+
+        surface.widgetContainer.put(button, 0, 0);
+        surface.addButton = button;
+
+        const inst = existingInst ?? {
+            instanceId,
+            widgetId: '__ding-add-button',
+            monitorIndex: surface.monitorIndex,
+            kind: 'chrome',
+            normX: 0,
+            normY: 0,
+            width: 64,
+            height: 64,
+            actor: button,
+            config: {},
+            _isAddButton: true,
+        };
+
+        inst.actor = button;
+        inst.monitorIndex = surface.monitorIndex;
+        this._instances.set(instanceId, inst);
+
+        if (!existingInst) {
+            const [defaultX, defaultY] = this._getDefaultAddButtonPosition(surface, inst);
+            this.setInstanceFrame(instanceId, defaultX, defaultY, inst.width, inst.height);
+        } else {
+            this._positionInstanceActor(inst);
+        }
+        this._updateAddWidgetButtonVisibility(surface);
+        this._raiseAddButton(surface);
+    }
+
+    _updateAddWidgetButtonVisibility(surface, forcedState = null) {
+        if (!surface?.addButton)
+            return;
+
+        const shouldShow = typeof forcedState === 'boolean'
+            ? forcedState
+            : Boolean(surface.grid?.isWidgetContainerOnTop?.());
+
+        surface.addButton.set_visible(shouldShow);
+        surface.addButton.set_sensitive(shouldShow);
+    }
+
+    _raiseAddButton(surface) {
+        if (!surface?.addButton || !surface.widgetContainer)
+            return;
+
+        const instanceId = this._getAddButtonInstanceId(surface.monitorIndex);
+        const inst = this._instances.get(instanceId);
+        if (!inst?.actor)
+            return;
+
+        const frame = this.getInstanceFrame(instanceId);
+        if (!frame)
+            return;
+
+        const parent = inst.actor.get_parent?.();
+        if (parent)
+            parent.remove(inst.actor);
+
+        surface.widgetContainer.put(inst.actor, frame.x, frame.y);
+    }
+
+    handleWidgetContainerLayerChange(monitorIndex, onTop) {
+        const surface = this._surfaces.get(monitorIndex);
+        if (!surface)
+            return;
+
+        this._updateAddWidgetButtonVisibility(surface, onTop);
+        this._raiseAddButton(surface);
+    }
+
+    _getDefaultAddButtonPosition(surface, inst) {
+        const grid = surface.grid;
+        if (!grid)
+            return [0, 0];
+
+        const width = grid.normalizedWidth;
+        const height = grid.normalizedHeight;
+        const buttonWidth = inst?.width ?? 64;
+        const buttonHeight = inst?.height ?? 64;
+        const margin = 32;
+
+        const direction =
+            surface.widgetContainer.get_direction?.() ?? Gtk.TextDirection.NONE;
+        const isRTL = direction === Gtk.TextDirection.RTL;
+
+        const maxX = Math.max(0, width - buttonWidth);
+        const desiredX = isRTL
+            ? width - buttonWidth - margin
+            : margin;
+        const x = Math.max(0, Math.min(desiredX, maxX));
+
+        const maxY = Math.max(0, height - buttonHeight);
+        const desiredY = height - buttonHeight - margin;
+        const y = Math.max(0, Math.min(desiredY, maxY));
+
+        return [x, y];
     }
 
     _reattachAllInstances() {
@@ -810,6 +989,7 @@ const WidgetManager = class {
             this._stateChanged();
         }
     }
+
 
     _ensureChrome() {
         if (this._chrome)
@@ -925,7 +1105,7 @@ const WidgetManager = class {
                 WebKit.UserContentInjectedFrames.ALL_FRAMES,
                 WebKit.UserScriptInjectionTime.START,
                 whitelist,
-                blacklist,
+                blacklist
             );
             this._userContentManager.add_script(userScript);
         } catch (e) {
@@ -1024,5 +1204,167 @@ const WidgetManager = class {
 
         inst.config = newConfig;
         this._stateChanged();
+    }
+
+    /* =====================================================================
+     * Widget Picker UI
+     * ===================================================================== */
+
+    async openAddWidgetDialog(parentWindow = null) {
+        if (!this._widgetRegistry) {
+            console.error('openAddWidgetDialog: widgetRegistry missing');
+            return null;
+        }
+
+        let widgets;
+        try {
+            widgets = await this._widgetRegistry.listWidgets();
+        } catch (e) {
+            console.error('openAddWidgetDialog: listWidgets failed:', e);
+            return null;
+        }
+
+        // Sort by display name
+        widgets.sort((a, b) => {
+            const nameA = (a.name || a.id || '').toLowerCase();
+            const nameB = (b.name || b.id || '').toLowerCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        if (!parentWindow)
+            parentWindow = this._desktopManager.mainApp.get_active_window();
+
+        const {window, list, addButton, cancelButton} =
+            this._createWidgetPickerWindow(parentWindow, widgets);
+
+        const resultPromise = new Promise(resolve => {
+            cancelButton.connect('clicked', () => {
+                window.close();
+                resolve(null);
+            });
+
+            addButton.connect('clicked', async () => {
+                const row = list.get_selected_row();
+                if (!row || !row._widgetId) {
+                    window.close();
+                    resolve(null);
+                    return;
+                }
+
+                let created = null;
+                try {
+                    created = await this.createInstanceForWidget(row._widgetId);
+                } catch (e) {
+                    console.error(
+                        'openAddWidgetDialog: createInstanceForWidget failed:',
+                        e
+                    );
+                }
+
+                window.close();
+                resolve(created);
+            });
+
+            // Double-clicking a row also activates "Add"
+            list.connect('row-activated', () => {
+                addButton.activate();
+            });
+
+            // If user closes via window close button / Esc
+            window.connect('close-request', () => {
+                resolve(null);
+                return false; // allow close
+            });
+        });
+
+        window.present();
+        const createdInstance = await resultPromise;
+        return createdInstance;
+    }
+
+    _createWidgetPickerWindow(parentWindow, widgets) {
+        const builder =
+            Gtk.Builder
+            .new_from_resource('/com/desktop/ding/ui/ding-widget-chooser.ui');
+
+        /** @type {Adw.Window} */
+        const window = builder.get_object('widget_picker_window');
+        /** @type {Gtk.ListBox} */
+        const list = builder.get_object('widget_list');
+        /** @type {Gtk.Button} */
+        const addButton = builder.get_object('add_button');
+        /** @type {Gtk.Button} */
+        const cancelButton = builder.get_object('cancel_button');
+
+        if (parentWindow)
+            window.set_transient_for(parentWindow);
+
+        // Populate rows from registry
+        for (const desc of widgets) {
+            const row = this._createWidgetRow(desc);
+            list.append(row);
+        }
+
+        // Select first by default
+        const firstRow = list.get_row_at_index(0);
+        if (firstRow)
+            list.select_row(firstRow);
+
+        return {window, list, addButton, cancelButton};
+    }
+
+    _createWidgetRow(desc) {
+        const row = new Gtk.ListBoxRow();
+        row._widgetId = desc.id;
+
+        const box = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 2,
+        });
+
+        const titleLabel = new Gtk.Label({
+            label: desc.name || desc.id,
+            xalign: 0,
+        });
+
+        const subtitleParts = [];
+
+        if (desc.kind) {
+            if (desc.kind === 'html')
+                subtitleParts.push(_('HTML widget'));
+            else if (desc.kind === 'gtk')
+                subtitleParts.push(_('GTK widget'));
+            else
+                subtitleParts.push(desc.kind);
+        }
+
+        if (desc.category)
+            subtitleParts.push(desc.category);
+
+        if (desc.isUser)
+            subtitleParts.push(_('User'));
+
+        const subtitle = subtitleParts.join(' · ');
+
+        const subtitleLabel = new Gtk.Label({
+            label: subtitle,
+            xalign: 0,
+        });
+        subtitleLabel.add_css_class('dim-label');
+
+        box.append(titleLabel);
+        if (subtitle)
+            box.append(subtitleLabel);
+
+        row.set_child(box);
+        return row;
+    }
+
+    _addWidgetPickerAction() {
+        const addWidgetAction = Gio.SimpleAction.new('addWidget', null);
+        addWidgetAction.connect('activate', async () => {
+            await this.openAddWidgetDialog();
+        });
+        this._desktopManager.mainApp.add_action(addWidgetAction);
     }
 };

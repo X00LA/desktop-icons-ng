@@ -34,6 +34,7 @@ const DisplayGrid = class {
         } = params;
         this._destroying = false;
         this._desktopManager = desktopManager;
+        this._mainapp = desktopManager.mainApp;
         this._dragManager = desktopManager.dragManager;
         this.Prefs = this._desktopManager.Prefs;
         this.DesktopIconsUtil = this._desktopManager.DesktopIconsUtil;
@@ -2330,17 +2331,24 @@ const WidgetGrid = class extends ControlGrid {
         const drag = new Gtk.GestureDrag();
         this._widgetContainer.add_controller(drag);
 
-        drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
-        drag.connect('drag-begin', this._onWidgetDragBegin.bind(this));
-        drag.connect('drag-update', this._onWidgetDragUpdate.bind(this));
-        drag.connect('drag-end', this._onWidgetDragEnd.bind(this));
-
         const click = new Gtk.GestureClick();
         click.set_button(0);
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(click);
 
+        drag.group(click);
+
+        drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+        drag.connect('drag-begin', this._onWidgetDragBegin.bind(this));
+        drag.connect('drag-update', this._onWidgetDragUpdate.bind(this));
+        drag.connect('drag-end', this._onWidgetDragEnd.bind(this));
+
+        click.connect('begin', () => {
+            if (drag.get_state === Gtk.EventSequenceState.CLAIMED)
+                click.set_state(Gtk.EventSequenceState.DENIED);
+        });
         click.connect('pressed', this._onClick.bind(this));
+        click.connect('released', this._onClickRelease.bind(this));
     }
 
     get widgetContainer() {
@@ -2412,6 +2420,9 @@ const WidgetGrid = class extends ControlGrid {
 
             this._desktopManager.widgetManager?.clearSelectedInstance();
         }
+
+        this._desktopManager.widgetManager
+            ?.handleWidgetContainerLayerChange(this.monitorIndex, this._widgetContainerOnTop);
     }
 
 
@@ -2552,15 +2563,42 @@ const WidgetGrid = class extends ControlGrid {
             return;
         }
 
-        if (this._isWidgetChromeActor(widget))
+        if (this._isWidgetChromeActor(widget)) {
+            this._selectedWidget = null;
             return;
+        }
 
         const instanceId = widget.widgetInstanceId;
-        if (!instanceId)
+        if (!instanceId) {
+            this._selectedWidget = null;
             return;
+        }
 
         this._selectedWidget = instanceId;
         this._desktopManager.widgetManager.selectInstance(instanceId);
+        this.click = [x, y];
+    }
+
+    _onClickRelease(_gesture, _nPress, x, y) {
+        if (!this._selectedWidget)
+            return;
+
+        const [clickX, clickY] = this.click ?? [x, y];
+        const dx = x - clickX;
+        const dy = y - clickY;
+        const dist = dx * dx + dy * dy;
+        const radius = 4 * 4;
+        const isClick = dist <= radius;
+        this.click = null;
+
+        if (!isClick)
+            return;
+
+        const inst = this._desktopManager.widgetManager
+            .getInstance(this._selectedWidget);
+
+        if (inst._isAddButton)
+            this._mainapp.activate_action('addWidget', null);
     }
 
     _isWidgetChromeActor(actor) {
