@@ -2401,9 +2401,9 @@ const WidgetGrid = class extends ControlGrid {
     _onWidgetDragBegin(gesture, startX, startY) {
         this._dragStartX = startX;
         this._dragStartY = startY;
-        const [lx, ly] = this._coordinatesGlobalToLocal(startX, startY);
 
-        this._draggedWidget = this._findWidgetAt(lx, ly);
+        this._draggedWidget = this._findWidgetAt(startX, startY);
+
         this._dragPointerOffsetX = 0;
         this._dragPointerOffsetY = 0;
 
@@ -2417,8 +2417,8 @@ const WidgetGrid = class extends ControlGrid {
             this._desktopManager.widgetManager.getInstanceFrame(instanceId);
 
         if (frame) {
-            this._dragPointerOffsetX = lx - frame.x;
-            this._dragPointerOffsetY = ly - frame.y;
+            this._dragPointerOffsetX = startX - frame.x;
+            this._dragPointerOffsetY = startY - frame.y;
         }
 
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
@@ -2446,10 +2446,8 @@ const WidgetGrid = class extends ControlGrid {
         if (!this._draggedWidget)
             return;
 
-        const ox = this._dragStartX + offsetX;
-        const oy = this._dragStartY + offsetY;
-
-        const [lx, ly] = this._coordinatesGlobalToLocal(ox, oy);
+        const lx = this._dragStartX + offsetX;
+        const ly = this._dragStartY + offsetY;
 
         // get instance via WidgetManager
         const instanceId = this._draggedWidget.widgetInstanceId;
@@ -2465,10 +2463,8 @@ const WidgetGrid = class extends ControlGrid {
         if (!this._draggedWidget)
             return;
 
-        const ox = this._dragStartX + offsetX;
-        const oy = this._dragStartY + offsetY;
-
-        const [lx, ly] = this._coordinatesGlobalToLocal(ox, oy);
+        const lx = this._dragStartX + offsetX;
+        const ly = this._dragStartY + offsetY;
 
         const instanceId = this._draggedWidget.widgetInstanceId;
         const [offX, offY] = this._getWidgetOffsets(instanceId);
