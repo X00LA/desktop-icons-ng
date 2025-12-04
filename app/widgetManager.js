@@ -467,6 +467,9 @@ const WidgetManager = class {
         const ctx = inst.actor.get_style_context();
         ctx.add_class('ding-widget-selected');
 
+        // Raise the selected instance above others
+        this._raiseInstance(inst);
+
         // Focus the actor so keyboard events go to it
         if (typeof inst.actor.grab_focus === 'function')
             inst.actor.grab_focus();
@@ -841,20 +844,15 @@ const WidgetManager = class {
         if (!surface?.addButton || !surface.widgetContainer)
             return;
 
-        const instanceId = this._getAddButtonInstanceId(surface.monitorIndex);
-        const inst = this._instances.get(instanceId);
-        if (!inst?.actor)
+        const parent = surface.addButton.get_parent?.();
+        if (!parent || parent !== surface.widgetContainer)
             return;
 
-        const frame = this.getInstanceFrame(instanceId);
-        if (!frame)
-            return;
-
-        const parent = inst.actor.get_parent?.();
-        if (parent)
-            parent.remove(inst.actor);
-
-        surface.widgetContainer.put(inst.actor, frame.x, frame.y);
+        try {
+            surface.addButton.insert_before(parent, null);
+        } catch (e) {
+            console.error('WidgetManager: failed to raise add button:', e);
+        }
     }
 
     handleWidgetContainerLayerChange(monitorIndex, onTop) {
@@ -990,7 +988,6 @@ const WidgetManager = class {
         }
     }
 
-
     _ensureChrome() {
         if (this._chrome)
             return;
@@ -1041,6 +1038,28 @@ const WidgetManager = class {
             parent.remove(this._chrome);
 
         this._chrome = null;
+    }
+
+    _raiseInstance(inst) {
+        if (!inst || !inst.actor)
+            return;
+
+        const surface = this._surfaces.get(inst.monitorIndex);
+        if (!surface || !surface.widgetContainer)
+            return;
+
+        const parent = inst.actor.get_parent?.();
+        if (!parent || parent !== surface.widgetContainer)
+            return;
+
+        try {
+            // Move this instance to the end of the child list (top of content).
+            inst.actor.insert_before(parent, null);
+        } catch (e) {
+            console.error('WidgetManager: failed to raise instance:', e);
+        }
+
+        this._raiseAddButton(surface);
     }
 
     _getWidgetKind(_widgetId) {
