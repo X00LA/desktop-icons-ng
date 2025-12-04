@@ -618,19 +618,124 @@ const WidgetManager = class {
     }
 
     /**
+     * Notify Preferences that widget state has changed.
+     * Triggers async write to $XDG_DATA_HOME/<app-id>/widgets.json
+     */
+    _stateChanged() {
+        if (this._suppressStateEvents || !this._preferences)
+            return;
+
+        const stateObj = this.exportState();
+        this._preferences.widgetState = stateObj;
+    }
+
+    /**
+     * Compute a per-instance Z index from the current GTK child order of each
+     * widgetContainer. Lower index = deeper, higher index = closer to front.
+     *
+     * This does not mutate any internal state; it only observes the widget
+     * hierarchy. Add buttons and non-widget actors are skipped.
+     *
+     * @returns {Map<string, number>} instanceId -> zIndex
+     */
+    _computeZIndexByInstanceId() {
+        const zIndexByInstanceId = new Map();
+
+        for (const surface of this._surfaces.values()) {
+            const widgetContainer = surface.widgetContainer;
+            if (!widgetContainer ||
+                typeof widgetContainer.get_first_child !== 'function')
+                continue;
+
+            let child = widgetContainer.get_first_child();
+            let i = 0;
+
+            while (child) {
+                const instanceId = child.widgetInstanceId;
+                if (instanceId) {
+                    const inst = this._instances.get(instanceId);
+                    if (inst && !inst._isAddButton) {
+                        if (!zIndexByInstanceId.has(instanceId))
+                            zIndexByInstanceId.set(instanceId, i);
+                    }
+                }
+
+                if (!child.get_next_sibling)
+                    break;
+
+                child = child.get_next_sibling();
+                i++;
+            }
+        }
+
+        return zIndexByInstanceId;
+    }
+
+    /**
+     * Return a list of content widget instances sorted for export:
+     *   1) By monitorIndex (to keep per-monitor grouping stable).
+     *   2) By stacking index within that monitor, derived from GTK.
+     *
+     * This does not change the instances or maps; it only sorts a local array.
+     *
+     * @param {Map<string, number>} zIndexByInstanceId
+     * @returns {Array<object>} sorted instance objects
+     */
+    _sortedInstancesForExport(zIndexByInstanceId) {
+        const instances = [];
+
+        for (const inst of this._instances.values()) {
+            if (inst._isAddButton)
+                continue;
+
+            instances.push(inst);
+        }
+
+        instances.sort((a, b) => {
+            // First group by monitorIndex
+            const ma = a.monitorIndex ?? 0;
+            const mb = b.monitorIndex ?? 0;
+
+            if (ma !== mb)
+                return ma - mb;
+
+            // Then by z-index within that monitor, derived from GTK
+            const za = zIndexByInstanceId.has(a.instanceId)
+                ? zIndexByInstanceId.get(a.instanceId)
+                : -1;
+            const zb = zIndexByInstanceId.has(b.instanceId)
+                ? zIndexByInstanceId.get(b.instanceId)
+                : -1;
+
+            return za - zb;
+        });
+
+        return instances;
+    }
+
+    /**
      * Export the full current widget state as a JSON-compatible object.
      *
-     * The saved schema is identical to loadState().
-     */
+     * The saved schema is identical to loadState():
+     * {
+     *   version: 1,
+     *   instances: [
+     *     { instanceId, widgetId, kind, monitorIndex,
+     *       normX, normY, width, height, config }
+     *   ]
+     * }
+     * */
     exportState() {
+        const zIndexByInstanceId = this._computeZIndexByInstanceId();
+        const sortedInstances =
+            this._sortedInstancesForExport(zIndexByInstanceId);
+
         const out = {
             version: 1,
             instances: [],
         };
 
-        for (const inst of this._instances.values()) {
-            if (inst._isAddButton)
-                continue;
+        for (const inst of sortedInstances) {
             out.instances.push({
                 instanceId: inst.instanceId,
                 widgetId: inst.widgetId,
@@ -645,18 +750,6 @@ const WidgetManager = class {
         }
 
         return out;
-    }
-
-    /**
-     * Notify Preferences that widget state has changed.
-     * Triggers async write to $XDG_DATA_HOME/<app-id>/widgets.json
-     */
-    _stateChanged() {
-        if (this._suppressStateEvents || !this._preferences)
-            return;
-
-        const stateObj = this.exportState();
-        this._preferences.widgetState = stateObj;
     }
 
     // =====================================================================
