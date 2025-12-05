@@ -94,8 +94,17 @@ const HtmlWidgetHost = class {
             const entryFile =
                 await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
 
+            let uri;
             if (entryFile) {
-                this._webView.load_uri(entryFile.get_uri());
+                uri = entryFile.get_uri();
+
+                if (this._instanceId) {
+                    const sep = uri.includes('?') ? '&' : '?';
+                    const encodeduri = encodeURIComponent(this._instanceId);
+                    uri = `${uri}${sep}dingInstanceId=${encodeduri}`;
+                }
+
+                this._webView.load_uri(uri);
                 return;
             }
         } catch (e) {

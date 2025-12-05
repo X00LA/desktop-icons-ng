@@ -78,10 +78,46 @@ const WIDGET_API =
         }
     });
 
-    window.ding = {
-        instanceId: null,
+    var initialInstanceId = null;
+    try {
+        var search = window.location && window.location.search || '';
 
-        saveConfig(config) {
+        function getQueryParam(qs, key) {
+            if (!qs || qs.length <= 1)
+                return null;
+
+            if (qs.charAt(0) === '?')
+                qs = qs.substring(1);
+
+            var parts = qs.split('&');
+            for (var i = 0; i < parts.length; i++) {
+                var kv = parts[i].split('=');
+                if (kv.length === 2 && kv[0] === key) {
+                    try {
+                        return decodeURIComponent(kv[1]);
+                    } catch (e) {
+                        return kv[1];
+                    }
+                }
+            }
+            return null;
+        }
+
+        var qid =
+            getQueryParam(search, 'dingInstanceId') ||
+            getQueryParam(search, 'widgetInstanceId') ||
+            getQueryParam(search, 'instanceId');
+
+        if (qid)
+            initialInstanceId = qid;
+    } catch (e) {
+        // ignore
+    }
+
+    window.ding = {
+        instanceId: initialInstanceId,
+
+        saveConfig: function(config) {
             if (!this.instanceId)
                 return;
 
@@ -92,7 +128,7 @@ const WIDGET_API =
             });
         },
 
-        log(message) {
+        log: function(message) {
             post({
                 type: 'log',
                 instanceId: this.instanceId,
@@ -100,21 +136,21 @@ const WIDGET_API =
             });
         },
 
-        getConfig() {
+        getConfig: function() {
             if (!this.instanceId)
                 return Promise.resolve(null);
 
-            const requestId = msgCounter++;
-            return new Promise(resolve => {
+            var requestId = msgCounter++;
+            return new Promise(function(resolve) {
                 pending.set(requestId, resolve);
 
                 post({
                     type: 'getConfig',
-                    instanceId: this.instanceId,
-                    requestId,
+                    instanceId: window.ding.instanceId,
+                    requestId: requestId,
                 });
             });
-        }
+        },
     };
 })();`;
 
@@ -1284,13 +1320,14 @@ const WidgetManager = class {
     }
 
     _doWidgetGetConfig(instanceId, requestId, inst) {
-        const frame = this._actors.get(instanceId)?._frame;
-        if (!frame)
+        console.log(
+            `WidgetManager: replying to getConfig for instance ${instanceId}`
+        );
+        const host = inst.host;
+        if (!host || !host.webView)
             return;
 
-        const webView = frame.get_first_child();
-        if (!webView)
-            return;
+        const webView = host.webView;
 
         const reply = {
             _dingInternal: true,
