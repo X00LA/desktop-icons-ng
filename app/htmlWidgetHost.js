@@ -57,7 +57,10 @@ const HtmlWidgetHost = class {
         this._frame.instanceId = this._instanceId;
         this._frame.widgetId = this._widgetId;
 
-        this._loadHtml();
+        // Kick off async load; avoid unhandled rejection warnings.
+        this._loadHtml().catch(e => {
+            console.error('HtmlWidgetHost: failed to load HTML widget:', e);
+        });
     }
 
     get actor() {

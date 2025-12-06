@@ -1328,6 +1328,16 @@ const WidgetManager = class {
 
         const {instanceId, type, config, message, requestId} = payload;
 
+        // let *all* logs through so we can see bootstrap too
+        if (type === 'log') {
+            console.log(
+                'HtmlWidget log:',
+                '(instanceId=', instanceId, ')',
+                message
+            );
+            return;
+        }
+
         if (!instanceId || typeof instanceId !== 'string')
             return;
 
@@ -1341,13 +1351,7 @@ const WidgetManager = class {
                 this._updateInstanceConfig(instanceId, config);
             break;
 
-        case 'log':
-            if (message !== undefined)
-                console.log(`Widget[${instanceId}]`, message);
-            break;
-
         case 'getConfig':
-            // host → widget reply via DOM window message
             this._doWidgetGetConfig(instanceId, requestId, inst);
             break;
         }
