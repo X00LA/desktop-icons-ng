@@ -1271,21 +1271,49 @@ const WidgetManager = class {
     }
 
     _onWidgetScriptMessage(_manager, jsResult) {
-        let value;
+        let jsValue;
 
         try {
             if (typeof jsResult.get_js_value === 'function')
-                value = jsResult.get_js_value();
+                jsValue = jsResult.get_js_value();
             else if (typeof jsResult.get_value === 'function')
-                value = jsResult.get_value();
+                jsValue = jsResult.get_value();
+            else
+                jsValue = jsResult;
         } catch (e) {
             console.error('WidgetManager: failed to read widget message:', e);
             return;
         }
 
-        const json = value?.toString?.() ?? value;
-        if (typeof json !== 'string')
+        if (jsValue === undefined || jsValue === null)
             return;
+
+        // WebKit6 JSC.Value -> string
+        let json = null;
+        try {
+            if (jsValue.is_string && jsValue.is_string())
+                json = jsValue.to_string();
+            else if (jsValue.to_json && jsValue.is_object && jsValue.is_object())
+                json = jsValue.to_json(0); // stringify objects
+            else if (jsValue.to_string)
+                json = jsValue.to_string();
+        } catch (e) {
+            console.error('WidgetManager: failed to convert widget message:', e);
+            return;
+        }
+
+        if (typeof json !== 'string') {
+            console.warn(
+                'WidgetManager: unexpected widget message payload',
+                json,
+                typeof json,
+                'raw jsValue:',
+                jsValue,
+                'ctor:',
+                jsValue?.constructor?.name
+            );
+            return;
+        }
 
         let payload;
         try {
@@ -1341,11 +1369,25 @@ const WidgetManager = class {
             config: inst.config || {},
         };
 
+        const script = `window.postMessage(${JSON.stringify(reply)}, "*");`;
+
         try {
-            webView.run_javascript(
-                `window.postMessage(${JSON.stringify(reply)}, "*");`,
+            webView.evaluate_javascript(
+                script,
+                -1,
                 null,
-                null
+                null,
+                null,
+                (wv, res) => {
+                    try {
+                        wv.evaluate_javascript_finish(res);
+                    } catch (e) {
+                        console.error(
+                            'WidgetManager: failed to finish config reply JS:',
+                            e
+                        );
+                    }
+                }
             );
         } catch (e) {
             console.error('WidgetManager: failed to send config reply:', e);
