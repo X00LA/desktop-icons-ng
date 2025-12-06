@@ -926,6 +926,10 @@ const WidgetManager = class {
         button.set_can_focus(false);
         button.set_focus_on_click(false);
         button.set_tooltip_text(_('Add Widget'));
+        button.connect(
+            'clicked',
+            () => this.openAddWidgetDialog().catch(logError)
+        );
 
         const icon = Gtk.Image.new_from_icon_name('list-add-symbolic');
         button.set_child(icon);
@@ -960,7 +964,7 @@ const WidgetManager = class {
             this._positionInstanceActor(inst);
         }
         this._updateAddWidgetButtonVisibility(surface);
-        this._raiseAddButton(surface);
+        this._raiseAddButton(surface);       
     }
 
     _updateAddWidgetButtonVisibility(surface, forcedState = null) {
@@ -1563,8 +1567,8 @@ const WidgetManager = class {
 
     _addWidgetPickerAction() {
         const addWidgetAction = Gio.SimpleAction.new('addWidget', null);
-        addWidgetAction.connect('activate', async () => {
-            await this.openAddWidgetDialog();
+        addWidgetAction.connect('activate', () => {
+            this.openAddWidgetDialog().catch(logError);
         });
         this._desktopManager.mainApp.add_action(addWidgetAction);
     }
