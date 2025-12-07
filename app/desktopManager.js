@@ -1816,6 +1816,14 @@ const DesktopManager = class {
         });
     }
 
+    onDarkModeChanged() {
+        this.widgetManager.onThemeChanged();
+    }
+
+    onAnimationChanged() {
+        this.widgetManager.onAnimationChanged();
+    }
+
     // Getters and Setters
 
     get _desktopDir() {

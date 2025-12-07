@@ -654,6 +654,7 @@ const Preferences = class {
 
         this._configureSelectionColor();
         this._setCSSColors();
+        this._desktopManager?.onDarkModeChanged();
     }
 
     _refreshDesktopAndColors() {
@@ -673,6 +674,7 @@ const Preferences = class {
             this._gtkSettings.gtk_enable_animations ?? false;
         const enabled = this.globalAnimations ? 'enabled' : 'disabled';
         console.log('System animations are', enabled);
+        this._desktopManager?.onAnimationChanged();
     }
 
     _initLocalCSSprovider() {

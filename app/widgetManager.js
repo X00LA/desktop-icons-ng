@@ -42,6 +42,18 @@ import {WIDGET_API} from '../dependencies/localFiles.js';
  */
 export {WidgetManager};
 
+const WidgetManagerDebugFlags = Object.freeze({
+    NONE:            0,
+    HOST_STATE:      1 << 0,
+    WIDGET_MESSAGES: 1 << 1,
+});
+
+const WIDGET_MANAGER_DEBUG = WidgetManagerDebugFlags.NONE;
+// For debugging temporarily use:
+// const WIDGET_MANAGER_DEBUG =
+//     WidgetManagerDebugFlags.HOST_STATE |
+//     WidgetManagerDebugFlags.WIDGET_MESSAGES;
+
 const WidgetManager = class {
     constructor(desktopManager) {
         this._desktopManager = desktopManager;
@@ -120,6 +132,16 @@ const WidgetManager = class {
 
         this._rebuildSurfacesFrom(desktops);
         this._reattachAllInstances();
+    }
+
+    handleWidgetContainerLayerChange(monitorIndex, onTop) {
+        const surface = this._surfaces.get(monitorIndex);
+        if (!surface)
+            return;
+
+        this._updateAddWidgetButtonVisibility(surface, onTop);
+        this._raiseAddButton(surface);
+        this._updateWidgetLayerChange(monitorIndex, onTop);
     }
 
     // =====================================================================
@@ -360,10 +382,10 @@ const WidgetManager = class {
 
         this._selectedInstanceId = null;
         this._detachChrome();
+        this._updateWidgetsSelectionState();
     }
 
     selectInstance(instanceId) {
-        // Clear previous selection
         if (this._selectedInstanceId &&
             this._selectedInstanceId !== instanceId
         ) {
@@ -378,6 +400,7 @@ const WidgetManager = class {
 
         if (!instanceId) {
             this._detachChrome();
+            this._updateWidgetsSelectionState();
             return;
         }
 
@@ -385,21 +408,21 @@ const WidgetManager = class {
         if (!inst?.actor || inst._isAddButton) {
             this._selectedInstanceId = null;
             this._detachChrome();
+            this._updateWidgetsSelectionState();
             return;
         }
 
         const ctx = inst.actor.get_style_context();
         ctx.add_class('ding-widget-selected');
 
-        // Raise the selected instance above others
         this._raiseInstance(inst);
 
-        // Focus the actor so keyboard events go to it
         if (typeof inst.actor.grab_focus === 'function')
             inst.actor.grab_focus();
 
         this._ensureChrome();
         this._attachChromeToInstance(inst);
+        this._updateWidgetsSelectionState();
     }
 
     hideSelectionChromeDuringDrag() {
@@ -442,6 +465,19 @@ const WidgetManager = class {
         return widgets;
     }
 
+    onThemeChanged() {
+        const theme = this._preferences.darkmode ? 'dark' : 'light';
+
+        for (const inst of this._instances.values())
+            this._updateTheme(inst, theme);
+    }
+
+    onAnimationChanged() {
+        const reducedMotion = !this._preferences.globalAnimations;
+
+        for (const inst of this._instances.values())
+            this._updateAnimation(inst, reducedMotion);
+    }
 
     // =====================================================================
     // Widget state persistence API
@@ -735,12 +771,10 @@ const WidgetManager = class {
             if (!grid)
                 continue;
 
-            // DesktopGrid exposes monitorIndex via DisplayGrid.
             const monitorIndex = grid.monitorIndex;
             if (monitorIndex === undefined || monitorIndex === null)
                 continue;
 
-            // WidgetGrid exposes the Gtk.Fixed for widgets as widgetContainer.
             const widgetContainer = grid.widgetContainer;
             if (!widgetContainer) {
                 console.error(
@@ -776,7 +810,8 @@ const WidgetManager = class {
             surface.addButton = null;
         }
 
-        const addButtonInstanceId = this._getAddButtonInstanceId(surface.monitorIndex);
+        const addButtonInstanceId =
+            this._getAddButtonInstanceId(surface.monitorIndex);
         const addInst = addButtonInstanceId
             ? this._instances.get(addButtonInstanceId)
             : null;
@@ -840,13 +875,17 @@ const WidgetManager = class {
         this._instances.set(instanceId, inst);
 
         if (!existingInst) {
-            const [defaultX, defaultY] = this._getDefaultAddButtonPosition(surface, inst);
-            this.setInstanceFrame(instanceId, defaultX, defaultY, inst.width, inst.height);
+            const [defaultX, defaultY] =
+                this._getDefaultAddButtonPosition(surface, inst);
+
+            this.setInstanceFrame(instanceId, defaultX, defaultY, inst.width,
+                inst.height
+            );
         } else {
             this._positionInstanceActor(inst);
         }
         this._updateAddWidgetButtonVisibility(surface);
-        this._raiseAddButton(surface);       
+        this._raiseAddButton(surface);
     }
 
     _updateAddWidgetButtonVisibility(surface, forcedState = null) {
@@ -874,15 +913,6 @@ const WidgetManager = class {
         } catch (e) {
             console.error('WidgetManager: failed to raise add button:', e);
         }
-    }
-
-    handleWidgetContainerLayerChange(monitorIndex, onTop) {
-        const surface = this._surfaces.get(monitorIndex);
-        if (!surface)
-            return;
-
-        this._updateAddWidgetButtonVisibility(surface, onTop);
-        this._raiseAddButton(surface);
     }
 
     _getDefaultAddButtonPosition(surface, inst) {
@@ -948,6 +978,7 @@ const WidgetManager = class {
 
             inst.host = host;
             actor = host.actor;
+            this._pushFullHostStateForInstance(inst);
         } else if (kind === 'gtk') {
             actor = this._createGtkActorForInstance(inst, frame);
         } else {
@@ -960,8 +991,8 @@ const WidgetManager = class {
             return;
 
         actor.set_name('ding-widget');
-        // if (typeof actor.set_focusable === 'function')
-        //     actor.set_focusable(true);
+        if (typeof actor.set_focusable === 'function')
+            actor.set_focusable(true);
 
         actor.instanceId = inst.instanceId;
         inst.actor = actor;
@@ -1074,7 +1105,6 @@ const WidgetManager = class {
             return;
 
         try {
-            // Move this instance to the end of the child list (top of content).
             inst.actor.insert_before(parent, null);
         } catch (e) {
             console.error('WidgetManager: failed to raise instance:', e);
@@ -1087,6 +1117,94 @@ const WidgetManager = class {
         // Stub for future GTK widgets. For now, everything is HTML.
         //
         return 'html';
+    }
+
+    _getLocale() {
+        try {
+            const langs = GLib.get_language_names?.();
+            if (langs && langs.length)
+                return langs[0];
+        } catch (e) {
+            // ignore
+        }
+
+        return 'en_US';
+    }
+
+    _getDirectionForActor(actor) {
+        let direction = 'ltr';
+
+        try {
+            if (actor && typeof actor.get_direction === 'function') {
+                const dir = actor.get_direction();
+                if (dir === Gtk.TextDirection.RTL)
+                    direction = 'rtl';
+            }
+        } catch (e) {
+            // ignore
+        }
+
+        return direction;
+    }
+
+    _computeHostStateForInstance(inst) {
+        const actor = inst.actor;
+        const selected = inst.instanceId === this._selectedInstanceId;
+
+        const surface = this._surfaces.get(inst.monitorIndex);
+        const grid = surface?.grid;
+
+        const editMode = !!grid?.isWidgetContainerOnTop?.();
+        const theme = this._preferences.darkmode ? 'dark' : 'light';
+        const reducedMotion = !this._preferences.globalAnimations;
+        const locale = this._getLocale();
+        const direction = this._getDirectionForActor(actor);
+
+        return {
+            editMode,
+            selected,
+            theme,
+            reducedMotion,
+            direction,
+            locale,
+        };
+    }
+
+    _updateWidgetLayerChange(monitorIndex, onTop) {
+        for (const inst of this._instances.values()) {
+            if (inst.monitorIndex !== monitorIndex ||
+                !inst.actor)
+                continue;
+
+            this._sendLayerStateToInstance(inst, onTop);
+        }
+    }
+
+    _sendLayerStateToInstance(inst, onTop) {
+        // ToDo: GTK Widget layer change;
+        if (inst.kind === 'html' && inst.host)
+            this._updateHtmlWidgetLayer(inst, onTop);
+    }
+
+    _updateWidgetsSelectionState() {
+        for (const inst of this._instances.values()) {
+            const selected = inst.instanceId === this._selectedInstanceId;
+            // To Do: GTK Widget seleted state
+            if (inst.kind === 'html' && inst.actor && inst.host)
+                this._updateHtmlWidgetSelected(inst, selected);
+        }
+    }
+
+    _updateTheme(inst, theme) {
+        // To Do: GTK Widget layer change
+        if (inst.kind === 'html' && inst.actor && inst.host)
+            this._updateHtmlWidgetTheme(inst, theme);
+    }
+
+    _updateAnimation(inst, reducedMotion) {
+        // To Do : Gtk Widget layer change
+        if (inst.kind === 'html' && inst.actor && inst.host)
+            this._updateHtmlWidgetAnimation(inst, reducedMotion);
     }
 
     /* ====================================================================
@@ -1291,6 +1409,47 @@ const WidgetManager = class {
 
         inst.config = newConfig;
         this._stateChanged();
+    }
+
+    _debugHostState(op, inst, patch) {
+        if (!(WIDGET_MANAGER_DEBUG & WidgetManagerDebugFlags.HOST_STATE))
+            return;
+
+        const id = inst?.instanceId ?? '<none>';
+        console.log('WidgetManager[host-state]', op, 'id=', id, 'patch=', patch);
+    }
+
+    _pushFullHostStateForInstance(inst) {
+        if (!inst || inst.kind !== 'html' || !inst.host)
+            return;
+
+        const state = this._computeHostStateForInstance(inst);
+        this._debugHostState('full', inst, state);
+        inst.host.setHostStatePatch(state);
+    }
+
+    _updateHtmlWidgetSelected(inst, selected) {
+        const patch = {selected};
+        this._debugHostState('selected', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    _updateHtmlWidgetAnimation(inst, reducedMotion) {
+        const patch = {reducedMotion};
+        this._debugHostState('reducedMotion', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    _updateHtmlWidgetLayer(inst, onTop) {
+        const patch = {editMode: !!onTop};
+        this._debugHostState('editMode', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    _updateHtmlWidgetTheme(inst, theme) {
+        const patch = {theme};
+        this._debugHostState('theme', inst, patch);
+        inst.host.setHostStatePatch(patch);
     }
 
     /* =====================================================================

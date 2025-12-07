@@ -87,6 +87,47 @@ const HtmlWidgetHost = class {
         this._frame = null;
     }
 
+    setHostStatePatch(patch) {
+        if (!patch || typeof patch !== 'object')
+            return;
+
+        let script;
+        try {
+            script =
+            'if (window.ding && ' +
+            'typeof window.ding._setHostState === "function") ' +
+            `window.ding._setHostState(${
+                JSON.stringify(patch)
+            });`;
+        } catch (e) {
+            console.error('HtmlWidgetHost: failed to build host state script:', e);
+            return;
+        }
+
+        try {
+            this.webView.evaluate_javascript(
+                script,
+                -1,
+                null,
+                null,
+                null,
+                (wv, res) => {
+                    try {
+                        wv.evaluate_javascript_finish(res);
+                    } catch (e) {
+                        console.error(
+                            'HtmlWidgetHost: failed to finish host state JS:', e
+                        );
+                    }
+                }
+            );
+        } catch (e) {
+            console.error(
+                'HtmlWidgetHost: failed to send host state to widget:', e
+            );
+        }
+    }
+
     async _loadHtml() {
         if (!this._widgetRegistry) {
             this._loadFallback();
