@@ -1,12 +1,35 @@
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
- * Shared window.ding API injected into HTML widgets.
+ * Gtk4 Port Copyright (C) 2022 - 2025 Sundeep Mediratta (smedius@gmail.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+
+
+// widget-js-api.js
+// Exports the script that gets injected into each WebView.
 
 export const WIDGET_API =
 `(function() {
-        if (window.ding)
-            return;
+    'use strict';
+
+    // Avoid re-injecting if the page has already been initialized
+    if (window.ding)
+        return;
+
+    // ---------------------------------------------------------------------
+    // Upward channel: widget -> host (via WebKit messageHandler)
+    // ---------------------------------------------------------------------
 
     function post(message) {
         try {
@@ -19,12 +42,18 @@ export const WIDGET_API =
                 JSON.stringify(message)
             );
         } catch (e) {
-            // optional: this is page-side console, not GJS
-            console.error('ding: post failed', e);
+            try {
+                console.error('ding: post failed', e);
+            } catch (_ignored) {
+                // ignore logging failures
+            }
         }
     }
 
-    // Minimal query param helper no URLSearchParams
+    // ---------------------------------------------------------------------
+    // Small helper: query parameter parsing
+    // ---------------------------------------------------------------------
+
     function getQueryParam(qs, key) {
         if (!qs || qs.length <= 1)
             return null;
@@ -43,14 +72,126 @@ export const WIDGET_API =
                 }
             }
         }
+
         return null;
     }
 
-    // Simple request/response map for getConfig
+    // ---------------------------------------------------------------------
+    // getConfig request/response plumbing
+    // ---------------------------------------------------------------------
+
     var pending = new Map();
     var msgCounter = 1;
 
-    // Derive initial instanceId from URL
+    // Host responds to getConfig by running:
+    //   window.postMessage({ _dingInternal: true, requestId, config }, '*');
+    window.addEventListener('message', function(event) {
+        var data = event.data;
+        if (!data || data._dingInternal !== true)
+            return;
+
+        var requestId = data.requestId;
+        var config = data.config;
+
+        var resolver = pending.get(requestId);
+        if (resolver) {
+            pending.delete(requestId);
+            try {
+                resolver(config);
+            } catch (e) {
+                try {
+                    console.error('ding: getConfig resolver failed', e);
+                } catch (_ignored) {}
+            }
+        }
+    });
+
+    // ---------------------------------------------------------------------
+    // Host state (downward channel)
+    // ---------------------------------------------------------------------
+
+    var _hostState = {
+        editMode: false,
+        selected: false,
+        theme: 'light',
+        visible: true,
+        reducedMotion: false,
+        direction: 'ltr',
+        locale: (typeof navigator !== 'undefined' && navigator.language) ?
+            navigator.language :
+            'en_US',
+    };
+
+    var _hostStateListeners = new Set();
+
+    // ---------------------------------------------------------------------
+    // Page-side debug flag:
+    // Host can flip this with:
+    //   webView.evaluate_javascript("window.DING_DEBUG_HOST_STATE = true;", ...)
+    // ---------------------------------------------------------------------
+    window.DING_DEBUG_HOST_STATE = false;
+
+    function _debugHostState(msg, data) {
+        if (!window.DING_DEBUG_HOST_STATE)
+            return;
+
+        try {
+            console.log('ding[host-state]', msg, data);
+        } catch (_e) {
+            // ignore
+        }
+    }
+
+    function _cloneHostState() {
+        var out = {};
+        for (var k in _hostState) {
+            if (Object.prototype.hasOwnProperty.call(_hostState, k))
+                out[k] = _hostState[k];
+        }
+        return out;
+    }
+
+    function _notifyHostStateListeners() {
+        var snapshot = _cloneHostState();
+        _debugHostState('notify', snapshot);
+
+        _hostStateListeners.forEach(function(cb) {
+            try {
+                cb(snapshot);
+            } catch (e) {
+                try {
+                    console.error('ding: hostState listener failed', e);
+                } catch (_ignored) {}
+            }
+        });
+    }
+
+    function _setHostState(patch) {
+        if (!patch || typeof patch !== 'object')
+            return;
+
+        _debugHostState('patch', patch);
+
+        var changed = false;
+        for (var key in patch) {
+            if (!Object.prototype.hasOwnProperty.call(patch, key))
+                continue;
+
+            var value = patch[key];
+            if (_hostState[key] !== value) {
+                _hostState[key] = value;
+                changed = true;
+            }
+        }
+
+        if (changed)
+            _notifyHostStateListeners();
+    }
+
+    // ---------------------------------------------------------------------
+    // Instance ID derivation from URL query parameters
+    // ---------------------------------------------------------------------
+
     var initialInstanceId = null;
     try {
         var search = (window.location && window.location.search) || '';
@@ -61,15 +202,27 @@ export const WIDGET_API =
         if (qid)
             initialInstanceId = qid;
     } catch (e) {
-        // ignore, can still set instanceId later if needed
+        // ignore
     }
 
+    // ---------------------------------------------------------------------
+    // Public API: window.ding
+    // ---------------------------------------------------------------------
+
     window.ding = {
+        apiVersion: 1,
         instanceId: initialInstanceId,
+
+        // Expose raw post() if widgets want it
+        post: post,
 
         getInstanceId: function() {
             return this.instanceId;
         },
+
+        // -----------------------------
+        // Widget -> host helpers
+        // -----------------------------
 
         log: function(message) {
             post({
@@ -82,6 +235,7 @@ export const WIDGET_API =
         saveConfig: function(config) {
             if (!this.instanceId)
                 return;
+
             post({
                 type: 'updateConfig',
                 instanceId: this.instanceId,
@@ -103,21 +257,51 @@ export const WIDGET_API =
                 });
             });
         },
+
+        // -----------------------------
+        // Host -> widget helpers
+        // -----------------------------
+
+        /**
+         * Returns a shallow copy of the current host state:
+         * {
+         *   editMode, selected, theme, visible,
+         *   reducedMotion, direction, locale
+         * }
+         */
+        getHostState: function() {
+            return _cloneHostState();
+        },
+
+        /**
+         * Subscribe to host state changes.
+         * Returns an unsubscribe() function.
+         */
+        onHostStateChanged: function(cb) {
+            if (typeof cb !== 'function')
+                return function() {};
+
+            _hostStateListeners.add(cb);
+
+            // Immediately deliver current snapshot
+            try {
+                cb(_cloneHostState());
+            } catch (e) {
+                try {
+                    console.error('ding: hostState listener failed (initial)', e);
+                } catch (_ignored) {}
+            }
+
+            return function() {
+                _hostStateListeners.delete(cb);
+            };
+        },
+
+        // ---------------------------------------------------------------------
+        // INTERNAL: host-only entrypoint. The GJS side calls this via
+        // evaluate_javascript() to push patches into _hostState.
+        // ---------------------------------------------------------------------
+
+        _setHostState: _setHostState,
     };
-
-    window.addEventListener('message', function(event) {
-        var data = event.data;
-        if (!data || data._dingInternal !== true)
-            return;
-
-        var requestId = data.requestId;
-        var config = data.config;
-
-        var resolver = pending.get(requestId);
-        if (resolver) {
-            pending.delete(requestId);
-            resolver(config);
-        }
-    });
-
 })();`;
