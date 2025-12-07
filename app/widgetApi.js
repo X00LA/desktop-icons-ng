@@ -142,6 +142,31 @@ export const WIDGET_API =
         }
     }
 
+    function _applyHostStateToDom() {
+        try {
+            var docEl = document.documentElement;
+            var body = document.body;
+
+            if (!docEl || !body)
+                return;
+
+            // Direction
+            docEl.dir = _hostState.direction || 'ltr';
+
+            // Theme
+            body.dataset.theme = _hostState.theme || 'light';
+
+            // Edit mode & selection
+            body.classList.toggle('ding-edit-mode', !!_hostState.editMode);
+            body.classList.toggle('ding-selected', !!_hostState.selected);
+
+            // Reduced motion:
+            body.classList.toggle('ding-reduced-motion', !!_hostState.reducedMotion);
+        } catch (_e) {
+            // Don't let DOM sync failures break host-state updates
+        }
+    }
+
     function _cloneHostState() {
         var out = {};
         for (var k in _hostState) {
@@ -154,6 +179,8 @@ export const WIDGET_API =
     function _notifyHostStateListeners() {
         var snapshot = _cloneHostState();
         _debugHostState('notify', snapshot);
+
+        _applyHostStateToDom()
 
         _hostStateListeners.forEach(function(cb) {
             try {
