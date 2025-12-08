@@ -1068,8 +1068,14 @@ const WidgetManager = class {
         if (!frame)
             return;
 
+        let allocWidth = frame.width;
+        const alloc = inst.actor?.get_allocation?.();
+
+        if (alloc)
+            allocWidth = alloc.width;
+
         const size = 28; // matches CSS button size
-        const x = frame.x + (frame.width / 2) - (size / 2);
+        const x = frame.x + (allocWidth / 2) - (size / 2);
         const y = frame.y - size - 6;
 
         if (!this._chrome.get_parent())
