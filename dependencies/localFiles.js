@@ -37,3 +37,4 @@ export * as WidgetManager from '../app/widgetManager.js';
 export {WidgetRegistry} from '../app/widgetRegistry.js';
 export {HtmlWidgetHost} from '../app/htmlWidgetHost.js';
 export {WIDGET_API} from '../app/widgetApi.js';
+export {FallbackHtml} from '../app/fallbackHtml.js';
