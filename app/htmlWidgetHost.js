@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {Gtk, WebKit} from '../dependencies/gi.js';
+import {Gtk, WebKit, Gdk} from '../dependencies/gi.js';
 import {FallbackHtml} from '../dependencies/localFiles.js';
 
 export {HtmlWidgetHost};
@@ -54,6 +54,15 @@ const HtmlWidgetHost = class {
             web_context: params.webContext,
             user_content_manager: params.userContentManager,
         });
+        const settings = this._webView.get_settings();
+        settings.set_enable_write_console_messages_to_stdout(true);
+        settings.set_enable_webgl(true);
+        this._webView.set_background_color(new Gdk.RGBA({
+            red: 0,
+            green: 0,
+            blue: 0,
+            alpha: 0,
+        }));
 
         this._frame.set_child(this._webView);
 
