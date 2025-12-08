@@ -19,6 +19,14 @@
 // widget-js-api.js
 // Exports the script that gets injected into each WebView.
 
+const transparencyCSS = `
+ html, body, * {
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+            }
+`;
+
 export const WIDGET_API =
 `(function() {
     'use strict';
@@ -26,6 +34,16 @@ export const WIDGET_API =
     // Avoid re-injecting if the page has already been initialized
     if (window.ding)
         return;
+
+    try {
+        const style = document.createElement('style');
+        style.id = 'ding-widget-background';
+        style.textContent = \`${transparencyCSS}\`;
+        document.documentElement.insertAdjacentElement('afterbegin', style);
+    } catch (e) {
+        // Failing to inject style is non-fatal.
+        console.error('ding: failed to inject default style', e);
+    }
 
     // ---------------------------------------------------------------------
     // Upward channel: widget -> host (via WebKit messageHandler)
