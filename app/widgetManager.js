@@ -978,7 +978,6 @@ const WidgetManager = class {
 
             inst.host = host;
             actor = host.actor;
-            this._pushFullHostStateForInstance(inst);
         } else if (kind === 'gtk') {
             actor = this._createGtkActorForInstance(inst, frame);
         } else {
@@ -1358,13 +1357,14 @@ const WidgetManager = class {
         case 'getConfig':
             this._doWidgetGetConfig(instanceId, requestId, inst);
             break;
+
+        case 'hostReady':
+            this._pushFullHostStateForInstance(inst);
+            break;
         }
     }
 
     _doWidgetGetConfig(instanceId, requestId, inst) {
-        console.log(
-            `WidgetManager: replying to getConfig for instance ${instanceId}`
-        );
         const host = inst.host;
         if (!host || !host.webView)
             return;

@@ -114,7 +114,6 @@ export const WIDGET_API =
         editMode: false,
         selected: false,
         theme: 'light',
-        visible: true,
         reducedMotion: false,
         direction: 'ltr',
         locale: (typeof navigator !== 'undefined' && navigator.language) ?
@@ -331,4 +330,36 @@ export const WIDGET_API =
 
         _setHostState: _setHostState,
     };
+        
+    (function() {
+        function doInitialDomSync() {
+            try {
+                _debugHostState('initial-dom-sync', _cloneHostState());
+                _notifyHostStateListeners();
+            } catch (_e) {
+                // Ignore; we don't want this to break the widget
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            // Body not ready yet; wait for DOMContentLoaded
+            document.addEventListener('DOMContentLoaded', function onReady() {
+                document.removeEventListener('DOMContentLoaded', onReady);
+                doInitialDomSync();
+            });
+        } else {
+            // DOM is already ready (e.g. script injected later)
+            doInitialDomSync();
+        }
+    })();
+
+    // Notify the host that the widget API is ready and has an instanceId
+    try {
+        post({
+            type: 'hostReady',
+            instanceId: initialInstanceId || null,
+        });
+    } catch (_e) {
+        // ignore
+    }
 })();`;
