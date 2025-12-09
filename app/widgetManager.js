@@ -91,8 +91,6 @@ const WidgetManager = class {
         this._webContext = null;
         this._userContentManager = null;
 
-        this._initWebKitRuntime();
-
         this.loadState(
             this._preferences.widgetState
         );
@@ -265,6 +263,8 @@ const WidgetManager = class {
         // Clear selection first so CSS + chrome are detached.
         this.selectInstance(null);
         this.removeInstance(toRemove);
+
+        this._stopWebkitIfUnneeded();
 
         return true;
     }
@@ -967,6 +967,7 @@ const WidgetManager = class {
 
         let actor = null;
         if (kind === 'html') {
+            this._initWebKitRuntime();
             const host = new HtmlWidgetHost({
                 instanceId: inst.instanceId,
                 widgetId: inst.widgetId,
@@ -1230,6 +1231,18 @@ const WidgetManager = class {
     /* ====================================================================
      * WebKit WebContext HTML widget support
      * ===================================================================== */
+    _stopWebkitIfUnneeded() {
+        const hasHtmlWidget =
+            Array.from(this._instances.values())
+                .some(inst => inst.actor?.get_first_child?.() instanceof
+                WebKit.WebView);
+
+        if (hasHtmlWidget)
+            return;
+
+        this._webContext = null;
+        this._userContentManager = null;
+    }
 
     _initWebKitRuntime() {
         if (this._webContext && this._userContentManager)
