@@ -1302,14 +1302,7 @@ const ControlGrid = class extends DrawGrid {
 
         this._eventKey.connect(
             'key-pressed',
-            (actor, keyval, keycode, state) => {
-                this._desktopManager.onKeyPress(
-                    keyval,
-                    keycode,
-                    state,
-                    this
-                );
-            }
+            this._onKeyPress.bind(this)
         );
 
         this._eventMotion = Gtk.EventControllerMotion.new();
@@ -1364,6 +1357,15 @@ const ControlGrid = class extends DrawGrid {
 
         this._setDropDestination(this._container);
         this._setDragSource(this._container);
+    }
+
+    _onKeyPress(actor, keyval, keycode, state)  {
+        this._desktopManager.onKeyPress(
+            keyval,
+            keycode,
+            state,
+            this
+        );
     }
 
     _doGesturePress(actor, nPress, x, y) {
@@ -2422,6 +2424,8 @@ const WidgetGrid = class extends ControlGrid {
             // Input: widget layer active, icons inert
             this._container.set_can_target(false);
             this._widgetContainer.set_can_target(true);
+            this._desktopManager.unselectAll();
+            this._mainapp.activate_action('app.textEntryTurnOff', null);
         } else {
         // Icons above widgets (normal mode)
         // Draw order: widgets (bottom), icons (top)
@@ -2436,10 +2440,18 @@ const WidgetGrid = class extends ControlGrid {
             this._widgetContainer.set_can_target(false);
 
             this._desktopManager.widgetManager?.clearSelectedInstance();
+            this._mainapp.activate_action('app.textEntryTurnOn', null);
         }
 
         this._desktopManager.widgetManager
             ?.handleWidgetContainerLayerChange(this.monitorIndex, this._widgetContainerOnTop);
+    }
+
+    _onKeyPress(actor, keyval, keycode, state)  {
+        if (this._widgetContainerOnTop)
+            return true;
+
+        return super._onKeyPress(actor, keyval, keycode, state);
     }
 
     _onWidgetLongPress(gesture, x, y) {
