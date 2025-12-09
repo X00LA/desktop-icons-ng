@@ -38,17 +38,16 @@ const HtmlWidgetHost = class {
         this._frameRect = params.frameRect;
         this._widgetRegistry = params.widgetRegistry;
 
-        this._frame = new Gtk.Frame();
+        this._frame = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            homogeneous: false,
+        });
         this._frame.set_size_request(
             this._frameRect.width,
             this._frameRect.height
         );
-        this._frame.set_margin_top(2);
-        this._frame.set_margin_bottom(2);
-        this._frame.set_margin_start(2);
-        this._frame.set_margin_end(2);
-
         this._frame.set_overflow(Gtk.Overflow.HIDDEN);
+        this._frame.set_name('ding-widget-frame');
 
         this._webView = new WebKit.WebView({
             web_context: params.webContext,
@@ -63,8 +62,11 @@ const HtmlWidgetHost = class {
             blue: 0,
             alpha: 0,
         }));
+        this._webView.set_name('ding-widget-webview');
+        this._webView.set_hexpand(true);
+        this._webView.set_vexpand(true);
 
-        this._frame.set_child(this._webView);
+        this._frame.append(this._webView);
 
         this._frame.instanceId = this._instanceId;
         this._frame.widgetId = this._widgetId;
