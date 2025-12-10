@@ -19,7 +19,7 @@ import {Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 import {WidgetRegistry} from '../dependencies/localFiles.js';
 import {HtmlWidgetHost} from '../dependencies/localFiles.js';
-import {WIDGET_API} from '../dependencies/localFiles.js';
+import {WebWidgetContext} from '../dependencies/localFiles.js';
 
 /**
  * WidgetManager
@@ -88,8 +88,7 @@ const WidgetManager = class {
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
 
-        this._webContext = null;
-        this._userContentManager = null;
+        this._webWidgetContext = null;
 
         this.loadState(
             this._preferences.widgetState
@@ -401,6 +400,7 @@ const WidgetManager = class {
         if (!instanceId) {
             this._detachChrome();
             this._updateWidgetsSelectionState();
+            this._webWidgetContext.closePreferencesIfAny();
             return;
         }
 
@@ -409,6 +409,7 @@ const WidgetManager = class {
             this._selectedInstanceId = null;
             this._detachChrome();
             this._updateWidgetsSelectionState();
+            this._webWidgetContext.closePreferencesForInstance();
             return;
         }
 
@@ -967,14 +968,15 @@ const WidgetManager = class {
 
         let actor = null;
         if (kind === 'html') {
-            this._initWebKitRuntime();
+            const webCtx = this._ensureWebWidgetContext();
+
             const host = new HtmlWidgetHost({
                 instanceId: inst.instanceId,
                 widgetId: inst.widgetId,
                 frameRect: frame,
                 widgetRegistry: this._widgetRegistry,
-                webContext: this._webContext,
-                userContentManager: this._userContentManager,
+                webContext: webCtx.webContext,
+                userContentManager: webCtx.userContentManager,
             });
 
             inst.host = host;
@@ -1231,6 +1233,16 @@ const WidgetManager = class {
     /* ====================================================================
      * WebKit WebContext HTML widget support
      * ===================================================================== */
+    _ensureWebWidgetContext() {
+        if (!this._webWidgetContext) {
+            this._webWidgetContext =
+                new WebWidgetContext(this._desktopManager, this);
+        }
+
+        return this._webWidgetContext;
+    }
+
+
     _stopWebkitIfUnneeded() {
         const hasHtmlWidget =
             Array.from(this._instances.values())
@@ -1240,147 +1252,8 @@ const WidgetManager = class {
         if (hasHtmlWidget)
             return;
 
-        this._webContext = null;
-        this._userContentManager = null;
-    }
-
-    _initWebKitRuntime() {
-        if (this._webContext && this._userContentManager)
-            return;
-
-        // Shared WebKit plumbing: one WebContext, one UserContentManager
-        this._webContext = new WebKit.WebContext();
-        this._userContentManager = new WebKit.UserContentManager();
-
-        const defaultWorld = null; // default world
-        try {
-            this._userContentManager.register_script_message_handler(
-                'dingWidget',
-                defaultWorld
-            );
-        } catch (e) {
-            console.error(
-                'WidgetManager: failed to register dingWidget handler:',
-                e
-            );
-        }
-
-        this._userContentManager.connect(
-            'script-message-received::dingWidget',
-            this._onWidgetScriptMessage.bind(this)
-        );
-
-        // Inject widget API: window.ding
-        const apiSource = WIDGET_API;
-
-        const whitelist = null;
-        const blacklist = null;
-        try {
-            const userScript = WebKit.UserScript.new(
-                apiSource,
-                WebKit.UserContentInjectedFrames.ALL_FRAMES,
-                WebKit.UserScriptInjectionTime.START,
-                whitelist,
-                blacklist
-            );
-            this._userContentManager.add_script(userScript);
-        } catch (e) {
-            console.error(
-                'WidgetManager: failed to install ding user script:',
-                e
-            );
-        }
-    }
-
-    _onWidgetScriptMessage(_manager, jsResult) {
-        let jsValue;
-
-        try {
-            if (typeof jsResult.get_js_value === 'function')
-                jsValue = jsResult.get_js_value();
-            else if (typeof jsResult.get_value === 'function')
-                jsValue = jsResult.get_value();
-            else
-                jsValue = jsResult;
-        } catch (e) {
-            console.error('WidgetManager: failed to read widget message:', e);
-            return;
-        }
-
-        if (jsValue === undefined || jsValue === null)
-            return;
-
-        // WebKit6 JSC.Value -> string
-        let json = null;
-        try {
-            if (jsValue.is_string && jsValue.is_string())
-                json = jsValue.to_string();
-            else if (jsValue.to_json && jsValue.is_object && jsValue.is_object())
-                json = jsValue.to_json(0); // stringify objects
-            else if (jsValue.to_string)
-                json = jsValue.to_string();
-        } catch (e) {
-            console.error('WidgetManager: failed to convert widget message:', e);
-            return;
-        }
-
-        if (typeof json !== 'string') {
-            console.warn(
-                'WidgetManager: unexpected widget message payload',
-                json,
-                typeof json,
-                'raw jsValue:',
-                jsValue,
-                'ctor:',
-                jsValue?.constructor?.name
-            );
-            return;
-        }
-
-        let payload;
-        try {
-            payload = JSON.parse(json);
-        } catch (e) {
-            console.error('WidgetManager: invalid widget JSON payload:', e);
-            return;
-        }
-
-        if (!payload || typeof payload !== 'object')
-            return;
-
-        const {instanceId, type, config, message, requestId} = payload;
-
-        // let *all* logs through so we can see bootstrap too
-        if (type === 'log') {
-            console.log(
-                'HtmlWidget log:',
-                '(instanceId=', instanceId, ')',
-                message
-            );
-            return;
-        }
-
-        if (!instanceId || typeof instanceId !== 'string')
-            return;
-
-        const inst = this._instances.get(instanceId);
-        if (!inst)
-            return;
-
-        switch (type) {
-        case 'updateConfig':
-            if (config && typeof config === 'object')
-                this._updateInstanceConfig(instanceId, config);
-            break;
-
-        case 'getConfig':
-            this._doWidgetGetConfig(instanceId, requestId, inst);
-            break;
-
-        case 'hostReady':
-            this._pushFullHostStateForInstance(inst);
-            break;
-        }
+        this._webWidgetContext.destroy();
+        this._webWidgetContext = null;
     }
 
     _doWidgetGetConfig(instanceId, requestId, inst) {
