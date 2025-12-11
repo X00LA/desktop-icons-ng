@@ -95,18 +95,17 @@ const WebWidgetContext = class {
     /**
      * Open or focus the preferences window for a given instance.
      *
-     * Constraints (as per design):
      *  - Only one prefs window at a time (shared runtime).
      *  - Only opens if that instance is currently selected.
      *  - If already open for another instance, closes and reopens for this one.
      *
      * WidgetManager should:
-     *  - Call this in response to gear-icon click for the selected widget.
-     *  - Call closePreferencesForInstance() or closePreferencesIfForInstance()
+     *  - Calls this in response to gear-icon click for the selected widget.
+     *  - Calls closePreferencesForInstance() or closePreferencesIfForInstance()
      *    when unselecting/destroying the widget.
      *
      * @param {string} instanceId
-     * @param {string} prefsUri - ding-widget://... or file://... for prefs.html
+     * @param {string} prefsUri
      */
     openPreferencesForInstance(instanceId, prefsUri) {
         if (!instanceId || !prefsUri)
@@ -163,7 +162,6 @@ const WebWidgetContext = class {
         this._prefsWebView = webView;
         this._prefsInstanceId = instanceId;
 
-        // Close handling: clear refs and do not veto close
         window.connect('close-request', () => {
             this._prefsWindow = null;
             this._prefsWebView = null;
@@ -171,15 +169,18 @@ const WebWidgetContext = class {
             return false;
         });
 
-        // Load prefs URI
         try {
-            webView.load_uri(prefsUri);
+            // Construct jailed URI; realpath enforcement happens in the handler.
+            const dingUri = `ding-widget://${instanceId}/${prefsUri}`;
+            webView.load_uri(dingUri);
         } catch (e) {
             console.error(
-                'WebWidgetContext: failed to load prefs URI',
+                'WebWidgetContext: failed to load prefs URI (ding-widget)',
                 prefsUri,
                 e
             );
+            window.destroy();
+            return;
         }
 
         window.present();
