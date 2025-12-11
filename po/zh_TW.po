@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Chinese (Traditional) <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hant/>\n"
+"PO-Revision-Date: 2025-12-11 17:00+0000\n"
+"Last-Translator: Victor Tseng <palatis@gmail.com>\n"
+"Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
+"projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hant/>\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -31,9 +31,8 @@ msgstr "文件"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "調整"
+msgstr "調校"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
@@ -81,7 +80,7 @@ msgstr "桌面圖示的大小"
 
 #: app/adwPreferencesWindow.js:226
 msgid "Tiny"
-msgstr "更小圖示"
+msgstr "微小"
 
 #: app/adwPreferencesWindow.js:227
 msgid "Small"
@@ -97,32 +96,27 @@ msgstr "大圖示"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr "新圖示排序位置"
+msgstr "新圖示對齊"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
 msgid "Top left corner"
-msgstr "左上角"
+msgstr "左上"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
 msgid "Top right corner"
-msgstr "右上角"
+msgstr "右上"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
 msgid "Bottom left corner"
-msgstr "左下角"
+msgstr "左下"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
 msgid "Bottom right corner"
-msgstr "右下角"
+msgstr "右下"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "首先將新圖標添加到輔助監視器（如果有）"
+msgstr "優先將圖示新增至第二個螢幕"
 
 #: app/adwPreferencesWindow.js:244
 #, fuzzy
@@ -130,9 +124,8 @@ msgid "Show the personal folder on the desktop"
 msgstr "在桌面上顯示個人文件夾"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
-msgstr "在桌面上顯示垃圾桶圖標"
+msgstr "在桌面上顯示垃圾桶"
 
 #: app/adwPreferencesWindow.js:246
 #, fuzzy
@@ -145,9 +138,8 @@ msgid "Show network drives on the desktop"
 msgstr "在桌面上顯示網絡驅動器"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "將新驅動器添加到桌面的另一側"
+msgstr "將新增的磁碟圖示放在桌面的另一邊"
 
 #: app/adwPreferencesWindow.js:250
 #, fuzzy
@@ -166,9 +158,8 @@ msgid "Add an emblem to soft links"
 msgstr "為軟鏈接添加徽章"
 
 #: app/adwPreferencesWindow.js:253
-#, fuzzy
 msgid "Use dark text in icon labels"
-msgstr "在圖標標籤中使用深色文本"
+msgstr "在圖示標籤中使用暗色文字"
 
 #: app/adwPreferencesWindow.js:257
 #, fuzzy
@@ -192,17 +183,16 @@ msgid "Always"
 msgstr "總是"
 
 #: app/adwPreferencesWindow.js:267
-#, fuzzy
 msgid "On this computer only"
-msgstr "僅在此計算機上"
+msgstr "僅這台電腦上"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
-msgstr "從不"
+msgstr "永不"
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr "在快速選單顯示永久刪除"
+msgstr "在右鍵選單中顯示「永久刪除」選項"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
@@ -248,16 +238,15 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "在您的網頁瀏覽器中幫助翻譯"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
 msgstr ""
 
 #: app/appChooser.js:54
-#, fuzzy
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr "選擇要打開的應用程序 <b>{foo}</b>"
+msgstr "選擇要開啟 <b> {foo} </b> 的應用程式"
 
 #: app/appChooser.js:62
 #, fuzzy
@@ -275,14 +264,12 @@ msgid "Open File"
 msgstr "打開文件"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
-msgstr "更改默認應用程序時出錯"
+msgstr "變更預設應用程式時發生錯誤"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr "將 {foo} 設置為 {mimetype} 的默認應用程序時出錯"
+msgstr "將 {foo} 設定為開啟 {mimetype} 的預設應用程式時發生錯誤"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -301,26 +288,22 @@ msgid "Rename"
 msgstr "重新命名"
 
 #: app/autoAr.js:71
-#, fuzzy
 msgid "AutoAr is not installed"
 msgstr "AutoAr 未安裝"
 
 #: app/autoAr.js:72
-#, fuzzy
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
-msgstr "為了能夠使用壓縮文件，請安裝 file-roller 和/或 gir-1.2-gnomeAutoAr"
+msgstr "要操作壓縮檔，請安裝 file-roller 及/或 gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
-#, fuzzy
 msgid "Extracting files"
-msgstr "提取文件"
+msgstr "正在解壓縮檔案"
 
 #: app/autoAr.js:220
-#, fuzzy
 msgid "Compressing files"
-msgstr "壓縮文件"
+msgstr "正在壓縮檔案"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
 #: app/desktopManager.js:1243 app/fileItemMenu.js:633
@@ -333,54 +316,44 @@ msgid "Enter a password here"
 msgstr "在此輸入密碼"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "刪除部分文件“${outputFile}”"
+msgstr "移除不完整的檔案 '${outputFile}'"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
-msgstr "創建目標文件夾"
+msgstr "正在建立目的資料夾"
 
 #: app/autoAr.js:405
-#, fuzzy
 msgid "Extracting files into '${outputPath}'"
-msgstr "將文件提取到“${outputPath}”中"
+msgstr "將檔案解壓縮至 '${outputPath}'"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
-msgstr "提取完成"
+msgstr "解壓縮完成"
 
 #: app/autoAr.js:436
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "提取“${fullPathFile}”已完成。"
+msgstr "檔案 '${fullPathFile}' 解壓縮完成。"
 
 #: app/autoAr.js:442
-#, fuzzy
 msgid "Extraction cancelled"
-msgstr "提取已取消"
+msgstr "解壓縮已取消"
 
 #: app/autoAr.js:443
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr "用戶已取消提取“${fullPathFile}”。"
+msgstr "解壓縮 '${fullPathFile}' 檔案被使用者取消。"
 
 #: app/autoAr.js:453
-#, fuzzy
 msgid "Passphrase required for ${filename}"
 msgstr "${filename} 需要密碼"
 
 #: app/autoAr.js:456
-#, fuzzy
 msgid "Error during extraction"
-msgstr "提取過程中出錯"
+msgstr "解壓縮時出現錯誤"
 
 #: app/autoAr.js:483
-#, fuzzy
 msgid "Compressing files into '${outputFile}'"
-msgstr "將文件壓縮到“${outputFile}”"
+msgstr "將檔案壓縮成 '${outputFile}'"
 
 #: app/autoAr.js:496
 #, fuzzy
@@ -388,39 +361,32 @@ msgid "Compression completed"
 msgstr "壓縮完成"
 
 #: app/autoAr.js:497
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr "將文件壓縮到“${outputFile}”已完成。"
+msgstr "將檔案壓縮成 '${outputFile}' 已完成。"
 
 #: app/autoAr.js:501 app/autoAr.js:508
-#, fuzzy
 msgid "Cancelled compression"
-msgstr "取消壓縮"
+msgstr "壓縮已取消"
 
 #: app/autoAr.js:502
-#, fuzzy
 msgid "The output file '${outputFile}' already exists."
-msgstr "輸出文件“${outputFile}”已存在。"
+msgstr "目標檔案 '${outputFile}' 已存在。"
 
 #: app/autoAr.js:509
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "用戶已取消將文件壓縮到“${outputFile}”。"
+msgstr "壓縮檔案 '${outputFile}' 被使用者取消。"
 
 #: app/autoAr.js:512
-#, fuzzy
 msgid "Error during compression"
-msgstr "壓縮時出錯"
+msgstr "壓縮時出現錯誤"
 
 #: app/autoAr.js:547
-#, fuzzy
 msgid "Create archive"
-msgstr "創建檔案"
+msgstr "建立壓縮檔"
 
 #: app/autoAr.js:571
-#, fuzzy
 msgid "Archive name"
-msgstr "檔案名稱"
+msgstr "壓縮檔名"
 
 #: app/autoAr.js:604
 #, fuzzy
@@ -433,29 +399,24 @@ msgid "Create"
 msgstr "創造"
 
 #: app/autoAr.js:688
-#, fuzzy
 msgid "Compatible with all operating systems."
-msgstr "與所有操作系統兼容。"
+msgstr "與所有作業系統相容。"
 
 #: app/autoAr.js:694
-#, fuzzy
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr "受密碼保護的 .zip，必須安裝在 Windows 和 Mac 上。"
+msgstr "有密碼保護的 .zip，在 Windows 和 Mac 上需要安裝。"
 
 #: app/autoAr.js:700
-#, fuzzy
 msgid "Smaller archives but Linux and Mac only."
-msgstr "較小的檔案，但僅限 Linux 和 Mac。"
+msgstr "較小的壓縮檔，僅限 Linux 與 Mac。"
 
 #: app/autoAr.js:706
-#, fuzzy
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr "檔案較小，但必須安裝在 Windows 和 Mac 上。"
+msgstr "較小的壓縮檔，在 Windows 與 Mac 上必須安裝。"
 
 #: app/desktopManager.js:134
-#, fuzzy
 msgid "GNOME Files not found"
-msgstr "未找到 GNOME 文件"
+msgstr "找不到「GNOME 檔案」"
 
 #: app/desktopManager.js:135
 #, fuzzy
@@ -463,7 +424,6 @@ msgid "The GNOME Files application is required by Desktop Icons NG."
 msgstr "Desktop Icons NG 需要 GNOME Files 應用程序。"
 
 #: app/desktopManager.js:799
-#, fuzzy
 msgid "Move"
 msgstr "移動"
 
@@ -477,14 +437,12 @@ msgid "Link"
 msgstr "關聯"
 
 #: app/desktopManager.js:804
-#, fuzzy
 msgid "Choose Action for Files"
-msgstr "選擇文件操作"
+msgstr "為檔案選擇動作"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
-#, fuzzy
 msgid "Making SymLink Failed"
-msgstr "建立符號鏈接失敗"
+msgstr "建立符號連結失敗"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 #, fuzzy
@@ -502,17 +460,14 @@ msgid "Find Files on Desktop"
 msgstr "在桌面上查找文件"
 
 #: app/desktopManager.js:1500
-#, fuzzy
 msgid "Name"
-msgstr "姓名"
+msgstr "名稱"
 
 #: app/desktopManager.js:1501
-#, fuzzy
 msgid "Name Z-A"
 msgstr "名稱 Z-A"
 
 #: app/desktopManager.js:1502
-#, fuzzy
 msgid "Modified Time"
 msgstr "修改時間"
 
@@ -527,19 +482,16 @@ msgid "Size"
 msgstr "尺寸"
 
 #: app/desktopManager.js:1507
-#, fuzzy
 msgid "Keep Arranged…"
-msgstr "保持安排…"
+msgstr "保持排列…"
 
 #: app/desktopManager.js:1511
-#, fuzzy
 msgid "Keep Stacked by Type…"
-msgstr "保持按類型堆疊…"
+msgstr "按檔案類型保持堆疊…"
 
 #: app/desktopManager.js:1512
-#, fuzzy
 msgid "Sort Home/Drives/Trash…"
-msgstr "排序首頁/驅動器/垃圾箱…"
+msgstr "排序 家目錄/磁碟/垃圾桶…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -572,9 +524,8 @@ msgid "Arrange Icons"
 msgstr "排列圖標"
 
 #: app/desktopManager.js:1541
-#, fuzzy
 msgid "Arrange By…"
-msgstr "安排方式…"
+msgstr "排序方式…"
 
 #: app/desktopManager.js:1546
 #, fuzzy
@@ -591,23 +542,20 @@ msgid "Change Background…"
 msgstr "變更背景圖片…"
 
 #: app/desktopManager.js:1557
-#, fuzzy
 msgid "Desktop Icon Settings"
-msgstr "桌面圖標設置"
+msgstr "桌面圖示設定"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
 msgstr "顯示設定"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "Preferences Window is Open"
-msgstr "首選項窗口已打開"
+msgstr "偏好設定視窗已經開啟"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "This Window is open. Please switch to the active window."
-msgstr "此窗口已打開。請切換到活動窗口。"
+msgstr "此視窗已開啟，請切換到已經打開的視窗。"
 
 #: app/desktopManager.js:1615
 msgid "Settings"
@@ -619,14 +567,12 @@ msgid "Folder Creation Failed"
 msgstr "文件夾創建失敗"
 
 #: app/desktopManager.js:2560
-#, fuzzy
 msgid "Could not create folder"
-msgstr "無法創建文件夾"
+msgstr "無法建立資料夾"
 
 #: app/desktopManager.js:2603
-#, fuzzy
 msgid "Template Creation Error"
-msgstr "模板創建錯誤"
+msgstr "範本建立錯誤"
 
 #: app/desktopManager.js:2604
 #, fuzzy
@@ -639,14 +585,12 @@ msgid "Home"
 msgstr "家目錄"
 
 #: app/fileItem.js:267
-#, fuzzy
 msgid "Broken Link"
-msgstr "斷開的鏈接"
+msgstr "損壞的連接"
 
 #: app/fileItem.js:268
-#, fuzzy
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr "無法打開此文件，因為它是損壞的符號鏈接"
+msgstr "無法開啟此檔案，因為符號連結毀損"
 
 #: app/fileItem.js:307
 #, fuzzy
@@ -669,9 +613,8 @@ msgid "${appName} can not open files of this Type!"
 msgstr "${appName} 無法打開此類型的文件！"
 
 #: app/fileItem.js:350
-#, fuzzy
 msgid "Broken Desktop File"
-msgstr "損壞的桌面文件"
+msgstr "損壞的 .desktop 檔案"
 
 #: app/fileItem.js:351
 #, fuzzy
@@ -686,9 +629,8 @@ msgstr ""
 "<b>編輯文件以設置正確的可執行程序。</b>"
 
 #: app/fileItem.js:357
-#, fuzzy
 msgid "Invalid Permissions on Desktop File"
-msgstr "桌面文件的權限無效"
+msgstr ".desktop 檔案的權限無效"
 
 #: app/fileItem.js:358
 #, fuzzy
@@ -728,14 +670,13 @@ msgstr ""
 "<b>啟用“允許啟動”</b>"
 
 #: app/fileItemMenu.js:296
-#, fuzzy
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] "包含 {0} 項的新文件夾"
+msgstr[0] "內含 {0} 個項目的新資料夾"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
-msgstr "開啟所有項目……"
+msgstr "全部開啟…"
 
 #: app/fileItemMenu.js:308
 #, fuzzy
@@ -753,20 +694,19 @@ msgstr "開啟"
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
 msgid "Extract Here"
-msgstr "在這裡解開"
+msgstr "解壓縮至此"
 
 #: app/fileItemMenu.js:327
 msgid "Extract To..."
-msgstr "解開到…"
+msgstr "解壓縮至…"
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
-msgstr "用其他應用程式開啟所有……"
+msgstr "在其它應用程式中開啟全部…"
 
 #: app/fileItemMenu.js:332
-#, fuzzy
 msgid "Open With..."
-msgstr "打開用..."
+msgstr "用不同程式打開…"
 
 #: app/fileItemMenu.js:335
 #, fuzzy
@@ -779,14 +719,12 @@ msgid "Stack This Type"
 msgstr "堆疊此類型"
 
 #: app/fileItemMenu.js:342
-#, fuzzy
 msgid "Unstack This Type"
 msgstr "取消堆疊此類型"
 
 #: app/fileItemMenu.js:353
-#, fuzzy
 msgid "Run as a Program"
-msgstr "作為程序運行"
+msgstr "作為程式執行"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
@@ -797,44 +735,38 @@ msgid "Cut"
 msgstr "剪下"
 
 #: app/fileItemMenu.js:365
-#, fuzzy
 msgid "Move to..."
-msgstr "搬去..."
+msgstr "移動至…"
 
 #: app/fileItemMenu.js:366
-#, fuzzy
 msgid "Copy to..."
-msgstr "複製到..."
+msgstr "複製至…"
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
 msgstr "重新命名…"
 
 #: app/fileItemMenu.js:373
-#, fuzzy
 msgid "Create Link..."
-msgstr "創建鏈接..."
+msgstr "建立符號連接…"
 
 #: app/fileItemMenu.js:378
-#, fuzzy
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] "壓縮 {0} 個文件夾"
+msgstr[0] "壓縮 {0} 個資料夾"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
 msgid_plural "Compress {0} files"
-msgstr[0] "壓縮 {0} 檔案"
+msgstr[0] "壓縮 {0} 個檔案"
 
 #: app/fileItemMenu.js:392
-#, fuzzy
 msgid "Email to..."
-msgstr "發郵件給..."
+msgstr "以電子郵件傳送…"
 
 #: app/fileItemMenu.js:397
-#, fuzzy
 msgid "Send to Mobile Device"
-msgstr "發送至移動設備"
+msgstr "傳送至移動裝置"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
@@ -882,30 +814,25 @@ msgstr "在《檔案》中顯示"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
-msgstr "開啟終端器"
+msgstr "在终端機中開啟"
 
 #: app/fileItemMenu.js:551
-#, fuzzy
 msgid "Extraction Cancelled"
-msgstr "提取已取消"
+msgstr "解壓縮已取消"
 
 #: app/fileItemMenu.js:552
-#, fuzzy
 msgid "Unable to extract File, no destination folder"
-msgstr "無法提取文件，沒有目標文件夾"
+msgstr "無法解壓縮檔案，沒有目標目錄"
 
 #: app/fileItemMenu.js:584
-#, fuzzy
 msgid "Move Cancelled"
-msgstr "搬遷已取消"
+msgstr "移動已取消"
 
 #: app/fileItemMenu.js:585
-#, fuzzy
 msgid "Unable to move Files, no destination folder"
-msgstr "無法移動文件，沒有目標文件夾"
+msgstr "無法移動檔案，沒有目標資料夾"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
-#, fuzzy
 msgid "Select Destination"
 msgstr "選擇目的地"
 
@@ -914,18 +841,16 @@ msgid "Select"
 msgstr "選擇"
 
 #: app/fileItemMenu.js:671
-#, fuzzy
 msgid "Copy Cancelled"
 msgstr "複製已取消"
 
 #: app/fileItemMenu.js:672
-#, fuzzy
 msgid "Unable to copy Files, no destination folder"
-msgstr "無法複製文件，沒有目標文件夾"
+msgstr "無法複製檔案，沒有目標資料夾"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
-msgstr "無法寄送資料夾"
+msgstr "無法以電子郵件傳送目錄"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
@@ -950,17 +875,15 @@ msgstr "要在桌面圖標中使用此功能，您必須在系統中安裝“${p
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
-msgstr "無法找到指令"
+msgstr "找不到指令"
 
 #: app/resources/ui/ding-app-chooser.ui:47
-#, fuzzy
 msgid "Choose an app to open the selected files."
-msgstr "選擇一個應用程序來打開選定的文件。"
+msgstr "選擇開啟所選取的檔案的應用程式。"
 
 #: app/resources/ui/ding-app-chooser.ui:81
-#, fuzzy
 msgid "Always use for this file type"
-msgstr "始終用於此文件類型"
+msgstr "總是用在這個檔案類型"
 
 #: app/resources/ui/ding-app-chooser.ui:104
 #, fuzzy
@@ -986,7 +909,7 @@ msgstr "顯示個人資料夾"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
 msgid "Show the personal folder in the desktop."
-msgstr "在桌面顯示個人資料夾。"
+msgstr "在桌面上顯示個人資料夾。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
@@ -994,15 +917,15 @@ msgstr "顯示垃圾桶圖示"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:36
 msgid "Show the trash icon in the desktop."
-msgstr "在桌面顯示垃圾桶圖示。"
+msgstr "在桌面上顯示垃圾桶圖示。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
 msgid "New icons start corner"
-msgstr "新圖示排序方式"
+msgstr "新圖示擺放的角落"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
-msgstr "設定新圖示置放的位置"
+msgstr "會從選擇的角落開始擺放新圖示。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
 msgid "Show external drives in the desktop"
@@ -1010,49 +933,45 @@ msgstr "在桌面顯示外接硬碟"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:46
 msgid "Show the disk drives connected to the computer."
-msgstr "顯示連接於本機的硬碟"
+msgstr "顯示連線至電腦的磁碟驅動器。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:50
 msgid "Show network drives in the desktop"
-msgstr "在桌面顯示網路資料夾"
+msgstr "在桌面上顯示網路磁碟機"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:51
-#, fuzzy
 msgid "Show mounted network volumes in the desktop."
-msgstr "在桌面中顯示已安裝的網絡卷。"
+msgstr "在桌面上顯示已掛載的網路磁碟機。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:55
 msgid "Add new drives to the opposite side of the screen"
-msgstr "將新掛載硬碟置於螢幕的另一邊"
+msgstr "在螢幕的另一邊新增磁碟機"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:56
-#, fuzzy
 msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
-msgstr "將驅動器和卷添加到桌面時，請將它們添加到屏幕的另一側。"
+msgstr "當新的磁碟機被加入時，優先擺放至桌面的另一側。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 msgid "Shows a rectangle in the destination place during DnD"
-msgstr "拖曳同時在拖曳目的位置顯示矩形方格"
+msgstr "在拖放的目標區域顯示矩形"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
-msgstr "當執行拖曳，在圖示即將被置放的位置用半透明矩形顯示方格"
+msgstr "在拖放圖示時，以半透明矩形標示網格上的目標位置。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
-#, fuzzy
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr "對特殊文件夾進行排序 - 主目錄/垃圾驅動器。"
+msgstr "排序特殊資料夾 - Home/Trash 驅動器。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
-#, fuzzy
 msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
-msgstr "在桌面上排列圖標時，排序和更改主頁、垃圾箱和已安裝的網絡或外部驅動器的位置"
+msgstr "排序桌面圖示時，一併排序家目錄、垃圾桶、已掛載的網路磁碟機、與外接磁碟機"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 #, fuzzy
@@ -1060,14 +979,12 @@ msgid "Keep Icons Arranged"
 msgstr "保持圖標排列"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:71
-#, fuzzy
 msgid "Always keep Icons Arranged by the last arranged order"
-msgstr "始終保持圖標按最後排列的順序排列"
+msgstr "總是以上次的順序排列圖示"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
-#, fuzzy
 msgid "Arrange Order"
-msgstr "安排訂單"
+msgstr "排列順序"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
 #, fuzzy
@@ -1075,24 +992,20 @@ msgid "Icons Arranged by this property"
 msgstr "此屬性排列的圖標"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
-#, fuzzy
 msgid "Keep Icons Stacked"
-msgstr "保持圖標堆疊"
+msgstr "保持圖示堆疊"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
-#, fuzzy
 msgid "Always keep Icons Stacked, Similar types are grouped"
-msgstr "始終保持圖標堆疊，相似類型分組"
+msgstr "總是保持圖示堆疊，相似的類型會被歸類至同一群組"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
-#, fuzzy
 msgid "Type of Files to not Stack"
-msgstr "不堆疊的文件類型"
+msgstr "排除堆疊的檔案類型"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
-#, fuzzy
 msgid "An Array of strings types, Don't Stack these types of files"
-msgstr "字符串類型的數組，不要堆疊這些類型的文件"
+msgstr "一個字串陣列，不要排序這些類型的檔案"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:91
 #, fuzzy
@@ -1100,14 +1013,12 @@ msgid "Use Nemo instead of Nautilus to open folders."
 msgstr "使用 Nemo 而不是 Nautilus 打開文件夾。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:95
-#, fuzzy
 msgid "Add an emblem to links"
-msgstr "向鏈接添加標誌"
+msgstr "在連結中新增徽章"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:96
-#, fuzzy
 msgid "Add an emblem to allow to identify soft links."
-msgstr "添加標誌以允許識別軟鏈接。"
+msgstr "新增用以辨識符號連結的徽章。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:100
 #, fuzzy
@@ -1115,23 +1026,20 @@ msgid "Use black for label text"
 msgstr "使用黑色作為標籤文本"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:101
-#, fuzzy
 msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
-msgstr "將標籤文本塗成黑色而不是白色。使用淺色背景時很有用。"
+msgstr "使用黑色（而非白色）的標籤文字，在使用淺色背景時相當有用."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
-#, fuzzy
 msgid "Show new icons on non primary monitor if connected"
-msgstr "如果已連接，則在非主顯示器上顯示新圖標"
+msgstr "優先在次要顯示器上加入圖示（如果次要顯示器已連接）"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:106
-#, fuzzy
 msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
-msgstr "如果連接了第二台顯示器，新圖標將放置在非主顯示器上"
+msgstr "若次要顯示器已連接，新的圖示將會被放至非主要的顯示器"
 
 #, fuzzy
 #~ msgid "No Extraction Folder"

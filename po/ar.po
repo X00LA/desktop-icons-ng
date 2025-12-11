@@ -8,18 +8,17 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-06-11 23:37+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
-"Language-Team: Arabic <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/ar/>\n"
+"PO-Revision-Date: 2025-12-11 17:00+0000\n"
+"Last-Translator: Yassin Omer <yassinomer.work@gmail.com>\n"
+"Language-Team: Arabic <https://hosted.weblate.org/projects/gtk4-desktop-"
+"icons-ng/gtk4-maintenance-44-branch/ar/>\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 5.12-dev\n"
+"X-Generator: Weblate 5.15-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -27,549 +26,552 @@ msgstr "سطح المكتب"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
-msgstr ""
+msgstr "ملفات"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
 msgid "Tweaks"
-msgstr ""
+msgstr "تحسينات"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 msgid "About"
-msgstr ""
+msgstr "عنا"
 
 #: app/adwPreferencesWindow.js:197
 msgid "Desktop Settings"
-msgstr ""
+msgstr "إعدادات سطح المكتب"
 
 #: app/adwPreferencesWindow.js:198
 msgid "Settings for the Desktop Program"
-msgstr ""
+msgstr "إعدادات برنامج سطح المكتب"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
-msgstr ""
+msgstr "المجلدات"
 
 #: app/adwPreferencesWindow.js:203
 msgid "Desktop volumes display"
-msgstr ""
+msgstr "عرض وحدات تخزين سطح المكتب"
 
 #: app/adwPreferencesWindow.js:207
 msgid "Files Settings"
-msgstr ""
+msgstr "إعدادات الملفات"
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
-msgstr ""
+msgstr "إعدادات مشتركة مع ملفات جنوم"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
-msgstr ""
+msgstr "تحسينات متنوعة"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
-msgstr ""
+msgstr "حجم أيقونات سطح المكتب"
 
 #: app/adwPreferencesWindow.js:226
 msgid "Tiny"
-msgstr ""
+msgstr "صغير جداً"
 
 #: app/adwPreferencesWindow.js:227
 msgid "Small"
-msgstr ""
+msgstr "ضئيل"
 
 #: app/adwPreferencesWindow.js:228
 msgid "Standard"
-msgstr ""
+msgstr "قياسي"
 
 #: app/adwPreferencesWindow.js:229
 msgid "Large"
-msgstr ""
+msgstr "كبير"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr ""
+msgstr "محاذاة جديدة للأيقونات"
 
 #: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
-msgstr ""
+msgstr "الزاوية العلوية اليسرى"
 
 #: app/adwPreferencesWindow.js:237
 msgid "Top right corner"
-msgstr ""
+msgstr "الزاوية العلوية اليمنى"
 
 #: app/adwPreferencesWindow.js:238
 msgid "Bottom left corner"
-msgstr ""
+msgstr "الزاوية السفلية اليسرى"
 
 #: app/adwPreferencesWindow.js:239
 msgid "Bottom right corner"
-msgstr ""
+msgstr "الزاوية اليمنى السفلية"
 
 #: app/adwPreferencesWindow.js:242
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr ""
+msgstr "أضف الأيقونات الجديدة إلى الشاشات الثانوية أولاً، إن وجدت"
 
 #: app/adwPreferencesWindow.js:244
 msgid "Show the personal folder on the desktop"
-msgstr ""
+msgstr "اعرض المجلد الشخصي على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:245
 msgid "Show the trash icon on the desktop"
-msgstr ""
+msgstr "أظهر أيقونة سلة المهملات على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:246
 msgid "Show external drives on the desktop"
-msgstr ""
+msgstr "عرض وحدات التخزين الخارجية على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:247
 msgid "Show network drives on the desktop"
-msgstr ""
+msgstr "عرض وحدات التخزين الشبكية على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
-msgstr ""
+msgstr "أضف وحدات التخزين جديدة إلى الجانب المقابل من سطح المكتب"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr ""
+msgstr "قم بإبراز شبكة الإفلات أثناء السحب والإفلات"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 msgid "Use Nemo to open folders"
-msgstr ""
+msgstr "استخدم Nemo لفتح المجلدات"
 
 #: app/adwPreferencesWindow.js:252
 msgid "Add an emblem to soft links"
-msgstr ""
+msgstr "أضف شعارًا إلى الروابط الرمزية"
 
 #: app/adwPreferencesWindow.js:253
 msgid "Use dark text in icon labels"
-msgstr ""
+msgstr "استخدم نصًا داكنًا في تسميات الأيقونات"
 
 #: app/adwPreferencesWindow.js:257
 msgid "Action to Open Items"
-msgstr ""
+msgstr "إجراءات فتح العناصر"
 
 #: app/adwPreferencesWindow.js:259
 msgid "Single click"
-msgstr ""
+msgstr "نقرة واحدة"
 
 #: app/adwPreferencesWindow.js:260
 msgid "Double click"
-msgstr ""
+msgstr "نقرة مزدوجة"
 
 #: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
-msgstr ""
+msgstr "عرض الصور المصغرة"
 
 #: app/adwPreferencesWindow.js:266
 msgid "Always"
-msgstr ""
+msgstr "دائماً"
 
 #: app/adwPreferencesWindow.js:267
 msgid "On this computer only"
-msgstr ""
+msgstr "على هذا الكمبيوتر فقط"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
-msgstr ""
+msgstr "أبداً"
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr ""
+msgstr "عرض عنصر قائمة السياق للحذف نهائياً"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
-msgstr ""
+msgstr "إظهار الملفات المخفية"
 
 #: app/adwPreferencesWindow.js:272
 msgid "Open folders on drag hover"
-msgstr ""
+msgstr "افتح المجلدات عند تمرير المؤشر عليها بالسحب"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
-msgstr ""
+msgstr "موقع إلكتروني"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Visit"
-msgstr ""
+msgstr "زور"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Issues"
-msgstr ""
+msgstr "مشاكل"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "أبلغ عن المشاكل في نظام تتبع المشاكل"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report"
-msgstr ""
+msgstr "تقرير"
 
 #: app/adwPreferencesWindow.js:276
 msgid "License"
-msgstr ""
+msgstr "رخصة"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "ترجمة"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "ساعد في الترجمة في متصفح الويب الخاص بك"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "ترجم"
 
 #: app/appChooser.js:54
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr ""
+msgstr "اختر تطبيقًا لفتحه <b>{foo}</b>"
 
 #: app/appChooser.js:62
 msgid "Open Items"
-msgstr ""
+msgstr "العناصر المفتوحة"
 
 #: app/appChooser.js:64
 msgid "Open Folder"
-msgstr ""
+msgstr "فتح المجلد"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
 msgid "Open File"
-msgstr ""
+msgstr "فتح الملف"
 
 #: app/appChooser.js:106
 msgid "Error changing default application"
-msgstr ""
+msgstr "خطأ في تغيير التطبيق الافتراضي"
 
 #: app/appChooser.js:107
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr ""
+msgstr "حدث خطأ أثناء تعيين {foo} كتطبيق افتراضي لـ {mimetype}"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
-msgstr ""
+msgstr "اسم المجلد"
 
 #: app/askRenamePopup.js:49
 msgid "File name"
-msgstr ""
+msgstr "اسم الملف"
 
 #: app/askRenamePopup.js:57 app/autoAr.js:299 app/desktopManager.js:1241
 msgid "OK"
-msgstr ""
+msgstr "نعم"
 
 #: app/askRenamePopup.js:57
 msgid "Rename"
-msgstr ""
+msgstr "إعادة تسمية"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr ""
+msgstr "لم يتم تثبيت AutoAr"
 
 #: app/autoAr.js:72
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
+"لكي تتمكن من العمل مع الملفات المضغوطة، قم بتثبيت file-roller و/أو gir-1.2-"
+"gnomeAutoAr"
 
 #: app/autoAr.js:203
 msgid "Extracting files"
-msgstr ""
+msgstr "استخراج الملفات"
 
 #: app/autoAr.js:220
 msgid "Compressing files"
-msgstr ""
+msgstr "ضغط الملفات"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
 #: app/desktopManager.js:1243 app/fileItemMenu.js:633
 msgid "Cancel"
-msgstr ""
+msgstr "إلغاء"
 
 #: app/autoAr.js:311 app/autoAr.js:608
 msgid "Enter a password here"
-msgstr ""
+msgstr "أدخل كلمة المرور هنا"
 
 #: app/autoAr.js:354
 msgid "Removing partial file '${outputFile}'"
-msgstr ""
+msgstr "حذف الملف الجزئي '${outputFile}'"
 
 #: app/autoAr.js:373
 msgid "Creating destination folder"
-msgstr ""
+msgstr "إنشاء مجلد الوجهة"
 
 #: app/autoAr.js:405
 msgid "Extracting files into '${outputPath}'"
-msgstr ""
+msgstr "جارٍ استخراج الملفات إلى '${outputPath}'"
 
 #: app/autoAr.js:435
 msgid "Extraction completed"
-msgstr ""
+msgstr "اكتمل الاستخراج"
 
 #: app/autoAr.js:436
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr ""
+msgstr "اكتمل استخراج الملف '${fullPathFile}'."
 
 #: app/autoAr.js:442
 msgid "Extraction cancelled"
-msgstr ""
+msgstr "تم إلغاء الاستخراج"
 
 #: app/autoAr.js:443
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr ""
+msgstr "قام المستخدم بإلغاء استخراج الملف '${fullPathFile}'."
 
 #: app/autoAr.js:453
 msgid "Passphrase required for ${filename}"
-msgstr ""
+msgstr "عبارة مرور مطلوبة لـ ${filename}"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr ""
+msgstr "حدث خطأ أثناء الاستخراج"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
-msgstr ""
+msgstr "ضغط الملفات إلى '${outputFile}'"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
-msgstr ""
+msgstr "اكتمل الضغط"
 
 #: app/autoAr.js:497
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr ""
+msgstr "تم الانتهاء من ضغط الملفات في '${outputFile}'."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
-msgstr ""
+msgstr "إلغاء الضغط"
 
 #: app/autoAr.js:502
 msgid "The output file '${outputFile}' already exists."
-msgstr ""
+msgstr "ملف الإخراج '${outputFile}' موجود بالفعل."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr ""
+msgstr "قام المستخدم بإلغاء ضغط الملفات في '${outputFile}'."
 
 #: app/autoAr.js:512
 msgid "Error during compression"
-msgstr ""
+msgstr "حدث خطأ أثناء الضغط"
 
 #: app/autoAr.js:547
 msgid "Create archive"
-msgstr ""
+msgstr "إنشاء أرشيف"
 
 #: app/autoAr.js:571
 msgid "Archive name"
-msgstr ""
+msgstr "اسم الأرشيف"
 
 #: app/autoAr.js:604
 msgid "Password"
-msgstr ""
+msgstr "كلمة المرور"
 
 #: app/autoAr.js:617
 msgid "Create"
-msgstr ""
+msgstr "أنشأ"
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
-msgstr ""
+msgstr "متوافق مع جميع أنظمة التشغيل."
 
 #: app/autoAr.js:694
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr ""
+msgstr "ملف مضغوط محمي بكلمة مرور، يجب تثبيته على نظامي التشغيل ويندوز وماك."
 
 #: app/autoAr.js:700
 msgid "Smaller archives but Linux and Mac only."
-msgstr ""
+msgstr "أرشيفات أصغر حجماً، لكنها مخصصة لأنظمة لينكس وماك فقط."
 
 #: app/autoAr.js:706
 msgid "Smaller archives but must be installed on Windows and Mac."
 msgstr ""
+"ملفات مضغوطة أصغر حجماً، ولكن يجب تثبيتها على نظامي التشغيل ويندوز وماك."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
-msgstr ""
+msgstr "لم يتم العثور على ملفات جنوم"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
-msgstr ""
+msgstr "تطبيق GNOME Files مطلوب لتشغيل Desktop Icons NG."
 
 #: app/desktopManager.js:799
 msgid "Move"
-msgstr ""
+msgstr "نقل"
 
 #: app/desktopManager.js:800 app/fileItemMenu.js:361
 msgid "Copy"
-msgstr ""
+msgstr "نسخ"
 
 #: app/desktopManager.js:801
 msgid "Link"
-msgstr ""
+msgstr "ربط"
 
 #: app/desktopManager.js:804
 msgid "Choose Action for Files"
-msgstr ""
+msgstr "اختر إجراءً للملفات"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr ""
+msgstr "فشل إنشاء الرابط الرمزي"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
-msgstr ""
+msgstr "تعذر إنشاء رابط رمزي"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr ""
+msgstr "امسح التحديد الحالي قبل البحث الجديد"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
-msgstr ""
+msgstr "البحث عن الملفات على سطح المكتب"
 
 #: app/desktopManager.js:1500
 msgid "Name"
-msgstr ""
+msgstr "اسم"
 
 #: app/desktopManager.js:1501
 msgid "Name Z-A"
-msgstr ""
+msgstr "الاسم أ-ي"
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
-msgstr ""
+msgstr "الوقت المعدل"
 
 #: app/desktopManager.js:1503
 msgid "Type"
-msgstr ""
+msgstr "نوع"
 
 #: app/desktopManager.js:1504
 msgid "Size"
-msgstr ""
+msgstr "حجم"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
-msgstr ""
+msgstr "حافظ على الترتيب…"
 
 #: app/desktopManager.js:1511
 msgid "Keep Stacked by Type…"
-msgstr ""
+msgstr "احتفظ بالترتيب حسب النوع…"
 
 #: app/desktopManager.js:1512
 msgid "Sort Home/Drives/Trash…"
-msgstr ""
+msgstr "فرز المنزل/وحدات التخزين/القمامة…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
-msgstr ""
+msgstr "مجلد جديد"
 
 #: app/desktopManager.js:1521
 msgid "New Document"
-msgstr ""
+msgstr "وثيقة جديدة"
 
 #: app/desktopManager.js:1525
 msgid "Paste"
-msgstr ""
+msgstr "لصق"
 
 #: app/desktopManager.js:1526
 msgid "Undo"
-msgstr ""
+msgstr "تراجع"
 
 #: app/desktopManager.js:1527
 msgid "Redo"
-msgstr ""
+msgstr "إعادة"
 
 #: app/desktopManager.js:1532
 msgid "Select All"
-msgstr ""
+msgstr "تحديد الكل"
 
 #: app/desktopManager.js:1537
 msgid "Arrange Icons"
-msgstr ""
+msgstr "ترتيب الأيقونات"
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
-msgstr ""
+msgstr "الترتيب حسب…"
 
 #: app/desktopManager.js:1546
 msgid "Show Desktop In GNOME Files"
-msgstr ""
+msgstr "عرض سطح المكتب في ملفات جنوم"
 
 #: app/desktopManager.js:1547
 msgid "Open In Terminal"
-msgstr ""
+msgstr "افتح في الطرفية"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
-msgstr ""
+msgstr "تغيير الخلفية…"
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
-msgstr ""
+msgstr "إعدادات أيقونات سطح المكتب"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
-msgstr ""
+msgstr "إعدادات العرض"
 
 #: app/desktopManager.js:1601
 msgid "Preferences Window is Open"
-msgstr ""
+msgstr "نافذة التفضيلات مفتوحة"
 
 #: app/desktopManager.js:1601
 msgid "This Window is open. Please switch to the active window."
-msgstr ""
+msgstr "هذه النافذة مفتوحة. يرجى التبديل إلى النافذة النشطة."
 
 #: app/desktopManager.js:1615
 msgid "Settings"
-msgstr ""
+msgstr "إعدادات"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
-msgstr ""
+msgstr "فشل إنشاء المجلد"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
-msgstr ""
+msgstr "تعذر إنشاء المجلد"
 
 #: app/desktopManager.js:2603
 msgid "Template Creation Error"
-msgstr ""
+msgstr "خطأ في إنشاء القالب"
 
 #: app/desktopManager.js:2604
 msgid "Could not create document"
-msgstr ""
+msgstr "تعذر إنشاء المستند"
 
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
 msgid "Home"
-msgstr ""
+msgstr "بيت"
 
 #: app/fileItem.js:267
 msgid "Broken Link"
-msgstr ""
+msgstr "رابط معطل"
 
 #: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr ""
+msgstr "لا يمكن فتح هذا الملف لأنه رابط رمزي معطوب"
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
-msgstr ""
+msgstr "فشل فتح الملف"
 
 #: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr ""
+msgstr "لا يوجد تطبيق مثبت لفتح ملفات من نوع \"{foo}\""
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
-msgstr ""
+msgstr "تعذر فتح الملف"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 msgid "${appName} can not open files of this Type!"
-msgstr ""
+msgstr "لا يمكن لـ ${appName} فتح ملفات من هذا النوع!"
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
-msgstr ""
+msgstr "ملف سطح المكتب معطوب"
 
 #: app/fileItem.js:351
 msgid ""
@@ -578,28 +580,38 @@ msgid ""
 "\n"
 "\t<b>Edit the file to set the correct executable Program.</b>"
 msgstr ""
+"يحتوي ملف .desktop هذا على أخطاء أو يشير إلى برنامج بدون صلاحيات. لا يمكن "
+"تشغيله.\n"
+"\n"
+"<b>عدّل الملف لتحديد البرنامج القابل للتنفيذ الصحيح.</b>"
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
-msgstr ""
+msgstr "أذونات غير صالحة على ملف سطح المكتب"
 
 #: app/fileItem.js:358
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
 "Properties, then:\n"
 msgstr ""
+"يحتوي ملف .desktop هذا على أذونات غير صحيحة. انقر بزر الماوس الأيمن لتحرير "
+"الخصائص، ثم:\n"
 
 #: app/fileItem.js:360
 msgid ""
 "\n"
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
+"\n"
+"<b>قم بتعيين الأذونات، في \"وصول الآخرين\"، أو \"للقراءة فقط\" أو \"بدون\"</b>"
 
 #: app/fileItem.js:363
 msgid ""
 "\n"
 "<b>Enable option, \"Allow Executing File as a Program\"</b>"
 msgstr ""
+"\n"
+"<b>فعّل الخيار \"السماح بتنفيذ الملف كبرنامج\"</b>"
 
 #: app/fileItem.js:371
 msgid ""
@@ -608,210 +620,228 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
+"هذا الملف بامتداد .desktop غير موثوق به، ولا يمكن تشغيله. لتمكين التشغيل، "
+"انقر بزر الماوس الأيمن، ثم:\n"
+"\n"
+"<b>فعّل خيار \"السماح بالتشغيل\"</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
 msgstr[0] ""
 msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
-msgstr ""
+msgstr "فتح الكل..."
 
 #: app/fileItemMenu.js:308
 msgid "Run"
-msgstr ""
+msgstr "تشغيل"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
-msgstr ""
+msgstr "افتح باستخدام {foo}"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
-msgstr ""
+msgstr "افتح"
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
 msgid "Extract Here"
-msgstr ""
+msgstr "استخرج هنا"
 
 #: app/fileItemMenu.js:327
 msgid "Extract To..."
-msgstr ""
+msgstr "استخراج إلى..."
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
-msgstr ""
+msgstr "افتح الكل باستخدام تطبيق آخر..."
 
 #: app/fileItemMenu.js:332
 msgid "Open With..."
-msgstr ""
+msgstr "ابدأ بـ..."
 
 #: app/fileItemMenu.js:335
 msgid "Launch using Dedicated Graphics Card"
-msgstr ""
+msgstr "التشغيل باستخدام بطاقة رسومات مخصصة"
 
 #: app/fileItemMenu.js:342
 msgid "Stack This Type"
-msgstr ""
+msgstr "تجميع هذا النوع"
 
 #: app/fileItemMenu.js:342
 msgid "Unstack This Type"
-msgstr ""
+msgstr "إلغاء تجميع هذا النوع"
 
 #: app/fileItemMenu.js:353
 msgid "Run as a Program"
-msgstr ""
+msgstr "تشغيل كبرنامج"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
-msgstr ""
+msgstr "سكربتات"
 
 #: app/fileItemMenu.js:359
 msgid "Cut"
-msgstr ""
+msgstr "قص"
 
 #: app/fileItemMenu.js:365
 msgid "Move to..."
-msgstr ""
+msgstr "نقل إلى..."
 
 #: app/fileItemMenu.js:366
 msgid "Copy to..."
-msgstr ""
+msgstr "انسخ إلى..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
-msgstr ""
+msgstr "إعادة تسمية…"
 
 #: app/fileItemMenu.js:373
 msgid "Create Link..."
-msgstr ""
+msgstr "إنشاء رابط..."
 
 #: app/fileItemMenu.js:378
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
 msgstr[0] ""
 msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
 msgid_plural "Compress {0} files"
 msgstr[0] ""
 msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr ""
+msgstr "أرسل بريدًا إلكترونيًا إلى..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
-msgstr ""
+msgstr "إرسال إلى الجهاز المحمول"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
-msgstr ""
+msgstr "انقل إلى سلة المهملات"
 
 #: app/fileItemMenu.js:404
 msgid "Delete permanently"
-msgstr ""
+msgstr "حذف نهائياً"
 
 #: app/fileItemMenu.js:409
 msgid "Don't Allow Launching"
-msgstr ""
+msgstr "لا تسمح بالإطلاق"
 
 #: app/fileItemMenu.js:409
 msgid "Allow Launching"
-msgstr ""
+msgstr "السماح بالإطلاق"
 
 #: app/fileItemMenu.js:415
 msgid "Empty Trash"
-msgstr ""
+msgstr "إفراغ المهملات"
 
 #: app/fileItemMenu.js:421
 msgid "Eject"
-msgstr ""
+msgstr "إخراج"
 
 #: app/fileItemMenu.js:424
 msgid "Unmount"
-msgstr ""
+msgstr "فك التثبيت"
 
 #: app/fileItemMenu.js:428
 msgid "Common Properties"
-msgstr ""
+msgstr "الخصائص المشتركة"
 
 #: app/fileItemMenu.js:428
 msgid "Properties"
-msgstr ""
+msgstr "الخصائص"
 
 #: app/fileItemMenu.js:429
 msgid "Show All in Files"
-msgstr ""
+msgstr "عرض الكل في الملفات"
 
 #: app/fileItemMenu.js:429
 msgid "Show in Files"
-msgstr ""
+msgstr "عرض في الملفات"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
-msgstr ""
+msgstr "افتح في الطرفية"
 
 #: app/fileItemMenu.js:551
 msgid "Extraction Cancelled"
-msgstr ""
+msgstr "تم إلغاء الاستخراج"
 
 #: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
-msgstr ""
+msgstr "تعذر استخراج الملف، لا يوجد مجلد وجهة"
 
 #: app/fileItemMenu.js:584
 msgid "Move Cancelled"
-msgstr ""
+msgstr "تم إلغاء النقل"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
-msgstr ""
+msgstr "تعذر نقل الملفات، لا يوجد مجلد وجهة"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
-msgstr ""
+msgstr "اختر الوجهة"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
-msgstr ""
+msgstr "اختر"
 
 #: app/fileItemMenu.js:671
 msgid "Copy Cancelled"
-msgstr ""
+msgstr "تم إلغاء النسخ"
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
-msgstr ""
+msgstr "تعذر نسخ الملفات، لا يوجد مجلد وجهة"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
-msgstr ""
+msgstr "لا يمكن إرسال مجلد بالبريد"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
-msgstr ""
+msgstr "يتضمن التحديد مجلد، قم بضغط المجلد إلى ملف أولاً."
 
 #: app/showErrorPopup.js:41
 msgid "Close"
-msgstr ""
+msgstr "غلق"
 
 #: app/utils/dbusUtils.js:59
 msgid "\"${programName}\" is needed for Desktop Icons"
-msgstr ""
+msgstr "\"${programName}\" مطلوب لأيقونات سطح المكتب"
 
 #: app/utils/dbusUtils.js:60
 msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
+"لكي تعمل هذه الوظيفة في أيقونات سطح المكتب، يجب عليك تثبيت \"${programName}"
+"\" في نظامك."
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
-msgstr ""
+msgstr "الأمر غير موجود"
 
 #: app/resources/ui/ding-app-chooser.ui:47
 msgid "Choose an app to open the selected files."
