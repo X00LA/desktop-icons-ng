@@ -42,17 +42,6 @@ import {WebWidgetContext} from '../dependencies/localFiles.js';
  */
 export {WidgetManager};
 
-const WidgetManagerDebugFlags = Object.freeze({
-    NONE:            0,
-    HOST_STATE:      1 << 0,
-    WIDGET_MESSAGES: 1 << 1,
-});
-
-const WIDGET_MANAGER_DEBUG = WidgetManagerDebugFlags.NONE;
-// For debugging temporarily use:
-// const WIDGET_MANAGER_DEBUG =
-//     WidgetManagerDebugFlags.HOST_STATE |
-//     WidgetManagerDebugFlags.WIDGET_MESSAGES;
 
 const WidgetManager = class {
     constructor(desktopManager) {
@@ -359,8 +348,8 @@ const WidgetManager = class {
         return {x, y, width: w, height: h};
     }
 
-    getAllInstances() {
-        return [...this._instances.values()];
+    get instances() {
+        return this._instances;
     }
 
     getInstance(instanceId) {
@@ -576,6 +565,15 @@ const WidgetManager = class {
             this.selectInstance(null);
 
         this._suppressStateEvents = previousSuppressionState;
+    }
+
+    updateInstanceConfig(instanceId, newConfig) {
+        const inst = this._instances.get(instanceId);
+        if (!inst)
+            return;
+
+        inst.config = newConfig;
+        this._stateChanged();
     }
 
     /**
@@ -1127,6 +1125,43 @@ const WidgetManager = class {
         return 'html';
     }
 
+    _updateWidgetLayerChange(monitorIndex, onTop) {
+        for (const inst of this._instances.values()) {
+            if (inst.monitorIndex !== monitorIndex ||
+                !inst.actor)
+                continue;
+
+            this._sendLayerStateToInstance(inst, onTop);
+        }
+    }
+
+    _sendLayerStateToInstance(inst, onTop) {
+        // ToDo: GTK Widget layer change;
+        if (inst.kind === 'html' && inst.host)
+            this._webWidgetContext.updateHtmlWidgetLayer(inst, onTop);
+    }
+
+    _updateWidgetsSelectionState() {
+        for (const inst of this._instances.values()) {
+            const selected = inst.instanceId === this._selectedInstanceId;
+            // To Do: GTK Widget seleted state
+            if (inst.kind === 'html' && inst.actor && inst.host)
+                this._webWidgetContext.updateHtmlWidgetSelected(inst, selected);
+        }
+    }
+
+    _updateTheme(inst, theme) {
+        // To Do: GTK Widget layer change
+        if (inst.kind === 'html' && inst.actor && inst.host)
+            this._webWidgetContext.updateHtmlWidgetTheme(inst, theme);
+    }
+
+    _updateAnimation(inst, reducedMotion) {
+        // To Do : Gtk Widget layer change
+        if (inst.kind === 'html' && inst.actor && inst.host)
+            this._webWidgetContext.updateHtmlWidgetAnimation(inst, reducedMotion);
+    }
+
     _getLocale() {
         try {
             const langs = GLib.get_language_names?.();
@@ -1155,7 +1190,7 @@ const WidgetManager = class {
         return direction;
     }
 
-    _computeHostStateForInstance(inst) {
+    computeHostStateForInstance(inst) {
         const actor = inst.actor;
         const selected = inst.instanceId === this._selectedInstanceId;
 
@@ -1176,43 +1211,6 @@ const WidgetManager = class {
             direction,
             locale,
         };
-    }
-
-    _updateWidgetLayerChange(monitorIndex, onTop) {
-        for (const inst of this._instances.values()) {
-            if (inst.monitorIndex !== monitorIndex ||
-                !inst.actor)
-                continue;
-
-            this._sendLayerStateToInstance(inst, onTop);
-        }
-    }
-
-    _sendLayerStateToInstance(inst, onTop) {
-        // ToDo: GTK Widget layer change;
-        if (inst.kind === 'html' && inst.host)
-            this._updateHtmlWidgetLayer(inst, onTop);
-    }
-
-    _updateWidgetsSelectionState() {
-        for (const inst of this._instances.values()) {
-            const selected = inst.instanceId === this._selectedInstanceId;
-            // To Do: GTK Widget seleted state
-            if (inst.kind === 'html' && inst.actor && inst.host)
-                this._updateHtmlWidgetSelected(inst, selected);
-        }
-    }
-
-    _updateTheme(inst, theme) {
-        // To Do: GTK Widget layer change
-        if (inst.kind === 'html' && inst.actor && inst.host)
-            this._updateHtmlWidgetTheme(inst, theme);
-    }
-
-    _updateAnimation(inst, reducedMotion) {
-        // To Do : Gtk Widget layer change
-        if (inst.kind === 'html' && inst.actor && inst.host)
-            this._updateHtmlWidgetAnimation(inst, reducedMotion);
     }
 
     /* ====================================================================
@@ -1254,94 +1252,6 @@ const WidgetManager = class {
 
         this._webWidgetContext.destroy();
         this._webWidgetContext = null;
-    }
-
-    _doWidgetGetConfig(instanceId, requestId, inst) {
-        const host = inst.host;
-        if (!host || !host.webView)
-            return;
-
-        const webView = host.webView;
-
-        const reply = {
-            _dingInternal: true,
-            requestId,
-            config: inst.config || {},
-        };
-
-        const script = `window.postMessage(${JSON.stringify(reply)}, "*");`;
-
-        try {
-            webView.evaluate_javascript(
-                script,
-                -1,
-                null,
-                null,
-                null,
-                (wv, res) => {
-                    try {
-                        wv.evaluate_javascript_finish(res);
-                    } catch (e) {
-                        console.error(
-                            'WidgetManager: failed to finish config reply JS:',
-                            e
-                        );
-                    }
-                }
-            );
-        } catch (e) {
-            console.error('WidgetManager: failed to send config reply:', e);
-        }
-    }
-
-    _updateInstanceConfig(instanceId, newConfig) {
-        const inst = this._instances.get(instanceId);
-        if (!inst)
-            return;
-
-        inst.config = newConfig;
-        this._stateChanged();
-    }
-
-    _debugHostState(op, inst, patch) {
-        if (!(WIDGET_MANAGER_DEBUG & WidgetManagerDebugFlags.HOST_STATE))
-            return;
-
-        const id = inst?.instanceId ?? '<none>';
-        console.log('WidgetManager[host-state]', op, 'id=', id, 'patch=', patch);
-    }
-
-    _pushFullHostStateForInstance(inst) {
-        if (!inst || inst.kind !== 'html' || !inst.host)
-            return;
-
-        const state = this._computeHostStateForInstance(inst);
-        this._debugHostState('full', inst, state);
-        inst.host.setHostStatePatch(state);
-    }
-
-    _updateHtmlWidgetSelected(inst, selected) {
-        const patch = {selected};
-        this._debugHostState('selected', inst, patch);
-        inst.host.setHostStatePatch(patch);
-    }
-
-    _updateHtmlWidgetAnimation(inst, reducedMotion) {
-        const patch = {reducedMotion};
-        this._debugHostState('reducedMotion', inst, patch);
-        inst.host.setHostStatePatch(patch);
-    }
-
-    _updateHtmlWidgetLayer(inst, onTop) {
-        const patch = {editMode: !!onTop};
-        this._debugHostState('editMode', inst, patch);
-        inst.host.setHostStatePatch(patch);
-    }
-
-    _updateHtmlWidgetTheme(inst, theme) {
-        const patch = {theme};
-        this._debugHostState('theme', inst, patch);
-        inst.host.setHostStatePatch(patch);
     }
 
     /* =====================================================================

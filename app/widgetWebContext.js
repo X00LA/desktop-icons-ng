@@ -353,7 +353,7 @@ const WebWidgetContext = class {
         switch (type) {
         case 'updateConfig':
             if (config && typeof config === 'object')
-                manager._updateInstanceConfig(instanceId, config);
+                this._widgetManager.updateInstanceConfig(instanceId, config);
             break;
 
         case 'getConfig': {
@@ -361,7 +361,7 @@ const WebWidgetContext = class {
             if (!inst)
                 break;
 
-            manager._doWidgetGetConfig(instanceId, requestId, inst);
+            this._doWidgetGetConfig(instanceId, requestId, inst);
             break;
         }
 
@@ -372,7 +372,7 @@ const WebWidgetContext = class {
             if (!inst)
                 break;
 
-            manager._pushFullHostStateForInstance(inst);
+            this._pushFullHostStateForInstance(inst);
             break;
         }
 
@@ -394,6 +394,86 @@ const WebWidgetContext = class {
             // Unknown message type; ignore for now
             break;
         }
+    }
+
+    _doWidgetGetConfig(instanceId, requestId, inst) {
+        const host = inst.host;
+        if (!host || !host.webView)
+            return;
+
+        const webView = host.webView;
+
+        const reply = {
+            _dingInternal: true,
+            requestId,
+            config: inst.config || {},
+        };
+
+        const script = `window.postMessage(${JSON.stringify(reply)}, "*");`;
+
+        try {
+            webView.evaluate_javascript(
+                script,
+                -1,
+                null,
+                null,
+                null,
+                (wv, res) => {
+                    try {
+                        wv.evaluate_javascript_finish(res);
+                    } catch (e) {
+                        console.error(
+                            'WebWidgetContext: failed to finish config reply JS:',
+                            e
+                        );
+                    }
+                }
+            );
+        } catch (e) {
+            console.error('WebWidgetContext: failed to send config reply:', e);
+        }
+    }
+
+    _debugHostState(op, inst, patch) {
+        if (!(this.Enums.WIDGET_MANAGER_DEBUG &
+             this.Enums.WidgetManagerDebugFlags.HOST_STATE))
+            return;
+
+        const id = inst?.instanceId ?? '<none>';
+        console.log('WebWidgetContext[host-state]', op, 'id=', id, 'patch=', patch);
+    }
+
+    _pushFullHostStateForInstance(inst) {
+        if (!inst || inst.kind !== 'html' || !inst.host)
+            return;
+
+        const state = this._widgetManager.computeHostStateForInstance(inst);
+        this._debugHostState('full', inst, state);
+        inst.host.setHostStatePatch(state);
+    }
+
+    updateHtmlWidgetSelected(inst, selected) {
+        const patch = {selected};
+        this._debugHostState('selected', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    updateHtmlWidgetAnimation(inst, reducedMotion) {
+        const patch = {reducedMotion};
+        this._debugHostState('reducedMotion', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    updateHtmlWidgetLayer(inst, onTop) {
+        const patch = {editMode: !!onTop};
+        this._debugHostState('editMode', inst, patch);
+        inst.host.setHostStatePatch(patch);
+    }
+
+    updateHtmlWidgetTheme(inst, theme) {
+        const patch = {theme};
+        this._debugHostState('theme', inst, patch);
+        inst.host.setHostStatePatch(patch);
     }
 };
 

@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* DING: Desktop Icons New Generation for GNOME Shell
  *
- * Copyright (C) 2024 Sundeep Mediratta (smedius@gmail.com)
+ * Copyright (C) 2024, 2025 Sundeep Mediratta (smedius@gmail.com)
  * Copyright (C) 2019 Sergio Costas (rastersoft@gmail.com)
  * Based on code original (C) Carlos Soriano
  *
@@ -180,3 +180,16 @@ export const NavigationKeys = [
     'KEY_Up', 'KEY_Down', 'KEY_Left', 'KEY_Right', 'KEY_space'
 ];
 export const TRANSITIONDURATION = 500; // in ms
+
+export const WidgetManagerDebugFlags = Object.freeze({
+    NONE:            0,
+    HOST_STATE:      1 << 0,
+    WIDGET_MESSAGES: 1 << 1,
+});
+
+export const WIDGET_MANAGER_DEBUG = WidgetManagerDebugFlags.NONE;
+// For debugging use
+// const WIDGET_MANAGER_DEBUG =
+//     WidgetManagerDebugFlags.HOST_STATE |
+//     WidgetManagerDebugFlags.WIDGET_MESSAGES;
+
