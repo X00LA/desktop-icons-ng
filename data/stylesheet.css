@@ -180,3 +180,30 @@ box > #file-item.desktop-icons-selected {
     border: none;
     box-shadow: none;
 }
+
+#ding-widget-prefs-button {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 9999px;
+
+    background-color: rgba(0,0,0,0.15);
+    color: white;
+
+    opacity: 0.6;
+    -gtk-icon-size: 18px; /* match close button */
+}
+
+#ding-widget-prefs-button:hover {
+    opacity: 1.0;
+
+    background-color: rgba(0,0,0,0.25);
+
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.22),
+        0 2px 4px rgba(0,0,0,0.18);
+}
+
+#ding-widget-prefs-button:disabled {
+    opacity: 0.4;
+}

@@ -68,6 +68,8 @@ const WidgetManager = class {
         this._instances = new Map();
         this._selectedWidget = null;
         this._chrome = null;
+        this.closeButton = null;
+        this.prefsButton = null;
         this._selectedInstanceId = null;
 
         // When true, suppress emitting stateChanged events
@@ -227,6 +229,10 @@ const WidgetManager = class {
             descriptor?.defaultConfig ?? {},
             kind
         );
+
+        const prefsUri = descriptor?.prefs ?? null;
+        instance.prefsUri = prefsUri || null;
+        instance.hasPreferences = !!prefsUri;
 
         if (!instance)
             return null;
@@ -416,8 +422,10 @@ const WidgetManager = class {
     }
 
     hideSelectionChromeDuringDrag() {
-        if (this._chrome)
-            this._chrome.hide();
+        if (this._chrome) {
+            for (const btn of this._chrome)
+                btn.hide();
+        }
 
         if (this._selectedInstanceId) {
             const inst = this._instances.get(this._selectedInstanceId);
@@ -525,6 +533,9 @@ const WidgetManager = class {
                 instance.width = instData.width ?? 200;
                 instance.height = instData.height ?? 150;
                 instance.config = instData.config ?? {};
+                instance.prefsUri = instData.prefsUri ?? null;
+                instance.hasPreferences =
+                    instData.hasPreferences ?? !!instance.prefsUri;
             } else {
                 instance = {
                     instanceId: instData.instanceId,
@@ -537,6 +548,9 @@ const WidgetManager = class {
                     height: instData.height ?? 150,
                     actor: null,
                     config: instData.config ?? {},
+                    prefsUri: instData.prefsUri ?? null,
+                    hasPreferences:
+                        instData.hasPreferences ?? !!instData.prefsUri,
                 };
 
                 this._instances.set(instance.instanceId, instance);
@@ -705,6 +719,8 @@ const WidgetManager = class {
                 width: inst.width,
                 height: inst.height,
                 config: inst.config ?? {},
+                prefsUri: inst.prefsUri ?? null,
+                hasPreferences: !!inst.hasPreferences,
             });
         }
 
@@ -1044,16 +1060,34 @@ const WidgetManager = class {
         if (this._chrome)
             return;
 
-        const btn = new Gtk.Button();
-        btn.set_name('ding-widget-close-button');
-        btn.set_can_focus(false);
-        btn.set_focus_on_click(false);
+        this.closeButton = new Gtk.Button();
+        this.closeButton.set_name('ding-widget-close-button');
+        this.closeButton.set_can_focus(false);
+        this.closeButton.set_focus_on_click(false);
 
         const img = Gtk.Image.new_from_icon_name('window-close-symbolic');
-        btn.set_child(img);
+        this.closeButton.set_child(img);
 
-        btn.connect('clicked', this.deleteSelectedInstance.bind(this));
-        this._chrome = btn;
+        this.closeButton.connect('clicked',
+            this.deleteSelectedInstance.bind(this)
+        );
+
+        this.prefsButton = new Gtk.Button();
+        this.prefsButton.set_name('ding-widget-prefs-button');
+        this.prefsButton.set_can_focus(false);
+        this.prefsButton.set_focus_on_click(false);
+        this.prefsButton.set_tooltip_text(_('Widget preferences'));
+
+        const prefsImg = Gtk.Image.new_from_icon_name('emblem-system-symbolic');
+        this.prefsButton.set_child(prefsImg);
+
+        this.prefsButton.connect('clicked',
+            this._openPreferencesForSelectedInstance.bind(this)
+        );
+
+        this._chrome = new Set();
+        this._chrome.add(this.closeButton);
+        this._chrome.add(this.prefsButton);
     }
 
     _attachChromeToInstance(inst) {
@@ -1079,23 +1113,50 @@ const WidgetManager = class {
         const x = frame.x + (allocWidth / 2) - (size / 2);
         const y = frame.y - size - 6;
 
-        if (!this._chrome.get_parent())
-            widgetContainer.put(this._chrome, x, y);
+        if (!this.closeButton.get_parent())
+            widgetContainer.put(this.closeButton, x, y);
         else
-            widgetContainer.move(this._chrome, x, y);
+            widgetContainer.move(this.closeButton, x, y);
 
-        this._chrome.show();
+        const px = x + size + 6;
+
+        if (!this.prefsButton.get_parent())
+            widgetContainer.put(this.prefsButton, px, y);
+        else
+            widgetContainer.move(this.prefsButton, px, y);
+
+        this.closeButton.show();
+
+        if (inst.hasPreferences)
+            this.prefsButton.show();
+        else
+            this.prefsButton.hide();
     }
 
     _detachChrome() {
         if (!this._chrome)
             return;
 
-        const parent = this._chrome.get_parent();
-        if (parent)
-            parent.remove(this._chrome);
+        for (const btn of this._chrome) {
+            const parent = btn.get_parent();
+            if (parent)
+                parent.remove(btn);
+        }
+    }
 
-        this._chrome = null;
+    _openPreferencesForSelectedInstance() {
+        const inst = this._selectedWidget
+            ? this._instances.get(this._selectedWidget)
+            : null;
+
+        if (!inst || !inst.hasPreferences) {
+            console.warn('No widget selected or widget has no preferences UI.');
+            return;
+        }
+
+        // Delegate everything to WebWidgetContext
+        this._webWidgetContext
+        .openPreferencesForInstance(this._selectedWidget, inst.prefsUri);
     }
 
     _raiseInstance(inst) {

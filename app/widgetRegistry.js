@@ -324,6 +324,12 @@ const WidgetRegistry = class  {
                             ? manifest.defaultConfig
                             : null;
 
+                    const prefs =
+                        typeof manifest.prefs === 'string' &&
+                        manifest.prefs.length > 0
+                            ? manifest.prefs
+                            : null;
+
                     const desc = {
                         id,
                         name: manifest.name || id,
@@ -343,6 +349,7 @@ const WidgetRegistry = class  {
                         version: manifest.version ?? null,
                         homepage: manifest.homepage ?? null,
                         license: manifest.license ?? null,
+                        prefs,
                     };
 
                     // User widgets override system widgets with same id.
