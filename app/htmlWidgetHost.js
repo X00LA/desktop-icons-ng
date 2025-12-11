@@ -152,15 +152,10 @@ const HtmlWidgetHost = class {
             const entryFile =
                 await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
 
-            let uri;
             if (entryFile) {
-                uri = entryFile.get_uri();
-
-                if (this._instanceId) {
-                    const sep = uri.includes('?') ? '&' : '?';
-                    const encodeduri = encodeURIComponent(this._instanceId);
-                    uri = `${uri}${sep}dingInstanceId=${encodeduri}`;
-                }
+                const entryName = entryFile.get_basename();
+                const rel = encodeURIComponent(entryName);
+                const uri = `ding-widget://${this._instanceId}/${rel}`;
 
                 this._webView.load_uri(uri);
                 return;
