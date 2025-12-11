@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Gtk, WebKit} from '../dependencies/gi.js';
+import {Gtk, WebKit, Gio} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 import {WIDGET_API} from '../dependencies/localFiles.js';
 
@@ -50,6 +50,8 @@ const WebWidgetContext = class {
         this._prefsWindow = null;
         this._prefsWebView = null;
         this._prefsInstanceId = null;
+
+        this._instanceRoots = new Map();
     }
 
     // ---------------------------------------------------------------------
@@ -215,6 +217,12 @@ const WebWidgetContext = class {
 
         // Shared WebKit plumbing: one WebContext, one UserContentManager
         this._webContext = new WebKit.WebContext();
+
+        this._webContext.register_uri_scheme(
+            'ding-widget',
+            this._onDingWidgetUriRequest.bind(this)
+        );
+
         this._userContentManager = new WebKit.UserContentManager();
 
         const defaultWorld = null; // default JS world
@@ -475,5 +483,209 @@ const WebWidgetContext = class {
         this._debugHostState('theme', inst, patch);
         inst.host.setHostStatePatch(patch);
     }
-};
 
+    /* -----------------------------------------------------------------
+    * Instance roots and FS isolation
+    * -----------------------------------------------------------------*/
+
+    async _getInstanceRoot(instanceId) {
+        if (this._instanceRoots.has(instanceId))
+            return this._instanceRoots.get(instanceId);
+
+        const inst = this._widgetManager.getInstance(instanceId);
+        const widgetId = inst.widgetId;
+        const registry = this._widgetManager._widgetRegistry;
+        const desc = await registry.getDescriptor(widgetId);
+        const dir = desc.dir;
+
+        if (!dir) {
+            console.warn(
+                'WebWidgetContext: no descriptor.dir for instance',
+                instanceId
+            );
+            return null;
+        }
+
+        this._instanceRoots.set(instanceId, dir);
+        return dir;
+    }
+
+    /*
+     * URI scheme handler for ding-widget://instanceId/path
+    */
+    _onDingWidgetUriRequest(request) {
+        this._onDingWidgetUriRequestAsync(request).catch(e => {
+            console.error(
+                'WebWidgetContext: unhandled error in ding-widget handler:',
+                e
+            );
+        });
+    }
+
+    async _onDingWidgetUriRequestAsync(request) {
+        let uri;
+        try {
+            uri = request.get_uri?.() ?? null;
+        } catch (e) {
+            console.error('WebWidgetContext: URI request without URI:', e);
+            return;
+        }
+
+        if (!uri) {
+            console.error('WebWidgetContext: URI request had no URI');
+            return;
+        }
+
+        // Basic parse: ding-widget://<instanceId>/<relPath>
+        const prefix = 'ding-widget://';
+        if (!uri.startsWith(prefix)) {
+            console.error('WebWidgetContext: unexpected scheme URI:', uri);
+            return;
+        }
+
+        const rest = uri.slice(prefix.length);
+        const firstSlash = rest.indexOf('/');
+        const instanceId = firstSlash >= 0 ? rest.slice(0, firstSlash) : rest;
+        let relPath =
+            firstSlash >= 0 && rest.length > firstSlash + 1
+                ? rest.slice(firstSlash + 1)
+                : '';
+
+        if (!instanceId) {
+            console.error('WebWidgetContext: missing instanceId in URI', uri);
+            return;
+        }
+
+        const rootDir = await this._getInstanceRoot(instanceId);
+
+        if (!rootDir) {
+            console.error(
+                'WebWidgetContext: no root dir registered for instance',
+                instanceId,
+                'URI =',
+                uri
+            );
+            return;
+        }
+
+        // Normalize relPath:
+        //  - strip leading "./" segments (so "./clock.css" works)
+        //  - forbid any ".." segment to avoid escaping the jail
+        if (relPath) {
+            // remove one or more leading "./"
+            relPath = relPath.replace(/^(\.\/)+/, '');
+
+            if (relPath.split('/').includes('..')) {
+                console.error(
+                    'WebWidgetContext: rejecting path with parent segments:',
+                    relPath
+                );
+                return;
+            }
+        }
+
+        const effectiveRelPath = relPath || 'index.html';
+
+        let file;
+        try {
+            file = rootDir.resolve_relative_path(effectiveRelPath);
+        } catch (e) {
+            console.error(
+                'WebWidgetContext: resolve_relative_path failed for',
+                effectiveRelPath,
+                'under',
+                rootDir.get_path?.(),
+                e
+            );
+            return;
+        }
+
+        // Realpath confinement: ensure file is still under rootDir
+        try {
+            const rootPath = rootDir.get_path();
+            const filePath = file.get_path();
+
+            if (!rootPath || !filePath) {
+                console.error(
+                    'WebWidgetContext: cannot enforce realpath confinement'
+                );
+                return;
+            }
+
+            // Normalize with trailing slash on root to avoid /foo vs /foobar
+            const normalizedRoot =
+                rootPath.endsWith('/') ? rootPath : `${rootPath}/`;
+
+            if (!filePath.startsWith(normalizedRoot)) {
+                console.error(
+                    'WebWidgetContext: attempted escape from root:',
+                    filePath,
+                    'not under',
+                    normalizedRoot
+                );
+                return;
+            }
+        } catch (e) {
+            console.error(
+                'WebWidgetContext: exception during realpath check:',
+                e
+            );
+            return;
+        }
+
+        let bytes;
+        try {
+            const [loadedBytes] = await file.load_bytes_async(null);
+            bytes = loadedBytes;
+        } catch (e) {
+            console.error(
+                'WebWidgetContext: exception loading file (async)',
+                file.get_path?.(),
+                e
+            );
+            return;
+        }
+
+        // Guess MIME type using filename + data,
+        // but then *force* sane types for HTML/CSS/JS.
+        let mimeType = 'text/plain';
+        let filePathForMime = '';
+
+        try {
+            filePathForMime = file.get_path?.() ?? '';
+            const [, guessed] = Gio.content_type_guess(
+                filePathForMime,
+                bytes.toArray ? bytes.toArray() : null
+            );
+            if (guessed)
+                mimeType = guessed;
+        } catch (e) {
+            console.error(
+                'WebWidgetContext: content_type_guess failed, using default',
+                e
+            );
+        }
+
+        // Force explicit types by extension – important for the main HTML.
+        if (filePathForMime.endsWith('.html') ||
+            filePathForMime.endsWith('.htm'))
+            mimeType = 'text/html';
+        else if (filePathForMime.endsWith('.css'))
+            mimeType = 'text/css';
+        else if (filePathForMime.endsWith('.js'))
+            mimeType = 'application/javascript';
+
+        try {
+            const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
+            const length = bytes.get_size?.() ?? bytes.length ?? -1;
+
+            request.finish(stream, length, mimeType);
+        } catch (e) {
+            console.error(
+                'WebWidgetContext: failed to finish ding-widget request for',
+                uri,
+                e
+            );
+        }
+    }
+};
