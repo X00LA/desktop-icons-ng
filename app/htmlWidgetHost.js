@@ -16,7 +16,6 @@
 */
 
 import {Gtk} from '../dependencies/gi.js';
-import {FallbackHtml} from '../dependencies/localFiles.js';
 
 export {HtmlWidgetHost};
 
@@ -188,44 +187,6 @@ const HtmlWidgetHost = class {
                 e
             );
         }
-
-        this._loadFallback();
-    }
-
-    _loadFallback() {
-        // Ensure the host is large enough to render diagnostic text
-        const minWidth = 320;
-        const minHeight = 220;
-        const newWidth = Math.max(this._frameRect.width, minWidth);
-        const newHeight = Math.max(this._frameRect.height, minHeight);
-        this._frame.set_size_request(newWidth, newHeight);
-        this._frameRect.width = newWidth;
-        this._frameRect.height = newHeight;
-
-        const html = this._buildFallbackWidgetHtml({
-            instanceId: this._instanceId,
-            widgetId: this._widgetId,
-        });
-
-        // Provide a base URI with dingInstanceId so WIDGET_API can pick it up.
-        let baseUri = null;
-        if (this._instanceId) {
-            const encoded = encodeURIComponent(this._instanceId);
-            baseUri = `about:blank?dingInstanceId=${encoded}`;
-        }
-
-        this._webView.load_html(html, baseUri);
-    }
-
-    _buildFallbackWidgetHtml(inst) {
-        const widgetId = inst?.widgetId ?? 'unknown';
-        const instanceLabel = inst?.instanceId ?? '(via ding.getInstanceId())';
-        const shortId =
-        typeof instanceLabel === 'string' && instanceLabel.slice
-            ? instanceLabel.slice(0, 8)
-            : '--------';
-
-        return FallbackHtml(widgetId, shortId, instanceLabel);
     }
 
     _flushPendingHostStatePatches() {
