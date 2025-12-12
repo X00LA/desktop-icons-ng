@@ -577,8 +577,9 @@ const WebWidgetContext = class {
         const inst = this._widgetManager.getInstance(instanceId);
         const widgetId = inst.widgetId;
         const registry = this._widgetManager._widgetRegistry;
-        const desc = await registry.getDescriptor(widgetId);
-        const dir = desc.dir;
+        const desc = await registry.getDescriptor(widgetId)
+            .catch(e => console.error(`No description for ${widgetId}`, e));
+        const dir = desc?.dir;
 
         if (!dir) {
             console.warn(
