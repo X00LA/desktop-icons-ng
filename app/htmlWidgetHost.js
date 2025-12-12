@@ -38,6 +38,7 @@ const HtmlWidgetHost = class {
         this._frameRect = params.frameRect;
         this._widgetRegistry = params.widgetRegistry;
         this._webContext = params.webContext;
+        this._pendingHostStatePatches = [];
 
         this._makeWidget().catch(logError);
     }
@@ -64,12 +65,23 @@ const HtmlWidgetHost = class {
 
         this._webView = null;
         this._frame = null;
+        this._pendingHostStatePatches = [];
     }
 
     setHostStatePatch(patch) {
         if (!patch || typeof patch !== 'object')
             return;
 
+        // If the webview is not ready yet (startup), defer until it is.
+        if (!this._webView) {
+            this._pendingHostStatePatches.push(patch);
+            return;
+        }
+
+        this._sendHostStatePatch(patch);
+    }
+
+    _sendHostStatePatch(patch) {
         let script;
         try {
             script =
@@ -125,11 +137,18 @@ const HtmlWidgetHost = class {
             await this._makeWebview(this._widgetId, this._instanceId)
                 .catch(e => console.error('Error making webview', e));
 
+        if (!this._webView) {
+            console.error('HtmlWidgetHost: webview unavailable; skipping load');
+            return;
+        }
+
         this._frame.append(this._webView);
 
         await this._loadHtml().catch(e => {
             console.error('HtmlWidgetHost: failed to load HTML widget:', e);
         });
+
+        this._flushPendingHostStatePatches();
     }
 
     async _makeWebview(widgetId, instanceId) {
@@ -154,11 +173,6 @@ const HtmlWidgetHost = class {
     }
 
     async _loadHtml() {
-        if (!this._widgetRegistry) {
-            this._loadFallback();
-            return;
-        }
-
         try {
             const uri = await this._makeUrl();
 
@@ -212,5 +226,14 @@ const HtmlWidgetHost = class {
             : '--------';
 
         return FallbackHtml(widgetId, shortId, instanceLabel);
+    }
+
+    _flushPendingHostStatePatches() {
+        if (!this._webView || !this._pendingHostStatePatches.length)
+            return;
+
+        const patches = this._pendingHostStatePatches.splice(0);
+        for (const patch of patches)
+            this._sendHostStatePatch(patch);
     }
 };
