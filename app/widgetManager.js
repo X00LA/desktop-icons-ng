@@ -395,7 +395,7 @@ const WidgetManager = class {
         if (!instanceId) {
             this._detachChrome();
             this._updateWidgetsSelectionState();
-            this._webWidgetContext.closePreferencesIfAny();
+            this._webWidgetContext?.closePreferencesIfAny();
             return;
         }
 
@@ -404,7 +404,7 @@ const WidgetManager = class {
             this._selectedInstanceId = null;
             this._detachChrome();
             this._updateWidgetsSelectionState();
-            this._webWidgetContext.closePreferencesForInstance();
+            this._webWidgetContext?.closePreferencesForInstance();
             return;
         }
 
