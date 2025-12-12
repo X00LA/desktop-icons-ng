@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {Gtk, WebKit, Gdk} from '../dependencies/gi.js';
+import {Gtk} from '../dependencies/gi.js';
 import {FallbackHtml} from '../dependencies/localFiles.js';
 
 export {HtmlWidgetHost};
@@ -37,44 +37,9 @@ const HtmlWidgetHost = class {
         this._widgetId = params.widgetId;
         this._frameRect = params.frameRect;
         this._widgetRegistry = params.widgetRegistry;
+        this._webContext = params.webContext;
 
-        this._frame = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            homogeneous: false,
-        });
-        this._frame.set_size_request(
-            this._frameRect.width,
-            this._frameRect.height
-        );
-        this._frame.set_overflow(Gtk.Overflow.HIDDEN);
-        this._frame.set_name('ding-widget-frame');
-
-        this._webView = new WebKit.WebView({
-            web_context: params.webContext,
-            user_content_manager: params.userContentManager,
-        });
-        const settings = this._webView.get_settings();
-        settings.set_enable_write_console_messages_to_stdout(true);
-        settings.set_enable_webgl(true);
-        this._webView.set_background_color(new Gdk.RGBA({
-            red: 0,
-            green: 0,
-            blue: 0,
-            alpha: 0,
-        }));
-        this._webView.set_name('ding-widget-webview');
-        this._webView.set_hexpand(true);
-        this._webView.set_vexpand(true);
-
-        this._frame.append(this._webView);
-
-        this._frame.instanceId = this._instanceId;
-        this._frame.widgetId = this._widgetId;
-
-        // Kick off async load; avoid unhandled rejection warnings.
-        this._loadHtml().catch(e => {
-            console.error('HtmlWidgetHost: failed to load HTML widget:', e);
-        });
+        this._makeWidget().catch(logError);
     }
 
     get actor() {
@@ -119,7 +84,7 @@ const HtmlWidgetHost = class {
         }
 
         try {
-            this.webView.evaluate_javascript(
+            this._webView.evaluate_javascript(
                 script,
                 -1,
                 null,
@@ -142,6 +107,52 @@ const HtmlWidgetHost = class {
         }
     }
 
+    async _makeWidget() {
+        this._frame = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            homogeneous: false,
+        });
+        this._frame.set_size_request(
+            this._frameRect.width,
+            this._frameRect.height
+        );
+        this._frame.set_overflow(Gtk.Overflow.HIDDEN);
+        this._frame.set_name('ding-widget-frame');
+        this._frame.instanceId = this._instanceId;
+        this._frame.widgetId = this._widgetId;
+
+        this._webView =
+            await this._makeWebview(this._widgetId, this._instanceId)
+                .catch(e => console.error('Error making webview', e));
+
+        this._frame.append(this._webView);
+
+        await this._loadHtml().catch(e => {
+            console.error('HtmlWidgetHost: failed to load HTML widget:', e);
+        });
+    }
+
+    async _makeWebview(widgetId, instanceId) {
+        const webView =
+            await this._webContext.newViewForInstance(widgetId, instanceId);
+
+        return webView;
+    }
+
+    async _makeUrl() {
+        const entryFile =
+                await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
+
+        if (!entryFile)
+            return null;
+
+        const entryName = entryFile.get_basename();
+        const rel = encodeURIComponent(entryName);
+        const uri = `ding-widget://${this._instanceId}/${rel}`;
+
+        return uri;
+    }
+
     async _loadHtml() {
         if (!this._widgetRegistry) {
             this._loadFallback();
@@ -149,17 +160,13 @@ const HtmlWidgetHost = class {
         }
 
         try {
-            const entryFile =
-                await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
+            const uri = await this._makeUrl();
 
-            if (entryFile) {
-                const entryName = entryFile.get_basename();
-                const rel = encodeURIComponent(entryName);
-                const uri = `ding-widget://${this._instanceId}/${rel}`;
+            if (!uri)
+                throw new Error('No entryfile specified');
 
-                this._webView.load_uri(uri);
-                return;
-            }
+            this._webView.load_uri(uri);
+            return;
         } catch (e) {
             console.error(
                 'HtmlWidgetHost: getHtmlEntryFile failed for',

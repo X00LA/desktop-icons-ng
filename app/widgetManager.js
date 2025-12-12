@@ -989,8 +989,7 @@ const WidgetManager = class {
                 widgetId: inst.widgetId,
                 frameRect: frame,
                 widgetRegistry: this._widgetRegistry,
-                webContext: webCtx.webContext,
-                userContentManager: webCtx.userContentManager,
+                webContext: webCtx,
             });
 
             inst.host = host;

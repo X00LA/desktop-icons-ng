@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Gtk, WebKit, Gio} from '../dependencies/gi.js';
+import {Gdk, Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 import {WIDGET_API} from '../dependencies/localFiles.js';
 
@@ -42,9 +42,11 @@ const WebWidgetContext = class {
         this._prefs = desktopManager.Prefs;
         this.Enums = desktopManager.Enums;
         this._mainApp = desktopManager.mainApp;
+        this._desktopIconsUtil = desktopManager.DesktopIconsUtil;
 
         this._webContext = null;
         this._userContentManager = null;
+        this._networkSession = null;
         this._scriptHandlerId = 0;
 
         this._prefsWindow = null;
@@ -86,6 +88,49 @@ const WebWidgetContext = class {
 
         this._userContentManager = null;
         this._webContext = null;
+    }
+
+    /*
+     * Create a WebView for a widget instance and bind its FS root.
+     *
+     * @param {string} widgetId   - logical widget ID (e.g. 'weather')
+     * @param {string} instanceId - UUID-like instance ID
+     * @param {Gio.File} rootDir  - widget bundle root directory
+     */
+    async newViewForInstance(widgetId, instanceId) {
+        // Ensure runtime is set up before constructing a view.
+        this._initWebKitRuntime();
+
+        const webViewOptions = {
+            web_context: this._webContext,
+            user_content_manager: this._userContentManager,
+            network_session: this._networkSession,
+        };
+
+        const webView = new WebKit.WebView(webViewOptions);
+
+        const rootDir = await this._getInstanceRoot(instanceId);
+
+        // Per-view FS jail root (we ignore URL host in scheme handler)
+        webView._dingWidgetRoot = rootDir;
+        webView._dingWidgetId = widgetId;
+        webView._dingInstanceId = instanceId;
+
+        const settings = webView.get_settings();
+        settings.set_enable_write_console_messages_to_stdout(true);
+        settings.set_enable_webgl(true);
+
+        webView.set_background_color(new Gdk.RGBA({
+            red: 0,
+            green: 0,
+            blue: 0,
+            alpha: 0,
+        }));
+        webView.set_name('ding-widget-webview');
+        webView.set_hexpand(true);
+        webView.set_vexpand(true);
+
+        return webView;
     }
 
     // ---------------------------------------------------------------------
@@ -212,17 +257,48 @@ const WebWidgetContext = class {
     // Internal: WebKit runtime setup
     // ---------------------------------------------------------------------
 
+    _initPaths() {
+        const appId = this._mainApp.get_application_id();
+
+        const baseData = GLib.build_filenamev([
+            GLib.get_user_data_dir(),
+            appId,
+            'webkit',
+        ]);
+
+        const baseCache = GLib.build_filenamev([
+            GLib.get_user_cache_dir(),
+            appId,
+            'webkit',
+        ]);
+
+        this._dataBase = this._desktopIconsUtil.ensureDir(baseData);
+        this._cacheBase = this._desktopIconsUtil.ensureDir(baseCache);
+    }
+
     _initWebKitRuntime() {
         if (this._webContext && this._userContentManager)
             return;
 
+        this._initPaths();
+
         // Shared WebKit plumbing: one WebContext, one UserContentManager
         this._webContext = new WebKit.WebContext();
+        this._webContext.set_cache_model(WebKit.CacheModel.DOCUMENT_VIEWER);
 
-        this._webContext.register_uri_scheme(
-            'ding-widget',
-            this._onDingWidgetUriRequest.bind(this)
-        );
+        try {
+            const cacheDir = this._desktopIconsUtil.ensureDir(
+                GLib.build_filenamev([this._cacheBase, 'cache'])
+            );
+            const storageDir = this._desktopIconsUtil.ensureDir(
+                GLib.build_filenamev([this._dataBase, 'storage'])
+            );
+
+            this._networkSession =
+                WebKit.NetworkSession.new(storageDir, cacheDir);
+        } catch (e) {
+            logError(e, 'WidgetWebKit: WebContext directory setup failed');
+        }
 
         this._userContentManager = new WebKit.UserContentManager();
 
@@ -240,6 +316,11 @@ const WebWidgetContext = class {
                 e
             );
         }
+
+        this._webContext.register_uri_scheme(
+            'ding-widget',
+            this._onDingWidgetUriRequest.bind(this)
+        );
 
         this._scriptHandlerId = this._userContentManager.connect(
             'script-message-received::dingWidget',

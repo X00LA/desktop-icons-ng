@@ -44,6 +44,17 @@ const DesktopIconsUtil = class {
             .$gtype.name === 'GdkX11Display';
     }
 
+    ensureDir(path) {
+        const file = Gio.File.new_for_path(path);
+        try {
+            file.make_directory_with_parents(null);
+        } catch (e) {
+            if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
+                throw e;
+        }
+        return path;
+    }
+
     /**
      *
      * Returns the Nautilus scripts directory as a Gio.File
