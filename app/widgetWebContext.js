@@ -663,6 +663,41 @@ const WebWidgetContext = class {
                 'URI =',
                 uri
             );
+
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.NOT_FOUND,
+                'Widget root not registered for this instance'
+            );
+
+            request.finish_error(error);
+            return;
+        }
+
+        // Extra guard: ensure the bound root on the WebView matches registry
+        try {
+            const boundRootPath = webView._dingWidgetRoot?.get_path?.();
+            const registryRootPath = rootDir.get_path?.();
+
+            if (!boundRootPath || !registryRootPath ||
+                boundRootPath !== registryRootPath) {
+                const error = new GLib.Error(
+                    Gio.IOErrorEnum,
+                    Gio.IOErrorEnum.PERMISSION_DENIED,
+                    'Widget root mismatch for this view'
+                );
+
+                request.finish_error(error);
+                return;
+            }
+        } catch (e) {
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.FAILED,
+                'Failed to verify widget root'
+            );
+
+            request.finish_error(error);
             return;
         }
 
@@ -689,8 +724,8 @@ const WebWidgetContext = class {
                 Gio.IOErrorEnum.NOT_FOUND,
                 'File not found in widget root'
             );
-            request.finish_error(error);
 
+            request.finish_error(error);
             return;
         }
 
@@ -709,8 +744,8 @@ const WebWidgetContext = class {
                     Gio.IOErrorEnum.FAILED,
                     'Cannot enforce realpath confinement'
                 );
-                request.finish_error(error);
 
+                request.finish_error(error);
                 return;
             }
 
