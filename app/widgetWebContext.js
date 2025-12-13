@@ -606,6 +606,8 @@ const WebWidgetContext = class {
     }
 
     async _onDingWidgetUriRequestAsync(request) {
+        const sep = GLib.DIR_SEPARATOR_S;
+
         let uri;
         try {
             uri = request.get_uri?.() ?? null;
@@ -620,19 +622,19 @@ const WebWidgetContext = class {
         }
 
         // Basic parse: ding-widget://<instanceId>/<relPath>
-        const prefix = 'ding-widget://';
-        if (!uri.startsWith(prefix)) {
+        const scheme = 'ding-widget';
+
+        const guri = GLib.Uri.parse(uri, GLib.UriFlags.NONE);
+        console.log('scheme', guri.get_scheme());
+        console.log(guri.get_host());
+        console.log(guri.get_path());
+
+        if (!guri.get_scheme() === scheme) {
             console.error('WebWidgetContext: unexpected scheme URI:', uri);
             return;
         }
 
-        const rest = uri.slice(prefix.length);
-        const firstSlash = rest.indexOf('/');
-        const instanceId = firstSlash >= 0 ? rest.slice(0, firstSlash) : rest;
-        let relPath =
-            firstSlash >= 0 && rest.length > firstSlash + 1
-                ? rest.slice(firstSlash + 1)
-                : '';
+        const instanceId = guri.get_host();
 
         if (!instanceId) {
             console.error('WebWidgetContext: missing instanceId in URI', uri);
@@ -653,21 +655,9 @@ const WebWidgetContext = class {
 
         // Normalize relPath:
         //  - strip leading "./" segments (so "./clock.css" works)
-        //  - forbid any ".." segment to avoid escaping the jail
-        if (relPath) {
-            // remove one or more leading "./"
-            relPath = relPath.replace(/^(\.\/)+/, '');
-
-            if (relPath.split('/').includes('..')) {
-                console.error(
-                    'WebWidgetContext: rejecting path with parent segments:',
-                    relPath
-                );
-                return;
-            }
-        }
-
-        const effectiveRelPath = relPath || 'index.html';
+        const path = guri.get_path();
+        const leadingSep = new RegExp(`^${sep}+`);
+        const effectiveRelPath = path.replace(leadingSep, '');
 
         let file;
         try {
@@ -695,9 +685,10 @@ const WebWidgetContext = class {
                 return;
             }
 
-            // Normalize with trailing slash on root to avoid /foo vs /foobar
-            const normalizedRoot =
-                rootPath.endsWith('/') ? rootPath : `${rootPath}/`;
+            // Normalize with trailing separator to avoid /foo vs /foobar
+            const normalizedRoot = rootPath.endsWith(sep)
+                ? rootPath
+                : `${rootPath}${sep}`;
 
             if (!filePath.startsWith(normalizedRoot)) {
                 console.error(
