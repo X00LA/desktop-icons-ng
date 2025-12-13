@@ -790,6 +790,43 @@ const WebWidgetContext = class {
             return;
         }
 
+        try {
+            const parts = effectiveRelPath.split('/').filter(p => p.length > 0);
+
+            let cur = rootDir;
+            for (const part of parts) {
+                cur = cur.get_child(part);
+
+                const info = cur.query_info(
+                    'standard::is-symlink',
+                    Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
+                    null
+                );
+
+                if (info.get_is_symlink()) {
+                    const error = new GLib.Error(
+                        Gio.IOErrorEnum,
+                        Gio.IOErrorEnum.PERMISSION_DENIED,
+                        'Symlink traversal, cannot enforce realpath confinement'
+                    );
+
+                    request.finish_error(error);
+                    return;
+                }
+            }
+
+            file = cur;
+        } catch (e) {
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.NOT_FOUND,
+                'File not found in widget root'
+            );
+
+            request.finish_error(error);
+            return;
+        }
+
         let bytes;
         try {
             const [loadedBytes] = await file.load_bytes_async(null);
