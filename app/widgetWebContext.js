@@ -608,26 +608,47 @@ const WebWidgetContext = class {
     async _onDingWidgetUriRequestAsync(request) {
         const sep = GLib.DIR_SEPARATOR_S;
 
+        const finishError = (code, message) => {
+            request.finish_error(new GLib.Error(
+                Gio.IOErrorEnum,
+                code,
+                message
+            ));
+        };
+
         let uri;
         try {
             uri = request.get_uri?.() ?? null;
         } catch (e) {
             console.error('WebWidgetContext: URI request without URI:', e);
+            finishError(Gio.IOErrorEnum.INVALID_ARGUMENT, 'Missing URI');
             return;
         }
 
         if (!uri) {
             console.error('WebWidgetContext: URI request had no URI');
+            finishError(Gio.IOErrorEnum.INVALID_ARGUMENT, 'Missing URI');
             return;
         }
 
-        const guri = GLib.Uri.parse(uri, GLib.UriFlags.NONE);
+        let guri;
+        try {
+            guri = GLib.Uri.parse(uri, GLib.UriFlags.NONE);
+        } catch (e) {
+            console.error('WebWidgetContext: failed to parse URI:', uri, e);
+            finishError(Gio.IOErrorEnum.INVALID_ARGUMENT, 'Invalid URI');
+            return;
+        }
 
         // Basic parse: ding-widget://<instanceId>/<relPath>
         const scheme = 'ding-widget';
 
         if (guri.get_scheme() !== scheme) {
             console.error('WebWidgetContext: unexpected scheme URI:', uri);
+            finishError(
+                Gio.IOErrorEnum.INVALID_ARGUMENT,
+                'Unexpected URI scheme'
+            );
             return;
         }
 
@@ -635,26 +656,20 @@ const WebWidgetContext = class {
 
         if (!instanceId) {
             console.error('WebWidgetContext: missing instanceId in URI', uri);
-
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
+            finishError(
                 Gio.IOErrorEnum.INVALID_ARGUMENT,
                 'Missing instanceId in widget URI'
             );
-            request.finish_error(error);
             return;
         }
 
         const webView = request.get_web_view();
 
         if (!webView._dingWidgetRoot || webView._dingInstanceId !== instanceId) {
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
+            finishError(
                 Gio.IOErrorEnum.PERMISSION_DENIED,
                 'Widget root not bound to this view'
             );
-            request.finish_error(error);
-
             return;
         }
 
@@ -667,14 +682,10 @@ const WebWidgetContext = class {
                 'URI =',
                 uri
             );
-
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
+            finishError(
                 Gio.IOErrorEnum.NOT_FOUND,
                 'Widget root not registered for this instance'
             );
-
-            request.finish_error(error);
             return;
         }
 
@@ -684,146 +695,105 @@ const WebWidgetContext = class {
             const registryRootPath = rootDir.get_path?.();
 
             if (!boundRootPath || !registryRootPath ||
-                boundRootPath !== registryRootPath) {
-                const error = new GLib.Error(
-                    Gio.IOErrorEnum,
+            boundRootPath !== registryRootPath) {
+                finishError(
                     Gio.IOErrorEnum.PERMISSION_DENIED,
                     'Widget root mismatch for this view'
                 );
-
-                request.finish_error(error);
                 return;
             }
         } catch (e) {
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
+            finishError(
                 Gio.IOErrorEnum.FAILED,
                 'Failed to verify widget root'
             );
-
-            request.finish_error(error);
             return;
         }
 
         // Normalize relPath:
+        //  - treat URI path as widget-root-relative (strip leading "/")
         //  - strip leading "./" segments (so "./clock.css" works)
         const path = guri.get_path?.() ?? '';
-
         const effectiveRelPath =
             path
             .replace(/^\/+/, '')
             .replace(/^(\.\/)+/, '');
 
-        let file;
-        try {
-            file = rootDir.resolve_relative_path(effectiveRelPath);
-        } catch (e) {
-            console.error(
-                'WebWidgetContext: resolve_relative_path failed for',
-                effectiveRelPath,
-                'under',
-                rootDir.get_path?.(),
-                e
-            );
-
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
-                Gio.IOErrorEnum.NOT_FOUND,
-                'File not found in widget root'
-            );
-
-            request.finish_error(error);
+        if (!effectiveRelPath) {
+            finishError(Gio.IOErrorEnum.NOT_FOUND, 'No file specified');
             return;
         }
 
-        // Realpath confinement: ensure file is still under rootDir
+        // Lexical confinement: canonicalize +
+        // prefix check to block "../" traversal.
+        const rootPath = rootDir.get_path();
+        if (!rootPath) {
+            console.error('WebWidgetContext: cannot enforce confinement (no root path)');
+            finishError(Gio.IOErrorEnum.FAILED, 'Cannot enforce confinement');
+            return;
+        }
+
         try {
-            const rootPath = rootDir.get_path();
-            const filePath = file.get_path();
+            const candidatePath = GLib.build_filenamev([
+                rootPath,
+                effectiveRelPath,
+            ]);
 
-            if (!rootPath || !filePath) {
-                console.error(
-                    'WebWidgetContext: cannot enforce realpath confinement'
-                );
+            const canonRoot = GLib.canonicalize_filename(rootPath, null);
+            const canonFile = GLib.canonicalize_filename(candidatePath, null);
 
-                const error = new GLib.Error(
-                    Gio.IOErrorEnum,
-                    Gio.IOErrorEnum.FAILED,
-                    'Cannot enforce realpath confinement'
-                );
+            const normalizedRoot = canonRoot.endsWith(sep)
+                ? canonRoot
+                : `${canonRoot}${sep}`;
 
-                request.finish_error(error);
-                return;
-            }
-
-            // compare the real resolved paths to prevent symlinks and ../../
-            const realRoot = GLib.canonicalize_filename(rootPath, null);
-            const realFile = GLib.canonicalize_filename(filePath, null);
-
-            // Normalize with trailing separator to avoid /foo vs /foobar
-            const normalizedRoot = realRoot.endsWith(sep)
-                ? realRoot
-                : `${realRoot}${sep}`;
-
-            if (!realFile.startsWith(normalizedRoot)) {
+            if (!canonFile.startsWith(normalizedRoot)) {
                 console.error(
                     'WebWidgetContext: attempted escape from root:',
-                    filePath,
+                    canonFile,
                     'not under',
                     normalizedRoot
                 );
-
-                const error = new GLib.Error(
-                    Gio.IOErrorEnum,
-                    Gio.IOErrorEnum.FAILED,
-                    'Cannot enforce realpath confinement'
+                finishError(
+                    Gio.IOErrorEnum.PERMISSION_DENIED,
+                    'Path escapes widget root'
                 );
-                request.finish_error(error);
-
                 return;
             }
         } catch (e) {
             console.error(
-                'WebWidgetContext: exception during realpath check:',
-                e
+                'WebWidgetContext: exception during confinement check:', e
             );
+            finishError(Gio.IOErrorEnum.FAILED, 'Confinement check failed');
             return;
         }
 
+        // Symlink confinement: reject symlinks anywhere
+        // in the path (NOFOLLOW_SYMLINKS).
+        let file = rootDir;
         try {
             const parts = effectiveRelPath.split('/').filter(p => p.length > 0);
 
-            let cur = rootDir;
             for (const part of parts) {
-                cur = cur.get_child(part);
+                file = file.get_child(part);
 
-                const info = cur.query_info(
-                    'standard::is-symlink',
+                const info = file.query_info(
+                    'standard::type,standard::is-symlink',
                     Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
                     null
                 );
 
                 if (info.get_is_symlink()) {
-                    const error = new GLib.Error(
-                        Gio.IOErrorEnum,
-                        Gio.IOErrorEnum.PERMISSION_DENIED,
-                        'Symlink traversal, cannot enforce realpath confinement'
+                    finishError(Gio.IOErrorEnum.PERMISSION_DENIED,
+                        'Symlinks are not allowed in widget paths'
                     );
-
-                    request.finish_error(error);
                     return;
                 }
             }
-
-            file = cur;
         } catch (e) {
-            const error = new GLib.Error(
-                Gio.IOErrorEnum,
+            finishError(
                 Gio.IOErrorEnum.NOT_FOUND,
                 'File not found in widget root'
             );
-
-            request.finish_error(error);
             return;
         }
 
@@ -837,6 +807,8 @@ const WebWidgetContext = class {
                 file.get_path?.(),
                 e
             );
+            finishError(
+                Gio.IOErrorEnum.NOT_FOUND, 'File not found in widget root');
             return;
         }
 
@@ -854,15 +826,12 @@ const WebWidgetContext = class {
             if (mimetype)
                 mimeType = mimetype;
         } catch (e) {
-            console.error(
-                'WebWidgetContext: content_type_guess failed, using default',
-                e
-            );
+            console.error('WebWidgetContext: content_type_guess failed', e);
         }
 
         // Force explicit types by extension – important for the main HTML.
         if (filePathForMime.endsWith('.html') ||
-            filePathForMime.endsWith('.htm'))
+        filePathForMime.endsWith('.htm'))
             mimeType = 'text/html';
         else if (filePathForMime.endsWith('.css'))
             mimeType = 'text/css';
@@ -887,10 +856,7 @@ const WebWidgetContext = class {
                 const headers = new Soup.MessageHeaders(
                     Soup.MessageHeadersType.RESPONSE
                 );
-                headers.append(
-                    'Content-Security-Policy',
-                    this._cspString
-                );
+                headers.append('Content-Security-Policy', this._cspString);
                 response.set_http_headers(headers);
             }
 
@@ -900,6 +866,10 @@ const WebWidgetContext = class {
                 'WebWidgetContext: failed to finish ding-widget request for',
                 uri,
                 e
+            );
+            finishError(
+                Gio.IOErrorEnum.FAILED,
+                'Failed to serve widget resource'
             );
         }
     }
