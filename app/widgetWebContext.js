@@ -753,7 +753,14 @@ const WebWidgetContext = class {
             const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
             const length = bytes.get_size?.() ?? bytes.length ?? -1;
 
-            request.finish(stream, length, mimeType);
+            const response = new WebKit.URISchemeResponse({
+                stream,
+                'stream-length': length,
+            });
+
+            response.set_content_type(mimeType);
+
+            request.finish_with_response(response);
         } catch (e) {
             console.error(
                 'WebWidgetContext: failed to finish ding-widget request for',
