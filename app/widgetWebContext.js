@@ -626,7 +626,7 @@ const WebWidgetContext = class {
         // Basic parse: ding-widget://<instanceId>/<relPath>
         const scheme = 'ding-widget';
 
-        if (!guri.get_scheme() === scheme) {
+        if (guri.get_scheme() !== scheme) {
             console.error('WebWidgetContext: unexpected scheme URI:', uri);
             return;
         }
@@ -707,9 +707,12 @@ const WebWidgetContext = class {
 
         // Normalize relPath:
         //  - strip leading "./" segments (so "./clock.css" works)
-        const path = guri.get_path();
-        const leadingSep = new RegExp(`^${sep}+`);
-        const effectiveRelPath = path.replace(leadingSep, '');
+        const path = guri.get_path?.() ?? '';
+
+        const effectiveRelPath =
+            path
+            .replace(/^\/+/, '')
+            .replace(/^(\.\/)+/, '');
 
         let file;
         try {
@@ -753,12 +756,16 @@ const WebWidgetContext = class {
                 return;
             }
 
-            // Normalize with trailing separator to avoid /foo vs /foobar
-            const normalizedRoot = rootPath.endsWith(sep)
-                ? rootPath
-                : `${rootPath}${sep}`;
+            // compare the real resolved paths to prevent symlinks and ../../
+            const realRoot = GLib.canonicalize_filename(rootPath, null);
+            const realFile = GLib.canonicalize_filename(filePath, null);
 
-            if (!filePath.startsWith(normalizedRoot)) {
+            // Normalize with trailing separator to avoid /foo vs /foobar
+            const normalizedRoot = realRoot.endsWith(sep)
+                ? realRoot
+                : `${realRoot}${sep}`;
+
+            if (!realFile.startsWith(normalizedRoot)) {
                 console.error(
                     'WebWidgetContext: attempted escape from root:',
                     filePath,
@@ -798,17 +805,17 @@ const WebWidgetContext = class {
 
         // Guess MIME type using filename + data,
         // but then *force* sane types for HTML/CSS/JS.
-        let mimeType = 'text/plain';
+        let mimeType = null;
         let filePathForMime = '';
 
         try {
             filePathForMime = file.get_path?.() ?? '';
-            const [, guessed] = Gio.content_type_guess(
+            const [mimetype] = Gio.content_type_guess(
                 filePathForMime,
                 bytes.toArray ? bytes.toArray() : null
             );
-            if (guessed)
-                mimeType = guessed;
+            if (mimetype)
+                mimeType = mimetype;
         } catch (e) {
             console.error(
                 'WebWidgetContext: content_type_guess failed, using default',
@@ -824,6 +831,9 @@ const WebWidgetContext = class {
             mimeType = 'text/css';
         else if (filePathForMime.endsWith('.js'))
             mimeType = 'application/javascript';
+
+        if (!mimeType)
+            mimeType = 'application/octet-stream';
 
         try {
             const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
