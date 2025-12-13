@@ -641,6 +641,19 @@ const WebWidgetContext = class {
             return;
         }
 
+        const webView = request.get_web_view();
+
+        if (!webView._dingWidgetRoot || webView._dingInstanceId !== instanceId) {
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.PERMISSION_DENIED,
+                'Widget root not bound to this view'
+            );
+            request.finish_error(error);
+
+            return;
+        }
+
         const rootDir = await this._getInstanceRoot(instanceId);
 
         if (!rootDir) {
@@ -670,6 +683,14 @@ const WebWidgetContext = class {
                 rootDir.get_path?.(),
                 e
             );
+
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.NOT_FOUND,
+                'File not found in widget root'
+            );
+            request.finish_error(error);
+
             return;
         }
 
@@ -682,6 +703,14 @@ const WebWidgetContext = class {
                 console.error(
                     'WebWidgetContext: cannot enforce realpath confinement'
                 );
+
+                const error = new GLib.Error(
+                    Gio.IOErrorEnum,
+                    Gio.IOErrorEnum.FAILED,
+                    'Cannot enforce realpath confinement'
+                );
+                request.finish_error(error);
+
                 return;
             }
 
@@ -697,6 +726,14 @@ const WebWidgetContext = class {
                     'not under',
                     normalizedRoot
                 );
+
+                const error = new GLib.Error(
+                    Gio.IOErrorEnum,
+                    Gio.IOErrorEnum.FAILED,
+                    'Cannot enforce realpath confinement'
+                );
+                request.finish_error(error);
+
                 return;
             }
         } catch (e) {
