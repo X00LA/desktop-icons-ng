@@ -50,6 +50,8 @@ else if (Gio?.DesktopAppInfo)
 if (!DesktopAppInfo)
     console.error('DesktopAppInfo is not available on this system!');
 
+import Soup from 'gi://Soup';
+
 export {
     Adw,
     Cairo,
@@ -70,5 +72,6 @@ export {
     Gtk,
     Pango,
     Poppler,
+    Soup,
     WebKit
 };

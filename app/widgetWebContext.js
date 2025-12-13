@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Gdk, Gio, GLib, Gtk, WebKit} from '../dependencies/gi.js';
+import {Gdk, Gio, GLib, Gtk, Soup, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 import {WIDGET_API} from '../dependencies/localFiles.js';
 
@@ -621,13 +621,10 @@ const WebWidgetContext = class {
             return;
         }
 
+        const guri = GLib.Uri.parse(uri, GLib.UriFlags.NONE);
+
         // Basic parse: ding-widget://<instanceId>/<relPath>
         const scheme = 'ding-widget';
-
-        const guri = GLib.Uri.parse(uri, GLib.UriFlags.NONE);
-        console.log('scheme', guri.get_scheme());
-        console.log(guri.get_host());
-        console.log(guri.get_path());
 
         if (!guri.get_scheme() === scheme) {
             console.error('WebWidgetContext: unexpected scheme URI:', uri);
@@ -638,6 +635,13 @@ const WebWidgetContext = class {
 
         if (!instanceId) {
             console.error('WebWidgetContext: missing instanceId in URI', uri);
+
+            const error = new GLib.Error(
+                Gio.IOErrorEnum,
+                Gio.IOErrorEnum.INVALID_ARGUMENT,
+                'Missing instanceId in widget URI'
+            );
+            request.finish_error(error);
             return;
         }
 
@@ -831,6 +835,17 @@ const WebWidgetContext = class {
             });
 
             response.set_content_type(mimeType);
+
+            if (this._cspString) {
+                const headers = new Soup.MessageHeaders(
+                    Soup.MessageHeadersType.RESPONSE
+                );
+                headers.append(
+                    'Content-Security-Policy',
+                    this._cspString
+                );
+                response.set_http_headers(headers);
+            }
 
             request.finish_with_response(response);
         } catch (e) {
