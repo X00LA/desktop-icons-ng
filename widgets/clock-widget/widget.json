@@ -8,6 +8,7 @@
     "defaultWidth": 180,
     "defaultHeight": 120,
     "entry": "index.html",
-    "configurable": true
+    "configurable": true,
+    "prefs": "prefs.html"
 }
 
