@@ -220,6 +220,8 @@ const WidgetRegistry = class  {
     async _loadOnceAsync() {
         const newMap = new Map();
 
+        this._loggedDuplicateIds = new Set();
+
         if (this._userRoot)
             await this._scanRootAsync(this._userRoot, true, newMap);
 
@@ -306,56 +308,96 @@ const WidgetRegistry = class  {
                     if (!manifest)
                         continue;
 
-                    const id = manifest.id || name;
-                    const kind =
-                        manifest.kind === 'gtk' ? 'gtk' : 'html';
+                    // ID must come from widget.json and must be valid.
+                    const idRaw =
+                        typeof manifest.id === 'string'
+                            ? manifest.id.trim() : '';
+                    const idOk =
+                        !!idRaw && /^[A-Za-z0-9._-]+$/.test(idRaw);
+
+                    if (!idOk) {
+                        const mf =
+                            manifestFile.get_path?.() ??
+                            manifestFile.get_uri?.() ??
+                            String(manifestFile);
+                        console.warn(
+                            `WidgetRegistry:
+                            rejecting widget with invalid id in ${mf}`
+                        );
+                        continue;
+                    }
+
+                    const id = idRaw;
+                    const kind = manifest.kind === 'gtk' ? 'gtk' : 'html';
+                    const displayName = manifest.name || id;
+                    const description = manifest.description || '';
+                    const author = manifest.author || '';
+                    const version = manifest.version || '';
+                    const icon = manifest.icon || '';
 
                     const defaultWidth =
                         Number.isFinite(manifest.defaultWidth)
-                            ? manifest.defaultWidth
-                            : null;
+                            ? Math.max(1, Math.floor(manifest.defaultWidth))
+                            : 260;
+
                     const defaultHeight =
                         Number.isFinite(manifest.defaultHeight)
-                            ? manifest.defaultHeight
-                            : null;
+                            ? Math.max(1, Math.floor(manifest.defaultHeight))
+                            : 160;
                     const defaultConfig =
-                        manifest.defaultConfig &&
-                        typeof manifest.defaultConfig === 'object'
+                        typeof manifest.defaultConfig === 'object' &&
+                            manifest.defaultConfig
                             ? manifest.defaultConfig
-                            : null;
+                            : {};
 
                     const prefs =
-                        typeof manifest.prefs === 'string' &&
-                        manifest.prefs.length > 0
+                        typeof manifest.prefs === 'string'
                             ? manifest.prefs
                             : null;
 
                     const desc = {
                         id,
-                        name: manifest.name || id,
                         kind,
                         dir: widgetDir,
                         manifestFile,
                         isUser,
+                        displayName,
+                        description,
+                        author,
+                        version,
+                        icon,
                         defaultWidth,
                         defaultHeight,
                         defaultConfig,
-                        name_localized: manifest.name_localized ?? null,
-                        description: manifest.description ?? null,
-                        description_localized:
-                            manifest.description_localized ?? null,
-                        category: manifest.category ?? null,
-                        author: manifest.author ?? null,
-                        version: manifest.version ?? null,
-                        homepage: manifest.homepage ?? null,
-                        license: manifest.license ?? null,
                         prefs,
                     };
 
-                    // User widgets override system widgets with same id.
+                    // Resolve duplicates deterministically;
+                    // log each duplicated id only once.
+
                     const existing = outMap.get(id);
-                    if (!existing || isUser)
+                    if (existing) {
+                        const replace = isUser && !existing.isUser;
+
+                        if (!this._loggedDuplicateIds.has(id)) {
+                            const p = f =>
+                                f?.get_path?.() ??
+                                f?.get_uri?.() ??
+                                String(f);
+                            console.warn(
+                                `WidgetRegistry: duplicate widget id "${id}": ` +
+                                `${p(existing.dir)} (${existing.isUser ? 'user' : 'system'}) vs ` +
+                                `${p(widgetDir)} (${isUser ? 'user' : 'system'}) — ${
+                                    replace ? 'using user override' : 'keeping first'}`
+                            );
+                            this._loggedDuplicateIds.add(id);
+                        }
+
+                        if (replace)
+                            outMap.set(id, desc);
+                    } else {
                         outMap.set(id, desc);
+                    }
                 }
             }
         } catch (e) {
