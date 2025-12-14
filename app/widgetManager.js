@@ -387,6 +387,7 @@ const WidgetManager = class {
             if (oldInst?.actor) {
                 const ctx = oldInst.actor.get_style_context();
                 ctx.remove_class('ding-widget-selected');
+                this._webWidgetContext?.closePreferencesIfAny();
             }
         }
 
