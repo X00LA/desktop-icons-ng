@@ -417,7 +417,7 @@ Rules:
 - must not be an array
 - must not have a custom prototype
 
-If `defaultConfig` is invalid, it is ignored and replaced with `{}`.
+If `defaultConfig` is invalid, it is ignored and replaced with `{}`. When widgets save configuration, the provided object replaces the existing config; no deep merge is performed. Authors who need merging must implement it themselves before calling `saveConfig`.
 
 Invalid configuration never prevents a widget from loading.
 

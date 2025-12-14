@@ -152,7 +152,7 @@ ding.saveConfig({ refreshInterval: 60 })
 
 If `instanceId` is missing, it does nothing.
 
-> Important: this method **does not merge**. It sends a config object; host-side behavior determines how it is applied/persisted.
+> Important: this method **does not merge**. The host replaces the existing config with the object you send; no deep merge is performed. Merge yourself before calling if you need that behavior.
 
 #### `ding.getConfig(): Promise<object|null>`
 
@@ -375,6 +375,7 @@ These defaults are read during application startup and currently remain constant
 ## Quick author checklist
 
 - Wait until you have a valid `ding.instanceId` before calling `getConfig()` / `saveConfig()`.
+- Remember: `saveConfig()` replaces the stored config object; merge existing values yourself if needed.
 - Use `ding.onHostStateChanged(...)` to react to:
   - selection
   - edit mode
