@@ -344,11 +344,12 @@ const WidgetRegistry = class  {
                         Number.isFinite(manifest.defaultHeight)
                             ? Math.max(1, Math.floor(manifest.defaultHeight))
                             : 160;
+
                     const defaultConfig =
-                        typeof manifest.defaultConfig === 'object' &&
-                            manifest.defaultConfig
+                        this._isObject(manifest.defaultConfig)
                             ? manifest.defaultConfig
                             : {};
+
 
                     const prefs =
                         typeof manifest.prefs === 'string'
@@ -406,6 +407,16 @@ const WidgetRegistry = class  {
                 );
             }
         }
+    }
+
+    _isObject(object) {
+        const isObject =
+            object !== null &&
+            typeof object === 'object' &&
+            !Array.isArray(object) &&
+            Object.getPrototypeOf(object) === Object.prototype;
+
+        return isObject;
     }
 
     _logDuplicateIds(id, existing, replace, widgetDir, isUser) {
