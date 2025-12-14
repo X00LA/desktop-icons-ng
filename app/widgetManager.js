@@ -1144,8 +1144,9 @@ const WidgetManager = class {
     }
 
     _openPreferencesForSelectedInstance() {
-        const inst = this._selectedWidget
-            ? this._instances.get(this._selectedWidget)
+        const selectedId = this._selectedInstanceId;
+        const inst = selectedId
+            ? this._instances.get(selectedId)
             : null;
 
         if (!inst || !inst.hasPreferences) {
@@ -1155,7 +1156,7 @@ const WidgetManager = class {
 
         // Delegate everything to WebWidgetContext
         this._webWidgetContext
-        .openPreferencesForInstance(this._selectedWidget, inst.prefsUri);
+        .openPreferencesForInstance(selectedId, inst.prefsUri);
     }
 
     _raiseInstance(inst) {

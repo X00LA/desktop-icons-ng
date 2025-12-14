@@ -350,7 +350,6 @@ const WidgetRegistry = class  {
                             ? manifest.defaultConfig
                             : {};
 
-
                     const prefs =
                         typeof manifest.prefs === 'string'
                             ? manifest.prefs

@@ -313,8 +313,15 @@ export const WIDGET_API =
     // ---------------------------------------------------------------------
 
     var initialInstanceId = null;
+    var initialMode = 'widget'; // default
+
     try {
         var search = (window.location && window.location.search) || '';
+
+        var qmode = getQueryParam(search, 'dingMode');
+        if (qmode === 'prefs' || qmode === 'widget')
+            initialMode = qmode;
+
         var qid =
             getQueryParam(search, 'dingInstanceId') ||
             getQueryParam(search, 'widgetInstanceId') ||
@@ -332,6 +339,7 @@ export const WIDGET_API =
     window.ding = {
         apiVersion: 1,
         instanceId: initialInstanceId,
+        mode: initialMode,
 
         // Expose raw post() if widgets want it
         post: post,

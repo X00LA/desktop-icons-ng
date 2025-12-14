@@ -199,17 +199,6 @@ const WebWidgetContext = class {
 
         window.set_child(box);
 
-        const webView = new WebKit.WebView({
-            web_context: this.webContext,
-            user_content_manager: this.userContentManager,
-        });
-
-        box.append(webView);
-
-        this._prefsWindow = window;
-        this._prefsWebView = webView;
-        this._prefsInstanceId = instanceId;
-
         window.connect('close-request', () => {
             this._prefsWindow = null;
             this._prefsWebView = null;
@@ -217,9 +206,40 @@ const WebWidgetContext = class {
             return false;
         });
 
+        const webView = new WebKit.WebView({
+            web_context: this.webContext,
+            user_content_manager: this.userContentManager,
+            network_session: this._networkSession,
+        });
+
+        // Bind the per-view FS jail root and identifiers
+        // (same as newViewForInstance()).
+        const rootDir = this._instanceRoots.get(instanceId) ?? null;
+
+        if (!rootDir) {
+            console.warn(
+                'WebWidgetContext.openPreferencesForInstance: no root dir cached for instance',
+                instanceId
+            );
+            window.destroy();
+            return;
+        }
+
+        webView._dingWidgetRoot = rootDir;
+        webView._dingWidgetId = inst.widgetId;
+        webView._dingInstanceId = instanceId;
+
+        box.append(webView);
+
+        this._prefsWindow = window;
+        this._prefsWebView = webView;
+        this._prefsInstanceId = instanceId;
+
         try {
             // Construct jailed URI; realpath enforcement happens in the handler.
-            const dingUri = `ding-widget://${instanceId}/${prefsUri}`;
+            const dingUri =
+                `ding-widget://${instanceId}/${prefsUri}` +
+                `?dingMode=prefs&dingInstanceId=${encodeURIComponent(instanceId)}`;
             webView.load_uri(dingUri);
         } catch (e) {
             console.error(
