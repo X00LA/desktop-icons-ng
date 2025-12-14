@@ -17,7 +17,7 @@
 
 import {Gdk, Gio, GLib, Gtk, Soup, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
-import {WIDGET_API} from '../dependencies/localFiles.js';
+import {WidgetApi} from '../dependencies/localFiles.js';
 
 export {WebWidgetContext};
 
@@ -48,12 +48,15 @@ const WebWidgetContext = class {
         this._userContentManager = null;
         this._networkSession = null;
         this._scriptHandlerId = 0;
+        this._cspString = null;
 
         this._prefsWindow = null;
         this._prefsWebView = null;
         this._prefsInstanceId = null;
 
         this._instanceRoots = new Map();
+
+        this._setCspString();
     }
 
     // ---------------------------------------------------------------------
@@ -332,7 +335,7 @@ const WebWidgetContext = class {
 
         try {
             const userScript = WebKit.UserScript.new(
-                WIDGET_API,
+                WidgetApi.WIDGET_API,
                 WebKit.UserContentInjectedFrames.ALL_FRAMES,
                 WebKit.UserScriptInjectionTime.START,
                 whitelist,
@@ -346,6 +349,28 @@ const WebWidgetContext = class {
                 e
             );
         }
+    }
+
+    _setCspString() {
+        const profile = this.Enums.DEFAULT_CSP_PROFILE;
+        let cspString = '';
+
+        switch (profile) {
+        case this.Enums.CspProfile.STRICT:
+            cspString = WidgetApi.CSP_STRICT;
+            break;
+        case this.Enums.CspProfile.DEV:
+            cspString = WidgetApi.CSP_DEV;
+            break;
+        case this.Enums.CspProfile.RELAXED:
+            cspString = WidgetApi.RELAXED;
+            break;
+        default:
+            console.warn('Unknown CSP profile, enforcing STRICT');
+            cspString = this.Enums.CspProfile.STRICT;
+        }
+
+        this._cspString = cspString.replace(/\s+/g, ' ').trim();
     }
 
     // ---------------------------------------------------------------------
@@ -852,6 +877,7 @@ const WebWidgetContext = class {
 
             response.set_content_type(mimeType);
 
+            // To Do: set cspstring depending on widgetID with a manager...
             if (this._cspString) {
                 const headers = new Soup.MessageHeaders(
                     Soup.MessageHeadersType.RESPONSE

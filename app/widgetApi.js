@@ -27,6 +27,82 @@ const transparencyCSS = `
             }
 `;
 
+export const CSP_STRICT = `
+default-src 'none';
+base-uri 'none';
+object-src 'none';
+frame-ancestors 'none';
+form-action 'none';
+
+script-src 'self' 'unsafe-inline';
+style-src  'self' 'unsafe-inline';
+
+img-src    'self' data: blob:;
+font-src   'self' data:;
+media-src  'self' blob:;
+
+connect-src 'self' https: http:;
+
+worker-src 'none';
+frame-src  'none';
+`;
+
+export const CSP_DEV = `
+default-src 'none';
+base-uri 'none';
+object-src 'none';
+frame-ancestors 'none';
+form-action 'none';
+
+script-src 'self' 'unsafe-inline';
+style-src  'self' 'unsafe-inline';
+
+img-src    'self' data: blob:;
+font-src   'self' data:;
+media-src  'self' blob:;
+
+connect-src
+    'self'
+    https:
+    http:
+    http://localhost:*
+    ws://localhost:*;
+
+worker-src 'none';
+frame-src  'none';
+`;
+
+export const CSP_RELAXED = `
+default-src 'none';
+base-uri 'self';
+object-src 'none';
+frame-ancestors 'none';
+
+script-src
+    'self'
+    'unsafe-inline'
+    https:;
+
+style-src
+    'self'
+    'unsafe-inline'
+    https:;
+
+img-src    'self' data: blob: https:;
+font-src   'self' data: https:;
+media-src  'self' blob: https:;
+
+connect-src
+    'self'
+    https:
+    http:
+    ws:
+    wss:;
+
+worker-src blob:;
+frame-src  https:;
+`;
+
 export const WIDGET_API =
 `(function() {
     'use strict';

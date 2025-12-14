@@ -177,7 +177,7 @@ export const IgnoreKeys = [
     'KEY_Super_R', 'KEY_ISO_Level3_Shift', 'KEY_ISO_Level5_Shift',
 ];
 export const NavigationKeys = [
-    'KEY_Up', 'KEY_Down', 'KEY_Left', 'KEY_Right', 'KEY_space'
+    'KEY_Up', 'KEY_Down', 'KEY_Left', 'KEY_Right', 'KEY_space',
 ];
 export const TRANSITIONDURATION = 500; // in ms
 
@@ -193,3 +193,10 @@ export const WIDGET_MANAGER_DEBUG = WidgetManagerDebugFlags.NONE;
 //     WidgetManagerDebugFlags.HOST_STATE |
 //     WidgetManagerDebugFlags.WIDGET_MESSAGES;
 
+export const CspProfile = Object.freeze({
+    STRICT: 0,
+    DEV: 1,
+    RELAXED: 2,
+});
+
+export const DEFAULT_CSP_PROFILE = CspProfile.STRICT;
