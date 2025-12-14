@@ -379,19 +379,9 @@ const WidgetRegistry = class  {
                     if (existing) {
                         const replace = isUser && !existing.isUser;
 
-                        if (!this._loggedDuplicateIds.has(id)) {
-                            const p = f =>
-                                f?.get_path?.() ??
-                                f?.get_uri?.() ??
-                                String(f);
-                            console.warn(
-                                `WidgetRegistry: duplicate widget id "${id}": ` +
-                                `${p(existing.dir)} (${existing.isUser ? 'user' : 'system'}) vs ` +
-                                `${p(widgetDir)} (${isUser ? 'user' : 'system'}) — ${
-                                    replace ? 'using user override' : 'keeping first'}`
-                            );
-                            this._loggedDuplicateIds.add(id);
-                        }
+                        this._logDuplicateIds(
+                            id, existing, replace, widgetDir, isUser
+                        );
 
                         if (replace)
                             outMap.set(id, desc);
@@ -416,6 +406,29 @@ const WidgetRegistry = class  {
                 );
             }
         }
+    }
+
+    _logDuplicateIds(id, existing, replace, widgetDir, isUser) {
+        if (this._loggedDuplicateIds.has(id))
+            return;
+
+        const toPathString = file =>
+            file?.get_path?.() ??
+            file?.get_uri?.() ??
+            String(file);
+
+        const existingPath = toPathString(existing?.dir);
+        const newPath = toPathString(widgetDir);
+        const existingScope = existing?.isUser ? 'user' : 'system';
+        const newScope = isUser ? 'user' : 'system';
+        const action = replace ? 'using user override' : 'keeping first';
+
+        console.warn(
+            `WidgetRegistry: duplicate widget id "${id}": ` +
+            `${existingPath} (${existingScope}) vs ` +
+            `${newPath} (${newScope}) — ${action}`
+        );
+        this._loggedDuplicateIds.add(id);
     }
 
     _nextFilesAsync(enumerator) {
