@@ -492,7 +492,7 @@ In practice, this means widgets can reliably use:
   - receiving host state (selection, edit mode, theme, locale, etc.)
   - opening and closing preferences
 
-APIs that typically require explicit browser-style permissions (such as desktop notifications, camera or microphone access, geolocation, or screen capture) are **not part of the supported platform contract** unless explicitly documented and enabled by the host.
+APIs that typically require explicit browser-style permissions (such as desktop notifications, camera or microphone access, geolocation, or screen capture) are **not part of the supported platform contract** unless explicitly documented and enabled.
 
 ---
 
@@ -571,6 +571,21 @@ This keeps the desktop stable even in the presence of broken or experimental wid
 
 ---
 
+## Resource usage and attack surface minimization
+
+The widget runtime is designed to be lazy and opt-in.
+
+WebKit is not started eagerly at application launch. The WebKit runtime and related subprocesses are only initialized when the first HTML-based widget is created.
+
+If no widgets are enabled or instantiated:
+- no WebKit processes are running
+- no additional network or scripting surface is present
+- DING behaves exactly as it would without widget support
+
+This design minimizes both resource usage and attack surface. Users who do not use widgets incur no ongoing cost or additional risk from the widget subsystem.
+
+When widgets are present, WebKit runs in isolated subprocesses owned by the DING application, not inside GNOME Shell, further limiting the impact of failures or misbehavior.
+
 ## Security model and limitations
 
 There is no absolute security.
@@ -591,6 +606,8 @@ Security measures include:
 - a strict Content Security Policy (CSP)
 - no arbitrary filesystem access
 - execution outside the GNOME Shell main loop
+- aadditional isolation provided by WebKit itself, including its multi-process architecture, platform sandboxing where available, and restrictions that typically limit file access to user-scoped resources rather than system files
+
 
 These measures are designed to prevent common mistakes and obvious classes of bugs from affecting the rest of the desktop.
 
@@ -600,16 +617,26 @@ Each widget is served with an explicit Content Security Policy. The CSP defines 
 
 In the default configuration, the CSP is intentionally strict. It limits or blocks:
 
-- execution of inline scripts unless explicitly allowed
 - loading of remote scripts or stylesheets from untrusted origins
 - access to unexpected protocols or URI schemes
 - other behaviors commonly abused in web contexts
+
+ execution of inline scripts is permitted intentionally to support simple widget authoring and platform-injected code by the CSP, while dynamic code execution mechanisms such as eval remain disallowed
 
 The goal of the CSP is not to guarantee safety, but to:
 
 - reduce the attack surface
 - prevent accidental exposure
 - make malicious behavior more difficult and more obvious
+
+It is important to note that CSP does **not** judge intent. As network access is permitted by policy, a widget may still:
+
+- track users
+- beacon data to remote servers
+- load misleading or deceptive content
+- perform actions the user did not expect
+
+CSP cannot and is not intended to prevent this. However, this is equally true of all webpages loaded in a standard web browser. CSP exists to constrain technical capabilities, not to establish trust or guarantee benign behavior.
 
 #### CSP configuration and enums
 

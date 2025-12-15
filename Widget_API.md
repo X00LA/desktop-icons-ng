@@ -14,9 +14,20 @@ It intentionally documents **only what exists today** in code.
 - The host injects a JS bridge (`window.ding`) into **all frames** at document-start.
 - Widgets talk to the host through a WebKit script message handler named **`dingWidget`**.
 - The host talks to widgets by evaluating JavaScript that calls internal hooks (see **Host state**).
+- A single shared `WebContext` and `UserContentManager` are reused across all widget instances; each widget instance gets its own `WebView`.
+- Persistent WebKit data/cache directories are scoped under the app’s data/cache roots (see `DesktopIconsUtil.ensureDir` in `WebWidgetContext`), and the shared network session uses those paths.
 
----
+The shared `WebContext`/`UserContentManager` means:
 
+- one network session and cookie/storage space is shared across all widget views;
+- per-view isolation still applies to filesystem access via the jailed scheme.
+
+WebKit storage/cache paths are created at runtime:
+
+- storage: `$XDG_DATA_HOME/<app-id>/webkit/storage`
+- cache: `$XDG_CACHE_HOME/<app-id>/webkit/cache`
+
+These are managed by the network session; widget authors do not write to them directly.
 
 ---
 
