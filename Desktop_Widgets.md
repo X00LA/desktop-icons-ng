@@ -459,6 +459,65 @@ The `prefs` key is optional; when set, it should point to a preferences HTML fil
 
 ---
 
+## Known limitations and non-goals
+
+This platform is intentionally focused on lightweight, glanceable desktop widgets. As a result, there are deliberate limitations and non-goals:
+
+- Widgets are **not full applications**; they are not intended to replace native apps or complex workflows.
+- Widgets have **no arbitrary filesystem access** and cannot write files, even inside their own widget directory. Widget files are treated as read-only resources.
+- Persistent state must be stored using the host-provided configuration API (`getConfig` / `saveConfig`), not by writing files.
+- Widgets do **not** have global keyboard shortcuts.
+- Widgets do **not** support drag-and-drop between widgets.
+- Widgets do **not** run background services beyond their WebKit execution environment and are not intended to run long-lived tasks when not visible.
+
+These constraints simplify the security model, reduce the risk of misbehaving widgets, and help ensure that widgets remain lightweight, predictable, and safe to run as part of the desktop environment.
+
+---
+
+## Expected to work
+
+Within the constraints described above, widgets are expected to work as standard WebKit-based web content with additional desktop integration provided by the host.
+
+In practice, this means widgets can reliably use:
+
+- Standard HTML, CSS, and JavaScript
+- DOM APIs, timers, animations, Canvas, SVG, and modern layout features
+- Network access using `fetch` / XHR to `http:` and `https:` endpoints, subject to the active Content Security Policy (CSP)
+- WebSocket connections where explicitly allowed by the selected CSP profile
+- WebKit-provided storage mechanisms (such as cookies or other per-WebContext storage), within the limits imposed by WebKit
+- Loading bundled widget assets (HTML, CSS, JavaScript, images, fonts) via the jailed `ding-widget://` scheme, including relative paths and subdirectories
+- The injected `window.ding` API for:
+  - logging to the host
+  - reading and saving configuration
+  - receiving host state (selection, edit mode, theme, locale, etc.)
+  - opening and closing preferences
+
+APIs that typically require explicit browser-style permissions (such as desktop notifications, camera or microphone access, geolocation, or screen capture) are **not part of the supported platform contract** unless explicitly documented and enabled by the host.
+
+---
+
+## Security disclaimer and responsible use
+
+This platform is designed with a defense-in-depth mindset, not with the goal of providing absolute or cryptographic isolation.
+
+While reasonable precautions are taken — including a jailed content scheme, strict CSP profiles, read-only widget resources, and execution outside of the GNOME Shell main loop — widgets still execute code in the user’s session.
+
+If you discover:
+
+- a way for widget code to escape its intended confinement
+- unintended filesystem or process access
+- CSP bypasses
+- privilege escalation paths
+- or other security weaknesses
+
+please report them so they can be investigated and addressed.
+
+This project reflects the best security practices and trade-offs I can reasonably implement at this time, but it should be treated with appropriate caution. Users should only install widgets from sources they trust, and widget authors should act responsibly.
+
+Use of this platform and third-party widgets is ultimately **at your own risk**.
+
+---
+
 ## Security warning for authors
 
 This platform is designed to **reduce risk**, not eliminate it.
@@ -518,7 +577,10 @@ There is no absolute security.
 
 This platform is not a sandbox in the cryptographic or kernel sense. It is a defense-in-depth design intended to reduce accidental damage, limit obvious abuse, and keep failures contained, while still allowing useful and flexible widgets.
 
-What the platform does to reduce risk
+**Security and trust are discussed in multiple sections below; this is intentional.**  
+Because widgets execute third-party code in the user’s session, the document reiterates security boundaries, limitations, and trust assumptions in several places to avoid ambiguity or false expectations.
+
+### What the platform does to reduce risk
 
 Security measures include:
 
