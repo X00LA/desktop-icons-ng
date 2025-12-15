@@ -105,6 +105,8 @@ Widgets:
 
 - live directly under the desktop icon layer.
 - can be moved and selected
+- preserve their Z-order relative to each other; stacking is persisted and restored across sessions.
+- the last added widget starts on top; clicking a widget brings it to the top of the stack.
 - can be configured (when preferences are provided)
 - are discovered automatically
 - are isolated as much as reasonably possible
@@ -467,7 +469,8 @@ This platform is intentionally focused on lightweight, glanceable desktop widget
 - Widgets have **no arbitrary filesystem access** and cannot write files, even inside their own widget directory. Widget files are treated as read-only resources.
 - Persistent state must be stored using the host-provided configuration API (`getConfig` / `saveConfig`), not by writing files.
 - Widgets do **not** have global keyboard shortcuts.
-- Widgets do **not** support drag-and-drop between widgets.
+- Widgets do **not** support drag-and-drop between widgets. They can only be positioned.
+- Widgets are bound to their monitor surface and can **not** be dragged between monitors.
 - Widgets do **not** run background services beyond their WebKit execution environment and are not intended to run long-lived tasks when not visible.
 
 These constraints simplify the security model, reduce the risk of misbehaving widgets, and help ensure that widgets remain lightweight, predictable, and safe to run as part of the desktop environment.
@@ -482,6 +485,7 @@ In practice, this means widgets can reliably use:
 
 - Standard HTML, CSS, and JavaScript
 - DOM APIs, timers, animations, Canvas, SVG, and modern layout features
+- WebGL (enabled by default in the widget WebViews)
 - Network access using `fetch` / XHR to `http:` and `https:` endpoints, subject to the active Content Security Policy (CSP)
 - WebSocket connections where explicitly allowed by the selected CSP profile
 - WebKit-provided storage mechanisms (such as cookies or other per-WebContext storage), within the limits imposed by WebKit
@@ -557,9 +561,13 @@ The registry:
 
 One broken widget can never prevent other widgets from loading.
 
+### Registry persistence
+
+The application persists widget state in `widgets.json` under the **user** app data directory (not the system dir). Active instances, their default configs, positions, monitor assignments, Z-order, and other per-instance state are stored there and reloaded on startup. The structure of this file is described in comments within `widgetRegistry.js`.
+
 ---
 
-## Failure handling
+### Failure handling
 
 The registry is built so that:
 - invalid JSON is ignored
@@ -660,7 +668,7 @@ Despite these protections:
 - widgets may access the network
 - a malicious widget can still cause harm
 
-This platform does not attempt to protect users from intentionally malicious code. It assumes that users exercise judgment when installing widgets, just as they do when installing applications, browser extensions, or scripts.
+This platform does not attempt to protect users from intentionally malicious code. It assumes that users exercise judgment when installing widgets, just as they do when installing applications, browser extensions, or scripts or visiting any web page.
 
 ### Trust model
 
