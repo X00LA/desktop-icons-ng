@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {Gtk} from '../dependencies/gi.js';
+import {Gtk, GLib} from '../dependencies/gi.js';
 
 export {HtmlWidgetHost};
 
@@ -28,7 +28,8 @@ const HtmlWidgetHost = class {
      *     frameRect: {x, y, width, height},
      *     widgetRegistry: WidgetRegistry | null,
      *     webContext: WebKit.WebContext,
-     *     userContentManager: WebKit.UserContentManager,
+     *     mode: 'prefs' or 'widget'
+     *     prefsUri: string relative uri
      *   }
      */
     constructor(params) {
@@ -37,31 +38,49 @@ const HtmlWidgetHost = class {
         this._frameRect = params.frameRect;
         this._widgetRegistry = params.widgetRegistry;
         this._webContext = params.webContext;
-        this._pendingHostStatePatches = [];
+        this._mode = params.mode === 'prefs' ? 'prefs' : 'widget';
+        this._prefsUri = params.prefsUri || null;
 
-        this._makeWidget().catch(logError);
+        this._pendingHostStatePatches = [];
+        this._webView = null;
+
+        this._makeGtkWidget();
+
+        this._start();
     }
 
     get actor() {
         return this._frame;
     }
 
-    get webView() {
-        return this._webView;
+    _webViewReadyPromise() {
+        if (!this._webViewPromise) {
+            this._webViewPromise = new Promise(resolve => {
+                this._webViewResolve = resolve;
+            });
+        }
+
+        return this._webViewPromise;
+    }
+
+
+    getWebViewAsync() {
+        if (this._webView)
+            return this._webView;
+
+        return this._webViewReadyPromise();
     }
 
     updateFrame(frameRect) {
         this._frameRect = frameRect;
         this._frame.set_size_request(
-            this._frameRect.width,
-            this._frameRect.height
+            frameRect.width,
+            frameRect.height
         );
     }
 
     destroy() {
-        if (this._webView && typeof this._webView.destroy === 'function')
-            this._webView.destroy();
-
+        this._webView?.unparent();
         this._webView = null;
         this._frame = null;
         this._pendingHostStatePatches = [];
@@ -71,13 +90,96 @@ const HtmlWidgetHost = class {
         if (!patch || typeof patch !== 'object')
             return;
 
-        // If the webview is not ready yet (startup), defer until it is.
         if (!this._webView) {
             this._pendingHostStatePatches.push(patch);
             return;
         }
-
         this._sendHostStatePatch(patch);
+    }
+
+    _makeGtkWidget() {
+        this._frame = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            homogeneous: false,
+        });
+
+        this._frame.set_name('ding-widget-frame');
+        this._frame.set_overflow(Gtk.Overflow.HIDDEN);
+        this._frame.set_size_request(
+            this._frameRect.width,
+            this._frameRect.height
+        );
+
+        this._frame.instanceId = this._instanceId;
+        this._frame.widgetId = this._widgetId;
+    }
+
+    async _makeWebView() {
+        this._webView =
+            await this._webContext.newViewForInstance(
+                this._widgetId,
+                this._instanceId
+            );
+
+        this._frame.append(this._webView);
+    }
+
+    async _makeUrl() {
+        let rel;
+
+        if (this._mode === 'prefs') {
+            rel = this._prefsUri;
+        } else {
+            const entryFile =
+                await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
+
+            rel = entryFile.get_basename();
+        }
+
+        const id = GLib.uri_escape_string(this._instanceId, null, true);
+        const path = `/${GLib.uri_escape_string(rel, '/', true)}`;
+        const mode = this._mode === 'prefs' ? 'prefs' : 'widget';
+        const query =
+            `dingMode=${mode}&dingInstanceId=${id}`;
+
+        const guri = GLib.uri_build(
+            GLib.UriFlags.NONE,
+            'ding-widget',
+            null,
+            id,
+            -1,
+            path,
+            query,
+            null
+        );
+
+        return guri.to_string();
+    }
+
+
+    // ─────────────────────────
+    // start orchestration
+    // ─────────────────────────
+    async _start() {
+        const [_, url] = await Promise.all([
+            this._makeWebView(),
+            this._makeUrl(),
+        ]).catch(e => logError(e));
+
+
+        this._webViewResolve?.(this._webView);
+        this._webViewPromise = null;
+        this._webViewResolve = null;
+
+        this._webView.load_uri(url);
+        this._flushPendingHostStatePatches();
+    }
+
+    _flushPendingHostStatePatches() {
+        for (const patch of this._pendingHostStatePatches)
+            this._sendHostStatePatch(patch);
+
+        this._pendingHostStatePatches.length = 0;
     }
 
     _sendHostStatePatch(patch) {
@@ -116,85 +218,5 @@ const HtmlWidgetHost = class {
                 'HtmlWidgetHost: failed to send host state to widget:', e
             );
         }
-    }
-
-    async _makeWidget() {
-        this._frame = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            homogeneous: false,
-        });
-        this._frame.set_size_request(
-            this._frameRect.width,
-            this._frameRect.height
-        );
-        this._frame.set_overflow(Gtk.Overflow.HIDDEN);
-        this._frame.set_name('ding-widget-frame');
-        this._frame.instanceId = this._instanceId;
-        this._frame.widgetId = this._widgetId;
-
-        this._webView =
-            await this._makeWebview(this._widgetId, this._instanceId)
-                .catch(e => console.error('Error making webview', e));
-
-        if (!this._webView) {
-            console.error('HtmlWidgetHost: webview unavailable; skipping load');
-            return;
-        }
-
-        this._frame.append(this._webView);
-
-        await this._loadHtml().catch(e => {
-            console.error('HtmlWidgetHost: failed to load HTML widget:', e);
-        });
-
-        this._flushPendingHostStatePatches();
-    }
-
-    async _makeWebview(widgetId, instanceId) {
-        const webView =
-            await this._webContext.newViewForInstance(widgetId, instanceId);
-
-        return webView;
-    }
-
-    async _makeUrl() {
-        const entryFile =
-                await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
-
-        if (!entryFile)
-            return null;
-
-        const entryName = entryFile.get_basename();
-        const rel = encodeURIComponent(entryName);
-        const uri = `ding-widget://${this._instanceId}/${rel}`;
-
-        return uri;
-    }
-
-    async _loadHtml() {
-        try {
-            const uri = await this._makeUrl();
-
-            if (!uri)
-                throw new Error('No entryfile specified');
-
-            this._webView.load_uri(uri);
-            return;
-        } catch (e) {
-            console.error(
-                'HtmlWidgetHost: getHtmlEntryFile failed for',
-                this._widgetId,
-                e
-            );
-        }
-    }
-
-    _flushPendingHostStatePatches() {
-        if (!this._webView || !this._pendingHostStatePatches.length)
-            return;
-
-        const patches = this._pendingHostStatePatches.splice(0);
-        for (const patch of patches)
-            this._sendHostStatePatch(patch);
     }
 };
