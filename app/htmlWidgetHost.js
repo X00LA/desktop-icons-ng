@@ -42,6 +42,7 @@ const HtmlWidgetHost = class {
         this._prefsUri = params.prefsUri || null;
 
         this._pendingHostStatePatches = [];
+        this._pendingPostMessages = [];
         this._webView = null;
 
         this._makeGtkWidget();
@@ -95,6 +96,18 @@ const HtmlWidgetHost = class {
             return;
         }
         this._sendHostStatePatch(patch);
+    }
+
+    postMessage(msg) {
+        if (!msg || typeof msg !== 'object')
+            return;
+
+        if (!this._webView) {
+            this._pendingPostMessages.push(msg);
+            return;
+        }
+
+        this._postMessage(msg);
     }
 
     _makeGtkWidget() {
@@ -173,6 +186,7 @@ const HtmlWidgetHost = class {
 
         this._webView.load_uri(url);
         this._flushPendingHostStatePatches();
+        this._flushPendingMessages();
     }
 
     _flushPendingHostStatePatches() {
@@ -180,6 +194,13 @@ const HtmlWidgetHost = class {
             this._sendHostStatePatch(patch);
 
         this._pendingHostStatePatches.length = 0;
+    }
+
+    _flushPendingMessages() {
+        for (const msg of this._pendingPostMessages)
+            this._postMessage(msg);
+
+        this._pendingPostMessages.length = 0;
     }
 
     _sendHostStatePatch(patch) {
@@ -196,6 +217,27 @@ const HtmlWidgetHost = class {
             return;
         }
 
+        this._evaluateScript(script);
+    }
+
+    _postMessage(msg) {
+        let script;
+
+        try {
+            script =
+            'if (typeof window.postMessage === "function") ' +
+            `window.postMessage(${JSON.stringify(msg)}, "*")`;
+        } catch (e) {
+            console.error(
+                'HtmlWidgetHost: failed to build postMessage script:', e
+            );
+            return;
+        }
+
+        this._evaluateScript(script);
+    }
+
+    _evaluateScript(script) {
         try {
             this._webView.evaluate_javascript(
                 script,
@@ -208,14 +250,14 @@ const HtmlWidgetHost = class {
                         wv.evaluate_javascript_finish(res);
                     } catch (e) {
                         console.error(
-                            'HtmlWidgetHost: failed to finish host state JS:', e
+                            'HtmlWidgetHost: failed to postMessage JS:', e
                         );
                     }
                 }
             );
         } catch (e) {
             console.error(
-                'HtmlWidgetHost: failed to send host state to widget:', e
+                'HtmlWidgetHost: failed to postMessage to widget:', e
             );
         }
     }
