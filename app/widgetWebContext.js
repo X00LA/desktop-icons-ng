@@ -17,7 +17,7 @@
 
 import {Gdk, Gio, GLib, Gtk, Soup, WebKit} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
-import {WidgetApi} from '../dependencies/localFiles.js';
+import {HtmlWidgetHost, WidgetApi} from '../dependencies/localFiles.js';
 
 export {WebWidgetContext};
 
@@ -193,63 +193,31 @@ const WebWidgetContext = class {
         if (parentWindow)
             window.set_transient_for(parentWindow);
 
-        const box = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
+        const host = new HtmlWidgetHost({
+            instanceId,
+            widgetId: inst.widgetId,
+            frameRect: {x: 0, y: 0, width: defaultWidth, height: defaultHeight},
+            widgetRegistry: this._widgetManager._widgetRegistry,
+            webContext: this,
+            mode: 'prefs',
+            prefsUri,
         });
 
-        window.set_child(box);
+        this._prefsHost = host;
+        host.actor.set_name('ding-prefs-frame');
+
+        window.set_child(host.actor);
 
         window.connect('close-request', () => {
+            this._prefsHost?.destroy();
+            this._prefsHost = null;
             this._prefsWindow = null;
-            this._prefsWebView = null;
             this._prefsInstanceId = null;
             return false;
         });
 
-        const webView = new WebKit.WebView({
-            web_context: this.webContext,
-            user_content_manager: this.userContentManager,
-            network_session: this._networkSession,
-        });
-
-        // Bind the per-view FS jail root and identifiers
-        // (same as newViewForInstance()).
-        const rootDir = this._instanceRoots.get(instanceId) ?? null;
-
-        if (!rootDir) {
-            console.warn(
-                'WebWidgetContext.openPreferencesForInstance: no root dir cached for instance',
-                instanceId
-            );
-            window.destroy();
-            return;
-        }
-
-        webView._dingWidgetRoot = rootDir;
-        webView._dingWidgetId = inst.widgetId;
-        webView._dingInstanceId = instanceId;
-
-        box.append(webView);
-
         this._prefsWindow = window;
-        this._prefsWebView = webView;
         this._prefsInstanceId = instanceId;
-
-        try {
-            // Construct jailed URI; realpath enforcement happens in the handler.
-            const dingUri =
-                `ding-widget://${instanceId}/${prefsUri}` +
-                `?dingMode=prefs&dingInstanceId=${encodeURIComponent(instanceId)}`;
-            webView.load_uri(dingUri);
-        } catch (e) {
-            console.error(
-                'WebWidgetContext: failed to load prefs URI (ding-widget)',
-                prefsUri,
-                e
-            );
-            window.destroy();
-            return;
-        }
 
         window.present();
     }
@@ -271,8 +239,9 @@ const WebWidgetContext = class {
             console.error('WebWidgetContext: failed to destroy prefs window:', e);
         }
 
+        this._prefsHost?.destroy();
+        this._prefsHost = null;
         this._prefsWindow = null;
-        this._prefsWebView = null;
         this._prefsInstanceId = null;
     }
 
@@ -585,6 +554,9 @@ const WebWidgetContext = class {
         const state = this._widgetManager.computeHostStateForInstance(inst);
         this._debugHostState('full', inst, state);
         inst.host.setHostStatePatch(state);
+
+        if (this._prefsHost && inst.instanceId === this._prefsInstanceId)
+            this._prefsHost.setHostStatePatch(state);
     }
 
     updateHtmlWidgetSelected(inst, selected) {
