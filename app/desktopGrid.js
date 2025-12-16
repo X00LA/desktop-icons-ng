@@ -153,7 +153,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         // key-release-event must be used for the arrow keys to avoid conflicts
         // with assistive technologies.
         this.connectSignal(keyController, 'key-released', (controller, keyval, keycode, state) => {
-            this._desktopManager.onKeyRelease(keyval, keycode, state, this);
+            return this._desktopManager.onKeyRelease(keyval, keycode, state, this);
         });
         this.updateGridRectangle();
         this.resizeGrid();
