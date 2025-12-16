@@ -1049,6 +1049,15 @@ var DesktopManager = class {
         this._findFileSignalManager.connectSignal(cancelButton, 'clicked', () => {
             this._closeFindFiles(true);
         });
+        let keyController = new Gtk.EventControllerKey();
+        this._findFileWindow.add_controller(keyController);
+        this._findFileSignalManager.connectSignal(keyController, 'key-pressed', (controller, keyval, keycode, state) => {
+            if (keyval == Gdk.KEY_Escape) {
+                this._closeFindFiles(true);
+                return true;
+            }
+            return false;
+        });
         this._findFileSignalManager.connectSignal(this._findFileTextArea, 'changed', () => {
             if (this.scanForFiles(this._findFileTextArea.text, true)) {
                 this._findFileButton.sensitive = true;
