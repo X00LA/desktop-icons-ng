@@ -109,7 +109,10 @@ Widgets:
 - the last added widget starts on top; clicking a widget brings it to the top of the stack.
 - can be configured (when preferences are provided)
 - are discovered automatically
-- are isolated as much as reasonably possible
+- run in a shared WebKit runtime with program-defined CSP profiles (see enums) and are isolated as much as reasonably possible. 
+- The behaviour matches browserr semantics. WebKit enforces browser-like CORS rules.
+- Widgets can freely consume CORS-enabled APIs (weather, JSON REST services, etc.).
+- Widgets cannot bypass server-defined security restriction
 
 In normal operation, desktop icons are always on top of widgets and can be freely moved over them. This ensures that widgets never interfere with standard icon interaction or file management.
 

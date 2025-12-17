@@ -31,6 +31,28 @@ These are managed by the network session; widget authors do not write to them di
 
 ---
 
+## Internet access, CSP, and CORS
+
+HTML widgets run inside a WebKit WebView and follow standard web security rules.
+
+The widget platform allows outbound network access according to the active Content Security Policy (CSP). In STRICT mode, widgets may initiate HTTPS requests (`connect-src https:`), load local resources, and use modern web APIs. The CSP applied to widgets is set by the program and can be adjusted via the CSP profile in enums.js.
+
+However, Cross-Origin Resource Sharing (CORS) is enforced by WebKit, just like in a normal browser:
+
+- CORS rules are dictated by the remote server, not the widget.
+- WebKit enforces CORS when widgets use `fetch()`, XHR, or load remote resources.
+- If a server does not allow cross-origin access, the request may succeed but the response will not be readable by the widget.
+
+This is expected and intentional. Tools like `curl` or host-side HTTP clients do not enforce CORS, but WebKit does, to protect user data and prevent unintended information leaks.
+
+As a result:
+
+- Widgets can freely consume CORS-enabled APIs (weather, JSON REST services, etc.).
+- Widgets cannot bypass server-defined security restrictions.
+
+The behavior matches standard browser semantics.
+
+
 ## Loading widget resources with `ding-widget://`
 
 HTML widgets are loaded from a **custom URI scheme**:
