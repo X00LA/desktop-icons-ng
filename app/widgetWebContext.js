@@ -465,7 +465,7 @@ const WebWidgetContext = class {
             if (!inst)
                 break;
 
-            this._doWidgetGetConfig(instanceId, requestId, inst);
+            this._doWidgetGetConfig(instanceId, requestId, inst, mode);
             break;
         }
 
@@ -500,12 +500,20 @@ const WebWidgetContext = class {
         }
     }
 
-    _doWidgetGetConfig(instanceId, requestId, inst) {
+    _doWidgetGetConfig(instanceId, requestId, inst, mode) {
         const host = inst.host;
-        if (!host || !host.webView)
+        if (!host)
             return;
 
-        const webView = host.webView;
+        let targetHost;
+
+        if (mode === 'prefs' &&
+            this._prefsHost &&
+            this._prefsInstanceId === inst.instanceId
+        )
+            targetHost = this._prefsHost;
+        else
+            targetHost = host;
 
         const reply = {
             _dingInternal: true,
@@ -513,29 +521,7 @@ const WebWidgetContext = class {
             config: inst.config || {},
         };
 
-        const script = `window.postMessage(${JSON.stringify(reply)}, "*");`;
-
-        try {
-            webView.evaluate_javascript(
-                script,
-                -1,
-                null,
-                null,
-                null,
-                (wv, res) => {
-                    try {
-                        wv.evaluate_javascript_finish(res);
-                    } catch (e) {
-                        console.error(
-                            'WebWidgetContext: failed to finish config reply JS:',
-                            e
-                        );
-                    }
-                }
-            );
-        } catch (e) {
-            console.error('WebWidgetContext: failed to send config reply:', e);
-        }
+        targetHost.postMessage(reply);
     }
 
     _debugHostState(op, inst, patch) {
@@ -548,39 +534,43 @@ const WebWidgetContext = class {
     }
 
     _pushFullHostStateForInstance(inst) {
+        const state = this._widgetManager.computeHostStateForInstance(inst);
+        this._debugHostState('full', inst, state);
+        this._pushPatchtoTarget(inst, state);
+    }
+
+    _pushPatchtoTarget(inst, patch) {
         if (!inst || inst.kind !== 'html' || !inst.host)
             return;
 
-        const state = this._widgetManager.computeHostStateForInstance(inst);
-        this._debugHostState('full', inst, state);
-        inst.host.setHostStatePatch(state);
+        inst.host.setHostStatePatch(patch);
 
         if (this._prefsHost && inst.instanceId === this._prefsInstanceId)
-            this._prefsHost.setHostStatePatch(state);
+            this._prefsHost.setHostStatePatch(patch);
     }
 
     updateHtmlWidgetSelected(inst, selected) {
         const patch = {selected};
         this._debugHostState('selected', inst, patch);
-        inst.host.setHostStatePatch(patch);
+        this._pushPatchtoTarget(inst, patch);
     }
 
     updateHtmlWidgetAnimation(inst, reducedMotion) {
         const patch = {reducedMotion};
         this._debugHostState('reducedMotion', inst, patch);
-        inst.host.setHostStatePatch(patch);
+        this._pushPatchtoTarget(inst, patch);
     }
 
     updateHtmlWidgetLayer(inst, onTop) {
         const patch = {editMode: !!onTop};
         this._debugHostState('editMode', inst, patch);
-        inst.host.setHostStatePatch(patch);
+        this._pushPatchtoTarget(inst, patch);
     }
 
     updateHtmlWidgetTheme(inst, theme) {
         const patch = {theme};
         this._debugHostState('theme', inst, patch);
-        inst.host.setHostStatePatch(patch);
+        this._pushPatchtoTarget(inst, patch);
     }
 
     /* -----------------------------------------------------------------
