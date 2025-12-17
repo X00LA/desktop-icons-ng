@@ -366,6 +366,40 @@ const WebWidgetContext = class {
     // Internal: JS API bridge (window.ding)
     // ---------------------------------------------------------------------
 
+    // Debug Helpers
+
+    _debugHostState(op, inst, patch) {
+        if (!(this.Enums.WIDGET_MANAGER_DEBUG &
+             this.Enums.WidgetManagerDebugFlags.HOST_STATE))
+            return;
+
+        const id = inst?.instanceId ?? '<none>';
+        console.log('>>> WebWidgetContext[HOST]', op, 'id=', id, 'patch=', patch);
+    }
+
+    _debugWidgetMessage(payload) {
+        if (!(this.Enums.WIDGET_MANAGER_DEBUG &
+          this.Enums.WidgetManagerDebugFlags.WIDGET_MESSAGES))
+            return;
+
+        const id = payload?.instanceId ?? '<none>';
+        const type = payload?.type ?? '<none>';
+        const mode = payload?.mode ?? '<none>';
+
+        console.log(
+            '<<< WebWidgetContext[WIDGET]',
+            'type=',
+            type,
+            'id=',
+            id,
+            'mode=',
+            mode,
+            payload
+        );
+    }
+
+    // Script Handler
+
     _onWidgetScriptMessage(_manager, jsResult) {
         let jsValue;
 
@@ -428,11 +462,10 @@ const WebWidgetContext = class {
         const {
             instanceId,
             type,
-            config,
             message,
-            requestId,
-            mode,
         } = payload;
+
+        this._debugWidgetMessage(payload);
 
         // Log messages are always allowed through
         if (type === 'log') {
@@ -453,11 +486,23 @@ const WebWidgetContext = class {
         if (!manager)
             return;
 
+        this._dispatchWidgetMessage(manager, payload);
+    }
+
+    _dispatchWidgetMessage(manager, payload) {
+        const {
+            instanceId,
+            type,
+            config,
+            requestId,
+            mode,
+        } = payload || {};
+
         // Delegate semantics to WidgetManager, reusing its existing helpers.
         switch (type) {
         case 'updateConfig':
             if (config && typeof config === 'object')
-                this._widgetManager.updateInstanceConfig(instanceId, config);
+                manager.updateInstanceConfig(instanceId, config);
             break;
 
         case 'getConfig': {
@@ -481,16 +526,16 @@ const WebWidgetContext = class {
         }
 
         case 'openPreferences': {
-            if (typeof manager.onWidgetOpenPreferences === 'function')
-                manager.onWidgetOpenPreferences(instanceId, mode ?? 'widget');
+            const inst = manager.getInstance(instanceId);
+            if (!inst || !inst.hasPreferences || !inst.prefsUri)
+                break;
+
+            this.openPreferencesForInstance(instanceId, inst.prefsUri);
             break;
         }
 
         case 'closePreferences': {
-            if (typeof manager.onWidgetClosePreferences === 'function')
-                manager.onWidgetClosePreferences(instanceId, mode ?? 'prefs');
-            else
-                this.closePreferencesForInstance(instanceId);
+            this.closePreferencesForInstance(instanceId);
             break;
         }
 
@@ -499,6 +544,8 @@ const WebWidgetContext = class {
             break;
         }
     }
+
+    // Script Helpers
 
     _doWidgetGetConfig(instanceId, requestId, inst, mode) {
         const host = inst.host;
@@ -522,15 +569,6 @@ const WebWidgetContext = class {
         };
 
         targetHost.postMessage(reply);
-    }
-
-    _debugHostState(op, inst, patch) {
-        if (!(this.Enums.WIDGET_MANAGER_DEBUG &
-             this.Enums.WidgetManagerDebugFlags.HOST_STATE))
-            return;
-
-        const id = inst?.instanceId ?? '<none>';
-        console.log('WebWidgetContext[host-state]', op, 'id=', id, 'patch=', patch);
     }
 
     _pushFullHostStateForInstance(inst) {
