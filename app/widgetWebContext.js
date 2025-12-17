@@ -544,29 +544,41 @@ const WebWidgetContext = class {
     }
 
     // Script Helpers
-    _postConfigReply(inst, mode, reply, both = false) {
-        const host = inst.host;
-
+    _postToWidget(inst, msg) {
+        const host = inst?.host;
         if (!host)
             return;
 
-        const targetHost =
-            mode === 'prefs' &&
-            this._prefsHost &&
-            this._prefsInstanceId === inst.instanceId
-                ? this._prefsHost
-                : null;
-
-        if (both && targetHost) {
-            host.postMessage(reply);
-            targetHost.postMessage(reply);
-            return;
-        }
-
-        const recipient = targetHost || host;
-        recipient.postMessage(reply);
+        host.postMessage(msg);
     }
 
+    _postToPrefs(inst, msg) {
+        if (!inst)
+            return;
+
+        if (this._prefsHost &&
+            this._prefsInstanceId === inst.instanceId
+        )
+            this._prefsHost.postMessage(msg);
+    }
+
+    _postToBoth(inst, msg) {
+        this._postToWidget(inst, msg);
+        this._postToPrefs(inst, msg);
+    }
+
+    _routeAndPost(mode, inst, msg) {
+        switch(mode) {
+        case 'prefs': 
+            this._postToPrefs(inst, msg);
+            break;
+        case 'widget':
+            this._postToWidget(inst, msg);
+            break;
+        default:
+            this._postToBoth(inst, msg)
+        }
+    }
     _doWidgetGetConfig(inst, mode, requestId) {
         const reply = {
             _dingInternal: true,
@@ -582,7 +594,7 @@ const WebWidgetContext = class {
             config: reply.config,
         }, 'out');
 
-        this._postConfigReply(inst, mode, reply);
+        this._routeAndPost(mode, inst, reply);
     }
 
     _pushConfigChangedForInstance(inst, mode = null) {
@@ -595,8 +607,7 @@ const WebWidgetContext = class {
             sourceMode: mode,
         };
 
-        const both = true;
-        this._postConfigReply(inst, mode, msg, both);
+        this._postToBoth(inst, msg);
     }
 
     _pushFullHostStateForInstance(inst) {
