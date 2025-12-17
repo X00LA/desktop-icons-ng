@@ -521,6 +521,7 @@ const WebWidgetContext = class {
 
         case 'hostReady': {
             this._pushFullHostStateForInstance(inst);
+            this._pushConfigChangedForInstance(inst);
             break;
         }
 
