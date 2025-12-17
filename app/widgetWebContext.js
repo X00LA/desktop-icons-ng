@@ -609,6 +609,13 @@ const WebWidgetContext = class {
             sourceMode: mode,
         };
 
+        this._debugWidgetMessage({
+            instanceId: inst?.instanceId,
+            type: 'configChanged',
+            mode,
+            config: inst.config,
+        }, 'out');
+
         this._postToBoth(inst, msg);
     }
 
