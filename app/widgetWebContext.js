@@ -377,7 +377,7 @@ const WebWidgetContext = class {
         console.log('>>> WebWidgetContext[HOST]', op, 'id=', id, 'patch=', patch);
     }
 
-    _debugWidgetMessage(payload) {
+    _debugWidgetMessage(payload, direction = 'in') {
         if (!(this.Enums.WIDGET_MANAGER_DEBUG &
           this.Enums.WidgetManagerDebugFlags.WIDGET_MESSAGES))
             return;
@@ -385,9 +385,10 @@ const WebWidgetContext = class {
         const id = payload?.instanceId ?? '<none>';
         const type = payload?.type ?? '<none>';
         const mode = payload?.mode ?? '<none>';
+        const arrow = direction === 'out' ? '>>>' : '<<<';
 
         console.log(
-            '<<< WebWidgetContext[WIDGET]',
+            `${arrow} WebWidgetContext[WIDGET]`,
             'type=',
             type,
             'id=',
@@ -498,36 +499,33 @@ const WebWidgetContext = class {
             mode,
         } = payload || {};
 
+        const inst = manager.getInstance(instanceId);
+
+        if (!inst)
+            return;
+
         // Delegate semantics to WidgetManager, reusing its existing helpers.
         switch (type) {
         case 'updateConfig':
             if (config && typeof config === 'object')
                 manager.updateInstanceConfig(instanceId, config);
+
+            // Broadcast so widget + prefs can update live
+            this._pushConfigChangedForInstance(inst, mode);
             break;
 
         case 'getConfig': {
-            const inst = manager.getInstance(instanceId);
-            if (!inst)
-                break;
-
-            this._doWidgetGetConfig(instanceId, requestId, inst, mode);
+            this._doWidgetGetConfig(inst, mode, requestId);
             break;
         }
 
         case 'hostReady': {
-            const inst =
-                manager.getInstance(instanceId);
-
-            if (!inst)
-                break;
-
             this._pushFullHostStateForInstance(inst);
             break;
         }
 
         case 'openPreferences': {
-            const inst = manager.getInstance(instanceId);
-            if (!inst || !inst.hasPreferences || !inst.prefsUri)
+            if (!inst.hasPreferences || !inst.prefsUri)
                 break;
 
             this.openPreferencesForInstance(instanceId, inst.prefsUri);
@@ -546,29 +544,59 @@ const WebWidgetContext = class {
     }
 
     // Script Helpers
-
-    _doWidgetGetConfig(instanceId, requestId, inst, mode) {
+    _postConfigReply(inst, mode, reply, both = false) {
         const host = inst.host;
+
         if (!host)
             return;
 
-        let targetHost;
-
-        if (mode === 'prefs' &&
+        const targetHost =
+            mode === 'prefs' &&
             this._prefsHost &&
             this._prefsInstanceId === inst.instanceId
-        )
-            targetHost = this._prefsHost;
-        else
-            targetHost = host;
+                ? this._prefsHost
+                : null;
 
+        if (both && targetHost) {
+            host.postMessage(reply);
+            targetHost.postMessage(reply);
+            return;
+        }
+
+        const recipient = targetHost || host;
+        recipient.postMessage(reply);
+    }
+
+    _doWidgetGetConfig(inst, mode, requestId) {
         const reply = {
             _dingInternal: true,
             requestId,
             config: inst.config || {},
         };
 
-        targetHost.postMessage(reply);
+        this._debugWidgetMessage({
+            instanceId: inst?.instanceId,
+            type: 'getConfigReply',
+            requestId,
+            mode,
+            config: reply.config,
+        }, 'out');
+
+        this._postConfigReply(inst, mode, reply);
+    }
+
+    _pushConfigChangedForInstance(inst, mode = null) {
+        const msg = {
+            _dingInternal: true,
+            type: 'configChanged',
+            instanceId: inst.instanceId,
+            config: inst.config || {},
+            reason: 'configSaved',
+            sourceMode: mode,
+        };
+
+        const both = true;
+        this._postConfigReply(inst, mode, msg, both);
     }
 
     _pushFullHostStateForInstance(inst) {
