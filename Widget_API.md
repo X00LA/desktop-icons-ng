@@ -197,6 +197,19 @@ Mechanism:
   `window.postMessage({ _dingInternal: true, requestId, config }, "*")`
 - the widget resolves the pending Promise for that `requestId`
 
+#### `ding.getConfigCached(): object`
+
+Returns the last known config snapshot (shallow-cloned). This cache is updated whenever `getConfig()` resolves or when the host pushes `configChanged`. Caution: It may be null initially, although the program seeds it automatically after the hostready signal.
+
+#### `ding.onConfigChanged(cb: (config, meta) => void): () => void`
+
+Subscribe to config updates pushed from the host. `meta` includes:
+
+- `reason`: `"configChanged"` or `"getConfigReply"`
+- `sourceMode`: `"widget"` or `"prefs"` (if provided by host)
+
+Returns an unsubscribe function.
+
 #### `ding.getHostState(): object`
 
 Returns a shallow snapshot of host state (see below).
@@ -332,6 +345,8 @@ When running in preferences mode:
 - `window.ding.mode === "prefs"`
 - configuration access (`getConfig`, `saveConfig`) works the same as in widget mode
 - destroying or unselecting the widget automatically closes the preferences view
+- `configChanged` pushes from the host are delivered to both widget and prefs contexts
+- Calling `saveConfig()` from either widget or prefs triggers a host `configChanged` push so UIs can update.
 
 #### File location and resource loading
 
@@ -409,6 +424,7 @@ These defaults are read during application startup and currently remain constant
 
 - Wait until you have a valid `ding.instanceId` before calling `getConfig()` / `saveConfig()`.
 - Remember: `saveConfig()` replaces the stored config object; merge existing values yourself if needed.
+- Use `getConfigCached()` and `onConfigChanged()` to react to host-pushed config updates (widgets and prefs views both receive them).
 - Use `ding.onHostStateChanged(...)` to react to:
   - selection
   - edit mode
