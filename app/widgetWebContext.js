@@ -568,17 +568,18 @@ const WebWidgetContext = class {
     }
 
     _routeAndPost(mode, inst, msg) {
-        switch(mode) {
-        case 'prefs': 
+        switch (mode) {
+        case 'prefs':
             this._postToPrefs(inst, msg);
             break;
         case 'widget':
             this._postToWidget(inst, msg);
             break;
         default:
-            this._postToBoth(inst, msg)
+            this._postToBoth(inst, msg);
         }
     }
+
     _doWidgetGetConfig(inst, mode, requestId) {
         const reply = {
             _dingInternal: true,

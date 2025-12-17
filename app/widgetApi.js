@@ -210,6 +210,10 @@ export const WIDGET_API =
         _notifyConfigListeners(meta);
     }
 
+    function getConfigCached() {
+        return _cloneObject(_configCache);
+    }
+
     // ---------------------------------------------------------------------
     // getConfig request/response plumbing
     // ---------------------------------------------------------------------
@@ -444,6 +448,11 @@ export const WIDGET_API =
             });
         },
 
+        // Can return {} if the cache is not initialized yet
+        getConfigSync: function() {
+            return getConfigCached();
+        },
+
         // -----------------------------
         // Host -> widget helpers
         // -----------------------------
@@ -488,6 +497,13 @@ export const WIDGET_API =
                 return function() {};
 
             _configListeners.add(cb);
+
+            try {
+                cb(
+                    _cloneObject(_configCache),
+                    { reason: 'initial', sourceMode: null }
+                 );
+            } catch (_e) {}
 
             // Return unsubscribe
             return function() {
