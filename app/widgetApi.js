@@ -171,6 +171,46 @@ export const WIDGET_API =
     }
 
     // ---------------------------------------------------------------------
+    // Config cache + configChanged (downward push)
+    // ---------------------------------------------------------------------
+
+    var _configCache = {};
+    var _configListeners = new Set();
+
+    function _cloneObject(obj) {
+        if (!obj || typeof obj !== 'object')
+            return {};
+        var out = {};
+        for (var k in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, k))
+                out[k] = obj[k];
+        }
+        return out;
+    }
+
+    function _notifyConfigListeners(meta) {
+        var snapshot = _cloneObject(_configCache);
+
+        _configListeners.forEach(function(cb) {
+            try {
+                cb(snapshot, meta || null);
+            } catch (e) {
+                try {
+                    console.error('ding: configChanged listener failed', e);
+                } catch (_ignored) {}
+            }
+        });
+    }
+
+    function _setConfigCache(nextConfig, meta) {
+        if (!nextConfig || typeof nextConfig !== 'object')
+            nextConfig = {};
+
+        _configCache = _cloneObject(nextConfig);
+        _notifyConfigListeners(meta);
+    }
+
+    // ---------------------------------------------------------------------
     // getConfig request/response plumbing
     // ---------------------------------------------------------------------
 
@@ -184,19 +224,37 @@ export const WIDGET_API =
         if (!data || data._dingInternal !== true)
             return;
 
-        var requestId = data.requestId;
+        var type = data.type || null;
+        var requestId = data.requestId || null;
         var config = data.config;
 
+        if (config && typeof config === 'object') {
+            _setConfigCache(config, {
+                reason: type === 'configChanged'
+                ? (data.reason || 'configChanged')
+                : 'getConfigReply',
+                sourceMode: data.sourceMode || null,
+            });
+        }
+
+        if (type === 'configChanged')
+            return;
+
+        if (!requestId)
+            return;
+
         var resolver = pending.get(requestId);
-        if (resolver) {
-            pending.delete(requestId);
+        if (!resolver)
+            return;
+
+        pending.delete(requestId);
+
+        try {
+            resolver(config || {});
+        } catch (e) {
             try {
-                resolver(config);
-            } catch (e) {
-                try {
-                    console.error('ding: getConfig resolver failed', e);
-                } catch (_ignored) {}
-            }
+                console.error('ding: getConfig resolver failed', e);
+            } catch (_ignored) {}
         }
     });
 
@@ -422,6 +480,18 @@ export const WIDGET_API =
 
             return function() {
                 _hostStateListeners.delete(cb);
+            };
+        },
+
+        onConfigChanged: function(cb) {
+            if (typeof cb !== 'function')
+                return function() {};
+
+            _configListeners.add(cb);
+
+            // Return unsubscribe
+            return function() {
+                _configListeners.delete(cb);
             };
         },
 
