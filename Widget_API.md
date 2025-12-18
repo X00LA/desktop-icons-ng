@@ -412,6 +412,7 @@ These defaults are read during application startup and currently remain constant
 - Widget JS does **not** run inside GNOME Shell.
 - Widgets get a stable, minimal `window.ding` API.
 - Host state is delivered as patches and mirrored into DOM classes/dataset.
+- Widget config is delivered and set on initiation
 
 ### Not guaranteed
 
