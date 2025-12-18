@@ -103,6 +103,7 @@
           city: 'New York',
           gmtOffsetMinutes: -300,
           showSeconds: true,
+          accent: 'neon-cyan',
         };
 
         let hostState = null;
@@ -141,7 +142,43 @@
         }
 
         // ----------------- rendering -----------------
+        function applyAccent() {
+          const surface = document.getElementById('surface');
+          if (!surface)
+            return;
+
+          const a = String(cfg.accent || 'neon-cyan');
+
+          // CSS can hook either of these (cheap + flexible).
+          surface.dataset.accent = a;
+          surface.classList.toggle('accent-neon-cyan', a === 'neon-cyan');
+          surface.classList.toggle('accent-neon-red', a === 'neon-red');
+          surface.classList.toggle('accent-neon-green', a === 'neon-green');
+          surface.classList.toggle('accent-neon-purple', a === 'neon-purple');
+          surface.classList.toggle('accent-neon-amber', a === 'neon-amber');
+
+          // Also set a generic CSS var so it works even if your stylesheet
+          // is written around variables.
+          const accentMap = {
+            'neon-cyan':   '#22d3ee',
+            'neon-red':    '#fb7185',
+            'neon-green':  '#34d399',
+            'neon-purple': '#a78bfa',
+            'neon-amber':  '#fbbf24',
+          };
+
+          surface.style.setProperty('--accent', accentMap[a] || accentMap['neon-cyan']);
+          // Ensure the clock digits actually reflect the accent even if CSS has fixed colors.
+          const timeEl = document.getElementById('time');
+          const secsEl = document.getElementById('secs');
+          if (timeEl)
+            timeEl.style.color = 'var(--accent)';
+          if (secsEl)
+            secsEl.style.color = 'var(--accent)';
+        }
+
         function renderStatic() {
+          applyAccent();
           document.getElementById('city').textContent = cfg.city || 'City';
           document.getElementById('offset').textContent = formatOffset(cfg.gmtOffsetMinutes);
           document.getElementById('title').textContent = cfg.city ? `Demo Clock — ${cfg.city}` : 'Demo Clock';
@@ -159,6 +196,7 @@
           const effectiveShowSeconds = !reducedMotion && !!cfg.showSeconds;
 
           const secsEl = document.getElementById('secs');
+          secsEl.style.setProperty('display', effectiveShowSeconds ? '' : 'none', 'important');
           secsEl.style.display = effectiveShowSeconds ? '' : 'none';
 
           if (effectiveShowSeconds) {
@@ -166,6 +204,9 @@
               lastSecond = ss;
               secsEl.textContent = String(ss).padStart(2, '0');
             }
+            } else {
+              // Avoid stale seconds text when toggled off.
+              secsEl.textContent = '';
           }
         }
 
@@ -203,19 +244,38 @@
             const c = await window.ding.getConfig();
             dingLog('[demo-clock] getConfig->', c);
 
-            if (c && typeof c === 'object') {
-              if (typeof c.city === 'string')
-                cfg.city = c.city;
-
-              if (typeof c.gmtOffsetMinutes === 'number')
-                cfg.gmtOffsetMinutes = clampInt(c.gmtOffsetMinutes, -840, 840, cfg.gmtOffsetMinutes);
-
-              if (typeof c.showSeconds === 'boolean')
-                cfg.showSeconds = c.showSeconds;
-            }
+            applyConfig(c, { reason: 'getConfig' });
           } catch (e) {
             dingLog('[demo-clock] getConfig error', String(e?.message ?? e));
           }
+        }
+
+        function applyConfig(c, meta) {
+          if (!c || typeof c !== 'object')
+            return;
+
+          const prev = { ...cfg };
+
+          if (typeof c.city === 'string')
+            cfg.city = c.city;
+
+          if (typeof c.gmtOffsetMinutes === 'number')
+            cfg.gmtOffsetMinutes = clampInt(c.gmtOffsetMinutes, -840, 840, cfg.gmtOffsetMinutes);
+
+          if (typeof c.showSeconds === 'boolean')
+            cfg.showSeconds = c.showSeconds;
+
+          if (typeof c.accent === 'string')
+            cfg.accent = c.accent;
+
+          const d = diffKeys(prev, cfg);
+          if (Object.keys(d).length)
+            dingLog('[demo-clock] config(apply)', { meta: meta || null, diff: d });
+
+          // Any config change can affect the static UI and tick policy.
+          renderStatic();
+          lastSecond = -1;
+          startTick();
         }
 
         function subscribeHostState() {
@@ -240,6 +300,17 @@
             // Host baseline injection applies classes/data-theme already,
             // but we still need to update clock behavior (seconds/tick policy).
             startTick();
+          });
+        }
+
+        function subscribeConfigChanged() {
+          if (!window.ding?.onConfigChanged) {
+            dingLog('[demo-clock] onConfigChanged not available');
+            return;
+          }
+
+          window.ding.onConfigChanged((nextCfg, meta) => {
+            applyConfig(nextCfg, meta || { reason: 'configChanged' });
           });
         }
 
@@ -280,6 +351,7 @@
           setOnlineBadge(readOnlineBadge());
 
           subscribeHostState();
+          subscribeConfigChanged();
           await loadConfig();
           renderStatic();
 
