@@ -211,6 +211,9 @@ const Preferences = class {
         this.freePositionIcons =
             this.desktopSettings.get_boolean('free-position-icons');
 
+        this.showDesktopWidgets =
+            this.desktopSettings.get_boolean('show-desktop-widgets');
+
         this.CLICK_POLICY_SINGLE =
             this.nautilusSettings.get_string('click-policy') === 'single';
 
@@ -448,6 +451,12 @@ const Preferences = class {
             if (key === 'free-position-icons') {
                 this.freePositionIcons =
                     this.desktopSettings.get_boolean('free-position-icons');
+            }
+
+            if (key === 'show-desktop-widgets') {
+                this.showDesktopWidgets =
+                    this.desktopSettings.get_boolean('show-desktop-widgets');
+                this._desktopManager.onShowDesktopWidgetsChanged();
             }
 
             // fallthrough

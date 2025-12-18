@@ -149,7 +149,7 @@ const DesktopManager = class {
         // forced new read will recalculate and resave new
         // normalized coordinates and monitor information.
 
-        this.widgetManager.applyLayoutChange(this._desktops, {redisplay: true});
+        this._startWidgetDisplay();
     }
 
     async _performSanityChecks() {
@@ -274,6 +274,7 @@ const DesktopManager = class {
             this._displayList.forEach(f => f.onDestroy());
         }
 
+        this._stopWidgetDisplay();
         this.windowManager.destroyDesktops();
     }
 
@@ -305,6 +306,23 @@ const DesktopManager = class {
     onLongPressButton(_X, _Y, _x, _y, button, _isShift, _isCtrl, _grid) {
         if (button === 3)
             this.mainApp.activate_action('displayShellBackgroundMenu', null);
+    }
+
+    onWidgetDisplayChanged() {
+        if (this.Prefs.showDesktopWidgets)
+            this._startWidgetDisplay();
+        else
+            this._stopWidgetDisplay();
+    }
+
+    _startWidgetDisplay() {
+        this.widgetManager
+            .applyLayoutChange(this._desktops, {redisplay: true});
+        this.widgetManager.startWidgetDisplay();
+    }
+
+    _stopWidgetDisplay() {
+        this.widgetManager.stopWidgetDisplay();
     }
 
     _handleKeyboardNavigation(keyval, state) {

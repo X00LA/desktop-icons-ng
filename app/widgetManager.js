@@ -71,6 +71,8 @@ const WidgetManager = class {
         this.closeButton = null;
         this.prefsButton = null;
         this._selectedInstanceId = null;
+        this._webWidgetContext = null;
+        this.widgetDisplayActive = false;
 
         // When true, suppress emitting stateChanged events
         this._suppressStateEvents = false;
@@ -78,12 +80,6 @@ const WidgetManager = class {
         const closeWidget = Gio.SimpleAction.new('closeWidget', null);
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
-
-        this._webWidgetContext = null;
-
-        this.loadState(
-            this._preferences.widgetState
-        );
 
         this._addWidgetPickerAction();
     }
@@ -99,6 +95,31 @@ const WidgetManager = class {
             this._teardownSurface(surface);
 
         this._surfaces.clear();
+    }
+
+    stopWidgetDisplay() {
+        for (const surface of this._surfaces.values())
+            surface.grid.lowerWidgetContainer();
+
+        this.clearFromGrids();
+
+        for (const inst of this._instances.values()) {
+            if (inst.host && typeof inst.host.destroy === 'function')
+                inst.host.destroy();
+        }
+
+        this._stopWebkitIfUnneeded();
+        this.widgetDisplayActive = false;
+    }
+
+    startWidgetDisplay() {
+        if (!this._preferences.showDesktopWidgets)
+            return;
+
+        this.loadState(
+            this._preferences.widgetState
+        );
+        this.widgetDisplayActive = true;
     }
 
     /**
@@ -120,6 +141,7 @@ const WidgetManager = class {
 
         this._rebuildSurfacesFrom(desktops);
         this._reattachAllInstances();
+        this.widgetDisplayActive = true;
     }
 
     handleWidgetContainerLayerChange(monitorIndex, onTop) {

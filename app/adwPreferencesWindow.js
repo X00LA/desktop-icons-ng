@@ -600,6 +600,10 @@ const AdwPreferencesWindow = class extends DingPreferencesWindow {
 
         desktopGroup.add(dropPlaceRow);
 
+        desktopGroup.add(this.addActionRowSwitch(this.desktopSettings,
+            'show-desktop-widgets',
+            _('Show desktop widgets')));
+
         this.desktopFolderGroup
             .add(this.addActionRowButton(_('New Desktop Folder'),
                 _('Set a new folder for the desktop'),
