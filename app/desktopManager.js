@@ -25,6 +25,7 @@ try {
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
+const Atk = imports.gi.Atk;
 const ByteArray = imports.byteArray;
 
 const FileItem = imports.fileItem;
@@ -1135,6 +1136,13 @@ var DesktopManager = class {
             if (retval == Gtk.ResponseType.CANCEL) {
                 this.unselectAll();
             }
+            const selectedFiles = this.getCurrentSelection(true);
+            this._findFileWindow.get_accessible().emit(
+                "notification",
+                _("Search: ${files_found} of ${total_files_in_desktop} files selected")
+                    .replace("${total_files_in_desktop}", `${this._fileList.length}`)
+                    .replace("${files_found}", `${selectedFiles.length}`),
+                Atk.LIVE_ASSERTIVE);
             this._findFileSignalManager.disconnectAllSignals();
             this._findFileWindow.destroy();
             this._findFileWindow = null;
