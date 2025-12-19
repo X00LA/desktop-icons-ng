@@ -1073,6 +1073,17 @@ var DesktopManager = class {
     _refreshSearchTimeout() {
         if (this.keypressTimeoutID) {
             GLib.source_remove(this.keypressTimeoutID);
+            this.keypressTimeoutID = null;
+        }
+        if (Prefs.a11YKeyboard) {
+            // if the user has enabled any keyboard assistive technology,
+            // disable the timeout to hide the search window
+            if (Prefs.a11YKeyboard.get_boolean('stickykeys-enable') ||
+                Prefs.a11YKeyboard.get_boolean('slowkeys-enable') ||
+                Prefs.a11YKeyboard.get_boolean('bouncekeys-enable') ||
+                Prefs.a11YKeyboard.get_boolean('mousekeys-enable')) {
+                    return;
+            }
         }
         this.keypressTimeoutID = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
             this.searchString = null;
@@ -1141,7 +1152,7 @@ var DesktopManager = class {
                 "notification",
                 _("Search: ${files_found} of ${total_files_in_desktop} files selected")
                     .replace("${total_files_in_desktop}", `${this._fileList.length}`)
-                    .replace("${files_found}", `${selectedFiles.length}`),
+                    .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`),
                 Atk.LIVE_ASSERTIVE);
             this._findFileSignalManager.disconnectAllSignals();
             this._findFileWindow.destroy();
