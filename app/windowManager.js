@@ -395,6 +395,9 @@ const WindowManager = class {
     }
 
     toggleWidgetLayers() {
+        if (!this._Prefs.showDesktopWidgets)
+            return;
+
         this._desktops.forEach(desktop => desktop.toggleWidgetLayer());
     }
 
