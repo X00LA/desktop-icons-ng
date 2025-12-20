@@ -16,6 +16,7 @@ It intentionally documents **only what exists today** in code.
 - The host talks to widgets by evaluating JavaScript that calls internal hooks (see **Host state**).
 - A single shared `WebContext` and `UserContentManager` are reused across all widget instances; each widget instance gets its own `WebView`.
 - Persistent WebKit data/cache directories are scoped under the app’s data/cache roots (see `DesktopIconsUtil.ensureDir` in `WebWidgetContext`), and the shared network session uses those paths.
+- The outer GTK frame clips the WebView with rounded corners; authors should let the host own the outer rounding (set your outer background radius to 0).
 
 The shared `WebContext`/`UserContentManager` means:
 
@@ -109,6 +110,32 @@ On injection, the platform attempts to insert a `<style>` tag at the top of the 
 - forces `background: transparent !important` for `html`, `body`, and `*`
 
 This is intended to make widgets “desktop-friendly” by default (a transparent base), while still allowing the widget author to override visuals with their own CSS.
+
+### Authoring note: outer chrome and clipping
+
+The host wraps your page in a GTK box that already clips with rounded corners. To avoid visual seams with the host chrome:
+
+- Do **not** put border, outline, or box-shadow on `html`, `body`, or a full-size root wrapper.
+- Do **not** set border-radius for the outermost background; let the host rounding clipping show through.
+- If you want an inner “card”, add padding and style an inner element instead:
+
+```html
+<body>
+  <div class="card">…content…</div>
+</body>
+
+<style>
+body { background: transparent; }
+.card {
+  margin: 8px;           /* gap from the clipped edge */
+  border-radius: 12px;   /* inner rounding is fine */
+  box-shadow: …;         /* inner shadow is fine */
+  background: …;
+}
+</style>
+```
+
+This keeps the host’s rounded clip clean and avoids a 1px edge fighting the selection/chrome ring.
 
 ---
 
