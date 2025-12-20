@@ -72,7 +72,6 @@ const WidgetManager = class {
         this.prefsButton = null;
         this._selectedInstanceId = null;
         this._webWidgetContext = null;
-        this.widgetDisplayActive = false;
 
         // When true, suppress emitting stateChanged events
         this._suppressStateEvents = false;
@@ -114,7 +113,8 @@ const WidgetManager = class {
         }
 
         this._stopWebkitIfUnneeded();
-        this.widgetDisplayActive = false;
+
+        this._stateChanged();
     }
 
     startWidgetDisplay(desktops, params) {
@@ -145,7 +145,6 @@ const WidgetManager = class {
         this._rebuildSurfacesFrom(desktops);
         this._detachInstancesWithoutSurface();
         this._reattachAllInstances();
-        this.widgetDisplayActive = true;
     }
 
     handleWidgetContainerLayerChange(monitorIndex, onTop) {
@@ -549,9 +548,6 @@ const WidgetManager = class {
      * It also has to deal with null, undefined, or missing fields gracefully.
      */
     loadState(state) {
-        if (!this._preferences.showDesktopWidgets)
-            return;
-
         if (!state || typeof state !== 'object')
             return;
 
@@ -636,8 +632,6 @@ const WidgetManager = class {
         else
             this.selectInstance(null);
 
-
-        this.widgetDisplayActive = true;
         this._suppressStateEvents = previousSuppressionState;
     }
 
@@ -702,27 +696,6 @@ const WidgetManager = class {
         }
 
         return zIndexByInstanceId;
-    }
-
-    _detachInstancesWithoutSurface() {
-        for (const inst of this._instances.values()) {
-            if (inst?._isAddButton)
-                continue;
-
-            const surface = this._surfaces.get(inst.monitorIndex);
-            if (surface)
-                continue;
-
-            const parent = inst.actor?.get_parent?.();
-            if (parent?.remove)
-                parent.remove(inst.actor);
-
-            if (inst.host && typeof inst.host.destroy === 'function')
-                inst.host.destroy();
-
-            inst.actor = null;
-            inst.host = null;
-        }
     }
 
     /**
@@ -1039,6 +1012,27 @@ const WidgetManager = class {
         return [x, y];
     }
 
+    _detachInstancesWithoutSurface() {
+        for (const inst of this._instances.values()) {
+            if (inst?._isAddButton)
+                continue;
+
+            const surface = this._surfaces.get(inst.monitorIndex);
+            if (surface)
+                continue;
+
+            const parent = inst.actor?.get_parent?.();
+            if (parent?.remove)
+                parent.remove(inst.actor);
+
+            if (inst.host && typeof inst.host.destroy === 'function')
+                inst.host.destroy();
+
+            inst.actor = null;
+            inst.host = null;
+        }
+    }
+
     _reattachAllInstances() {
         if (!this._preferences.showDesktopWidgets)
             return;
@@ -1050,6 +1044,9 @@ const WidgetManager = class {
     }
 
     _ensureInstanceActor(inst) {
+        if (!this._preferences.showDesktopWidgets)
+            return;
+
         if (inst.actor)
             return;
 
