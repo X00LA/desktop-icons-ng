@@ -20,11 +20,11 @@
 // Exports the script that gets injected into each WebView.
 
 const transparencyCSS = `
- html, body, * {
-                background: transparent !important;
-                background-color: transparent !important;
-                background-image: none !important;
-            }
+html, body, * {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
 `;
 
 export const CSP_STRICT = `
