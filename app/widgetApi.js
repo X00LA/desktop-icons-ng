@@ -103,6 +103,18 @@ worker-src blob:;
 frame-src  https:;
 `;
 
+export const WIDGET_UNAVAILABLE_HTML = `
+<!doctype html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;display:flex;align-items:center;justify-content:center;font:14px system-ui;background:rgba(0,0,0,0.05);color:#555;">
+<div>
+<div style="font-weight:600;">Widget unavailable</div>
+<div style="font-size:12px;opacity:0.8;">__REASON__</div>
+</div>
+</body>
+</html>`;
+
 export const WIDGET_API =
 `(function() {
     'use strict';

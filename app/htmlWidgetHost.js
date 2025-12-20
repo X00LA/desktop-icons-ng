@@ -16,6 +16,7 @@
 */
 
 import {Gtk, GLib} from '../dependencies/gi.js';
+import {WidgetApi} from '../dependencies/localFiles.js';
 
 export {HtmlWidgetHost};
 
@@ -138,16 +139,19 @@ const HtmlWidgetHost = class {
     }
 
     async _makeUrl() {
-        let rel;
+        let rel = null;
 
         if (this._mode === 'prefs') {
-            rel = this._prefsUri;
+            rel = this._prefsUri || null;
         } else {
             const entryFile =
                 await this._widgetRegistry.getHtmlEntryFile(this._widgetId);
 
-            rel = entryFile.get_basename();
+            rel = entryFile ? entryFile.get_basename() : null;
         }
+
+        if (!rel)
+            return null;
 
         const id = GLib.uri_escape_string(this._instanceId, null, true);
         const path = `/${GLib.uri_escape_string(rel, '/', true)}`;
@@ -179,12 +183,18 @@ const HtmlWidgetHost = class {
             this._makeUrl(),
         ]).catch(e => logError(e));
 
-
         this._webViewResolve?.(this._webView);
         this._webViewPromise = null;
         this._webViewResolve = null;
 
-        this._webView.load_uri(url);
+        if (!this._webView)
+            return;
+
+        if (url)
+            this._webView.load_uri(url);
+        else
+            this._loadFallback('Missing entry/prefs URL');
+
         this._flushPendingHostStatePatches();
         this._flushPendingMessages();
     }
@@ -218,6 +228,19 @@ const HtmlWidgetHost = class {
         }
 
         this._evaluateScript(script);
+    }
+
+    _loadFallback(reason) {
+        if (!this._webView)
+            return;
+
+        const safeReason = GLib.markup_escape_text(String(reason), -1);
+        const html = WidgetApi.WIDGET_UNAVAILABLE_HTML.replace(
+            '__REASON__',
+            safeReason
+        );
+
+        this._webView.load_html(html, null);
     }
 
     _postMessage(msg) {
