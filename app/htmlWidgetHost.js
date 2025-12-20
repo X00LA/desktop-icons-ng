@@ -112,13 +112,8 @@ const HtmlWidgetHost = class {
     }
 
     _makeGtkWidget() {
-        this._frame = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            homogeneous: false,
-        });
+        this._frame = new DingRoundedClip({radius: 8});
 
-        this._frame.set_name('ding-widget-frame');
-        this._frame.set_overflow(Gtk.Overflow.HIDDEN);
         this._frame.set_size_request(
             this._frameRect.width,
             this._frameRect.height
@@ -134,8 +129,10 @@ const HtmlWidgetHost = class {
                 this._widgetId,
                 this._instanceId
             );
+        this._webView.set_overflow(Gtk.Overflow.HIDDEN);
+        this._webView.set_name('ding-widget-webview');
 
-        this._frame.append(this._webView);
+        this._frame.set_child(this._webView);
     }
 
     async _makeUrl() {
