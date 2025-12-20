@@ -317,8 +317,7 @@ const DesktopManager = class {
 
     _startWidgetDisplay() {
         this.widgetManager
-            .applyLayoutChange(this._desktops, {redisplay: true});
-        this.widgetManager.startWidgetDisplay();
+        .startWidgetDisplay(this._desktops, {redisplay: true});
     }
 
     _stopWidgetDisplay() {

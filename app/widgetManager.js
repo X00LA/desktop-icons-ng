@@ -81,7 +81,9 @@ const WidgetManager = class {
         closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
         this._desktopManager.mainApp.add_action(closeWidget);
 
-        this._addWidgetPickerAction();
+        this._addActions();
+
+        this.loadState(this._preferences.widgetState);
     }
 
     clearFromGrids() {
@@ -106,20 +108,21 @@ const WidgetManager = class {
         for (const inst of this._instances.values()) {
             if (inst.host && typeof inst.host.destroy === 'function')
                 inst.host.destroy();
+
+            inst.host = null;
+            inst.actor = null;
         }
 
         this._stopWebkitIfUnneeded();
         this.widgetDisplayActive = false;
     }
 
-    startWidgetDisplay() {
-        if (!this._preferences.showDesktopWidgets)
-            return;
-
+    startWidgetDisplay(desktops, params) {
         this.loadState(
             this._preferences.widgetState
         );
-        this.widgetDisplayActive = true;
+
+        this.applyLayoutChange(desktops, params);
     }
 
     /**
@@ -174,6 +177,9 @@ const WidgetManager = class {
      * Returns the created instance object or null.
      */
     async createInstanceForWidget(widgetId, opts = {}) {
+        if (!this._preferences.showDesktopWidgets)
+            return null;
+
         if (!widgetId) {
             console.error('createInstanceForWidget: missing widgetId');
             return null;
@@ -520,8 +526,31 @@ const WidgetManager = class {
      *     ...
      *   ]
      * }
+     *
+     *
+     * @param {object} state - JSON-compatible object as described above.
+     *
+     * @returns {void}
+     *
+     * It is called by Preferences when it reads the saved state from disk.
+     * as well as by DesktopManager when it starts as well from this
+     * constructor.
+     *
+     * It is also called by Preferences when the user changes widget state.
+     *
+     * As the state read from disk is asynchronous, this method may be called
+     * before the widget registry is loaded, with null, so we need to handle
+     * that case gracefully.
+     *
+     * Method is idempotent; it will not remove instances that are not in the
+     * input state, and it will not add instances that are already present.
+     *
+     * It also has to deal with null, undefined, or missing fields gracefully.
      */
     loadState(state) {
+        if (!this._preferences.showDesktopWidgets)
+            return;
+
         if (!state || typeof state !== 'object')
             return;
 
@@ -536,6 +565,8 @@ const WidgetManager = class {
 
         const prevSelection = this._selectedInstanceId;
 
+        // Avoid emitting stateChanged while rebuilding from persisted state.
+        // Restore the previous suppression flag afterward.
         const previousSuppressionState = this._suppressStateEvents;
         this._suppressStateEvents = true;
 
@@ -601,6 +632,8 @@ const WidgetManager = class {
         else
             this.selectInstance(null);
 
+
+        this.widgetDisplayActive = true;
         this._suppressStateEvents = previousSuppressionState;
     }
 
@@ -1222,7 +1255,7 @@ const WidgetManager = class {
     _sendLayerStateToInstance(inst, onTop) {
         // ToDo: GTK Widget layer change;
         if (inst.kind === 'html' && inst.host)
-            this._webWidgetContext.updateHtmlWidgetLayer(inst, onTop);
+            this._webWidgetContext?.updateHtmlWidgetLayer(inst, onTop);
     }
 
     _updateWidgetsSelectionState() {
@@ -1230,20 +1263,20 @@ const WidgetManager = class {
             const selected = inst.instanceId === this._selectedInstanceId;
             // To Do: GTK Widget seleted state
             if (inst.kind === 'html' && inst.actor && inst.host)
-                this._webWidgetContext.updateHtmlWidgetSelected(inst, selected);
+                this._webWidgetContext?.updateHtmlWidgetSelected(inst, selected);
         }
     }
 
     _updateTheme(inst, theme) {
         // To Do: GTK Widget layer change
         if (inst.kind === 'html' && inst.actor && inst.host)
-            this._webWidgetContext.updateHtmlWidgetTheme(inst, theme);
+            this._webWidgetContext?.updateHtmlWidgetTheme(inst, theme);
     }
 
     _updateAnimation(inst, reducedMotion) {
         // To Do : Gtk Widget layer change
         if (inst.kind === 'html' && inst.actor && inst.host)
-            this._webWidgetContext.updateHtmlWidgetAnimation(inst, reducedMotion);
+            this._webWidgetContext?.updateHtmlWidgetAnimation(inst, reducedMotion);
     }
 
     _getLocale() {
@@ -1326,6 +1359,9 @@ const WidgetManager = class {
 
 
     _stopWebkitIfUnneeded() {
+        if (!this._webWidgetContext)
+            return;
+
         const hasHtmlWidget =
             Array.from(this._instances.values())
                 .some(inst => inst.actor?.get_first_child?.() instanceof
@@ -1492,11 +1528,16 @@ const WidgetManager = class {
         return row;
     }
 
-    _addWidgetPickerAction() {
+    _addActions() {
         const addWidgetAction = Gio.SimpleAction.new('addWidget', null);
         addWidgetAction.connect('activate', () => {
             this.openAddWidgetDialog().catch(logError);
         });
         this._desktopManager.mainApp.add_action(addWidgetAction);
+
+
+        const closeWidget = Gio.SimpleAction.new('closeWidget', null);
+        closeWidget.connect('activate', this.deleteSelectedInstance.bind(this));
+        this._desktopManager.mainApp.add_action(closeWidget);
     }
 };

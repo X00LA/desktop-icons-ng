@@ -456,7 +456,7 @@ const Preferences = class {
             if (key === 'show-desktop-widgets') {
                 this.showDesktopWidgets =
                     this.desktopSettings.get_boolean('show-desktop-widgets');
-                this._desktopManager.onShowDesktopWidgetsChanged();
+                this._desktopManager.onWidgetDisplayChanged();
             }
 
             // fallthrough
@@ -920,6 +920,7 @@ const Preferences = class {
                 );
                 return null;
             });
+
         this._applyWidgetStateToManager();
     }
 
