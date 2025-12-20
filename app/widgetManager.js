@@ -143,6 +143,7 @@ const WidgetManager = class {
             return;
 
         this._rebuildSurfacesFrom(desktops);
+        this._detachInstancesWithoutSurface();
         this._reattachAllInstances();
         this.widgetDisplayActive = true;
     }
@@ -612,8 +613,11 @@ const WidgetManager = class {
 
             seen.add(instance.instanceId);
 
-            this._ensureInstanceActor(instance);
-            this._positionInstanceActor(instance);
+            const surface = this._surfaces.get(instance.monitorIndex);
+            if (surface) {
+                this._ensureInstanceActor(instance);
+                this._positionInstanceActor(instance);
+            }
         }
 
         for (const instanceId of [...this._instances.keys()]) {
@@ -698,6 +702,27 @@ const WidgetManager = class {
         }
 
         return zIndexByInstanceId;
+    }
+
+    _detachInstancesWithoutSurface() {
+        for (const inst of this._instances.values()) {
+            if (inst?._isAddButton)
+                continue;
+
+            const surface = this._surfaces.get(inst.monitorIndex);
+            if (surface)
+                continue;
+
+            const parent = inst.actor?.get_parent?.();
+            if (parent?.remove)
+                parent.remove(inst.actor);
+
+            if (inst.host && typeof inst.host.destroy === 'function')
+                inst.host.destroy();
+
+            inst.actor = null;
+            inst.host = null;
+        }
     }
 
     /**
@@ -1015,6 +1040,9 @@ const WidgetManager = class {
     }
 
     _reattachAllInstances() {
+        if (!this._preferences.showDesktopWidgets)
+            return;
+
         for (const inst of this._instances.values()) {
             this._ensureInstanceActor(inst);
             this._positionInstanceActor(inst);
