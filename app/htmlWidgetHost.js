@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {Gtk, GLib} from '../dependencies/gi.js';
+import {GLib, GObject, Graphene, Gtk, Gsk} from '../dependencies/gi.js';
 import {WidgetApi} from '../dependencies/localFiles.js';
 
 export {HtmlWidgetHost};
@@ -285,3 +285,135 @@ const HtmlWidgetHost = class {
         }
     }
 };
+
+/**
+ * DingRoundedClip
+ *
+ * A tiny single-child container that clips its child to a rounded rect
+ * using GTK4 snapshot APIs (push_rounded_clip).
+ *
+ * Intended to be used as the "frame" root for WebKitWebView so that GTK CSS
+ * border-radius matches the child's visible corners without visual
+ * artifacts as CSS is not clipping the webview's contents with a box or frame.
+ */
+export const DingRoundedClip = GObject.registerClass({
+    GTypeName: 'DingRoundedClip',
+    Properties: {
+        radius: GObject.ParamSpec.double(
+            'radius',
+            'Radius',
+            'Corner radius in pixels',
+            GObject.ParamFlags.READWRITE | GObject.ParamFlags.EXPLICIT_NOTIFY,
+            0.0,
+            4096.0,
+            12.0
+        ),
+    },
+}, class DingRoundedClip extends Gtk.Widget {
+    _init(params = {}) {
+        super._init(params);
+
+        this._child = null;
+        this._radius = 12.0;
+    }
+
+    // ─────────────────────────
+    // properties
+    // ─────────────────────────
+    get radius() {
+        return this._radius;
+    }
+
+    set radius(v) {
+        const r = Math.max(0.0, Number(v) || 0.0);
+        if (r === this._radius)
+            return;
+
+        this._radius = r;
+        this.notify('radius');
+        this.queue_draw();
+    }
+
+    // ─────────────────────────
+    // child management
+    // ─────────────────────────
+    set_child(child) {
+        if (child === this._child)
+            return;
+
+        if (this._child) {
+            this._child.unparent();
+            this._child = null;
+        }
+
+        this._child = child ?? null;
+
+        if (this._child)
+            this._child.set_parent(this);
+
+        this.queue_resize();
+    }
+
+    get_child() {
+        return this._child;
+    }
+
+    vfunc_dispose() {
+        if (this._child) {
+            this._child.unparent();
+            this._child = null;
+        }
+
+        super.vfunc_dispose();
+    }
+
+    // ─────────────────────────
+    // layout
+    // ─────────────────────────
+    vfunc_measure(orientation, forSize) {
+        if (!this._child)
+            return [0, 0, -1, -1];
+
+        return this._child.measure(orientation, forSize);
+    }
+
+    vfunc_size_allocate(width, height, baseline) {
+        if (!this._child)
+            return;
+
+        this._child.allocate(width, height, baseline, null);
+    }
+
+    // ─────────────────────────
+    // rendering
+    //
+    // Snapshot is called by GTK4 to render the widget inside the clipped area.
+    // ─────────────────────────
+    vfunc_snapshot(snapshot) {
+        if (!this._child)
+            return;
+
+        const width = this.get_width();
+        const height = this.get_height();
+        if (width <= 0 || height <= 0)
+            return;
+
+        const rect = new Graphene.Rect();
+        rect.init(0, 0, width, height);
+
+        const r = this._radius;
+
+        const size = new Graphene.Size();
+        size.init(r, r);
+
+        const rr = new Gsk.RoundedRect();
+        rr.init(rect, size, size, size, size);
+
+        snapshot.push_rounded_clip(rr);
+
+        this.snapshot_child(this._child, snapshot);
+
+        snapshot.pop();
+    }
+});
+
