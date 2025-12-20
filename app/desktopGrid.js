@@ -2342,6 +2342,11 @@ const WidgetGrid = class extends ControlGrid {
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(click);
 
+        const contextClick = new Gtk.GestureClick();
+        contextClick.set_button(3);
+        contextClick.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+        this._widgetContainer.add_controller(contextClick);
+
         const longPress = new Gtk.GestureLongPress();
         longPress.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(longPress);
@@ -2365,9 +2370,12 @@ const WidgetGrid = class extends ControlGrid {
 
         click.connect('pressed', this._onClick.bind(this));
         click.connect('released', this._onClickRelease.bind(this));
+        contextClick.connect('pressed', this._onWidgetContextMenu.bind(this));
 
         longPress.connect('pressed', this._onWidgetLongPress.bind(this));
-        longPress.connect('cancelled', this._onWidgetLongPressCancelled.bind(this));
+
+        longPress
+            .connect('cancelled', this._onWidgetLongPressCancelled.bind(this));
     }
 
     get widgetContainer() {
@@ -2445,6 +2453,31 @@ const WidgetGrid = class extends ControlGrid {
 
         this._desktopManager.widgetManager
             ?.handleWidgetContainerLayerChange(this.monitorIndex, this._widgetContainerOnTop);
+    }
+
+    _onWidgetContextMenu(gesture, _nPress, x, y) {
+        if (!this._widgetContainerOnTop)
+            return;
+
+        if (this._findWidgetAt(x, y))
+            return;
+
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
+
+        const menu = new Gio.Menu();
+        menu.append(_('Back to Desktop'), 'app.toggleWidgetLayer');
+
+        const popover = Gtk.PopoverMenu.new_from_model(menu);
+        popover.set_parent(this._widgetContainer);
+        popover.set_pointing_to(new Gdk.Rectangle({x, y, width: 1, height: 1}));
+        popover.set_has_arrow(false);
+        popover.popup();
+        popover.connect('closed', () => {
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                popover.unparent();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
     }
 
     _onKeyPress(actor, keyval, keycode, state)  {
