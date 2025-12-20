@@ -1087,8 +1087,8 @@ const WidgetManager = class {
             return;
 
         actor.set_name('ding-widget');
-        if (typeof actor.set_focusable === 'function')
-            actor.set_focusable(true);
+        actor.set_overflow(Gtk.Overflow.HIDDEN);
+        actor.set_focusable(true);
 
         actor.instanceId = inst.instanceId;
         inst.actor = actor;
