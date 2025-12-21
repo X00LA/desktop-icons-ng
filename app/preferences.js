@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import {Adw, GLib, Gtk, Gio, Gdk, DesktopAppInfo} from '../dependencies/gi.js';
+import {DesktopWidgetCapability} from '../dependencies/gi.js';
 import {_} from '../dependencies/gettext.js';
 
 export {Preferences};
@@ -34,6 +35,7 @@ const Preferences = class {
         this._widgetState = null;
         this._widgetStateMonitor = null;
         this._suppressWidgetMonitorEvent = false;
+        this.desktopWidgetCapability = DesktopWidgetCapability;
 
         // Adw Style Manager
         this._adwStyleManager =
@@ -211,7 +213,7 @@ const Preferences = class {
         this.freePositionIcons =
             this.desktopSettings.get_boolean('free-position-icons');
 
-        this.showDesktopWidgets =
+        this.desktopWidgetsEnabled =
             this.desktopSettings.get_boolean('show-desktop-widgets');
 
         this.CLICK_POLICY_SINGLE =
@@ -454,7 +456,7 @@ const Preferences = class {
             }
 
             if (key === 'show-desktop-widgets') {
-                this.showDesktopWidgets =
+                this.desktopWidgetsEnabled =
                     this.desktopSettings.get_boolean('show-desktop-widgets');
                 this._desktopManager.onWidgetDisplayChanged();
             }
@@ -1043,5 +1045,9 @@ const Preferences = class {
 
     get widgetState() {
         return this._widgetState;
+    }
+
+    get showDesktopWidgets() {
+        return this.desktopWidgetsEnabled && this.desktopWidgetCapability;
     }
 };

@@ -18,7 +18,7 @@ import {
     DesktopGrid
 } from '../dependencies/localFiles.js';
 
-import {Gio, GLib} from '../dependencies/gi.js';
+import {Gio, GLib, DesktopWidgetCapability} from '../dependencies/gi.js';
 
 export {WindowManager};
 
@@ -407,6 +407,7 @@ const WindowManager = class {
             this.toggleWidgetLayers();
         });
 
+        action.set_enabled(DesktopWidgetCapability);
         this._desktopManager.mainApp.add_action(action);
     }
 

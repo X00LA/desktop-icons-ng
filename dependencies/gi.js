@@ -38,8 +38,6 @@ const GioUnix = await import('gi://GioUnix?version=2.0')
         console.log('GioUnix not found, falling back to Gio...');
     });
 
-import WebKit from 'gi://WebKit';
-
 var DesktopAppInfo;
 // Prefer GioUnix if available (newer GLib ≥ 2.80)
 if (GioUnix?.DesktopAppInfo)
@@ -50,12 +48,27 @@ else if (Gio?.DesktopAppInfo)
 if (!DesktopAppInfo)
     console.error('DesktopAppInfo is not available on this system!');
 
-import Soup from 'gi://Soup';
+const WebKit = await import('gi://WebKit?version=6.0')
+    .then(m => m.default)
+    .catch(e => {
+        console.log(`WebKit GI not found; desktop widgets disabled\n${e}`);
+        return null;
+    });
+
+const Soup = await import('gi://Soup?version=3.0')
+    .then(m => m.default)
+    .catch(e => {
+        console.log(`Soup GI not found; desktop widgets disabled\n${e}`);
+        return null;
+    });
+
+const DesktopWidgetCapability = !!WebKit && !!Soup;
 
 export {
     Adw,
     Cairo,
     DesktopAppInfo,
+    DesktopWidgetCapability,
     Gdk,
     GdkPixbuf,
     GdkX11,
