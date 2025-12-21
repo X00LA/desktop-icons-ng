@@ -1468,6 +1468,19 @@ const WidgetManager = class {
                 resolve(null);
                 return false; // allow close
             });
+
+            const shortcutController = new Gtk.ShortcutController({
+                propagation_phase: Gtk.PropagationPhase.CAPTURE,
+            });
+
+            shortcutController.add_shortcut(new Gtk.Shortcut({
+                trigger: Gtk.ShortcutTrigger.parse_string('Escape'),
+                action: Gtk.CallbackAction.new(() => {
+                    window.close();
+                    return true;
+                }),
+            }));
+            window.add_controller(shortcutController);
         });
 
         window.present();

@@ -188,6 +188,17 @@ const WebWidgetContext = class {
             default_width: defaultWidth,
             default_height: defaultHeight,
         });
+        const closeShortcut = new Gtk.ShortcutController({
+            propagation_phase: Gtk.PropagationPhase.CAPTURE,
+        });
+        closeShortcut.add_shortcut(new Gtk.Shortcut({
+            trigger: Gtk.ShortcutTrigger.parse_string('Escape'),
+            action: Gtk.CallbackAction.new(() => {
+                window.close();
+                return true;
+            }),
+        }));
+        window.add_controller(closeShortcut);
 
         const parentWindow = this._mainApp.get_active_window();
         if (parentWindow)
