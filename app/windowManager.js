@@ -401,6 +401,14 @@ const WindowManager = class {
         this._desktops.forEach(desktop => desktop.toggleWidgetLayer());
     }
 
+    lowerWidgetLayers() {
+        this._desktops.forEach(desktop => desktop.lowerWidgetContainer());
+    }
+
+    raiseWidgetLayers() {
+        this._desktops.forEach(desktop => desktop.raiseWidgetContainer());
+    }
+
     _registerWidgetLayerAction() {
         const action = new Gio.SimpleAction({name: 'toggleWidgetLayer'});
         action.connect('activate', () => {
@@ -409,6 +417,22 @@ const WindowManager = class {
 
         action.set_enabled(DesktopWidgetCapability);
         this._desktopManager.mainApp.add_action(action);
+
+        const lowerAction = new Gio.SimpleAction({name: 'lowerWidgetLayer'});
+        lowerAction.connect('activate', () => {
+            this.lowerWidgetLayers();
+        });
+
+        lowerAction.set_enabled(DesktopWidgetCapability);
+        this._desktopManager.mainApp.add_action(lowerAction);
+
+        const raiseAction = new Gio.SimpleAction({name: 'raiseWidgetLayer'});
+        raiseAction.connect('activate', () => {
+            this.raiseWidgetLayers();
+        });
+
+        raiseAction.set_enabled(DesktopWidgetCapability);
+        this._desktopManager.mainApp.add_action(raiseAction);
     }
 
     _getPreferredDisplayDesktop() {

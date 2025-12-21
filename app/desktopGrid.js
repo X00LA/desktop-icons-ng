@@ -2433,7 +2433,11 @@ const WidgetGrid = class extends ControlGrid {
             this._container.set_can_target(false);
             this._widgetContainer.set_can_target(true);
             this._desktopManager.unselectAll();
-            this._mainapp.activate_action('app.textEntryTurnOff', null);
+            this._mainapp.activate_action('textEntryOff', null);
+            this._mainapp.set_accels_for_action(
+                'app.lowerWidgetLayer',
+                ['Escape']
+            );
         } else {
         // Icons above widgets (normal mode)
         // Draw order: widgets (bottom), icons (top)
@@ -2448,7 +2452,8 @@ const WidgetGrid = class extends ControlGrid {
             this._widgetContainer.set_can_target(false);
 
             this._desktopManager.widgetManager?.clearSelectedInstance();
-            this._mainapp.activate_action('app.textEntryTurnOn', null);
+            this._mainapp.set_accels_for_action('app.lowerWidgetLayer', []);
+            this._mainapp.activate_action('textEntryOn', null);
         }
 
         this._desktopManager.widgetManager
