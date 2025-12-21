@@ -82,7 +82,7 @@ const HtmlWidgetHost = class {
     }
 
     destroy() {
-        this._webView?.unparent();
+        this._frame.set_child(null);
         this._webView = null;
         this._frame = null;
         this._pendingHostStatePatches = [];
@@ -353,15 +353,6 @@ export const DingRoundedClip = GObject.registerClass({
 
     get_child() {
         return this._child;
-    }
-
-    vfunc_dispose() {
-        if (this._child) {
-            this._child.unparent();
-            this._child = null;
-        }
-
-        super.vfunc_dispose();
     }
 
     // ─────────────────────────
