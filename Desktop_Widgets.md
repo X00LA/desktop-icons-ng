@@ -75,6 +75,12 @@ This project exists to combine:
 - proper desktop integration
 - a security model that is defensive by default, but, there is nothing like "Absolute Security"
 
+<p align="center">
+  <img src="media/Screenshot3.png" alt="Desktop widgets showing WebKit subprocesses, bwrap sandboxing, and multiprocessing architecture" width="900">
+  <br>
+  <span>Demonstrates WebKit subprocesses, bwrap sandboxing, and multiprocessing architecture</span>
+</p>
+
 From a runtime perspective, HTML widgets are executed using WebKit, with rendering and JavaScript execution handled in separate WebKit subprocesses, rather than inside the main desktop process or GNOME Shell. Widgets share a common WebKit WebContext, with each widget running in its own WebView, much like tabs in a web browser. Each widget ultimately runs as a subprocess of the ding application, not inside the GNOME Shell main loop.
 
 The WebKit subprocesses are owned by the ding application, not by GNOME Shell, and widget code never executes inside the GNOME Shell main loop. This separation ensures that misbehaving widgets cannot block or crash the desktop itself. While widgets share WebKit infrastructure, failures are contained to the widget or WebKit subprocess, not the desktop. This separation is intentional and fundamental to the design. As a result:
