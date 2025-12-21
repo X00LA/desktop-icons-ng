@@ -1,5 +1,9 @@
 # Desktop Widgets
 
+<p align="center">
+  <img src="media/Screenshot2.png" alt="Desktop widgets on the GNOME desktop" width="900">
+</p>
+
 ## Why I wanted to do this
 
 On many modern Linux desktops, the desktop itself is often under-utilized. Large areas of prime screen real estate sit empty, while useful information is hidden behind panels, menus, or full applications. I wanted to use that space better.
@@ -138,6 +142,160 @@ One size does not fit all desktops or resolutions, and this approach keeps rende
 Most widgets are HTML-based and rendered using WebKit. The platform is structured so that widget discovery, lifecycle, and isolation are not tightly coupled to the rendering technology. While only HTML widgets are supported today, the plumbing is designed to allow GTK-based widgets in the future.
 
 ---
+
+# Desktop Widgets — Getting Started
+
+Desktop Widgets let you place small, glanceable information panels directly on your GNOME desktop. Widgets live underneath your desktop icons during normal use, and can be temporarily brought to the front when you want to move or configure them.
+
+Widgets are optional and opt-in. If you never install or enable widgets, no additional resources are used.
+
+Currently widgets run as HTML WebViews (like regular web pages) using WebKit and libsoup; if those components are missing, the application still runs normally but widgets and their UI are unavailable. Gtk Widgets are planned in future, but are not implemented yet. 
+
+When present, and enabled, widgets can reach the network like any web page, subject to system/network restrictions with baseline very strict access via CSP (See security section).
+
+### Enabling widgets
+
+Widgets are disabled by default.
+
+1. Open the application preferences.
+2. Enable Desktop Widgets.
+
+Once enabled, the widget system becomes available. If no widgets are installed, nothing will appear and no extra resources are used.
+
+### Switching widget layers (edit mode)
+
+Widgets normally sit below desktop icons so they never interfere with file management.
+
+To interact with widgets (move them, select them, or open preferences), the widget layer is temporarily raised above the icon layer.
+
+**Enter widget edit mode**
+
+- Use the Edit Widgets right click menu option on the desktop. A toggle layer shortcut is available in shortcut manger with no default keyboard shortcuts assigned, you can enable your own.
+
+When edit mode is active:
+
+- Widgets are drawn above icons.
+- Widgets can be selected and dragged.
+- Selection chrome and controls become visible.
+
+**Exit widget edit mode**
+
+- Press Escape, or
+- Exit edit mode from the right click menu.
+- Toggle shortcut also works.
+
+This lowers the widget layer back under the icons and returns the desktop to normal operation.
+
+### Adding widgets
+
+Once widgets are enabled:
+
+1. Enter widget edit mode.
+2. Choose Add Widget from the add widget + button at the bottom.
+3. Select a widget from the list.
+
+A new widget instance is created on the current monitor and placed near the center. You can move it anywhere while still in edit mode.
+
+You can add multiple instances of the same widget (for example, multiple clocks or weather widgets), each with its own configuration.
+
+### Moving and selecting widgets
+
+Widgets can only be moved while in edit mode.
+
+- Click a widget to select it.
+- Drag to reposition it. Long press starts the drag.
+
+The selected widget is drawn above other widgets. Widget positions and stacking order are saved and restored automatically.
+
+Clicking on a widget raises it above all other widgets. They cannot be raised above the add button, can not obscure it.
+
+However, if add button is where you want to position your widget, it will slide under it. You can allso drag the add button to any position so that it is not on the widget.
+
+### Widget preferences
+
+Some widgets provide preferences.
+
+- If a widget supports preferences, a gear icon appears when the widget is selected and edit mode is active.
+- Clicking the gear opens the widget’s preferences window.
+- Only one preferences window can be open at a time.
+- Preferences close automatically when you exit edit mode or unselect the widget.
+- Widgets can open preferences on their own, if they provide UI elements to do so; However the chrome prefrences button is always controlled by the desktop.
+
+### Installing widgets
+
+Widgets are discovered automatically from specific directories. They are discovered at startup.
+
+**User-installed widgets (recommended)**
+
+Install widgets for your user account only:
+
+```
+$XDG_DATA_HOME/<app-id>/widgets/
+```
+
+Typical path:
+
+```
+~/.local/share/<app-id>/widgets/
+```
+
+app-id is com.desktop.ding
+
+Each widget lives in its own directory and must contain:
+
+- `widget.json`
+- `index.html`
+
+Example:
+
+```
+~/.local/share/<app-id>/widgets/clock/
+├── widget.json
+├── index.html
+├── style.css
+└── script.js
+```
+
+**System-wide widgets**
+
+System packages may install widgets here:
+
+```
+$XDG_DATA_DIRS/<app-id>/widgets/
+```
+
+User widgets always override system widgets with the same ID.
+
+### Removing widgets
+
+To remove a widget:
+
+1. Delete its directory from the widgets folder.
+2. Remove any active instances from the desktop (or restart the session).
+3. You can close a widget in edit mode, and leave the directory, it can be added back later.
+
+Removing a widget directory does not affect other widgets.
+
+### Resource usage and safety
+
+Widgets run outside of GNOME Shell and cannot crash the Gnome desktop, only possibly this app. If they do, please let me know :-)
+
+- WebKit is started only when at least one widget is active.
+- If no widgets are installed or enabled:
+  - no WebKit processes are running
+  - no additional attack surface is present
+
+Only install widgets from sources you trust.
+
+### Summary
+
+- Widgets are optional, lightweight, and opt-in
+- Use edit mode to interact with widgets
+- Press Escape to exit edit mode or rigth click menu
+- Install widgets by copying them into the widgets directory
+- Widgets are isolated and safe by design, but still run user code and have access to web with a restricted profile for safety
+
+For developers who want to create widgets, see the Author Guide below.
 
 # Author Guide
 
