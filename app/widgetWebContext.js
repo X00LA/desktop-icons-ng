@@ -180,8 +180,8 @@ const WebWidgetContext = class {
             return;
         }
 
-        const defaultWidth = 480;
-        const defaultHeight = 360;
+        const defaultWidth = 420;
+        const defaultHeight = 520;
 
         const window = new Gtk.Window({
             title: _('Widget Preferences'),
