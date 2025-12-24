@@ -2470,7 +2470,7 @@ const WidgetGrid = class extends ControlGrid {
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
 
         const menu = new Gio.Menu();
-        menu.append(_('Back to Desktop'), 'app.toggleWidgetLayer');
+        menu.append(_('Back to Desktop'), 'app.lowerWidgetLayer');
 
         const popover = Gtk.PopoverMenu.new_from_model(menu);
         popover.set_parent(this._widgetContainer);
