@@ -8,64 +8,57 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Occitan <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/oc/>\n"
+"PO-Revision-Date: 2025-12-30 16:02+0000\n"
+"Last-Translator: Quentin PAGÈS <quentinantonin@free.fr>\n"
+"Language-Team: Occitan <https://hosted.weblate.org/projects/gtk4-desktop-"
+"icons-ng/gtk4-maintenance-44-branch/oc/>\n"
 "Language: oc\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.15.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
-msgstr ""
+msgstr "Burèu"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
-msgstr ""
+msgstr "Fichièrs"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
 msgid "Tweaks"
-msgstr ""
+msgstr "Ajustaments"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 msgid "About"
-msgstr ""
+msgstr "A prepaus"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
-msgstr "Paramètres icònas de burèu"
+msgstr "Paramètres del burèu"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
-#| msgid "Set the size for the desktop icons."
 msgid "Settings for the Desktop Program"
-msgstr "Definir la talha de las icònas burèu."
+msgstr "Paramètres del programa del burèu"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
-msgstr ""
+msgstr "Volumes"
 
 #: app/adwPreferencesWindow.js:203
 msgid "Desktop volumes display"
 msgstr ""
 
 #: app/adwPreferencesWindow.js:207
-#, fuzzy
-#| msgid "Display Settings"
 msgid "Files Settings"
-msgstr "Paramètres d'afichatge"
+msgstr "Paramètres dels fichièrs"
 
 #: app/adwPreferencesWindow.js:208
-#, fuzzy
-#| msgid "Settings shared with Nautilus"
 msgid "Settings shared with Gnome Files"
-msgstr "Paramètres partejats amb Nautilus"
+msgstr "Paramètres partejats amb Fichièrs de GNOME"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
@@ -124,10 +117,8 @@ msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
 
 #: app/adwPreferencesWindow.js:244
-#, fuzzy
-#| msgid "Show the personal folder in the desktop"
 msgid "Show the personal folder on the desktop"
-msgstr "Mostrar lo dorsièr personal pel burèu"
+msgstr "Mostrar lo dossièr personal pel burèu"
 
 #: app/adwPreferencesWindow.js:245
 #, fuzzy
@@ -194,7 +185,7 @@ msgstr "Totjorn"
 
 #: app/adwPreferencesWindow.js:267
 msgid "On this computer only"
-msgstr ""
+msgstr "Sus aqueste ordenador unicament"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
@@ -214,15 +205,15 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
-msgstr ""
+msgstr "Site Web"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Visit"
-msgstr ""
+msgstr "Visitar"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Issues"
-msgstr ""
+msgstr "Anomalias"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
@@ -230,15 +221,15 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report"
-msgstr ""
+msgstr "Senhalar"
 
 #: app/adwPreferencesWindow.js:276
 msgid "License"
-msgstr ""
+msgstr "Licéncia"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "Traduccion"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
@@ -246,28 +237,23 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Traduire"
 
 #: app/appChooser.js:54
 msgid "Choose an application to open <b>{foo}</b>"
 msgstr ""
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "Dobrir dins un terminal"
+msgstr "Dobrir elements"
 
 #: app/appChooser.js:64
-#, fuzzy
-#| msgid "New Folder"
 msgid "Open Folder"
-msgstr "Dorsièr novèl"
+msgstr "Dobrir dossièr"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
-#, fuzzy
-#| msgid "Open"
 msgid "Open File"
-msgstr "Dobrir"
+msgstr "Dobrir fichièr"
 
 #: app/appChooser.js:106
 msgid "Error changing default application"
@@ -279,7 +265,7 @@ msgstr ""
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
-msgstr "Nom del dorsièr"
+msgstr "Nom del dossièr"
 
 #: app/askRenamePopup.js:49
 msgid "File name"
@@ -295,23 +281,23 @@ msgstr "Renomenar"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr ""
+msgstr "AutoAr es pas installat"
 
 #: app/autoAr.js:72
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
+"Per poder trabalhar amb de fichièrs compressats, installatz file-roller e/o "
+"gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
-#, fuzzy
 msgid "Extracting files"
-msgstr "Traire aicí"
+msgstr "Extraccion dels fichièrs"
 
 #: app/autoAr.js:220
-#, fuzzy
 msgid "Compressing files"
-msgstr "Compressar {0} fichièr"
+msgstr "Compression dels fichièrs"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
 #: app/desktopManager.js:1243 app/fileItemMenu.js:633
@@ -320,45 +306,43 @@ msgstr "Anullar"
 
 #: app/autoAr.js:311 app/autoAr.js:608
 msgid "Enter a password here"
-msgstr ""
+msgstr "Picatz un senhal aicí"
 
 #: app/autoAr.js:354
 msgid "Removing partial file '${outputFile}'"
-msgstr ""
+msgstr "Supression de fichièr parcial « ${outputFile} »"
 
 #: app/autoAr.js:373
 msgid "Creating destination folder"
-msgstr ""
+msgstr "Creacion d’un dossièr de destinacion"
 
 #: app/autoAr.js:405
 msgid "Extracting files into '${outputPath}'"
-msgstr ""
+msgstr "Extraccion dels fichièrs dins « ${outputPath} »"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
-msgstr "Traire aicí"
+msgstr "Extraccion acabada"
 
 #: app/autoAr.js:436
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr ""
+msgstr "L’extraccion de « ${fullPathFile} » es acabada."
 
 #: app/autoAr.js:442
-#, fuzzy
 msgid "Extraction cancelled"
-msgstr "Traire aicí"
+msgstr "Extraccion anullada"
 
 #: app/autoAr.js:443
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr ""
+msgstr "L’utilizaire a anullat l’extraccion de « ${fullPathFile} »."
 
 #: app/autoAr.js:453
 msgid "Passphrase required for ${filename}"
-msgstr ""
+msgstr "Frasa secrèta requesida per ${filename}"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr ""
+msgstr "Error pendent l’extraccion"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
@@ -366,7 +350,7 @@ msgstr ""
 
 #: app/autoAr.js:496
 msgid "Compression completed"
-msgstr ""
+msgstr "Compression acabada"
 
 #: app/autoAr.js:497
 msgid "Compressing files into '${outputFile}' has been completed."
@@ -374,7 +358,7 @@ msgstr ""
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
-msgstr ""
+msgstr "Compression anullada"
 
 #: app/autoAr.js:502
 msgid "The output file '${outputFile}' already exists."
@@ -390,20 +374,19 @@ msgstr ""
 
 #: app/autoAr.js:547
 msgid "Create archive"
-msgstr ""
+msgstr "Crear un archiu"
 
 #: app/autoAr.js:571
-#, fuzzy
 msgid "Archive name"
-msgstr "Nom de fichièr"
+msgstr "Nom de l'archiu"
 
 #: app/autoAr.js:604
 msgid "Password"
-msgstr ""
+msgstr "Senhal"
 
 #: app/autoAr.js:617
 msgid "Create"
-msgstr ""
+msgstr "Crear"
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
@@ -422,10 +405,8 @@ msgid "Smaller archives but must be installed on Windows and Mac."
 msgstr ""
 
 #: app/desktopManager.js:134
-#, fuzzy
-#| msgid "Nautilus File Manager not found"
 msgid "GNOME Files not found"
-msgstr "Gestionari de fichièrs Nautilus pas trobat"
+msgstr "Gestionari de fichièrs de GNOME pas trobat"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
@@ -433,7 +414,7 @@ msgstr ""
 
 #: app/desktopManager.js:799
 msgid "Move"
-msgstr ""
+msgstr "Desplaçar"
 
 #: app/desktopManager.js:800 app/fileItemMenu.js:361
 msgid "Copy"
@@ -441,7 +422,7 @@ msgstr "Copiar"
 
 #: app/desktopManager.js:801
 msgid "Link"
-msgstr ""
+msgstr "Ligam"
 
 #: app/desktopManager.js:804
 #, fuzzy
@@ -468,30 +449,27 @@ msgstr "Recercar de fichièrs al burèu"
 
 #: app/desktopManager.js:1500
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 #: app/desktopManager.js:1501
 msgid "Name Z-A"
-msgstr ""
+msgstr "Nom Z-A"
 
 #: app/desktopManager.js:1502
-#, fuzzy
-#| msgid "Sort by Modified Time"
 msgid "Modified Time"
-msgstr "Triar per data de modificacion"
+msgstr "Data de modification"
 
 #: app/desktopManager.js:1503
 msgid "Type"
-msgstr ""
+msgstr "Tipe"
 
 #: app/desktopManager.js:1504
 msgid "Size"
-msgstr ""
+msgstr "Talha"
 
 #: app/desktopManager.js:1507
-#, fuzzy
 msgid "Keep Arranged…"
-msgstr "Gardar arrengat..."
+msgstr "Gardar arrengat…"
 
 #: app/desktopManager.js:1511
 #, fuzzy
@@ -505,7 +483,7 @@ msgstr "Triar Repertòri personal/disques/escobilhièr..."
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
-msgstr "Dorsièr novèl"
+msgstr "Dossièr novèl"
 
 #: app/desktopManager.js:1521
 msgid "New Document"
@@ -532,17 +510,14 @@ msgid "Arrange Icons"
 msgstr "Arrengar las icònas"
 
 #: app/desktopManager.js:1541
-#, fuzzy
 msgid "Arrange By…"
-msgstr "Arrengar per..."
+msgstr "Arrengar per…"
 
 #: app/desktopManager.js:1546
-#, fuzzy
 msgid "Show Desktop In GNOME Files"
-msgstr "Mostrar lo burèu dins Fichièrs"
+msgstr "Mostrar lo burèu dins Fichièrs de GNOME"
 
 #: app/desktopManager.js:1547
-#, fuzzy
 msgid "Open In Terminal"
 msgstr "Dobrir dins un terminal"
 
@@ -551,7 +526,6 @@ msgid "Change Background…"
 msgstr "Modificar lo rèireplan…"
 
 #: app/desktopManager.js:1557
-#, fuzzy
 msgid "Desktop Icon Settings"
 msgstr "Paramètres icònas de burèu"
 
@@ -572,9 +546,8 @@ msgid "Settings"
 msgstr "Paramètres"
 
 #: app/desktopManager.js:2559
-#, fuzzy
 msgid "Folder Creation Failed"
-msgstr "Nom del dorsièr"
+msgstr "Fracàs de la creacion del dossièr"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
@@ -614,7 +587,7 @@ msgstr ""
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
-msgstr ""
+msgstr "Impossible de dobrir lo fichièr"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 msgid "${appName} can not open files of this Type!"
@@ -680,8 +653,8 @@ msgstr ""
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] "Dorsièr novèl amb {0} element"
-msgstr[1] "Dorsièr novèl amb {0} elements"
+msgstr[0] "Dossièr novèl amb {0} element"
+msgstr[1] "Dossièr novèl amb {0} elements"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
@@ -689,11 +662,11 @@ msgstr "Dobrir tot..."
 
 #: app/fileItemMenu.js:308
 msgid "Run"
-msgstr ""
+msgstr "Executar"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
-msgstr ""
+msgstr "Dobrir amb {foot}"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
@@ -712,10 +685,8 @@ msgid "Open All With Other Application..."
 msgstr "Dobrir tot amb una autra aplicacion..."
 
 #: app/fileItemMenu.js:332
-#, fuzzy
-#| msgid "Open All..."
 msgid "Open With..."
-msgstr "Dobrir tot..."
+msgstr "Dobrir amb..."
 
 #: app/fileItemMenu.js:335
 msgid "Launch using Dedicated Graphics Card"
@@ -730,7 +701,6 @@ msgid "Unstack This Type"
 msgstr "Desplegar aqueste tipe"
 
 #: app/fileItemMenu.js:353
-#, fuzzy
 msgid "Run as a Program"
 msgstr "Executar coma un programa"
 
@@ -743,16 +713,12 @@ msgid "Cut"
 msgstr "Copar"
 
 #: app/fileItemMenu.js:365
-#, fuzzy
-#| msgid "Send to..."
 msgid "Move to..."
-msgstr "Mandar a..."
+msgstr "Desplaçar cap a..."
 
 #: app/fileItemMenu.js:366
-#, fuzzy
-#| msgid "Send to..."
 msgid "Copy to..."
-msgstr "Mandar a..."
+msgstr "Copiar cap a..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
@@ -760,14 +726,13 @@ msgstr "Renomenar…"
 
 #: app/fileItemMenu.js:373
 msgid "Create Link..."
-msgstr ""
+msgstr "Crear un ligam..."
 
 #: app/fileItemMenu.js:378
-#, fuzzy
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] "Compressar {0} fichièr"
-msgstr[1] "Compressar {0} fichièrs"
+msgstr[0] "Compressar {0} dossièr"
+msgstr[1] "Compressar {0} dossièrs"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
@@ -777,7 +742,7 @@ msgstr[1] "Compressar {0} fichièrs"
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr ""
+msgstr "Enviar a..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
@@ -832,39 +797,32 @@ msgid "Open in Terminal"
 msgstr "Dobrir dins un terminal"
 
 #: app/fileItemMenu.js:551
-#, fuzzy
 msgid "Extraction Cancelled"
-msgstr "Traire aicí"
+msgstr "Extraccion anullada"
 
 #: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
 msgstr ""
 
 #: app/fileItemMenu.js:584
-#, fuzzy
-#| msgid "Cancel"
 msgid "Move Cancelled"
-msgstr "Anullar"
+msgstr "Desplaçament anullat"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
 msgstr ""
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
-#, fuzzy
-#| msgid "Select Extract Destination"
 msgid "Select Destination"
-msgstr "Seleccionar una destinacion per l'extraccion"
+msgstr "Seleccionar una destinacion"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
 msgstr "Causir"
 
 #: app/fileItemMenu.js:671
-#, fuzzy
-#| msgid "Cancel"
 msgid "Copy Cancelled"
-msgstr "Anullar"
+msgstr "Còpia anullada"
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
@@ -905,19 +863,15 @@ msgstr ""
 
 #: app/resources/ui/ding-app-chooser.ui:81
 msgid "Always use for this file type"
-msgstr ""
+msgstr "Totjorn utilizar per aqueste tipe de fichièr"
 
 #: app/resources/ui/ding-app-chooser.ui:104
-#, fuzzy
-#| msgid "Cancel"
 msgid "_Cancel"
-msgstr "Anullar"
+msgstr "_Anullar"
 
 #: app/resources/ui/ding-app-chooser.ui:110
-#, fuzzy
-#| msgid "Open"
 msgid "_Open"
-msgstr "Dobrir"
+msgstr "_Dobrir"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:25
 msgid "Icon size"
@@ -933,7 +887,7 @@ msgstr "Mostrar lo repertòri personal"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
 msgid "Show the personal folder in the desktop."
-msgstr "Mostrar lo dorsièr personal pel burèu."
+msgstr "Mostrar lo repertòri personal pel burèu."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
@@ -993,7 +947,7 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr "Triar los dorsièr especial - Repertòri personal/Escobilhièr."
+msgstr "Triar los dossièrs especials — Repertòri personal/Escobilhièr."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
 msgid ""
