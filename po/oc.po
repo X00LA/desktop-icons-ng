@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-12-30 16:02+0000\n"
+"PO-Revision-Date: 2026-01-01 13:01+0000\n"
 "Last-Translator: Quentin PAGÈS <quentinantonin@free.fr>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/oc/>\n"
@@ -62,7 +62,7 @@ msgstr "Paramètres partejats amb Fichièrs de GNOME"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
-msgstr ""
+msgstr "Ajustaments divèrses"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -233,7 +233,7 @@ msgstr "Traduccion"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Ajudatz a traduire dins vòstre navegador web"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
