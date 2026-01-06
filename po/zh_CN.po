@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2025-11-26 19:04+0000\n"
-"Last-Translator: remyxo <remyxo2000@sina.com>\n"
+"PO-Revision-Date: 2026-01-06 01:01+0000\n"
+"Last-Translator: Daniel Zhang <xiaozhangshiw@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.15-dev\n"
+"X-Generator: Weblate 5.15.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -41,9 +41,8 @@ msgid "Desktop Settings"
 msgstr "桌面设置"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "桌面程序的设置"
+msgstr "桌面程序设置"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
@@ -174,9 +173,8 @@ msgid "Always"
 msgstr "始终"
 
 #: app/adwPreferencesWindow.js:267
-#, fuzzy
 msgid "On this computer only"
-msgstr "仅在此计算机上"
+msgstr "仅在这台电脑上"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
@@ -220,9 +218,8 @@ msgid "Report"
 msgstr "报告"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
-msgstr "执照"
+msgstr "许可证"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
@@ -237,14 +234,12 @@ msgid "Translate"
 msgstr "翻译"
 
 #: app/appChooser.js:54
-#, fuzzy
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr "选择要打开的应用程序 <b>{foo}</b>"
+msgstr "选择打开 <b>{foo}</b> 的应用程序"
 
 #: app/appChooser.js:62
-#, fuzzy
 msgid "Open Items"
-msgstr "未清项目"
+msgstr "打开项目"
 
 #: app/appChooser.js:64
 #, fuzzy
@@ -262,9 +257,8 @@ msgid "Error changing default application"
 msgstr "更改默认应用程序时出错"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr "将 {foo} 设置为 {mimetype} 的默认应用程序时出错"
+msgstr "在将“{foo}”作为“{mimetype}”的默认应用时出现错误"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -283,16 +277,14 @@ msgid "Rename"
 msgstr "重命名"
 
 #: app/autoAr.js:71
-#, fuzzy
 msgid "AutoAr is not installed"
-msgstr "AutoAr 未安装"
+msgstr "GNOME AutoAr软件包未安装"
 
 #: app/autoAr.js:72
-#, fuzzy
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
-msgstr "为了能够使用压缩文件，请安装 file-roller 和/或 gir-1.2-gnomeAutoAr"
+msgstr "为了能够处理压缩文件，请安装 file-roller 和/或 gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
 #, fuzzy
@@ -315,19 +307,16 @@ msgid "Enter a password here"
 msgstr "在此输入密码"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
-msgstr "删除部分文件“${outputFile}”"
+msgstr "删除部分文件 “${outputFile}”"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
 msgstr "创建目标文件夹"
 
 #: app/autoAr.js:405
-#, fuzzy
 msgid "Extracting files into '${outputPath}'"
-msgstr "将文件提取到“${outputPath}”中"
+msgstr "将文件提取到 “${outputPath}”"
 
 #: app/autoAr.js:435
 #, fuzzy
@@ -335,9 +324,8 @@ msgid "Extraction completed"
 msgstr "提取完成"
 
 #: app/autoAr.js:436
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "提取“${fullPathFile}”已完成。"
+msgstr "提取 “${fullPathFile}” 已完成。"
 
 #: app/autoAr.js:442
 #, fuzzy
@@ -345,9 +333,8 @@ msgid "Extraction cancelled"
 msgstr "提取已取消"
 
 #: app/autoAr.js:443
-#, fuzzy
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr "用户已取消提取“${fullPathFile}”。"
+msgstr "提取 “${fullPathFile}” 已被用户取消。"
 
 #: app/autoAr.js:453
 #, fuzzy
@@ -355,14 +342,12 @@ msgid "Passphrase required for ${filename}"
 msgstr "${filename} 需要密码"
 
 #: app/autoAr.js:456
-#, fuzzy
 msgid "Error during extraction"
 msgstr "提取过程中出错"
 
 #: app/autoAr.js:483
-#, fuzzy
 msgid "Compressing files into '${outputFile}'"
-msgstr "将文件压缩到“${outputFile}”"
+msgstr "将文件压缩到 “${outputFile}”"
 
 #: app/autoAr.js:496
 #, fuzzy
@@ -370,38 +355,32 @@ msgid "Compression completed"
 msgstr "压缩完成"
 
 #: app/autoAr.js:497
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr "将文件压缩到“${outputFile}”已完成。"
+msgstr "已将文件压缩到 “${outputFile}”。"
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
 msgstr "压缩已取消"
 
 #: app/autoAr.js:502
-#, fuzzy
 msgid "The output file '${outputFile}' already exists."
-msgstr "输出文件“${outputFile}”已存在。"
+msgstr "输出文件 “${outputFile}” 已经存在。"
 
 #: app/autoAr.js:509
-#, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "用户已取消将文件压缩到“${outputFile}”。"
+msgstr "用户已取消将文件压缩到 “${outputFile}”。"
 
 #: app/autoAr.js:512
-#, fuzzy
 msgid "Error during compression"
-msgstr "压缩时出错"
+msgstr "压缩时出现错误"
 
 #: app/autoAr.js:547
-#, fuzzy
 msgid "Create archive"
-msgstr "创建档案"
+msgstr "创建归档"
 
 #: app/autoAr.js:571
-#, fuzzy
 msgid "Archive name"
-msgstr "档案名称"
+msgstr "归档文件名称"
 
 #: app/autoAr.js:604
 #, fuzzy
@@ -423,24 +402,20 @@ msgid "Password protected .zip, must be installed on Windows and Mac."
 msgstr "受密码保护的 .zip，必须安装在 Windows 和 Mac 上。"
 
 #: app/autoAr.js:700
-#, fuzzy
 msgid "Smaller archives but Linux and Mac only."
-msgstr "较小的档案，但仅限 Linux 和 Mac。"
+msgstr "较小的归档文件，但仅限 Linux 和 Mac。"
 
 #: app/autoAr.js:706
-#, fuzzy
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr "档案较小，但必须安装在 Windows 和 Mac 上。"
+msgstr "较小的归档，但必须安装在 Windows 和 Mac 上。"
 
 #: app/desktopManager.js:134
-#, fuzzy
 msgid "GNOME Files not found"
-msgstr "未找到 GNOME 文件"
+msgstr "找不到 GNOME 文件"
 
 #: app/desktopManager.js:135
-#, fuzzy
 msgid "The GNOME Files application is required by Desktop Icons NG."
-msgstr "Desktop Icons NG 需要 GNOME Files 应用程序。"
+msgstr "Desktop Icons NG 需要 GNOME 文件应用程序。"
 
 #: app/desktopManager.js:799
 #, fuzzy
@@ -456,17 +431,14 @@ msgid "Link"
 msgstr "链接"
 
 #: app/desktopManager.js:804
-#, fuzzy
 msgid "Choose Action for Files"
-msgstr "选择文件操作"
+msgstr "为文件选择操作"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
-#, fuzzy
 msgid "Making SymLink Failed"
-msgstr "建立符号链接失败"
+msgstr "创建符号链接失败"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
-#, fuzzy
 msgid "Could not create symbolic link"
 msgstr "无法创建符号链接"
 
@@ -480,9 +452,8 @@ msgid "Find Files on Desktop"
 msgstr "在桌面上发现文件"
 
 #: app/desktopManager.js:1500
-#, fuzzy
 msgid "Name"
-msgstr "姓名"
+msgstr "名称"
 
 #: app/desktopManager.js:1501
 #, fuzzy
@@ -500,9 +471,8 @@ msgid "Type"
 msgstr "类型"
 
 #: app/desktopManager.js:1504
-#, fuzzy
 msgid "Size"
-msgstr "尺寸"
+msgstr "大小"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
@@ -576,18 +546,16 @@ msgid "Preferences Window is Open"
 msgstr "首选项窗口已打开"
 
 #: app/desktopManager.js:1601
-#, fuzzy
 msgid "This Window is open. Please switch to the active window."
-msgstr "此窗口已打开。请切换到活动窗口。"
+msgstr "这个窗口已被打开。请切换到活动窗口。"
 
 #: app/desktopManager.js:1615
 msgid "Settings"
 msgstr "设置"
 
 #: app/desktopManager.js:2559
-#, fuzzy
 msgid "Folder Creation Failed"
-msgstr "文件夹创建失败"
+msgstr "创建文件夹失败"
 
 #: app/desktopManager.js:2560
 #, fuzzy
@@ -595,7 +563,6 @@ msgid "Could not create folder"
 msgstr "无法创建文件夹"
 
 #: app/desktopManager.js:2603
-#, fuzzy
 msgid "Template Creation Error"
 msgstr "模板创建错误"
 
@@ -623,9 +590,8 @@ msgid "Opening File Failed"
 msgstr "打开文件失败"
 
 #: app/fileItem.js:309
-#, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr "没有安装用于打开“{foo}”类型文件的应用程序"
+msgstr "没有安装用于打开 “{foo}” 文件的应用程序"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
@@ -699,9 +665,8 @@ msgid "Open All..."
 msgstr "全部打开..."
 
 #: app/fileItemMenu.js:308
-#, fuzzy
 msgid "Run"
-msgstr "跑步"
+msgstr "运行"
 
 #: app/fileItemMenu.js:310
 #, fuzzy
@@ -725,9 +690,8 @@ msgid "Open All With Other Application..."
 msgstr "用其他方式打开。"
 
 #: app/fileItemMenu.js:332
-#, fuzzy
 msgid "Open With..."
-msgstr "打开用..."
+msgstr "打开方式..."
 
 #: app/fileItemMenu.js:335
 msgid "Launch using Dedicated Graphics Card"
@@ -755,9 +719,8 @@ msgid "Cut"
 msgstr "剪切"
 
 #: app/fileItemMenu.js:365
-#, fuzzy
 msgid "Move to..."
-msgstr "搬去..."
+msgstr "移动到..."
 
 #: app/fileItemMenu.js:366
 #, fuzzy
@@ -774,7 +737,6 @@ msgid "Create Link..."
 msgstr "创建链接..."
 
 #: app/fileItemMenu.js:378
-#, fuzzy
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
 msgstr[0] "压缩 {0} 个文件夹"
@@ -785,14 +747,12 @@ msgid_plural "Compress {0} files"
 msgstr[0] "压缩{0}文件"
 
 #: app/fileItemMenu.js:392
-#, fuzzy
 msgid "Email to..."
-msgstr "发邮件给..."
+msgstr "以邮件发送到..."
 
 #: app/fileItemMenu.js:397
-#, fuzzy
 msgid "Send to Mobile Device"
-msgstr "发送至移动设备"
+msgstr "发送到移动设备"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
@@ -853,9 +813,8 @@ msgid "Unable to extract File, no destination folder"
 msgstr "无法提取文件，没有目标文件夹"
 
 #: app/fileItemMenu.js:584
-#, fuzzy
 msgid "Move Cancelled"
-msgstr "搬迁已取消"
+msgstr "移动已取消"
 
 #: app/fileItemMenu.js:585
 #, fuzzy
@@ -863,9 +822,8 @@ msgid "Unable to move Files, no destination folder"
 msgstr "无法移动文件，没有目标文件夹"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
-#, fuzzy
 msgid "Select Destination"
-msgstr "选择目的地"
+msgstr "选择目标文件夹"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
@@ -909,14 +867,12 @@ msgid "Command not found"
 msgstr "命令无法找到"
 
 #: app/resources/ui/ding-app-chooser.ui:47
-#, fuzzy
 msgid "Choose an app to open the selected files."
-msgstr "选择一个应用程序来打开选定的文件。"
+msgstr "选择一个应用程序以打开所选文件。"
 
 #: app/resources/ui/ding-app-chooser.ui:81
-#, fuzzy
 msgid "Always use for this file type"
-msgstr "始终用于此文件类型"
+msgstr "总是为此文件类型应用此设置"
 
 #: app/resources/ui/ding-app-chooser.ui:104
 #, fuzzy

@@ -10,16 +10,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Japanese <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/ja/>\n"
+"PO-Revision-Date: 2026-01-06 01:01+0000\n"
+"Last-Translator: Makoto Sakaguchi <ycco34vx@gmail.com>\n"
+"Language-Team: Japanese <https://hosted.weblate.org/projects/gtk4-desktop-"
+"icons-ng/gtk4-maintenance-44-branch/ja/>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.15.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -33,9 +33,8 @@ msgstr "ファイル"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
-#, fuzzy
 msgid "Tweaks"
-msgstr "微調整"
+msgstr "詳細"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 #, fuzzy
@@ -553,7 +552,7 @@ msgstr "新しいドキュメント"
 
 #: app/desktopManager.js:1525
 msgid "Paste"
-msgstr "貼り付け"
+msgstr "ペースト"
 
 #: app/desktopManager.js:1526
 msgid "Undo"
@@ -572,9 +571,8 @@ msgid "Arrange Icons"
 msgstr "アイコンを整列"
 
 #: app/desktopManager.js:1541
-#, fuzzy
 msgid "Arrange By…"
-msgstr "手配方法…"
+msgstr "並び替え.."
 
 #: app/desktopManager.js:1546
 #, fuzzy
@@ -591,7 +589,6 @@ msgid "Change Background…"
 msgstr "背景を変更…"
 
 #: app/desktopManager.js:1557
-#, fuzzy
 msgid "Desktop Icon Settings"
 msgstr "デスクトップアイコンの設定"
 
@@ -757,9 +754,8 @@ msgid "Open All With Other Application..."
 msgstr "別のアプリケーションですべて開く..."
 
 #: app/fileItemMenu.js:332
-#, fuzzy
 msgid "Open With..."
-msgstr "開く..."
+msgstr "別のアプリケーションで開く..."
 
 #: app/fileItemMenu.js:335
 msgid "Launch using Dedicated Graphics Card"
@@ -892,9 +888,8 @@ msgid "Move Cancelled"
 msgstr "移動がキャンセルされました"
 
 #: app/fileItemMenu.js:585
-#, fuzzy
 msgid "Unable to move Files, no destination folder"
-msgstr "ファイルを移動できません。宛先フォルダーがありません"
+msgstr "ファイルを移動できません。移動先のフォルダーが指定されていません"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 #, fuzzy
@@ -906,14 +901,12 @@ msgid "Select"
 msgstr "選択"
 
 #: app/fileItemMenu.js:671
-#, fuzzy
 msgid "Copy Cancelled"
 msgstr "コピーがキャンセルされました"
 
 #: app/fileItemMenu.js:672
-#, fuzzy
 msgid "Unable to copy Files, no destination folder"
-msgstr "ファイルをコピーできません。宛先フォルダーがありません"
+msgstr "ファイルをコピーできません。コピー先のフォルダーが指定されていません"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
