@@ -1102,6 +1102,7 @@ var DesktopManager = class {
             return false;
         });
     }
+
     findFiles(text) {
         this._findFileWindow = new Gtk.Dialog({
             use_header_bar: true,
@@ -1156,15 +1157,19 @@ var DesktopManager = class {
                 this.unselectAll();
             }
             const selectedFiles = this.getCurrentSelection(true);
-            this._findFileWindow.get_accessible().emit(
-                "notification",
-                _("Search: ${files_found} of ${total_files_in_desktop} files selected")
+            const notificationText = _("Search: ${files_found} of ${total_files_in_desktop} files selected")
                     .replace("${total_files_in_desktop}", `${this._fileList.length}`)
-                    .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`),
-                Atk.LIVE_ASSERTIVE);
+                    .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`);
             this._findFileSignalManager.disconnectAllSignals();
             this._findFileWindow.destroy();
             this._findFileWindow = null;
+            if (this._desktops.length != 0) {
+                DesktopIconsUtil.waitDelayMs(200).then(() => {
+                    this._desktops[0].notifyMessage(notificationText);
+                }).catch((e) => {
+                    print(`Error: ${e}`);
+                });
+            }
         });
     }
 
