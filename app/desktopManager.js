@@ -1140,6 +1140,11 @@ var DesktopManager = class {
                 }
             }
             this._refreshSearchTimeout();
+            const selectedFiles = this.getCurrentSelection(true);
+            const notificationText = _("Search: ${files_found} of ${total_files_in_desktop} files selected")
+                    .replace("${total_files_in_desktop}", `${this._fileList.length}`)
+                    .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`);
+            this._findFileWindow.get_accessible().emit("notification", notificationText, Atk.LIVE_ASSERTIVE);
         });
         this._findFileTextArea.grab_focus_without_selecting();
         if (text) {
@@ -1156,20 +1161,9 @@ var DesktopManager = class {
             if (retval == Gtk.ResponseType.CANCEL) {
                 this.unselectAll();
             }
-            const selectedFiles = this.getCurrentSelection(true);
-            const notificationText = _("Search: ${files_found} of ${total_files_in_desktop} files selected")
-                    .replace("${total_files_in_desktop}", `${this._fileList.length}`)
-                    .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`);
             this._findFileSignalManager.disconnectAllSignals();
             this._findFileWindow.destroy();
             this._findFileWindow = null;
-            if (this._desktops.length != 0) {
-                DesktopIconsUtil.waitDelayMs(200).then(() => {
-                    this._desktops[0].notifyMessage(notificationText);
-                }).catch((e) => {
-                    print(`Error: ${e}`);
-                });
-            }
         });
     }
 

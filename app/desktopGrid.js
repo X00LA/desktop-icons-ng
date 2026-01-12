@@ -19,7 +19,6 @@
 'use strict';
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
-const Atk = imports.gi.Atk;
 
 const Prefs = imports.preferences;
 const Enums = imports.enums;
@@ -430,10 +429,6 @@ var DesktopGrid = class extends SignalManager.SignalManager{
             return 0;
         }
         return Math.pow(x - (this._x + this._windowWidth * this._zoom / 2), 2) + Math.pow(x - (this._y + this._windowHeight * this._zoom / 2), 2);
-    }
-
-    notifyMessage(message) {
-        this._window.get_accessible().emit("notification", message, Atk.LIVE_ASSERTIVE);
     }
 
     coordinatesGlobalToLocal(X, Y, widget = null) {
