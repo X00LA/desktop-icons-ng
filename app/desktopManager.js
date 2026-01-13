@@ -1141,7 +1141,7 @@ var DesktopManager = class {
             }
             this._refreshSearchTimeout();
             const selectedFiles = this.getCurrentSelection(true);
-            const notificationText = _("Search: ${files_found} of ${total_files_in_desktop} files selected")
+            const notificationText = _("Search: ${files_found} of ${total_files_in_desktop} items selected")
                     .replace("${total_files_in_desktop}", `${this._fileList.length}`)
                     .replace("${files_found}", `${selectedFiles ? selectedFiles.length : 0}`);
             this._findFileWindow.get_accessible().emit("notification", notificationText, Atk.LIVE_ASSERTIVE);
