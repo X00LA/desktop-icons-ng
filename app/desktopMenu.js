@@ -83,7 +83,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
 
     _onOpenDesktopInFilesClicked() {
         const context = Gdk.Display.get_default().get_app_launch_context();
-        context.set_timestamp(Gtk.get_current_event_time());
+        //context.set_timestamp(Gtk.get_current_event_time());
         Gio.AppInfo.launch_default_for_uri_async(this._desktopDir.get_uri(),
             context, null,
             (source, result) => {
@@ -127,7 +127,7 @@ var DesktopMenu = class extends MenuHelper.MenuHelper {
             if (GLib.getenv('XDG_CURRENT_DESKTOP').split(':').includes('ubuntu')) {
                 const desktopFile = GioUnix.DesktopAppInfo.new('gnome-ubuntu-panel.desktop');
                 const context = Gdk.Display.get_default().get_app_launch_context();
-                context.set_timestamp(Gtk.get_current_event_time());
+                //context.set_timestamp(Gtk.get_current_event_time());
                 desktopFile.launch([], context);
             } else {
                 Prefs.showPreferences();
