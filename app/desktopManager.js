@@ -930,10 +930,10 @@ var DesktopManager = class {
                 this._desktopMenu.showDesktopMenu(0, 0, this._desktops[0]._container);
             }
             return true;
-        } else if (isCtrl && (symbol == Gdk.KEY_plus)) {
+        } else if (isCtrl && (keyval == Gdk.KEY_plus)) {
             Prefs.increase_icon_size();
             return true;
-        } else if (isCtrl && (symbol == Gdk.KEY_minus)) {
+        } else if (isCtrl && (keyval == Gdk.KEY_minus)) {
             Prefs.decrease_icon_size();
             return true;
         } else {
