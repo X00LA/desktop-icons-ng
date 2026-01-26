@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
+"PO-Revision-Date: 2026-01-06 19:19+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Dutch <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/nl/>\n"
+"Language-Team: Dutch <https://hosted.weblate.org/projects/gtk4-desktop-icons-"
+"ng/gtk4-maintenance-44-branch/nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.15.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -724,8 +724,8 @@ msgid ""
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
 "\n"
-"<b>Machtigingen instellen, in \"Andere toegang\", \"Alleen-lezen\" of \"Geen"
-"\"</b>"
+"<b>Machtigingen instellen, in \"Andere toegang\", \"Alleen-lezen\" of "
+"\"Geen\"</b>"
 
 #: app/fileItem.js:363
 #, fuzzy
@@ -975,8 +975,8 @@ msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
-"Om deze functionaliteit in Desktop Icons te laten werken, moet u \""
-"${programName}\" in uw systeem installeren."
+"Om deze functionaliteit in Desktop Icons te laten werken, moet u \"$"
+"{programName}\" in uw systeem installeren."
 
 #: app/utils/desktopIconsUtil.js:150
 #, fuzzy

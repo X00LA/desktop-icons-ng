@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-01-06 01:01+0000\n"
-"Last-Translator: Makoto Sakaguchi <ycco34vx@gmail.com>\n"
+"PO-Revision-Date: 2026-01-09 15:01+0000\n"
+"Last-Translator: Shavazo <pleasure.7010@gmail.com>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/ja/>\n"
 "Language: ja\n"
@@ -37,9 +37,8 @@ msgid "Tweaks"
 msgstr "詳細"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
-msgstr "だいたい"
+msgstr "このアプリケーションについて"
 
 #: app/adwPreferencesWindow.js:197
 #, fuzzy
@@ -280,8 +279,9 @@ msgstr "デフォルトのアプリケーションの変更中にエラーが発
 #: app/appChooser.js:107
 #, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr "{foo} を {mimetype} のデフォルト "
-"アプリケーションとして設定中にエラーが発生しました"
+msgstr ""
+"{foo} を {mimetype} のデフォルト アプリケーションとして設定中にエラーが発生し"
+"ました"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -309,7 +309,8 @@ msgstr "AutoAr がインストールされていません"
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
-msgstr "圧縮ファイルを操作できるようにするには、file-roller および/または gir-1.2-"
+msgstr ""
+"圧縮ファイルを操作できるようにするには、file-roller および/または gir-1.2-"
 "gnomeAutoAr をインストールします。"
 
 #: app/autoAr.js:203
@@ -405,8 +406,9 @@ msgstr "出力ファイル '${outputFile}' はすでに存在します。"
 #: app/autoAr.js:509
 #, fuzzy
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "ファイルを '${outputFile}' "
-"に圧縮することがユーザーによってキャンセルされました。"
+msgstr ""
+"ファイルを '${outputFile}' に圧縮することがユーザーによってキャンセルされまし"
+"た。"
 
 #: app/autoAr.js:512
 #, fuzzy
@@ -440,8 +442,9 @@ msgstr "すべてのオペレーティング システムと互換性があり�
 #: app/autoAr.js:694
 #, fuzzy
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr "パスワードで保護された .zip を Windows および Mac "
-"にインストールする必要があります。"
+msgstr ""
+"パスワードで保護された .zip を Windows および Mac にインストールする必要があ"
+"ります。"
 
 #: app/autoAr.js:700
 #, fuzzy
@@ -651,7 +654,8 @@ msgstr "ファイルを開けませんでした"
 #: app/fileItem.js:309
 #, fuzzy
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr "「{foo}」タイプのファイルを開くためのアプリケーションがインストールされていま"
+msgstr ""
+"「{foo}」タイプのファイルを開くためのアプリケーションがインストールされていま"
 "せん"
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
@@ -687,7 +691,8 @@ msgstr "無効な権限のデスクトップファイル"
 msgid ""
 "This .desktop File has incorrect Permissions. Right Click to edit "
 "Properties, then:\n"
-msgstr "この .desktop ファイルの権限が正しくありません。右クリックしてプロパティを開"
+msgstr ""
+"この .desktop ファイルの権限が正しくありません。右クリックしてプロパティを開"
 "き、次のように変更してください:\n"
 
 #: app/fileItem.js:360
@@ -928,8 +933,9 @@ msgstr "Desktop Icons には \"${programName}\" が必要です"
 msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
-msgstr "この機能を Desktop Icons で動作させるには、システムに \"${programName}\" "
-"をインストールする必要があります。"
+msgstr ""
+"この機能を Desktop Icons で動作させるには、システムに \"${programName}\" を"
+"インストールする必要があります。"
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
@@ -1011,7 +1017,8 @@ msgstr "新しいドライブのアイコンは反対側に配置する"
 msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
-msgstr "ドライブやボリュームのアイコンをデスクトップに追加する場合、通常の配置位置の"
+msgstr ""
+"ドライブやボリュームのアイコンをデスクトップに追加する場合、通常の配置位置の"
 "反対側に追加します。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
@@ -1022,7 +1029,8 @@ msgstr "ドラッグアンドドロップ中にドロップ先を枠で囲って
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
-msgstr "ドラッグアンドドロップするときに、アイコンが配置されるドロップ先の場所を半透"
+msgstr ""
+"ドラッグアンドドロップするときに、アイコンが配置されるドロップ先の場所を半透"
 "明の四角形で強調表示します。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
@@ -1033,7 +1041,8 @@ msgstr "ホームフォルダー/ゴミ箱/外付けドライブなどの特殊�
 msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
-msgstr "デスクトップ上のアイコンを整列するときに、ホームフォルダー、ゴミ箱、マウント"
+msgstr ""
+"デスクトップ上のアイコンを整列するときに、ホームフォルダー、ゴミ箱、マウント"
 "されたネットワーク/外付けドライブのアイコンも整列の対象にします。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
@@ -1088,7 +1097,8 @@ msgstr "ラベルのテキストの色に黒を使用する"
 msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
-msgstr "ラベルのテキストを白色の代わりに黒色で描画します。明るい背景を使用している場"
+msgstr ""
+"ラベルのテキストを白色の代わりに黒色で描画します。明るい背景を使用している場"
 "合に有用です。"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
@@ -1101,8 +1111,9 @@ msgstr "接続されている場合、非プライマリ モニターに新し�
 msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
-msgstr "2 番目のモニターが接続されている場合、新しいアイコンは非プライマリ "
-"モニターに配置されます。"
+msgstr ""
+"2 番目のモニターが接続されている場合、新しいアイコンは非プライマリ モニターに"
+"配置されます。"
 
 #, fuzzy
 #~ msgid "No Extraction Folder"

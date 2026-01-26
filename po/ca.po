@@ -6,16 +6,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2023-10-26 02:03+0000\n"
+"PO-Revision-Date: 2026-01-06 19:22+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Catalan <https://hosted.weblate.org/projects/"
-"gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/ca/>\n"
+"Language-Team: Catalan <https://hosted.weblate.org/projects/gtk4-desktop-"
+"icons-ng/gtk4-maintenance-44-branch/ca/>\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.1.1\n"
+"X-Generator: Weblate 5.15.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 #, fuzzy
@@ -312,8 +312,8 @@ msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"Per poder treballar amb fitxers comprimits, instal·leu file-roller i/o gir-1."
-"2-gnomeAutoAr"
+"Per poder treballar amb fitxers comprimits, instal·leu file-roller i/o gir-"
+"1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
 #, fuzzy
@@ -706,8 +706,8 @@ msgid ""
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
 "\n"
-"<b>Estableix els permisos, a \"Accés d'altres\", \"Només lectura\" o \"Cap\""
-"</b>"
+"<b>Estableix els permisos, a \"Accés d'altres\", \"Només lectura\" o "
+"\"Cap\"</b>"
 
 #: app/fileItem.js:363
 #, fuzzy
