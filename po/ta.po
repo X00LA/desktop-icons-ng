@@ -8,14 +8,16 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-01-26 02:42+0000\n"
+"Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
+"Language-Team: Tamil <https://hosted.weblate.org/projects/gtk4-desktop-icons-"
+"ng/gtk4-maintenance-44-branch/ta/>\n"
 "Language: ta\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.16-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -40,7 +42,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:198
 msgid "Settings for the Desktop Program"
-msgstr ""
+msgstr "டெச்க்டாப் நிரலுக்கான அமைப்புகள்"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
@@ -56,15 +58,15 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
-msgstr ""
+msgstr "க்னோம் கோப்புகளுடன் பகிரப்பட்ட அமைப்புகள்"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
-msgstr ""
+msgstr "இதர மாற்றங்கள்"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
-msgstr ""
+msgstr "டெச்க்டாப் ஐகான்களுக்கான அளவு"
 
 #: app/adwPreferencesWindow.js:226
 msgid "Tiny"
@@ -84,47 +86,48 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr ""
+msgstr "புதிய ஐகான்கள் சீரமைப்பு"
 
 #: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
-msgstr ""
+msgstr "மேல்-இடது மூலையில்"
 
 #: app/adwPreferencesWindow.js:237
 msgid "Top right corner"
-msgstr ""
+msgstr "மேல்-வலது மூலையில்"
 
 #: app/adwPreferencesWindow.js:238
 msgid "Bottom left corner"
-msgstr ""
+msgstr "கீழ்-இடது மூலையில்"
 
 #: app/adwPreferencesWindow.js:239
 msgid "Bottom right corner"
-msgstr ""
+msgstr "கீழ்-வலது மூலையில்"
 
 #: app/adwPreferencesWindow.js:242
 msgid "Add new icons to Secondary Monitors first, if available"
 msgstr ""
+"இரண்டாம் நிலை மானிட்டர்கள் இருந்தால், முதலில் புதிய ஐகான்களைச் சேர்க்கவும்"
 
 #: app/adwPreferencesWindow.js:244
 msgid "Show the personal folder on the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் தனிப்பட்ட கோப்புறையைக் காட்டு"
 
 #: app/adwPreferencesWindow.js:245
 msgid "Show the trash icon on the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் குப்பை ஐகானைக் காட்டு"
 
 #: app/adwPreferencesWindow.js:246
 msgid "Show external drives on the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் வெளிப்புற இயக்கிகளைக் காட்டு"
 
 #: app/adwPreferencesWindow.js:247
 msgid "Show network drives on the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் பிணையம் டிரைவ்களைக் காட்டு"
 
 #: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பின் எதிர் பக்கத்தில் புதிய டிரைவ்களைச் சேர்க்கவும்"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
@@ -141,11 +144,11 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:253
 msgid "Use dark text in icon labels"
-msgstr ""
+msgstr "படவுரு லேபிள்களில் இருண்ட உரையைப் பயன்படுத்தவும்"
 
 #: app/adwPreferencesWindow.js:257
 msgid "Action to Open Items"
-msgstr ""
+msgstr "பொருட்களை திறக்க நடவடிக்கை"
 
 #: app/adwPreferencesWindow.js:259
 msgid "Single click"
@@ -165,7 +168,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:267
 msgid "On this computer only"
-msgstr ""
+msgstr "இந்த கணினியில் மட்டுமே"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
@@ -173,7 +176,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr ""
+msgstr "நிரந்தரமாக நீக்க சூழல் பட்டியல் உருப்படியைக் காட்டு"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
@@ -181,7 +184,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:272
 msgid "Open folders on drag hover"
-msgstr ""
+msgstr "டிராக் ஓவரில் கோப்புறைகளைத் திறக்கவும்"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
@@ -213,7 +216,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "உங்கள் இணைய உலாவியில் மொழிபெயர்க்க உதவவும்"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
@@ -221,11 +224,11 @@ msgstr ""
 
 #: app/appChooser.js:54
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr ""
+msgstr "<b>{foo}</b> ஐத் திறக்க ஒரு பயன்பாட்டைத் தேர்ந்தெடுக்கவும்"
 
 #: app/appChooser.js:62
 msgid "Open Items"
-msgstr ""
+msgstr "பொருட்களைத் திறக்கவும்"
 
 #: app/appChooser.js:64
 msgid "Open Folder"
@@ -237,11 +240,11 @@ msgstr ""
 
 #: app/appChooser.js:106
 msgid "Error changing default application"
-msgstr ""
+msgstr "இயல்புநிலை பயன்பாட்டை மாற்றுவதில் பிழை"
 
 #: app/appChooser.js:107
 msgid "Error while setting {foo} as default application for {mimetype}"
-msgstr ""
+msgstr "{mimetype} க்கான இயல்புநிலை பயன்பாடாக {foo} ஐ அமைப்பதில் பிழை"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
@@ -261,21 +264,23 @@ msgstr ""
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr ""
+msgstr "AutoAr நிறுவப்படவில்லை"
 
 #: app/autoAr.js:72
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
+"சுருக்கப்பட்ட கோப்புகளுடன் வேலை செய்ய, கோப்பு-ரோலர் மற்றும்/அல்லது gir-1.2-gnomeAutoAr "
+"ஐ நிறுவவும்"
 
 #: app/autoAr.js:203
 msgid "Extracting files"
-msgstr ""
+msgstr "கோப்புகளைப் பிரித்தெடுக்கிறது"
 
 #: app/autoAr.js:220
 msgid "Compressing files"
-msgstr ""
+msgstr "கோப்புகளை அழுத்துக்கிறது"
 
 #: app/autoAr.js:291 app/autoAr.js:620 app/desktopManager.js:802
 #: app/desktopManager.js:1243 app/fileItemMenu.js:633
@@ -288,15 +293,15 @@ msgstr ""
 
 #: app/autoAr.js:354
 msgid "Removing partial file '${outputFile}'"
-msgstr ""
+msgstr "'${outputFile}' பகுதி கோப்பை நீக்குகிறது"
 
 #: app/autoAr.js:373
 msgid "Creating destination folder"
-msgstr ""
+msgstr "இலக்கு கோப்புறையை உருவாக்குகிறது"
 
 #: app/autoAr.js:405
 msgid "Extracting files into '${outputPath}'"
-msgstr ""
+msgstr "கோப்புகளை '${outputPath}' இல் பிரித்தெடுக்கிறது"
 
 #: app/autoAr.js:435
 msgid "Extraction completed"
@@ -304,7 +309,7 @@ msgstr ""
 
 #: app/autoAr.js:436
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr ""
+msgstr "'${fullPathFile}' பிரித்தெடுக்கப்பட்டது."
 
 #: app/autoAr.js:442
 msgid "Extraction cancelled"
@@ -312,19 +317,19 @@ msgstr ""
 
 #: app/autoAr.js:443
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr ""
+msgstr "'${fullPathFile}' பிரித்தெடுப்பது பயனரால் ரத்துசெய்யப்பட்டது."
 
 #: app/autoAr.js:453
 msgid "Passphrase required for ${filename}"
-msgstr ""
+msgstr "${filename}க்கான கடவுச்சொற்றொடர் தேவை"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr ""
+msgstr "பிரித்தெடுக்கும் போது பிழை"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
-msgstr ""
+msgstr "கோப்புகளை '${outputFile}' இல் சுருக்குகிறது"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
@@ -332,23 +337,23 @@ msgstr ""
 
 #: app/autoAr.js:497
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr ""
+msgstr "கோப்புகளை '${outputFile}' இல் சுருக்குவது முடிந்தது."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
-msgstr ""
+msgstr "ரத்து செய்யப்பட்ட சுருக்கம்"
 
 #: app/autoAr.js:502
 msgid "The output file '${outputFile}' already exists."
-msgstr ""
+msgstr "வெளியீட்டு கோப்பு '${outputFile}' ஏற்கனவே உள்ளது."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr ""
+msgstr "கோப்புகளை '${outputFile}' இல் சுருக்குவது பயனரால் ரத்துசெய்யப்பட்டது."
 
 #: app/autoAr.js:512
 msgid "Error during compression"
-msgstr ""
+msgstr "சுருக்கத்தின் போது பிழை"
 
 #: app/autoAr.js:547
 msgid "Create archive"
@@ -368,23 +373,25 @@ msgstr ""
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
-msgstr ""
+msgstr "அனைத்து இயக்க முறைமைகளுடனும் இணக்கமானது."
 
 #: app/autoAr.js:694
 msgid "Password protected .zip, must be installed on Windows and Mac."
 msgstr ""
+"கடவுச்சொல் பாதுகாக்கப்பட்ட .zip, சாளரங்கள் மற்றும் Mac இல் நிறுவப்பட்டிருக்க வேண்டும்."
 
 #: app/autoAr.js:700
 msgid "Smaller archives but Linux and Mac only."
-msgstr ""
+msgstr "சிறிய காப்பகங்கள் ஆனால் லினக்ச் மற்றும் மேக் மட்டுமே."
 
 #: app/autoAr.js:706
 msgid "Smaller archives but must be installed on Windows and Mac."
 msgstr ""
+"சிறிய காப்பகங்கள் ஆனால் சாளரங்கள் மற்றும் Mac இல் நிறுவப்பட்டிருக்க வேண்டும்."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
-msgstr ""
+msgstr "GNOME கோப்புகள் கிடைக்கவில்லை"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
@@ -404,23 +411,23 @@ msgstr ""
 
 #: app/desktopManager.js:804
 msgid "Choose Action for Files"
-msgstr ""
+msgstr "கோப்புகளுக்கான செயலைத் தேர்ந்தெடுக்கவும்"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr ""
+msgstr "சிம்லிங்கை உருவாக்குவது தோல்வியடைந்தது"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
-msgstr ""
+msgstr "குறியீட்டு இணைப்பை உருவாக்க முடியவில்லை"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr ""
+msgstr "புதிய தேடலுக்கு முன் தற்போதைய தேர்வை அழிக்கவும்"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் கோப்புகளைக் கண்டறியவும்"
 
 #: app/desktopManager.js:1500
 msgid "Name"
@@ -432,7 +439,7 @@ msgstr ""
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
-msgstr ""
+msgstr "மாற்றியமைக்கப்பட்ட நேரம்"
 
 #: app/desktopManager.js:1503
 msgid "Type"
@@ -444,15 +451,15 @@ msgstr ""
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
-msgstr ""
+msgstr "ஏற்பாடு செய்யுங்கள்…"
 
 #: app/desktopManager.js:1511
 msgid "Keep Stacked by Type…"
-msgstr ""
+msgstr "வகை வாரியாக அடுக்கி வைக்கவும்…"
 
 #: app/desktopManager.js:1512
 msgid "Sort Home/Drives/Trash…"
-msgstr ""
+msgstr "வீடு/இயக்ககங்கள்/குப்பையை வரிசைப்படுத்து…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -480,11 +487,11 @@ msgstr ""
 
 #: app/desktopManager.js:1537
 msgid "Arrange Icons"
-msgstr ""
+msgstr "சின்னங்களை ஒழுங்கமைக்கவும்"
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
-msgstr ""
+msgstr "மூலம் வரிசைபடுத்து…"
 
 #: app/desktopManager.js:1546
 msgid "Show Desktop In GNOME Files"
@@ -500,7 +507,7 @@ msgstr ""
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
-msgstr ""
+msgstr "பணிமேடை சின்னம் அமைப்புகள்"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
@@ -508,11 +515,11 @@ msgstr ""
 
 #: app/desktopManager.js:1601
 msgid "Preferences Window is Open"
-msgstr ""
+msgstr "விருப்பத்தேர்வுகள் சாளரம் திறந்திருக்கும்"
 
 #: app/desktopManager.js:1601
 msgid "This Window is open. Please switch to the active window."
-msgstr ""
+msgstr "இந்த சாளரம் திறந்திருக்கும். செயலில் உள்ள சாளரத்திற்கு மாறவும்."
 
 #: app/desktopManager.js:1615
 msgid "Settings"
@@ -520,7 +527,7 @@ msgstr ""
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
-msgstr ""
+msgstr "கோப்புறை உருவாக்கம் தோல்வியடைந்தது"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
@@ -528,7 +535,7 @@ msgstr ""
 
 #: app/desktopManager.js:2603
 msgid "Template Creation Error"
-msgstr ""
+msgstr "டெம்ப்ளேட் உருவாக்குவதில் பிழை"
 
 #: app/desktopManager.js:2604
 msgid "Could not create document"
@@ -545,7 +552,7 @@ msgstr ""
 
 #: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr ""
+msgstr "உடைந்த சிம்லிங்க் என்பதால் இந்தக் கோப்பைத் திறக்க முடியவில்லை"
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
@@ -577,7 +584,7 @@ msgstr ""
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
-msgstr ""
+msgstr "டெச்க்டாப் கோப்பில் செல்லாத அனுமதிகள்"
 
 #: app/fileItem.js:358
 msgid ""
@@ -608,12 +615,12 @@ msgstr ""
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{0} உருப்படியுடன் புதிய கோப்புறை"
+msgstr[1] "{0} உருப்படிகளுடன் புதிய கோப்புறை"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
-msgstr ""
+msgstr "அனைத்தையும் திற..."
 
 #: app/fileItemMenu.js:308
 msgid "Run"
@@ -621,7 +628,7 @@ msgstr ""
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
-msgstr ""
+msgstr "{foo} உடன் திறக்கவும்"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
@@ -629,15 +636,15 @@ msgstr ""
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
 msgid "Extract Here"
-msgstr ""
+msgstr "இங்கே பிரித்தெடுக்கவும்"
 
 #: app/fileItemMenu.js:327
 msgid "Extract To..."
-msgstr ""
+msgstr "பிரித்தெடுக்க..."
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
-msgstr ""
+msgstr "மற்ற பயன்பாட்டுடன் அனைத்தையும் திற..."
 
 #: app/fileItemMenu.js:332
 msgid "Open With..."
@@ -649,15 +656,15 @@ msgstr ""
 
 #: app/fileItemMenu.js:342
 msgid "Stack This Type"
-msgstr ""
+msgstr "இந்த வகையை அடுக்கி வைக்கவும்"
 
 #: app/fileItemMenu.js:342
 msgid "Unstack This Type"
-msgstr ""
+msgstr "இந்த வகையை அன்ச்டாக் செய்யவும்"
 
 #: app/fileItemMenu.js:353
 msgid "Run as a Program"
-msgstr ""
+msgstr "ஒரு நிரலாக இயக்கவும்"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
@@ -681,13 +688,13 @@ msgstr ""
 
 #: app/fileItemMenu.js:373
 msgid "Create Link..."
-msgstr ""
+msgstr "இணைப்பை உருவாக்கு..."
 
 #: app/fileItemMenu.js:378
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{0} கோப்புறையைச் சுருக்கவும்"
+msgstr[1] "{0} கோப்புறைகளை சுருக்கவும்"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
@@ -697,11 +704,11 @@ msgstr[1] ""
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr ""
+msgstr "இதற்கு மின்னஞ்சல் அனுப்புங்கள்..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
-msgstr ""
+msgstr "மொபைல் சாதனத்திற்கு அனுப்பவும்"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
@@ -713,11 +720,11 @@ msgstr ""
 
 #: app/fileItemMenu.js:409
 msgid "Don't Allow Launching"
-msgstr ""
+msgstr "தொடங்குவதை அனுமதிக்க வேண்டாம்"
 
 #: app/fileItemMenu.js:409
 msgid "Allow Launching"
-msgstr ""
+msgstr "துவக்கத்தை அனுமதிக்கவும்"
 
 #: app/fileItemMenu.js:415
 msgid "Empty Trash"
@@ -757,19 +764,19 @@ msgstr ""
 
 #: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
-msgstr ""
+msgstr "கோப்பைப் பிரித்தெடுக்க முடியவில்லை, இலக்கு கோப்புறை இல்லை"
 
 #: app/fileItemMenu.js:584
 msgid "Move Cancelled"
-msgstr ""
+msgstr "நகர்த்துதல் ரத்துசெய்யப்பட்டது"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
-msgstr ""
+msgstr "கோப்புகளை நகர்த்த முடியவில்லை, இலக்கு கோப்புறை இல்லை"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
-msgstr ""
+msgstr "இலக்கைத் தேர்ந்தெடுக்கவும்"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
@@ -781,11 +788,11 @@ msgstr ""
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
-msgstr ""
+msgstr "கோப்புகளை நகலெடுக்க முடியவில்லை, இலக்கு கோப்புறை இல்லை"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
-msgstr ""
+msgstr "கோப்பகத்தை மின்னஞ்சல் செய்ய முடியாது"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
@@ -812,10 +819,11 @@ msgstr ""
 #: app/resources/ui/ding-app-chooser.ui:47
 msgid "Choose an app to open the selected files."
 msgstr ""
+"தேர்ந்தெடுக்கப்பட்ட கோப்புகளைத் திறக்க ஒரு பயன்பாட்டைத் தேர்ந்தெடுக்கவும்."
 
 #: app/resources/ui/ding-app-chooser.ui:81
 msgid "Always use for this file type"
-msgstr ""
+msgstr "இந்தக் கோப்பு வகைக்கு எப்போதும் பயன்படுத்தவும்"
 
 #: app/resources/ui/ding-app-chooser.ui:104
 msgid "_Cancel"
@@ -831,15 +839,15 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
 msgid "Set the size for the desktop icons."
-msgstr ""
+msgstr "டெச்க்டாப் ஐகான்களுக்கான அளவை அமைக்கவும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:30
 msgid "Show personal folder"
-msgstr ""
+msgstr "தனிப்பட்ட கோப்புறையைக் காட்டு"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
 msgid "Show the personal folder in the desktop."
-msgstr ""
+msgstr "டெச்க்டாப்பில் தனிப்பட்ட கோப்புறையைக் காட்டு."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
@@ -847,93 +855,101 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:36
 msgid "Show the trash icon in the desktop."
-msgstr ""
+msgstr "டெச்க்டாப்பில் குப்பை ஐகானைக் காட்டு."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
 msgid "New icons start corner"
-msgstr ""
+msgstr "புதிய சின்னங்கள் தொடக்க மூலையில்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
-msgstr ""
+msgstr "சின்னங்கள் வைக்கத் தொடங்கும் மூலையை அமைக்கவும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
 msgid "Show external drives in the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் வெளிப்புற இயக்கிகளைக் காட்டு"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:46
 msgid "Show the disk drives connected to the computer."
-msgstr ""
+msgstr "கணினியுடன் இணைக்கப்பட்ட வட்டு இயக்கிகளைக் காட்டு."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:50
 msgid "Show network drives in the desktop"
-msgstr ""
+msgstr "டெச்க்டாப்பில் பிணையம் டிரைவ்களைக் காட்டு"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:51
 msgid "Show mounted network volumes in the desktop."
-msgstr ""
+msgstr "டெச்க்டாப்பில் ஏற்றப்பட்ட பிணையம் தொகுதிகளைக் காட்டு."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:55
 msgid "Add new drives to the opposite side of the screen"
-msgstr ""
+msgstr "திரையின் எதிர் பக்கத்தில் புதிய டிரைவ்களைச் சேர்க்கவும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:56
 msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
 msgstr ""
+"டிரைவ்கள் மற்றும் தொகுதிகளை டெச்க்டாப்பில் சேர்க்கும் போது, அவற்றை திரையின் எதிர் பக்கத்தில் "
+"சேர்க்கவும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 msgid "Shows a rectangle in the destination place during DnD"
-msgstr ""
+msgstr "DnD இன் போது சேருமிடத்தில் ஒரு செவ்வகத்தைக் காட்டுகிறது"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
+"Drag'n'Drop ஆபரேசனைச் செய்யும்போது, கிரிட்டில் படவுரு வைக்கப்படும் இடத்தை அரை "
+"வெளிப்படையான செவ்வகத்துடன் குறிக்கும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr ""
+msgstr "சிறப்பு கோப்புறைகளை வரிசைப்படுத்தவும் - முகப்பு/குப்பை இயக்கிகள்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
 msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
 msgstr ""
+"When arranging Icons on desktop, பெறுநர் வரிசைப்படுத்து and change the position "
+"of the Home, Trash and mounted பிணையம் or External Drives"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 msgid "Keep Icons Arranged"
-msgstr ""
+msgstr "ஐகான்களை ஒழுங்காக வைத்திருங்கள்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:71
 msgid "Always keep Icons Arranged by the last arranged order"
 msgstr ""
+"கடைசியாக ஒழுங்கமைக்கப்பட்ட வரிசையில் எப்போதும் ஐகான்களை வரிசைப்படுத்தவும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
 msgid "Arrange Order"
-msgstr ""
+msgstr "ஒழுங்கை ஏற்பாடு செய்யுங்கள்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
 msgid "Icons Arranged by this property"
-msgstr ""
+msgstr "இந்த சொத்தின் மூலம் வரிசைப்படுத்தப்பட்ட சின்னங்கள்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
 msgid "Keep Icons Stacked"
-msgstr ""
+msgstr "ஐகான்களை அடுக்கி வைக்கவும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
 msgid "Always keep Icons Stacked, Similar types are grouped"
 msgstr ""
+"எப்போதும் ஐகான்களை அடுக்கி வைத்திருங்கள், இதே போன்ற வகைகள் குழுவாக இருக்கும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
 msgid "Type of Files to not Stack"
-msgstr ""
+msgstr "அடுக்கி வைக்காத கோப்புகளின் வகை"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
 msgid "An Array of strings types, Don't Stack these types of files"
-msgstr ""
+msgstr "சரங்களின் ஒரு வரிசை, இந்த வகையான கோப்புகளை அடுக்க வேண்டாம்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:91
 msgid "Use Nemo instead of Nautilus to open folders."
@@ -941,28 +957,32 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:95
 msgid "Add an emblem to links"
-msgstr ""
+msgstr "இணைப்புகளில் ஒரு சின்னத்தைச் சேர்க்கவும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:96
 msgid "Add an emblem to allow to identify soft links."
-msgstr ""
+msgstr "மென்மையான இணைப்புகளை அடையாளம் காண ஒரு சின்னத்தைச் சேர்க்கவும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:100
 msgid "Use black for label text"
-msgstr ""
+msgstr "சிட்டை உரைக்கு கருப்பு பயன்படுத்தவும்"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:101
 msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
 msgstr ""
+"சிட்டை உரையை வெள்ளைக்கு பதிலாக கருப்பு நிறத்தில் பெயிண்ட் செய்யவும். ஒளி பின்னணியைப் "
+"பயன்படுத்தும் போது பயனுள்ளதாக இருக்கும்."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
 msgid "Show new icons on non primary monitor if connected"
 msgstr ""
+"இணைக்கப்பட்டிருந்தால், முதன்மை அல்லாத மானிட்டரில் புதிய ஐகான்களைக் காட்டு"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:106
 msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
 msgstr ""
+"இரண்டாவது மானிட்டர் இணைக்கப்பட்டிருந்தால், முதன்மை அல்லாத மானிட்டரில் புதிய ஐகான்கள் வைக்கப்படும்"
