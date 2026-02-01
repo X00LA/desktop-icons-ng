@@ -849,7 +849,7 @@ var DesktopManager = class {
         return false;
     }
 
-    onKeyPress(keyval, keycode, state, grid, window) {
+    onKeyPress(keyval, keycode, state, grid) {
         if (this._popupCounter != 0)
             return false;
         const isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
@@ -915,7 +915,7 @@ var DesktopManager = class {
             Prefs.gtkSettings.set_boolean('show-hidden', !this._showHidden);
             return true;
         } else if (isCtrl && ((keyval == Gdk.KEY_F) || (keyval == Gdk.KEY_f))) {
-            this.findFiles(grid.window);
+            this.findFiles(grid.Window);
             return true;
         } else if (keyval == Gdk.KEY_Escape) {
             this.unselectAll();
@@ -958,7 +958,7 @@ var DesktopManager = class {
                         return true;
                     }
                     this._refreshSearchTimeout();
-                    this.findFiles(window, this.searchString);
+                    this.findFiles(grid.Window, this.searchString);
                 }
             }
             return true;
@@ -1000,7 +1000,7 @@ var DesktopManager = class {
             this.searchString = null;
             this.keypressTimeoutID = null;
             if (this._findFileWindow) {
-                this._findFileWindow.response(Gtk.ResponseType.OK);
+                this._closeFindFiles(false);
             }
             return false;
         });
