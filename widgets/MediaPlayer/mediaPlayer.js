@@ -19,7 +19,7 @@ class MediaPlayerWidget {
     this._lastSnapshot = s;
 
     if (!s || !s.player) {
-      this._root.innerHTML = `<div class="mp-empty">No player running</div>`;
+      this._root.innerHTML = ``;
       return;
     }
 
