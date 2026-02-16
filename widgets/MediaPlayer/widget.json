@@ -1,0 +1,17 @@
+{
+  "id": "media.player",
+  "name": "Media Player",
+  "description": "Show current playing music info via MPRIS",
+  "kind": "html",
+  "defaultWidth": 320,
+  "defaultHeight": 120,
+  "author": "xiaozhangup",
+  "version": "1.0",
+  "backend": {
+    "command": "gjs",
+    "argv": [
+      "-m",
+      "mediaBackend.js"
+    ]
+  }
+}
