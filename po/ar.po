@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-02-12 08:18+0000\n"
-"Last-Translator: Yassin Omer <yassinomer.work@gmail.com>\n"
+"PO-Revision-Date: 2026-02-15 15:11+0000\n"
+"Last-Translator: anas agha <anasagha2001@gmail.com>\n"
 "Language-Team: Arabic <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/ar/>\n"
 "Language: ar\n"
@@ -26,12 +26,12 @@ msgstr "سطح المكتب"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 msgid "Files"
-msgstr "ملفات"
+msgstr "الملفات"
 
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
 msgid "Tweaks"
-msgstr "تحسينات"
+msgstr "تعديلات"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 msgid "About"
@@ -39,11 +39,11 @@ msgstr "عنا"
 
 #: app/adwPreferencesWindow.js:197
 msgid "Desktop Settings"
-msgstr "إعدادات سطح المكتب"
+msgstr "اعدادات سطح المكتب"
 
 #: app/adwPreferencesWindow.js:198
 msgid "Settings for the Desktop Program"
-msgstr "إعدادات برنامج سطح المكتب"
+msgstr "اعدادات لبرنامج سطح المكتب"
 
 #: app/adwPreferencesWindow.js:202
 msgid "Volumes"
@@ -59,11 +59,11 @@ msgstr "إعدادات الملفات"
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
-msgstr "إعدادات مشتركة مع ملفات جنوم"
+msgstr "الإعدادات المشتركة مع ملفات Gnome"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
-msgstr "تحسينات متنوعة"
+msgstr "تطويعات متنوعة"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -75,11 +75,11 @@ msgstr "صغير جداً"
 
 #: app/adwPreferencesWindow.js:227
 msgid "Small"
-msgstr "ضئيل"
+msgstr "صغير"
 
 #: app/adwPreferencesWindow.js:228
 msgid "Standard"
-msgstr "قياسي"
+msgstr "طبيعي"
 
 #: app/adwPreferencesWindow.js:229
 msgid "Large"
@@ -87,7 +87,7 @@ msgstr "كبير"
 
 #: app/adwPreferencesWindow.js:234
 msgid "New icons alignment"
-msgstr "محاذاة جديدة للأيقونات"
+msgstr "محاذاة الأيقونات الجديدة"
 
 #: app/adwPreferencesWindow.js:236
 msgid "Top left corner"
@@ -103,31 +103,31 @@ msgstr "الزاوية السفلية اليسرى"
 
 #: app/adwPreferencesWindow.js:239
 msgid "Bottom right corner"
-msgstr "الزاوية اليمنى السفلية"
+msgstr "الزاوية السفلية اليمنى"
 
 #: app/adwPreferencesWindow.js:242
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr "أضف الأيقونات الجديدة إلى الشاشات الثانوية أولاً، إن وجدت"
+msgstr "إضافة الأيقونات الجديدة للشاشات الثانويين أولاً، إذا كانت متاحة"
 
 #: app/adwPreferencesWindow.js:244
 msgid "Show the personal folder on the desktop"
-msgstr "اعرض المجلد الشخصي على سطح المكتب"
+msgstr "اعرض الملف الشخصي على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:245
 msgid "Show the trash icon on the desktop"
-msgstr "أظهر أيقونة سلة المهملات على سطح المكتب"
+msgstr "اعرض ايقونة سلة المحذوفات على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:246
 msgid "Show external drives on the desktop"
-msgstr "عرض وحدات التخزين الخارجية على سطح المكتب"
+msgstr "اعرض الأقراص الخارجية على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:247
 msgid "Show network drives on the desktop"
-msgstr "عرض وحدات التخزين الشبكية على سطح المكتب"
+msgstr "اعرض محركات شبكة على سطح المكتب"
 
 #: app/adwPreferencesWindow.js:248
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "أضف وحدات التخزين جديدة إلى الجانب المقابل من سطح المكتب"
+msgstr "أضِف المحركات جديدة إلى الجانب المقابل من سطح المكتب"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
@@ -144,11 +144,11 @@ msgstr "أضف شعارًا إلى الروابط الرمزية"
 
 #: app/adwPreferencesWindow.js:253
 msgid "Use dark text in icon labels"
-msgstr "استخدم نصًا داكنًا في تسميات الأيقونات"
+msgstr "استخدم نص أسود لأسماء الأيقونات"
 
 #: app/adwPreferencesWindow.js:257
 msgid "Action to Open Items"
-msgstr "إجراءات فتح العناصر"
+msgstr "الإجراء المتخذ لفتح الملف"
 
 #: app/adwPreferencesWindow.js:259
 msgid "Single click"
@@ -156,19 +156,19 @@ msgstr "نقرة واحدة"
 
 #: app/adwPreferencesWindow.js:260
 msgid "Double click"
-msgstr "نقرة مزدوجة"
+msgstr "النقر المزدوج"
 
 #: app/adwPreferencesWindow.js:264
 msgid "Show image thumbnails"
-msgstr "عرض الصور المصغرة"
+msgstr "اعرض صورة مصغرة للصور"
 
 #: app/adwPreferencesWindow.js:266
 msgid "Always"
-msgstr "دائماً"
+msgstr "دائما"
 
 #: app/adwPreferencesWindow.js:267
 msgid "On this computer only"
-msgstr "على هذا الكمبيوتر فقط"
+msgstr "على هذا الحاسب فقط"
 
 #: app/adwPreferencesWindow.js:268
 msgid "Never"
@@ -176,15 +176,15 @@ msgstr "أبداً"
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr "عرض عنصر قائمة السياق للحذف نهائياً"
+msgstr "عرض بند في قائمةلسياق الملف لحذفه بصورة دائمة"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
-msgstr "إظهار الملفات المخفية"
+msgstr "اظهر الملفات المخفية"
 
 #: app/adwPreferencesWindow.js:272
 msgid "Open folders on drag hover"
-msgstr "افتح المجلدات عند تمرير المؤشر عليها بالسحب"
+msgstr "افتح المجلد عند السحب ومرور المؤشر"
 
 #: app/adwPreferencesWindow.js:274
 msgid "Website"
@@ -212,11 +212,11 @@ msgstr "رخصة"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr "ترجمة"
+msgstr "الترجمة"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr "ساعد في الترجمة في متصفح الويب الخاص بك"
+msgstr "ساعد في الترجمة في متصفحك"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
@@ -228,15 +228,15 @@ msgstr "اختر تطبيقًا لفتحه <b>{foo}</b>"
 
 #: app/appChooser.js:62
 msgid "Open Items"
-msgstr "العناصر المفتوحة"
+msgstr "افتح الملفات"
 
 #: app/appChooser.js:64
 msgid "Open Folder"
-msgstr "فتح المجلد"
+msgstr "افتح المجلد"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
 msgid "Open File"
-msgstr "فتح الملف"
+msgstr "افتح الملف"
 
 #: app/appChooser.js:106
 msgid "Error changing default application"
@@ -256,22 +256,22 @@ msgstr "اسم الملف"
 
 #: app/askRenamePopup.js:57 app/autoAr.js:299 app/desktopManager.js:1241
 msgid "OK"
-msgstr "نعم"
+msgstr "حسنا"
 
 #: app/askRenamePopup.js:57
 msgid "Rename"
-msgstr "إعادة تسمية"
+msgstr "تغيير الاسم"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr "لم يتم تثبيت AutoAr"
+msgstr "AutoAr غير مثبت"
 
 #: app/autoAr.js:72
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"لكي تتمكن من العمل مع الملفات المضغوطة، قم بتثبيت file-roller و/أو gir-1.2-"
+"حتى تستطيع التعامل مع الملفات المضغوطة, ثبِّ برنامج file-roller و/أو gir-1.2-"
 "gnomeAutoAr"
 
 #: app/autoAr.js:203
@@ -289,7 +289,7 @@ msgstr "إلغاء"
 
 #: app/autoAr.js:311 app/autoAr.js:608
 msgid "Enter a password here"
-msgstr "أدخل كلمة المرور هنا"
+msgstr "أدخل كلمة السر هنا"
 
 #: app/autoAr.js:354
 msgid "Removing partial file '${outputFile}'"
@@ -301,31 +301,31 @@ msgstr "إنشاء مجلد الوجهة"
 
 #: app/autoAr.js:405
 msgid "Extracting files into '${outputPath}'"
-msgstr "جارٍ استخراج الملفات إلى '${outputPath}'"
+msgstr "استخراج الملفات إلى '${outputPath}'"
 
 #: app/autoAr.js:435
 msgid "Extraction completed"
-msgstr "اكتمل الاستخراج"
+msgstr "تم استخراج الملفات"
 
 #: app/autoAr.js:436
 msgid "Extracting '${fullPathFile}' has been completed."
-msgstr "اكتمل استخراج الملف '${fullPathFile}'."
+msgstr "اكتمل استخراج '${fullPathFile}'."
 
 #: app/autoAr.js:442
 msgid "Extraction cancelled"
-msgstr "تم إلغاء الاستخراج"
+msgstr "ألغي الاستخراج"
 
 #: app/autoAr.js:443
 msgid "Extracting '${fullPathFile}' has been cancelled by the user."
-msgstr "قام المستخدم بإلغاء استخراج الملف '${fullPathFile}'."
+msgstr "ألغى المستخدم عملية الاستخراج '${fullPathFile}'."
 
 #: app/autoAr.js:453
 msgid "Passphrase required for ${filename}"
-msgstr "عبارة مرور مطلوبة لـ ${filename}"
+msgstr "يتطلب ${filename} كلمة مرور"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr "حدث خطأ أثناء الاستخراج"
+msgstr "خطأ أثناء الاستخراج"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
@@ -333,15 +333,15 @@ msgstr "ضغط الملفات إلى '${outputFile}'"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
-msgstr "اكتمل الضغط"
+msgstr "إكمال الضغط"
 
 #: app/autoAr.js:497
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr "تم الانتهاء من ضغط الملفات في '${outputFile}'."
+msgstr "وتم الانتهاء من ضغط الملفات في '${outputFile}'."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
-msgstr "إلغاء الضغط"
+msgstr "الضغط ملغى"
 
 #: app/autoAr.js:502
 msgid "The output file '${outputFile}' already exists."
@@ -349,11 +349,11 @@ msgstr "ملف الإخراج '${outputFile}' موجود بالفعل."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr "قام المستخدم بإلغاء ضغط الملفات في '${outputFile}'."
+msgstr "ألغى المستخدم ضغط الملفات إلى '${outputFile}'."
 
 #: app/autoAr.js:512
 msgid "Error during compression"
-msgstr "حدث خطأ أثناء الضغط"
+msgstr "خطأ أثناء الضغط"
 
 #: app/autoAr.js:547
 msgid "Create archive"
@@ -365,11 +365,11 @@ msgstr "اسم الأرشيف"
 
 #: app/autoAr.js:604
 msgid "Password"
-msgstr "كلمة المرور"
+msgstr "كلمة السر"
 
 #: app/autoAr.js:617
 msgid "Create"
-msgstr "أنشأ"
+msgstr "إنشاء"
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
@@ -377,20 +377,19 @@ msgstr "متوافق مع جميع أنظمة التشغيل."
 
 #: app/autoAr.js:694
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr "ملف مضغوط محمي بكلمة مرور، يجب تثبيته على نظامي التشغيل ويندوز وماك."
+msgstr "الملف المحمي بكلمة سر .zip يجب تنزيله على (ويندوز) و (ماك)."
 
 #: app/autoAr.js:700
 msgid "Smaller archives but Linux and Mac only."
-msgstr "أرشيفات أصغر حجماً، لكنها مخصصة لأنظمة لينكس وماك فقط."
+msgstr "أرشيفات أصغر لكن (لينكس) و(ماك) فقط."
 
 #: app/autoAr.js:706
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr ""
-"ملفات مضغوطة أصغر حجماً، ولكن يجب تثبيتها على نظامي التشغيل ويندوز وماك."
+msgstr "أرشيفات أصغر ولكن يجب تنزيلها في ويندوز و ماك."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
-msgstr "لم يتم العثور على ملفات جنوم"
+msgstr "لم يتم العثور على ملفات GNOME"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
@@ -406,47 +405,47 @@ msgstr "نسخ"
 
 #: app/desktopManager.js:801
 msgid "Link"
-msgstr "ربط"
+msgstr "وصلة"
 
 #: app/desktopManager.js:804
 msgid "Choose Action for Files"
-msgstr "اختر إجراءً للملفات"
+msgstr "حدد الإجراء المتعلق بالملفات"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr "فشل إنشاء الرابط الرمزي"
+msgstr "فشل انشاء وصلة رمزية"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
-msgstr "تعذر إنشاء رابط رمزي"
+msgstr "تعذر انشاء وصلة رمزية"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr "امسح التحديد الحالي قبل البحث الجديد"
+msgstr "امسح خياراتك الحالية قبل بدء بحث جديد"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
-msgstr "البحث عن الملفات على سطح المكتب"
+msgstr "إعثر على ملفات في سطح المكتب"
 
 #: app/desktopManager.js:1500
 msgid "Name"
-msgstr "اسم"
+msgstr "الاسم"
 
 #: app/desktopManager.js:1501
 msgid "Name Z-A"
-msgstr "الاسم أ-ي"
+msgstr "الاسم تنازلي"
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
-msgstr "الوقت المعدل"
+msgstr "آخر تعديل"
 
 #: app/desktopManager.js:1503
 msgid "Type"
-msgstr "نوع"
+msgstr "النوع"
 
 #: app/desktopManager.js:1504
 msgid "Size"
-msgstr "حجم"
+msgstr "الحجم"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
@@ -458,7 +457,7 @@ msgstr "احتفظ بالترتيب حسب النوع…"
 
 #: app/desktopManager.js:1512
 msgid "Sort Home/Drives/Trash…"
-msgstr "فرز المنزل/وحدات التخزين/القمامة…"
+msgstr "رتِّب Home/Drives/Trash…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -478,7 +477,7 @@ msgstr "تراجع"
 
 #: app/desktopManager.js:1527
 msgid "Redo"
-msgstr "إعادة"
+msgstr "تكرير"
 
 #: app/desktopManager.js:1532
 msgid "Select All"
@@ -486,7 +485,7 @@ msgstr "تحديد الكل"
 
 #: app/desktopManager.js:1537
 msgid "Arrange Icons"
-msgstr "ترتيب الأيقونات"
+msgstr "رتب الأيقونات"
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
@@ -518,11 +517,11 @@ msgstr "نافذة التفضيلات مفتوحة"
 
 #: app/desktopManager.js:1601
 msgid "This Window is open. Please switch to the active window."
-msgstr "هذه النافذة مفتوحة. يرجى التبديل إلى النافذة النشطة."
+msgstr "هذه النافذة مفتوحة الرجاء الانتقال إلى النافذة النشطة."
 
 #: app/desktopManager.js:1615
 msgid "Settings"
-msgstr "إعدادات"
+msgstr "الاعدادات"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
@@ -534,24 +533,24 @@ msgstr "تعذر إنشاء المجلد"
 
 #: app/desktopManager.js:2603
 msgid "Template Creation Error"
-msgstr "خطأ في إنشاء القالب"
+msgstr "خطأ في انشاء القالب"
 
 #: app/desktopManager.js:2604
 msgid "Could not create document"
-msgstr "تعذر إنشاء المستند"
+msgstr "تعذر إنشاء وثيقة"
 
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
 msgid "Home"
-msgstr "بيت"
+msgstr "الرئيسي"
 
 #: app/fileItem.js:267
 msgid "Broken Link"
-msgstr "رابط معطل"
+msgstr "وصلة معطلة"
 
 #: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr "لا يمكن فتح هذا الملف لأنه رابط رمزي معطوب"
+msgstr "تعذر فتح هذا الملف لأنه وصلة معطلة"
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
@@ -571,7 +570,7 @@ msgstr "لا يمكن لـ ${appName} فتح ملفات من هذا النوع!"
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
-msgstr "ملف سطح المكتب معطوب"
+msgstr "الملف سطح مكتب مخرب"
 
 #: app/fileItem.js:351
 msgid ""
@@ -587,7 +586,7 @@ msgstr ""
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
-msgstr "أذونات غير صالحة على ملف سطح المكتب"
+msgstr "أذونات غير صالحة لملف سطح المكتب"
 
 #: app/fileItem.js:358
 msgid ""
@@ -628,12 +627,12 @@ msgstr ""
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "مجلد جديد يحتوي على {0} عنصر"
+msgstr[1] "مجلد جديد يحتوي على {0} عنصر"
+msgstr[2] "مجلد جديد يحتوي على {0} عناصر"
+msgstr[3] "مجلد جديد يحتوي على {0} عناصر"
+msgstr[4] "مجلد جديد يحتوي على {0} عناصر"
+msgstr[5] "مجلد جديد يحتوي على {0} عناصر"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
@@ -645,11 +644,11 @@ msgstr "تشغيل"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
-msgstr "افتح باستخدام {foo}"
+msgstr "فتح بواسطة {foo}"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
-msgstr "افتح"
+msgstr "فتح"
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
 msgid "Extract Here"
@@ -657,15 +656,15 @@ msgstr "استخرج هنا"
 
 #: app/fileItemMenu.js:327
 msgid "Extract To..."
-msgstr "استخراج إلى..."
+msgstr "استخرج إلى..."
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
-msgstr "افتح الكل باستخدام تطبيق آخر..."
+msgstr "فتح الكل بواسطة تطبيق آخر..."
 
 #: app/fileItemMenu.js:332
 msgid "Open With..."
-msgstr "ابدأ بـ..."
+msgstr "فتح بواسطة..."
 
 #: app/fileItemMenu.js:335
 msgid "Launch using Dedicated Graphics Card"
@@ -673,7 +672,7 @@ msgstr "التشغيل باستخدام بطاقة رسومات مخصصة"
 
 #: app/fileItemMenu.js:342
 msgid "Stack This Type"
-msgstr "تجميع هذا النوع"
+msgstr "جمِّع هذا النوع"
 
 #: app/fileItemMenu.js:342
 msgid "Unstack This Type"
@@ -685,7 +684,7 @@ msgstr "تشغيل كبرنامج"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
-msgstr "سكربتات"
+msgstr "نصوص برمجية"
 
 #: app/fileItemMenu.js:359
 msgid "Cut"
@@ -697,51 +696,51 @@ msgstr "نقل إلى..."
 
 #: app/fileItemMenu.js:366
 msgid "Copy to..."
-msgstr "انسخ إلى..."
+msgstr "نسخ إلى..."
 
 #: app/fileItemMenu.js:370
 msgid "Rename…"
-msgstr "إعادة تسمية…"
+msgstr "اعادة تسمية…"
 
 #: app/fileItemMenu.js:373
 msgid "Create Link..."
-msgstr "إنشاء رابط..."
+msgstr "انشاء وصلة..."
 
 #: app/fileItemMenu.js:378
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "ضغط المجلد {0}"
+msgstr[1] "ضغط المجلد {0}"
+msgstr[2] "ضغط المجلدات {0}"
+msgstr[3] "ضغط المجلدات {0}"
+msgstr[4] "ضغط المجلدات {0}"
+msgstr[5] "ضغط المجلدات {0}"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
 msgid_plural "Compress {0} files"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "ضغط الملف {0}"
+msgstr[1] "ضغط الملف {0}"
+msgstr[2] "ضغط الملفات {0}"
+msgstr[3] "ضغط الملفات {0}"
+msgstr[4] "ضغط الملفات {0}"
+msgstr[5] "ضغط الملفات {0}"
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr "أرسل بريدًا إلكترونيًا إلى..."
+msgstr "ارسال بالبريد إلى..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
-msgstr "إرسال إلى الجهاز المحمول"
+msgstr "إرسال إلى جهاز الهاتف"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
-msgstr "انقل إلى سلة المهملات"
+msgstr "نقل لسلة المحذوفات"
 
 #: app/fileItemMenu.js:404
 msgid "Delete permanently"
-msgstr "حذف نهائياً"
+msgstr "حذف نهائي"
 
 #: app/fileItemMenu.js:409
 msgid "Don't Allow Launching"
@@ -749,27 +748,27 @@ msgstr "لا تسمح بالإطلاق"
 
 #: app/fileItemMenu.js:409
 msgid "Allow Launching"
-msgstr "السماح بالإطلاق"
+msgstr "السماح بالتشغيل"
 
 #: app/fileItemMenu.js:415
 msgid "Empty Trash"
-msgstr "إفراغ المهملات"
+msgstr "فرِّغ سلة المحذوفات"
 
 #: app/fileItemMenu.js:421
 msgid "Eject"
-msgstr "إخراج"
+msgstr "اخراج"
 
 #: app/fileItemMenu.js:424
 msgid "Unmount"
-msgstr "فك التثبيت"
+msgstr "فك التركيب"
 
 #: app/fileItemMenu.js:428
 msgid "Common Properties"
-msgstr "الخصائص المشتركة"
+msgstr "خصائص عامة"
 
 #: app/fileItemMenu.js:428
 msgid "Properties"
-msgstr "الخصائص"
+msgstr "خصائص"
 
 #: app/fileItemMenu.js:429
 msgid "Show All in Files"
@@ -785,39 +784,39 @@ msgstr "افتح في الطرفية"
 
 #: app/fileItemMenu.js:551
 msgid "Extraction Cancelled"
-msgstr "تم إلغاء الاستخراج"
+msgstr "الاستخراج ملغي"
 
 #: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
-msgstr "تعذر استخراج الملف، لا يوجد مجلد وجهة"
+msgstr "تعذر استخراج الملف, لعدم تحديد مجلد وجهة"
 
 #: app/fileItemMenu.js:584
 msgid "Move Cancelled"
-msgstr "تم إلغاء النقل"
+msgstr "النقل ملغي"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
-msgstr "تعذر نقل الملفات، لا يوجد مجلد وجهة"
+msgstr "تعذر نقل الملفات, لم يحدَّد مجلد وجهة"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
-msgstr "اختر الوجهة"
+msgstr "حدد الوجهة"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
-msgstr "اختر"
+msgstr "حدِّد"
 
 #: app/fileItemMenu.js:671
 msgid "Copy Cancelled"
-msgstr "تم إلغاء النسخ"
+msgstr "النسخ ملغي"
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
-msgstr "تعذر نسخ الملفات، لا يوجد مجلد وجهة"
+msgstr "تعذر نسخ الملفات، لم يحدَّد مجلد وجهة"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
-msgstr "لا يمكن إرسال مجلد بالبريد"
+msgstr "لا يمكن ارسال مجلد عن طريق البريد"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
@@ -841,162 +840,171 @@ msgstr ""
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
-msgstr "الأمر غير موجود"
+msgstr "لم يتم العثور على التعليمة"
 
 #: app/resources/ui/ding-app-chooser.ui:47
 msgid "Choose an app to open the selected files."
-msgstr ""
+msgstr "اختر تطبيق لفتح الملفات المختارة."
 
 #: app/resources/ui/ding-app-chooser.ui:81
 msgid "Always use for this file type"
-msgstr ""
+msgstr "استخدم دائما لهذا النوع من الملفات"
 
 #: app/resources/ui/ding-app-chooser.ui:104
 msgid "_Cancel"
-msgstr ""
+msgstr "_إلغاء"
 
 #: app/resources/ui/ding-app-chooser.ui:110
 msgid "_Open"
-msgstr ""
+msgstr "_فتح"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:25
 msgid "Icon size"
-msgstr ""
+msgstr "حجم الأيقونة"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
 msgid "Set the size for the desktop icons."
-msgstr ""
+msgstr "حدد حجم أيقونات سطح المكتب."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:30
 msgid "Show personal folder"
-msgstr ""
+msgstr "اظهار المجلد الشخصي"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
 msgid "Show the personal folder in the desktop."
-msgstr ""
+msgstr "أظهر المجلد الشخصي على سطح المكتب."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
-msgstr ""
+msgstr "أظهر سلة المحذوفات"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:36
 msgid "Show the trash icon in the desktop."
-msgstr ""
+msgstr "أظهر سلة المحذوفات على سطح المكتب."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
 msgid "New icons start corner"
-msgstr ""
+msgstr "زاوية بدء ظهور الأيقونات الجديدة"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
-msgstr ""
+msgstr "حدد الزاوية التي ستبدأ من عندها الأيقونات."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
 msgid "Show external drives in the desktop"
-msgstr ""
+msgstr "اعرض الأقراص الخارجية في سطح المكتب"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:46
 msgid "Show the disk drives connected to the computer."
-msgstr ""
+msgstr "اعرض محركات الأقراص المتصلة بالحاسب."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:50
 msgid "Show network drives in the desktop"
-msgstr ""
+msgstr "اعرض محركات الاقراص التي على الشبكة في سطح المكتب"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:51
 msgid "Show mounted network volumes in the desktop."
-msgstr ""
+msgstr "عرض وحدات التخزين الشبكية المثبتة على سطح المكتب."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:55
 msgid "Add new drives to the opposite side of the screen"
-msgstr ""
+msgstr "أضف محركات جديدة إلى الجانب المقابل من الشاشة"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:56
 msgid ""
 "When adding drives and volumes to the desktop, add them to the opposite side "
 "of the screen."
 msgstr ""
+"عند إضافة الأقراص والمجلدات إلى سطح المكتب، سيتم إضافتها إلى الجانب الآخر من "
+"الشاشة."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:60
 msgid "Shows a rectangle in the destination place during DnD"
-msgstr ""
+msgstr "إظهار مستطيل في مكان الوجهة أثناء عملية السحب والإفلات"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:61
 msgid ""
 "When doing a Drag'n'Drop operation, marks the place in the grid where the "
 "icon will be put with a semitransparent rectangle."
 msgstr ""
+"عند القيام بعملية السح والإفلات, يحدد هذا العنصر المكان في الشبكة حيث سيتم وضع "
+"الرمز بمستطيل شبه شفاف."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr ""
+msgstr "رتِّب المجلدات الخاصة - محركات الأقراص الرئيسية/المهملات."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
 msgid ""
 "When arranging Icons on desktop, to sort and change the position of the "
 "Home, Trash and mounted Network or External Drives"
 msgstr ""
+"عند ترتيب الأيقونات على سطح المكتب، لفرز وتغيير موضع المجلد الرئيسي، ومجلد "
+"المهملات، ومحركات الأقراص المتصلة بالشبكة أو الخارجية"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:70
 msgid "Keep Icons Arranged"
-msgstr ""
+msgstr "حافظ على ترتيب الأيقونات"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:71
 msgid "Always keep Icons Arranged by the last arranged order"
-msgstr ""
+msgstr "دائمًا حافظ على ترتيب الأيقونات وفقًا لآخر ترتيب تم وضعه"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:75
 msgid "Arrange Order"
-msgstr ""
+msgstr "الترتيب حسب"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:76
 msgid "Icons Arranged by this property"
-msgstr ""
+msgstr "الأيقونات المرتبة على أساس هذه الخاصية"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:80
 msgid "Keep Icons Stacked"
-msgstr ""
+msgstr "حافظ على الأيقونات مكدسين"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:81
 msgid "Always keep Icons Stacked, Similar types are grouped"
-msgstr ""
+msgstr "حافظ دائما على تكديس الأيقونات, الأنواع المتشابهة مجمعة"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
 msgid "Type of Files to not Stack"
-msgstr ""
+msgstr "Type of Files to not Stack"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
 msgid "An Array of strings types, Don't Stack these types of files"
-msgstr ""
+msgstr "مصفوفة من أنواع السلاسل النصية، لا تقم بتجميع هذه الأنواع من الملفات"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:91
 msgid "Use Nemo instead of Nautilus to open folders."
-msgstr ""
+msgstr "استخدم برنامج Nemo بدلاً من برنامج Nautilus لفتح المجلدات."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:95
 msgid "Add an emblem to links"
-msgstr ""
+msgstr "أضف شعارًا إلى للصلات"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:96
 msgid "Add an emblem to allow to identify soft links."
-msgstr ""
+msgstr "أضف شعارًا لتمييز الوصلات الناعمة."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:100
 msgid "Use black for label text"
-msgstr ""
+msgstr "استخدام اللون الأسد لأسماء العناصر"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:101
 msgid ""
 "Paint the label text in black instead of white. Useful when using light "
 "backgrounds."
 msgstr ""
+"قم بتلوين اسماء العناصر بالأسود بدلاً من الأبيض. هذا مفيد عند استخدام خلفيات "
+"فاتحة اللون."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:105
 msgid "Show new icons on non primary monitor if connected"
-msgstr ""
+msgstr "اعرض الأيقونات الجديدة على الشاشة غير الأساسية في حال الاتصال بها"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:106
 msgid ""
 "If a second monitor is connected, new icons are placed on the non primary "
 "monitor"
 msgstr ""
+"في حالة توصيل شاشة ثانية، سيتم وضع الرموز الجديدة على الشاشة غير الأساسية"
