@@ -7,6 +7,7 @@
   "defaultHeight": 120,
   "author": "xiaozhangup",
   "version": "1.0",
+  "prefs": "prefs.html",
   "backend": {
     "command": "gjs",
     "argv": [

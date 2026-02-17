@@ -5,14 +5,71 @@ class MediaPlayerWidget {
     this._root = root;
     this._client = new DingClient({mode: 'widget'});
     this._lastSnapshot = null;
+    this._config = {
+      textColor: '#ffffff',
+      progressColor: '#ffffff',
+      bgColor: '#000000',
+      bgAlpha: 0.3,
+    };
+    this._currentArtId = null;
+    this._init();
+  }
+
+  async _init() {
+    await this._loadConfig();
+    this._applyConfig();
+
     this._client.onBackendEvent((name, payload) => {
       if (name === 'update')
         this._render(payload);
     });
+
+    this._client.onConfigChanged?.(cfg => {
+      if (cfg && typeof cfg === 'object') {
+        this._config = {...this._config, ...cfg};
+        this._applyConfig();
+      }
+    });
+
     this._client.backendRequest('getSnapshot').then(s => {
       if (s) this._render(s);
     }).catch(()=>{});
-    this._currentArtId = null;
+  }
+
+  async _loadConfig() {
+    try {
+      const cfg = await this._client.getConfig();
+      if (cfg && typeof cfg === 'object')
+        this._config = {...this._config, ...cfg};
+    } catch (e) {}
+  }
+
+  _applyConfig() {
+    const textColor = typeof this._config.textColor === 'string' ? this._config.textColor.trim() : '#ffffff';
+    const progressColor = typeof this._config.progressColor === 'string' ? this._config.progressColor.trim() : '#ffffff';
+    const bgColor = typeof this._config.bgColor === 'string' ? this._config.bgColor.trim() : '#000000';
+    const bgAlpha = Number.isFinite(this._config.bgAlpha) ? Math.max(0, Math.min(1, this._config.bgAlpha)) : 0.3;
+
+    document.body?.style?.setProperty('--text-color', textColor);
+    document.body?.style?.setProperty('--progress-color', progressColor);
+    
+    // Parse bgColor hex to RGB components
+    const bgRgb = this._hexToRgb(bgColor);
+    if (bgRgb) {
+      document.body?.style?.setProperty('--bg-r', String(bgRgb.r));
+      document.body?.style?.setProperty('--bg-g', String(bgRgb.g));
+      document.body?.style?.setProperty('--bg-b', String(bgRgb.b));
+    }
+    document.body?.style?.setProperty('--bg-alpha', String(bgAlpha));
+  }
+
+  _hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+      r: parseInt(result[1], 16),
+      g: parseInt(result[2], 16),
+      b: parseInt(result[3], 16)
+    } : null;
   }
 
   async _render(s) {
