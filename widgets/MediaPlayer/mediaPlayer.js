@@ -112,9 +112,16 @@ class MediaPlayerWidget {
       `${this._formatTime(s.position/1000000)} / ${this._formatTime(s.length/1000000)}`;
     this._root.querySelector('.mp-status').textContent = s.playbackStatus || '';
 
-    if (s.artId && s.artId !== this._currentArtId) {
+    if (s.artId !== this._currentArtId) {
       this._currentArtId = s.artId;
-      this._loadCover(s.artId);
+      if (s.artId) {
+        this._loadCover(s.artId);
+      } else {
+        this._lastArtId = null;
+        const coverDiv = this._root.querySelector('#mp-cover');
+        if (coverDiv)
+          coverDiv.innerHTML = '<div class="mp-nocover" style="display:flex;align-items:center;justify-content:center;font-size:2em;color:#aaa;">?</div>';
+      }
     }
   }
 
