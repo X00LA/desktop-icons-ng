@@ -97,7 +97,11 @@ class MediaPlayerWidget {
               <div class="mp-bar"></div>
             </div>
             <div class="mp-meta">
-              <span class="mp-time"></span>
+              <span class="mp-time-wrap">
+                <span class="mp-time-current"></span>
+                <span style="margin:0 2px;">/</span>
+                <span class="mp-time-total"></span>
+              </span>
               <span class="mp-status"></span>
             </div>
           </div>
@@ -108,8 +112,8 @@ class MediaPlayerWidget {
     this._root.querySelector('.mp-title').textContent = s.title || '';
     this._root.querySelector('.mp-artist').textContent = s.artist || '';
     this._root.querySelector('.mp-bar').style.width = `${percent}%`;
-    this._root.querySelector('.mp-time').textContent =
-      `${this._formatTime(s.position/1000000)} / ${this._formatTime(s.length/1000000)}`;
+    this._root.querySelector('.mp-time-current').textContent = this._formatTime(s.position/1000000);
+    this._root.querySelector('.mp-time-total').textContent = this._formatTime(s.length/1000000);
     this._root.querySelector('.mp-status').textContent = s.playbackStatus || '';
 
     if (s.artId !== this._currentArtId) {
