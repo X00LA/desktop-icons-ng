@@ -1593,34 +1593,26 @@ const WidgetManager = class {
         const closeOldParent = this.closeButton.get_parent();
         if (closeOldParent && closeOldParent !== widgetContainer)
             closeOldParent.remove(this.closeButton);
-        
+
+        const closeX = frame.x + allocWidth - size - margin;
+        if (!this.closeButton.get_parent())
+            widgetContainer.put(this.closeButton, closeX, yPos);
+        else
+            widgetContainer.move(this.closeButton, closeX, yPos);
+        this.closeButton.show();
+
         const showPrefs = inst.hasPreferences;
-
         if (showPrefs) {
-            const closeX = frame.x + allocWidth - size - margin;
             const prefsX = closeX - size - gap;
-
-            if (!this.closeButton.get_parent())
-                widgetContainer.put(this.closeButton, closeX, yPos);
-            else
-                widgetContainer.move(this.closeButton, closeX, yPos);
-
             if (!this.prefsButton.get_parent())
                 widgetContainer.put(this.prefsButton, prefsX, yPos);
             else
                 widgetContainer.move(this.prefsButton, prefsX, yPos);
             this.prefsButton.show();
         } else {
-            const closeX = frame.x + allocWidth - size - margin;
-
-            if (!this.closeButton.get_parent())
-                widgetContainer.put(this.closeButton, closeX, yPos);
-            else
-                widgetContainer.move(this.closeButton, closeX, yPos);
             this.prefsButton.hide();
         }
 
-        this.closeButton.show();
         this._raiseChromeButtons(surface);
     }
 
