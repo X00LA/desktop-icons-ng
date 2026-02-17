@@ -1581,28 +1581,47 @@ const WidgetManager = class {
         if (alloc)
             allocWidth = alloc.width;
 
-        const size = 28; // matches CSS button size
-        const x = frame.x + (allocWidth / 2) - (size / 2);
-        const y = frame.y - size - 6;
+        const size = 28;
+        const margin = 8;
+        const gap = 6;
+        const yPos = frame.y + margin;
+        
+        const prefsOldParent = this.prefsButton.get_parent();
+        if (prefsOldParent && prefsOldParent !== widgetContainer)
+            prefsOldParent.remove(this.prefsButton);
+        
+        const closeOldParent = this.closeButton.get_parent();
+        if (closeOldParent && closeOldParent !== widgetContainer)
+            closeOldParent.remove(this.closeButton);
+        
+        const showPrefs = inst.hasPreferences;
 
-        if (!this.closeButton.get_parent())
-            widgetContainer.put(this.closeButton, x, y);
-        else
-            widgetContainer.move(this.closeButton, x, y);
+        if (showPrefs) {
+            const closeX = frame.x + allocWidth - size - margin;
+            const prefsX = closeX - size - gap;
 
-        const px = x + size + 6;
+            if (!this.closeButton.get_parent())
+                widgetContainer.put(this.closeButton, closeX, yPos);
+            else
+                widgetContainer.move(this.closeButton, closeX, yPos);
 
-        if (!this.prefsButton.get_parent())
-            widgetContainer.put(this.prefsButton, px, y);
-        else
-            widgetContainer.move(this.prefsButton, px, y);
+            if (!this.prefsButton.get_parent())
+                widgetContainer.put(this.prefsButton, prefsX, yPos);
+            else
+                widgetContainer.move(this.prefsButton, prefsX, yPos);
+            this.prefsButton.show();
+        } else {
+            const closeX = frame.x + allocWidth - size - margin;
+
+            if (!this.closeButton.get_parent())
+                widgetContainer.put(this.closeButton, closeX, yPos);
+            else
+                widgetContainer.move(this.closeButton, closeX, yPos);
+            this.prefsButton.hide();
+        }
 
         this.closeButton.show();
-
-        if (inst.hasPreferences)
-            this.prefsButton.show();
-        else
-            this.prefsButton.hide();
+        this._raiseChromeButtons(surface);
     }
 
     _detachChrome() {
@@ -1613,6 +1632,23 @@ const WidgetManager = class {
             const parent = btn.get_parent();
             if (parent)
                 parent.remove(btn);
+        }
+    }
+
+    _raiseChromeButtons(surface) {
+        if (!this._chrome || !surface?.widgetContainer)
+            return;
+
+        for (const btn of this._chrome) {
+            const parent = btn.get_parent?.();
+            if (!parent || parent !== surface.widgetContainer)
+                continue;
+
+            try {
+                btn.insert_before(parent, null);
+            } catch (e) {
+                console.error('WidgetManager: failed to raise chrome button:', e);
+            }
         }
     }
 
