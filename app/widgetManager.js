@@ -1577,41 +1577,52 @@ const WidgetManager = class {
 
         let allocWidth = frame.width;
         const alloc = inst.actor?.get_allocation?.();
-
         if (alloc)
             allocWidth = alloc.width;
 
         const size = 28;
-        const margin = 8;
         const gap = 6;
-        const yPos = frame.y + margin;
-        
+        const margin = 8;
+
+        const showPrefs = inst.hasPreferences;
+        const buttonCount = showPrefs ? 2 : 1;
+        const totalWidth = buttonCount * size + (buttonCount - 1) * gap;
+
+        const centerX = frame.x + allocWidth / 2;
+        const buttonsX = centerX - totalWidth / 2;
+
+        let yPos;
+        const yPosUp = frame.y - size - margin;
+        const yPosDown = frame.y + frame.height + margin;
+        if (yPosUp < margin) {
+            yPos = yPosDown;
+        } else {
+            yPos = yPosUp;
+        }
+
         const prefsOldParent = this.prefsButton.get_parent();
         if (prefsOldParent && prefsOldParent !== widgetContainer)
             prefsOldParent.remove(this.prefsButton);
-        
         const closeOldParent = this.closeButton.get_parent();
         if (closeOldParent && closeOldParent !== widgetContainer)
             closeOldParent.remove(this.closeButton);
 
-        const closeX = frame.x + allocWidth - size - margin;
+        if (showPrefs) {
+            if (!this.prefsButton.get_parent())
+                widgetContainer.put(this.prefsButton, buttonsX, yPos);
+            else
+                widgetContainer.move(this.prefsButton, buttonsX, yPos);
+            this.prefsButton.show();
+        } else {
+            this.prefsButton.hide();
+        }
+
+        const closeX = showPrefs ? (buttonsX + size + gap) : buttonsX;
         if (!this.closeButton.get_parent())
             widgetContainer.put(this.closeButton, closeX, yPos);
         else
             widgetContainer.move(this.closeButton, closeX, yPos);
         this.closeButton.show();
-
-        const showPrefs = inst.hasPreferences;
-        if (showPrefs) {
-            const prefsX = closeX - size - gap;
-            if (!this.prefsButton.get_parent())
-                widgetContainer.put(this.prefsButton, prefsX, yPos);
-            else
-                widgetContainer.move(this.prefsButton, prefsX, yPos);
-            this.prefsButton.show();
-        } else {
-            this.prefsButton.hide();
-        }
 
         this._raiseChromeButtons(surface);
     }
