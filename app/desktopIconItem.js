@@ -279,7 +279,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                 newText += '\u200B';
             }
         }
-        this._label.label = newText;
+        // adding a CR at the end ensures that the text has always two lines, and
+        // that allows to have same-size icons.
+        this._label.label = newText+'\n';
     }
 
     /** *********************
@@ -450,9 +452,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
     }
 
-    _setDropDestination(dropDestination) {
-
-    }
+    _setDropDestination(dropDestination) {}
 
     /** *********************
      * Icon Rendering *
