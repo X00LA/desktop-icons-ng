@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-01-06 19:22+0000\n"
+"PO-Revision-Date: 2026-02-19 10:09+0000\n"
 "Last-Translator: Piotr Strebski <strebski@gmail.com>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/pl/>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.15.1\n"
+"X-Generator: Weblate 5.16.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -223,15 +223,13 @@ msgstr "Kwestie"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Zgłoś problemy w narzędziu do śledzenia problemów"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
-msgstr "Raport"
+msgstr "Zgłoś"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "Licencja"
 
@@ -241,7 +239,7 @@ msgstr "Tłumaczenie"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Pomóż w tłumaczeniu w swojej przeglądarce internetowej"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
@@ -716,6 +714,10 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
+"Ten plik .desktop nie jest zaufany, nie można go uruchomić. Aby włączyć "
+"możliwość uruchamiania, kliknij prawym przyciskiem myszy, a następnie:\n"
+"\n"
+"<b>Włącz opcję „Zezwalaj na uruchamianie”</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
