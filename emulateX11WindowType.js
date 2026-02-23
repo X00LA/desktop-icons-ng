@@ -64,6 +64,7 @@ class ManageWindow {
         this._window = window;
         this._signalIDs = [];
         this._onIdleChangedStatusCallback = changedStatusCB;
+        this._raiseDesktopAsDock = false;
 
         this._titleID = this._window.connect('notify::title', () => {
             this.refreshProperties();
@@ -128,6 +129,7 @@ class ManageWindow {
         this._hideFromWindowList = false;
         this._fixed = false;
         this._desktopWindow = false;
+        this._dockWindow = false;
         let title = this._window.get_title();
 
         if (!title && !!this._window.get_transient_for()) {
@@ -185,6 +187,9 @@ class ManageWindow {
                         case 'F':
                             this._fixed = true;
                             break;
+                        case 'K':
+                            this._dockWindow = true;
+                            break;
                         }
                     }
 
@@ -201,6 +206,10 @@ class ManageWindow {
     }
 
     _attachControllers() {
+        const dockWindowActive = this._dockWindow ||
+            (this._desktopWindow && this._raiseDesktopAsDock);
+        const desktopWindowActive = this._desktopWindow && !dockWindowActive;
+
         if (this._fixed)
             this._keepFixedWindowPosition();
 
@@ -222,7 +231,14 @@ class ManageWindow {
         else if (this._window.on_all_workspaces)
             this._window.unstick();
 
-        if (this._desktopWindow) {
+        if (dockWindowActive) {
+            if (typeof this._window.set_type === 'function') {
+                this._window.set_type(Meta.WindowType.DOCK);
+                console.log('Setting window type to dock with Gnome 49 API');
+            } else {
+                this._makeWindowTypeDock();
+            }
+        } else if (desktopWindowActive) {
             if (typeof this._window.set_type === 'function') {
                 this._window.set_type(Meta.WindowType.DESKTOP);
                 console.log('Setting window type to desktop with Gnome 49 API');
@@ -382,7 +398,7 @@ class ManageWindow {
     }
 
     _activateDesktopWindow() {
-        if (this._desktopWindow)
+        if (this._desktopWindow || this._dockWindow)
             this._window.activate(Meta.CURRENT_TIME);
     }
 
@@ -537,10 +553,85 @@ class ManageWindow {
         Utils.trySpawnCommandLine(commandline);
     }
 
+    _makeWindowTypeDock() {
+        if (!this._isX11 && this._waylandClient) {
+            const dockWindowTypeSetOnWindow =
+                this._waylandClient.make_dock_window(this._window);
+
+            if (!dockWindowTypeSetOnWindow) {
+                this._emulateDockWindow();
+                return;
+            }
+        } else {
+            const xid = this._window.xwindow;
+
+            try {
+                this._setX11windowTypeDock(xid);
+            } catch (e) {
+                logError(e);
+                this._emulateDockWindow();
+                return;
+            }
+        }
+
+        this._keepWindowUnFullScreen();
+        this._keepWindowOnTop();
+
+        const activateTopWindowOnWorkspace = true;
+        this._onIdleChangedStatusCallback({activateTopWindowOnWorkspace});
+    }
+
+    _emulateDockWindow() {
+        console.log('Emulating window type Dock');
+        this._window.get_window_type = function () {
+            return Meta.WindowType.DOCK;
+        };
+
+        this._keepWindowOnTop();
+        this._showWindowOnAllDesktops();
+        const moveDesktopWindowToBottom = false;
+        const activateTopWindowOnWorkspace = true;
+
+        this._onIdleChangedStatusCallback(
+            {moveDesktopWindowToBottom, activateTopWindowOnWorkspace}
+        );
+    }
+
+    _setX11windowTypeDock(xid) {
+        const commandline = `xprop -id ${xid}` +
+            ' -f _NET_WM_WINDOW_TYPE 32a' +
+            ' -set _NET_WM_WINDOW_TYPE' +
+            ' _NET_WM_WINDOW_TYPE_DOCK';
+
+        console.log('Making X11 windowtype type Dock');
+        Utils.trySpawnCommandLine(commandline);
+    }
+
     refreshProperties() {
         this._disconnetSignalsAndTimeouts();
         this._parseTitle();
         this._attachControllers();
+    }
+
+    setRaisedAsDock(raised) {
+        if (!this._desktopWindow)
+            return false;
+
+        const nextState = !!raised;
+        if (this._raiseDesktopAsDock === nextState)
+            return this._raiseDesktopAsDock;
+
+        this._raiseDesktopAsDock = nextState;
+        this.refreshProperties();
+        return this._raiseDesktopAsDock;
+    }
+
+    toggleRaisedAsDock() {
+        return this.setRaisedAsDock(!this._raiseDesktopAsDock);
+    }
+
+    get raisedAsDock() {
+        return this._raiseDesktopAsDock;
     }
 
     get hideFromWindowList() {
@@ -751,6 +842,39 @@ var EmulateX11WindowType = class {
     refreshWindows() {
         for (let window of this._windowList)
             window.customJS_ding.refreshProperties();
+    }
+
+    setWindowsRaisedAsDock(raised, window = null) {
+        if (window?.customJS_ding)
+            return window.customJS_ding.setRaisedAsDock(raised);
+
+        let anyRaised = false;
+
+        for (let managedWindow of this._windowList) {
+            if (!managedWindow.customJS_ding)
+                continue;
+
+            if (managedWindow.customJS_ding.setRaisedAsDock(raised))
+                anyRaised = true;
+        }
+
+        return anyRaised;
+    }
+
+    toggleWindowsRaisedAsDock(window = null) {
+        if (window?.customJS_ding)
+            return window.customJS_ding.toggleRaisedAsDock();
+
+        for (let managedWindow of this._windowList) {
+            if (!managedWindow.customJS_ding)
+                continue;
+
+            return this.setWindowsRaisedAsDock(
+                !managedWindow.customJS_ding.raisedAsDock
+            );
+        }
+
+        return false;
     }
 };
 
