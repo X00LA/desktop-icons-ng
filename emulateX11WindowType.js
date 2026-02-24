@@ -188,6 +188,10 @@ class ManageWindow {
                             this._fixed = true;
                             break;
                         case 'K':
+                            // Dock flag is parsed independently. Combining K
+                            // with desktop-style flags (for example B/D/H) is
+                            // treated as operator error; current precedence is
+                            // resolved later in _attachControllers().
                             this._dockWindow = true;
                             break;
                         }
@@ -398,7 +402,7 @@ class ManageWindow {
     }
 
     _activateDesktopWindow() {
-        if (this._desktopWindow || this._dockWindow)
+        if (this._desktopWindow)
             this._window.activate(Meta.CURRENT_TIME);
     }
 
@@ -575,10 +579,6 @@ class ManageWindow {
         }
 
         this._keepWindowUnFullScreen();
-        this._keepWindowOnTop();
-
-        const activateTopWindowOnWorkspace = true;
-        this._onIdleChangedStatusCallback({activateTopWindowOnWorkspace});
     }
 
     _emulateDockWindow() {
@@ -589,12 +589,6 @@ class ManageWindow {
 
         this._keepWindowOnTop();
         this._showWindowOnAllDesktops();
-        const moveDesktopWindowToBottom = false;
-        const activateTopWindowOnWorkspace = true;
-
-        this._onIdleChangedStatusCallback(
-            {moveDesktopWindowToBottom, activateTopWindowOnWorkspace}
-        );
     }
 
     _setX11windowTypeDock(xid) {
@@ -615,19 +609,18 @@ class ManageWindow {
 
     setRaisedAsDock(raised) {
         if (!this._desktopWindow)
-            return false;
+            return;
 
         const nextState = !!raised;
         if (this._raiseDesktopAsDock === nextState)
-            return this._raiseDesktopAsDock;
+            return;
 
         this._raiseDesktopAsDock = nextState;
         this.refreshProperties();
-        return this._raiseDesktopAsDock;
     }
 
     toggleRaisedAsDock() {
-        return this.setRaisedAsDock(!this._raiseDesktopAsDock);
+        this.setRaisedAsDock(!this._raiseDesktopAsDock);
     }
 
     get raisedAsDock() {
@@ -845,36 +838,34 @@ var EmulateX11WindowType = class {
     }
 
     setWindowsRaisedAsDock(raised, window = null) {
-        if (window?.customJS_ding)
-            return window.customJS_ding.setRaisedAsDock(raised);
-
-        let anyRaised = false;
+        if (window?.customJS_ding) {
+            window.customJS_ding.setRaisedAsDock(raised);
+            return;
+        }
 
         for (let managedWindow of this._windowList) {
             if (!managedWindow.customJS_ding)
                 continue;
 
-            if (managedWindow.customJS_ding.setRaisedAsDock(raised))
-                anyRaised = true;
+            managedWindow.customJS_ding.setRaisedAsDock(raised);
         }
-
-        return anyRaised;
     }
 
     toggleWindowsRaisedAsDock(window = null) {
-        if (window?.customJS_ding)
-            return window.customJS_ding.toggleRaisedAsDock();
+        if (window?.customJS_ding) {
+            window.customJS_ding.toggleRaisedAsDock();
+            return;
+        }
 
         for (let managedWindow of this._windowList) {
             if (!managedWindow.customJS_ding)
                 continue;
 
-            return this.setWindowsRaisedAsDock(
+            this.setWindowsRaisedAsDock(
                 !managedWindow.customJS_ding.raisedAsDock
             );
+            return;
         }
-
-        return false;
     }
 };
 
