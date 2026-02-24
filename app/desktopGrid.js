@@ -2537,6 +2537,7 @@ const WidgetGrid = class extends ControlGrid {
             this._widgetContainer.add_css_class('widgets-on-top');
 
             // Input: widget layer active, icons inert
+            this._container.opacity = 0.05;
             this._container.set_can_target(false);
             this._widgetContainer.set_can_target(true);
             this._desktopManager.unselectAll();
@@ -2555,6 +2556,7 @@ const WidgetGrid = class extends ControlGrid {
             this._widgetContainer.remove_css_class('widgets-on-top');
 
             // Input: icons active, widget layer background only
+            this._container.opacity = 1.0;
             this._container.set_can_target(true);
             this._widgetContainer.set_can_target(false);
 
