@@ -2686,9 +2686,10 @@ const WidgetGrid = class extends ControlGrid {
         let newLocalX = lx - offX;
         let newLocalY = ly - offY;
 
-        if (this.widgetGridEnabled)
-            [newLocalX, newLocalY] = 
+        if (this.widgetGridEnabled) {
+            [newLocalX, newLocalY] =
                 this._getWidgetSnappedPosition(newLocalX, newLocalY);
+        }
 
         this._widgetContainer.move(this._draggedWidget, newLocalX, newLocalY);
     }
@@ -2713,9 +2714,10 @@ const WidgetGrid = class extends ControlGrid {
         let newLocalX = lx - offX;
         let newLocalY = ly - offY;
 
-        if (this.widgetGridEnabled)
-            [newLocalX, newLocalY] = 
+        if (this.widgetGridEnabled) {
+            [newLocalX, newLocalY] =
                 this._getWidgetSnappedPosition(newLocalX, newLocalY);
+        }
 
         this._desktopManager.widgetManager.setInstanceFrame(
             instanceId,
@@ -2825,13 +2827,13 @@ const WidgetGrid = class extends ControlGrid {
             const width = this._drawArea.get_allocated_width();
             const height = this._drawArea.get_allocated_height();
             const gridColor = new Gdk.RGBA({red: 0.3, green: 0.3, blue: 0.3, alpha: 0.18});
-            
+
             for (let x = 0; x < width; x += this._gridSize) {
                 const rect = new Graphene.Rect();
                 rect.init(x + 0.5, 0, 1, height);
                 snapshot.append_color(gridColor, rect);
             }
-            
+
             for (let y = 0; y < height; y += this._gridSize) {
                 const rect = new Graphene.Rect();
                 rect.init(0, y + 0.5, width, 1);
