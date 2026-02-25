@@ -596,13 +596,12 @@ class ManageWindow {
 
     _makeWindowTypeDock() {
         if (!this._isX11 && this._waylandClient) {
-            const dockWindowTypeSetOnWindow =
-                this._waylandClient.make_dock_window(this._window);
-
-            if (!dockWindowTypeSetOnWindow) {
-                this._emulateDockWindow();
-                return;
-            }
+            console.log(
+                'No documented old Wayland API to make window type Dock; ' +
+                'using dock emulation'
+            );
+            this._emulateDockWindow();
+            return;
         } else {
             const xid = this._window.xwindow;
 
