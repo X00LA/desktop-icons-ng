@@ -46,6 +46,9 @@ class ManageWindow {
              windows on the screen
        * D : show this window in all desktops
        * H : hide this window from the window list
+       * K : make this window a dock window (takes precedence over desktop flags)
+       * F : keep the window in the same position, even if it is moved by the
+             user or by the system (for example when changing screen resolution)
 
        Using the title is generally not a problem because the desktop windows
        do not have a title. But some other windows may have and still need to
@@ -224,15 +227,15 @@ class ManageWindow {
         else
             this._unhideWindow();
 
-        if (this._keepAtTop)
+        if (this._keepAtTop && !this._desktopWindow && !this._dockWindow)
             this._keepWindowOnTop();
         else if (this._window.above)
             this._window.unmake_above();
 
-        if (this._keepAtBottom & !this._desktopWindow)
+        if (this._keepAtBottom && !this._desktopWindow && !this._dockWindow)
             this._keepWindowAtBottom();
 
-        if (this._showInAllDesktops & !this._desktopWindow)
+        if (this._showInAllDesktops && !this._desktopWindow && !this._dockWindow)
             this._showWindowOnAllDesktops();
         else if (this._window.on_all_workspaces)
             this._window.unstick();
