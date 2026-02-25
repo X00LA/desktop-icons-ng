@@ -2429,6 +2429,7 @@ const WidgetGrid = class extends ControlGrid {
         this._rootFixed.put(this._widgetContainer, 0, 0);
         this.resizeGrid();
         this._widgetContainer.set_name('widget-container');
+        this._widgetContainer.set_focusable(true);
         this._widgetContainerOnTop = true;
         this.lowerWidgetContainer();
 
@@ -2502,6 +2503,18 @@ const WidgetGrid = class extends ControlGrid {
         this.setWidgetContainerOnTop(!this._widgetContainerOnTop);
     }
 
+    restoreWidgetLayerFocus() {
+        if (!this._widgetContainerOnTop)
+            return;
+
+        this._window.present();
+
+        if (this._widgetContainer.grab_focus())
+            return;
+
+        this._window.grab_focus();
+    }
+
     resizeWindow() {
         super.resizeWindow();
         this._widgetContainer.set_size_request(
@@ -2546,6 +2559,7 @@ const WidgetGrid = class extends ControlGrid {
                 'app.lowerWidgetLayer',
                 ['Escape']
             );
+            this.restoreWidgetLayerFocus();
         } else {
         // Icons above widgets (normal mode)
         // Draw order: widgets (bottom), icons (top)
@@ -2604,6 +2618,7 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onWidgetLongPress(gesture, x, y) {
+        this.restoreWidgetLayerFocus();
         this._longPressActive = true;
         this._onWidgetDragBegin(gesture, x, y);
     }
@@ -2768,6 +2783,7 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onClick(gesture, nPress, x, y) {
+        this.restoreWidgetLayerFocus();
         const widget = this._findWidgetAt(x, y);
 
         if (!widget) {
