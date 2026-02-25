@@ -210,9 +210,11 @@ class ManageWindow {
     }
 
     _attachControllers() {
-        const dockWindowActive = this._dockWindow ||
-            (this._desktopWindow && this._raiseDesktopAsDock);
-        const desktopWindowActive = this._desktopWindow && !dockWindowActive;
+        const raisedDesktopAsDockActive =
+            this._desktopWindow && this._raiseDesktopAsDock;
+        const dockWindowActive = this._dockWindow;
+        const desktopWindowActive =
+            this._desktopWindow && !raisedDesktopAsDockActive && !dockWindowActive;
 
         if (this._fixed)
             this._keepFixedWindowPosition();
@@ -235,7 +237,9 @@ class ManageWindow {
         else if (this._window.on_all_workspaces)
             this._window.unstick();
 
-        if (dockWindowActive) {
+        if (raisedDesktopAsDockActive) {
+            this.raiseDesktopasDockWindow();
+        } else if (dockWindowActive) {
             if (typeof this._window.set_type === 'function') {
                 this._window.set_type(Meta.WindowType.DOCK);
                 console.log('Setting window type to dock with Gnome 49 API');
@@ -502,6 +506,22 @@ class ManageWindow {
         this._onIdleChangedStatusCallback({activateTopWindowOnWorkspace});
     }
 
+    raiseDesktopasDockWindow() {
+        if (typeof this._window.set_type === 'function') {
+            this._window.set_type(Meta.WindowType.NORMAL);
+            console.log(
+                'Setting raised desktop window type to normal with Gnome 49 API'
+            );
+        } else {
+            this._makeWindowTypeNormal();
+        }
+
+        // Emulate dock behavior without declaring a real DOCK window type.
+        this._keepWindowUnFullScreen();
+        this._keepWindowOnTop();
+        this._showWindowOnAllDesktops();
+    }
+
     _emulateDesktopWindow() {
         console.log('Emulating window type Desktop');
         this._window.get_window_type = function () {
@@ -557,6 +577,23 @@ class ManageWindow {
         Utils.trySpawnCommandLine(commandline);
     }
 
+    _makeWindowTypeNormal() {
+        if (!this._isX11 && this._waylandClient) {
+            console.log(
+                'No documented old Wayland API to make window type Normal; ' +
+                'using dock emulation only'
+            );
+        } else {
+            const xid = this._window.xwindow;
+
+            try {
+                this._setX11windowTypeNormal(xid);
+            } catch (e) {
+                logError(e);
+            }
+        }
+    }
+
     _makeWindowTypeDock() {
         if (!this._isX11 && this._waylandClient) {
             const dockWindowTypeSetOnWindow =
@@ -598,6 +635,16 @@ class ManageWindow {
             ' _NET_WM_WINDOW_TYPE_DOCK';
 
         console.log('Making X11 windowtype type Dock');
+        Utils.trySpawnCommandLine(commandline);
+    }
+
+    _setX11windowTypeNormal(xid) {
+        const commandline = `xprop -id ${xid}` +
+            ' -f _NET_WM_WINDOW_TYPE 32a' +
+            ' -set _NET_WM_WINDOW_TYPE' +
+            ' _NET_WM_WINDOW_TYPE_NORMAL';
+
+        console.log('Making X11 windowtype type Normal');
         Utils.trySpawnCommandLine(commandline);
     }
 
