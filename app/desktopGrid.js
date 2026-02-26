@@ -275,7 +275,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         });
 
         this.connectSignal(dropTarget, 'drag-leave', (widget, drop) => {
-            //this.unHighLightDropTarget();
+            this._desktopManager.onDragLeave();
         });
 
         this.connectSignal(dropTarget, 'drop', async (widget, drop, x, y) => {
