@@ -243,21 +243,9 @@ class ManageWindow {
         if (raisedDesktopAsDockActive) {
             this.raiseDesktopasDockWindow();
         } else if (dockWindowActive) {
-            if (typeof this._window.set_type === 'function') {
-                this._window.set_type(Meta.WindowType.DOCK);
-                console.log('Setting window type to dock with Gnome 49 API');
-            } else {
-                this._makeWindowTypeDock();
-            }
+            this._makeWindowTypeDock();
         } else if (desktopWindowActive) {
-            if (typeof this._window.set_type === 'function') {
-                this._window.set_type(Meta.WindowType.DESKTOP);
-                console.log('Setting window type to desktop with Gnome 49 API');
-                // In future, Meta.WaylandClient.make_desktop(window) will not
-                // be necessary.
-            } else {
-                this._makeWindowTypeDesktop();
-            }
+            this._makeWindowTypeDesktop();
         }
     }
 
@@ -479,6 +467,12 @@ class ManageWindow {
     }
 
     _makeWindowTypeDesktop() {
+        if (typeof this._window.set_type === 'function') {
+            this._window.set_type(Meta.WindowType.DESKTOP);
+            console.log('Setting window type to desktop with Gnome 49 API');
+            return;
+        }
+
         if (!this._isX11 && this._waylandClient) {
             const desktopWindowTypeSetOnWindow =
                 this._waylandClient.make_desktop_window(this._window);
@@ -598,6 +592,12 @@ class ManageWindow {
     }
 
     _makeWindowTypeDock() {
+        if (typeof this._window.set_type === 'function') {
+            this._window.set_type(Meta.WindowType.DOCK);
+            console.log('Setting window type to dock with Gnome 49 API');
+            return;
+        }
+
         if (!this._isX11 && this._waylandClient) {
             console.log(
                 'No documented old Wayland API to make window type Dock; ' +
