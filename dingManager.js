@@ -236,7 +236,7 @@ const DingManager = class {
                 'org.gnome.ScreenSaver',
                 'org.gnome.ScreenSaver',
                 'ActiveChanged',
-                '/org/gnome/ScreenSaver',
+                null,
                 null,
                 Gio.DBusSignalFlags.NONE,
                 this._onActiveChanged.bind(this)
