@@ -51,7 +51,11 @@ Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
 Gio._promisify(fileProto, 'load_bytes_async');
 
 const appID = 'com.desktop.ding';
-const appPath = GLib.build_filenamev(['/', ...appID.split('.')]);
+const appPath = `/${appID.split('.').join('/')}`;
+
+function isValidDbusObjectPath(path) {
+    return typeof path === 'string' && GLib.Variant.is_object_path(path);
+}
 
 const ifaceXml = `
 <node>
@@ -249,18 +253,29 @@ const DingManager = class {
 
         this._launchDesktop().catch(e => console.error(e));
 
-        this.remoteDingActions = Gio.DBusActionGroup.get(
-            Gio.DBus.session,
-            appID,
-            appPath
-        );
+        const remoteObjectPath = isValidDbusObjectPath(appPath)
+            ? appPath
+            : null;
+
+        if (!remoteObjectPath)
+            console.error(`Invalid D-Bus object path for ${appID}: ${appPath}`);
+
+        if (remoteObjectPath) {
+            this.remoteDingActions = Gio.DBusActionGroup.get(
+                Gio.DBus.session,
+                appID,
+                remoteObjectPath
+            );
+        } else {
+            this.remoteDingActions = null;
+        }
 
         this.remoteGeometryUpdateRequestedId =
             Gio.DBus.session.signal_subscribe(
                 appID,
                 appID,
                 'updategeometry',
-                appPath,
+                remoteObjectPath,
                 null,
                 Gio.DBusSignalFlags.NONE,
                 this._updateDesktopGeometry.bind(this)

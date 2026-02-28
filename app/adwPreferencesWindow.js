@@ -23,7 +23,11 @@ import {DesktopFolderUtils} from '../dependencies/localFiles.js';
 export {AdwPreferencesWindow};
 
 const appID = 'com.desktop.ding';
-const appPath = GLib.build_filenamev(['/', ...appID.split('.')]);
+const appPath = `/${appID.split('.').join('/')}`;
+
+function isValidDbusObjectPath(path) {
+    return typeof path === 'string' && GLib.Variant.is_object_path(path);
+}
 
 const ListObject = GObject.registerClass({
     GTypeName: 'peferences-list',
@@ -555,11 +559,22 @@ const AdwPreferencesWindow = class extends DingPreferencesWindow {
             Gio.BusNameWatcherFlags.NONE,
             (_conn, _name, _nameOwner) => {
                 try {
-                    this.remoteActions = Gio.DBusActionGroup.get(
-                        Gio.DBus.session,
-                        appID,
-                        appPath
-                    );
+                    const remoteObjectPath = isValidDbusObjectPath(appPath)
+                        ? appPath
+                        : null;
+
+                    if (!remoteObjectPath) {
+                        this.remoteActions = null;
+                        console.error(
+                            `Invalid D-Bus object path for ${appID}: ${appPath}`
+                        );
+                    } else {
+                        this.remoteActions = Gio.DBusActionGroup.get(
+                            Gio.DBus.session,
+                            appID,
+                            remoteObjectPath
+                        );
+                    }
                     this.shortcutGroup?.update(this.remoteActions);
                     this.cssOverrideGroup?.update(this.remoteActions);
                 } catch (e) {

@@ -29,7 +29,11 @@ import * as Utils from 'resource:///org/gnome/shell/misc/util.js';
 export {EmulateX11WindowType};
 
 const appID = 'com.desktop.ding';
-const appPath = GLib.build_filenamev(['/', ...appID.split('.')]);
+const appPath = `/${appID.split('.').join('/')}`;
+
+function isValidDbusObjectPath(path) {
+    return typeof path === 'string' && GLib.Variant.is_object_path(path);
+}
 
 class ManageWindow {
     /* This class is added to each managed window, and it's used to make it
@@ -776,11 +780,20 @@ class HandleDragActors {
 
     constructor(windowActor) {
         this.windowActor = windowActor;
-        this.remoteDingActions = Gio.DBusActionGroup.get(
-            Gio.DBus.session,
-            appID,
-            appPath
-        );
+        const remoteObjectPath = isValidDbusObjectPath(appPath)
+            ? appPath
+            : null;
+
+        this.remoteDingActions = remoteObjectPath
+            ? Gio.DBusActionGroup.get(
+                Gio.DBus.session,
+                appID,
+                remoteObjectPath
+            )
+            : null;
+
+        if (!this.remoteDingActions)
+            console.error(`Invalid D-Bus object path for ${appID}: ${appPath}`);
     }
 
     _getModifierKeys() {
@@ -823,7 +836,10 @@ class HandleDragActors {
         if (appIsFavorite && !this.isShift)
             appFavorites.removeFavorite(sourceAppId);
 
-        if (sourceAppPath && (this.isControl || this.isShift)) {
+        if (this.remoteDingActions &&
+            sourceAppPath &&
+            (this.isControl || this.isShift)
+        ) {
             this.remoteDingActions.activate_action('createDesktopShortcut',
                 new GLib.Variant('a{sv}', {
                     uri: GLib.Variant.new_string(`file://${sourceAppPath}`),
