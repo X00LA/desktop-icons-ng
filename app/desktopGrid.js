@@ -53,21 +53,6 @@ var DesktopGrid = class extends SignalManager.SignalManager{
             this._window.set_deletable(false);
             // For Wayland Transparent background, but only if this instance is working as desktop
             this._windowContext.add_class('desktopwindow');
-            // If we are under X11, Transparent background and everything else from here as well
-            if (this._desktopManager.using_X11) {
-                let screen = this._window.get_screen();
-                let visual = screen.get_rgba_visual();
-                if (visual && screen.is_composited()) {
-                    this._window.set_visual(visual);
-                } else {
-                    print('Unable to set Transparency under X11!');
-                }
-                this._window.set_type_hint(Gdk.WindowTypeHint.DESKTOP);
-                this._window.stick();
-                this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
-            } else { // Wayland
-                this._window.maximize();
-            }
         } else {
             // Opaque black test window
             this._windowContext.add_class('testwindow');
@@ -149,9 +134,7 @@ var DesktopGrid = class extends SignalManager.SignalManager{
         this._monitor = this._desktopDescription.monitorIndex;
         this._size_divisor = this._zoom;
         if (this._asDesktop) {
-            if (this._desktopManager.using_X11) {
-                this._size_divisor = Math.ceil(this._zoom);
-            } else if (this._premultiplied) {
+            if (this._premultiplied) {
                 this._size_divisor = 1;
             }
         }
@@ -162,9 +145,6 @@ var DesktopGrid = class extends SignalManager.SignalManager{
     resizeWindow() {
         this.updateWindowGeometry();
         this._desktopName = `@!${this._x},${this._y};BDHF`;
-        if (this._desktopManager.using_X11) {
-            this._window.move(this._x / this._size_divisor, this._y / this._size_divisor);
-        }
         this._window.set_title(this._desktopName);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
         this._window.resize(this._windowWidth, this._windowHeight);

@@ -18,9 +18,6 @@
 /* exported GnomeShellOverride */
 'use strict';
 import Shell from 'gi://Shell'
-import Meta from 'gi://Meta'
-
-import * as WorkspaceAnimation from 'resource:///org/gnome/shell/ui/workspaceAnimation.js'
 
 var replaceData = {};
 
@@ -33,20 +30,9 @@ var replaceData = {};
 
 
 export class GnomeShellOverride {
-    constructor() {
-        this._isX11 = Meta.is_wayland_compositor !== undefined &&
-                      !Meta.is_wayland_compositor();
-    }
 
     enable() {
-        if (this._isX11) {  // ** X11 Methods only
-            if (WorkspaceAnimation &&
-                WorkspaceAnimation.WorkspaceGroup !== undefined) {
-                this.replaceMethod(WorkspaceAnimation.WorkspaceGroup, '_shouldShowWindow', newShouldShowWindow);
-            }
-        } else {    // ** Wayland replace methods below this
-            this.replaceMethod(Shell.Global, 'get_window_actors', newGetWindowActors);
-        }
+        //this.replaceMethod(Shell.Global, 'get_window_actors', newGetWindowActors);
     }
 
     // restore external methods only if have been intercepted
@@ -133,19 +119,3 @@ function newGetWindowActors() {
     return removeDesktopWindowFromList(windowList);
 }
 
-/**
- * Method replacement under X11 for should show window
- * It removes the desktop window from the window animation
- */
-
-/**
- *
- * @param window
- */
-function newShouldShowWindow(window) {
-    if (window.get_window_type() === Meta.WindowType.DESKTOP) {
-        return false;
-    }
-    /* eslint-disable no-invalid-this */
-    return replaceData.old__shouldShowWindow[0].apply(this, [window]);
-}

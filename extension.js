@@ -172,19 +172,7 @@ export default class DING extends Extension {
 
         this.data.GnomeShellOverride.enable();
 
-        // under X11 we don't need to cheat, so only do all this under wayland
-        if (is_wayland_compositor()) {
-            this.data.x11Manager.enable();
-        } else {
-            this.data.switchWorkspaceId = global.window_manager.connect('switch-workspace', () => {
-                let windows = global.display.get_tab_list(Meta.TabList.NORMAL_ALL, global.workspace_manager.get_active_workspace());
-                windows = global.display.sort_windows_by_stacking(windows);
-                if (windows.length) {
-                    let topWindow = windows[windows.length - 1];
-                    topWindow.focus(Clutter.CURRENT_TIME);
-                }
-            });
-        }
+        this.data.x11Manager.enable();
 
         /*
         * If the desktop geometry changes (because a new monitor has been added, for example),
