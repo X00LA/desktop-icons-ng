@@ -199,12 +199,14 @@ class StickyNoteWidget {
         this._setDeleted(deleted, !!snapshot.staleUid);
 
         if (!deleted && typeof snapshot.text === 'string') {
-            this._updateHeaderFromText(snapshot.text);
+            const markdown = this._normalizeMarkdown(snapshot.text);
+            const plainText = this._markdownToPlainText(markdown);
+            this._updateHeaderFromText(plainText);
             if (document.activeElement === this.editor)
                 return;
 
-            if (this.editor.innerText !== snapshot.text)
-                this.editor.innerText = snapshot.text;
+            if (this._normalizeMarkdown(this._editorToMarkdown()) !== markdown)
+                this.editor.innerHTML = this._markdownToHtml(markdown);
         } else if (deleted) {
             this._updateHeaderFromText('');
         }
@@ -227,7 +229,7 @@ class StickyNoteWidget {
         if (this._isDeleted)
             return;
 
-        const text = this.editor.innerText ?? '';
+        const text = this._normalizeMarkdown(this._editorToMarkdown());
         this.client.backendRequest('commitNote', {text})
             .catch(() => {});
     }
@@ -339,6 +341,193 @@ class StickyNoteWidget {
             .find(line => line.length > 0) ?? '';
 
         this.title.textContent = firstLine || 'Sticky Note';
+    }
+
+    _normalizeMarkdown(value) {
+        return String(value ?? '')
+            .replace(/\r/g, '')
+            .trimEnd();
+    }
+
+    _markdownToPlainText(markdown) {
+        const probe = document.createElement('div');
+        probe.innerHTML = this._markdownToHtml(markdown);
+        return probe.innerText ?? probe.textContent ?? '';
+    }
+
+    _editorToMarkdown() {
+        const blocks = [];
+        const children = Array.from(this.editor.childNodes);
+        let paragraphLines = [];
+
+        const flushParagraph = () => {
+            if (paragraphLines.length === 0)
+                return;
+            blocks.push(paragraphLines.join('\n'));
+            paragraphLines = [];
+        };
+
+        for (const node of children) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                const tag = node.tagName.toLowerCase();
+                if (tag === 'ul' || tag === 'ol') {
+                    flushParagraph();
+                    blocks.push(this._listElementToMarkdown(node, tag === 'ol'));
+                    continue;
+                }
+
+                if (tag === 'div' || tag === 'p') {
+                    const align = (node.style?.textAlign ?? '').trim().toLowerCase();
+                    const line = this._inlineNodesToMarkdown(Array.from(node.childNodes)).trim();
+                    if (!line) {
+                        paragraphLines.push('');
+                    } else if (align === 'left' || align === 'center' || align === 'right') {
+                        paragraphLines.push(`<div align="${align}">${line}</div>`);
+                    } else {
+                        paragraphLines.push(line);
+                    }
+                    continue;
+                }
+
+                if (tag === 'br') {
+                    paragraphLines.push('');
+                    continue;
+                }
+            }
+
+            const line = this._inlineNodesToMarkdown([node]).trim();
+            if (line || paragraphLines.length > 0)
+                paragraphLines.push(line);
+        }
+
+        flushParagraph();
+        return this._normalizeMarkdown(blocks.join('\n\n'));
+    }
+
+    _listElementToMarkdown(listElement, ordered) {
+        const lines = [];
+        const items = Array.from(listElement.children).filter(node => node.tagName?.toLowerCase() === 'li');
+        for (let index = 0; index < items.length; index++) {
+            const marker = ordered ? `${index + 1}. ` : '- ';
+            const text = this._inlineNodesToMarkdown(Array.from(items[index].childNodes)).trim();
+            lines.push(`${marker}${text}`.trimEnd());
+        }
+        return lines.join('\n');
+    }
+
+    _inlineNodesToMarkdown(nodes) {
+        return nodes.map(node => this._inlineNodeToMarkdown(node)).join('');
+    }
+
+    _inlineNodeToMarkdown(node) {
+        if (node.nodeType === Node.TEXT_NODE)
+            return node.nodeValue ?? '';
+        if (node.nodeType !== Node.ELEMENT_NODE)
+            return '';
+
+        const tag = node.tagName.toLowerCase();
+        const inner = this._inlineNodesToMarkdown(Array.from(node.childNodes));
+        switch (tag) {
+        case 'br':
+            return '\n';
+        case 'strong':
+        case 'b':
+            return `**${inner}**`;
+        case 'em':
+        case 'i':
+            return `*${inner}*`;
+        case 's':
+        case 'strike':
+        case 'del':
+            return `~~${inner}~~`;
+        case 'u':
+            return `<u>${inner}</u>`;
+        default:
+            return inner;
+        }
+    }
+
+    _markdownToHtml(markdown) {
+        const source = this._normalizeMarkdown(markdown);
+        if (!source)
+            return '';
+
+        const lines = source.split('\n');
+        const chunks = [];
+        let paragraph = [];
+        let listType = null;
+
+        const flushParagraph = () => {
+            if (paragraph.length === 0)
+                return;
+            chunks.push(`<p>${paragraph.map(line => this._renderInlineMarkdown(line)).join('<br>')}</p>`);
+            paragraph = [];
+        };
+
+        const closeList = () => {
+            if (!listType)
+                return;
+            chunks.push(`</${listType}>`);
+            listType = null;
+        };
+
+        for (const rawLine of lines) {
+            const line = rawLine ?? '';
+            const ulMatch = line.match(/^\s*-\s+(.*)$/);
+            const olMatch = line.match(/^\s*(\d+)\.\s+(.*)$/);
+            const alignMatch = line.match(/^\s*<div align="(left|center|right)">(.*)<\/div>\s*$/i);
+
+            if (ulMatch || olMatch) {
+                flushParagraph();
+                const nextListType = ulMatch ? 'ul' : 'ol';
+                if (listType && listType !== nextListType)
+                    closeList();
+                if (!listType) {
+                    listType = nextListType;
+                    chunks.push(`<${listType}>`);
+                }
+                const itemText = ulMatch ? ulMatch[1] : olMatch[2];
+                chunks.push(`<li>${this._renderInlineMarkdown(itemText)}</li>`);
+                continue;
+            }
+
+            closeList();
+
+            if (!line.trim()) {
+                flushParagraph();
+                continue;
+            }
+
+            if (alignMatch) {
+                flushParagraph();
+                const align = alignMatch[1].toLowerCase();
+                chunks.push(`<div style="text-align:${align};">${this._renderInlineMarkdown(alignMatch[2])}</div>`);
+                continue;
+            }
+
+            paragraph.push(line);
+        }
+
+        closeList();
+        flushParagraph();
+        return chunks.join('');
+    }
+
+    _renderInlineMarkdown(text) {
+        let html = this._escapeHtml(String(text ?? ''));
+        html = html
+            .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u>$1</u>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/~~([^~]+)~~/g, '<s>$1</s>')
+            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+        return html;
+    }
+
+    _escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
     }
 
     _setEditing(editing) {
