@@ -41,39 +41,92 @@ body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background-color: var(--paper);
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  backdrop-filter: blur(8px) saturate(112%);
+  overflow: hidden;
+  opacity: 0.85;
+  transition: opacity 120ms ease;
+}
+
+.note-shell.note-editing,
+body.ding-selected .note-shell,
+.note-shell.widget-selected {
+  opacity: 1;
 }
 
 .note-topbar {
-  display: none;
-  min-height: 42px;
-  grid-template-columns: 42px 1fr 42px;
+  display: grid;
+  min-height: 26px;
+  grid-template-columns: 1fr;
+  align-items: start;
+  padding: 4px 8px 0;
+  background: transparent;
+  border-bottom: none;
+  position: relative;
+}
+
+.note-shell.note-editing .note-topbar,
+body.ding-selected .note-topbar,
+.note-shell.widget-selected .note-topbar {
+  min-height: 28px;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
   align-items: center;
-  padding: 0 4px;
-  background: var(--paper-top);
+  padding: 0 2px;
+  background-color: var(--paper-top);
   border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 }
 
-.note-shell.note-editing .note-topbar {
-  display: grid;
+.note-shell:not(.note-editing) .note-topbar,
+body:not(.ding-selected) .note-shell:not(.widget-selected) .note-topbar {
+  border-bottom: none;
 }
 
-body.ding-selected .note-topbar {
-  display: grid;
+.note-shell:not(.note-editing) .title,
+body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
+  max-width: calc(100% - 16px);
+  font-size: 13px;
 }
 
+.note-shell.note-editing .title,
+body.ding-selected .title,
+.note-shell.widget-selected .title {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.note-shell.note-editing .title,
+body.ding-selected .note-shell .title,
+.note-shell.widget-selected .title {
+  grid-column: 1 / -1;
+}
+
+.note-shell:not(.note-editing) .title,
+body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
+  grid-column: 1;
+}
+
+.note-shell.note-editing .note-topbar,
+body.ding-selected .note-topbar,
 .note-shell.widget-selected .note-topbar {
-  display: grid;
+  border-bottom-color: rgba(0, 0, 0, 0.07);
 }
 
 .title {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
   text-align: center;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   min-width: 0;
+  max-width: calc(100% - 16px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  pointer-events: none;
+  line-height: 1.2;
 }
 
 .icon-btn {
@@ -81,15 +134,72 @@ body.ding-selected .note-topbar {
   border: none;
   background: transparent;
   color: #111;
-  height: 34px;
-  border-radius: 8px;
-  font-size: 26px;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
+  padding: 0;
 }
 
 .icon-btn:hover {
   background: rgba(255, 255, 255, 0.35);
+}
+
+#btn-new {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  z-index: 1;
+}
+
+#btn-close {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+  width: 20px;
+  z-index: 1;
+}
+
+#btn-new,
+#btn-close,
+.color-tool {
+  display: none;
+  pointer-events: none;
+}
+
+.note-shell.note-editing #btn-new,
+.note-shell.note-editing #btn-close,
+.note-shell.note-editing .color-tool,
+body.ding-selected #btn-new,
+body.ding-selected #btn-close,
+.note-shell.widget-selected .color-tool,
+body.ding-selected .color-tool,
+.note-shell.widget-selected #btn-new,
+.note-shell.widget-selected #btn-close {
+  display: inline-flex;
+  pointer-events: auto;
+}
+
+.note-shell.note-editing #btn-new,
+body.ding-selected #btn-new,
+.note-shell.widget-selected #btn-new,
+.note-shell.note-editing #btn-close,
+body.ding-selected #btn-close,
+.note-shell.widget-selected #btn-close {
+  display: block;
+}
+
+.note-shell.note-editing .title,
+body.ding-selected .note-shell .title,
+.note-shell.widget-selected .title {
+  grid-column: 2;
+  justify-self: start;
+  text-align: left;
+  padding-left: 4px;
+  max-width: calc(100% - 6px);
 }
 
 .editor {
@@ -118,12 +228,14 @@ body.ding-selected .note-topbar {
 
 .note-toolbar {
   display: none;
-  min-height: 40px;
+  min-height: 28px;
   border-top: 1px solid var(--line);
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
+  gap: 1px;
+  padding: 0 1px;
   background: var(--toolbar-bg);
+  overflow: hidden;
+  flex-wrap: nowrap;
 }
 
 .note-shell.note-editing .note-toolbar {
@@ -143,42 +255,107 @@ body.ding-selected .note-toolbar {
   border: none;
   background: var(--tool-btn-bg);
   border-radius: 6px;
-  min-width: 28px;
-  height: 28px;
+  min-width: 0;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 11px;
+  line-height: 1;
   color: var(--tool-btn-fg);
+  padding: 0;
+  border-radius: 5px;
 }
 
 .tool-btn:hover {
   background: var(--tool-btn-bg-hover);
 }
 
+.color-tool {
+  grid-column: 3;
+  grid-row: 1;
+  margin-right: 0;
+  justify-self: end;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  z-index: 1;
+}
+
+.color-chip {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  flex: 0 0 11px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.chip-yellow { background: #f0e28a; }
+.chip-pink { background: #ebb7cc; }
+.chip-mint { background: #bde4c3; }
+.chip-blue { background: #b8d4ed; }
+.chip-peach { background: #edc4a5; }
+.chip-lavender { background: #cdc0e9; }
+
+.color-chip.is-active {
+  outline: 1px solid #171717;
+  outline-offset: 1px;
+}
+
 .font-wrap {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 1px;
+  font-size: 10px;
   color: var(--tool-btn-fg);
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.font-wrap span {
+  display: none;
 }
 
 .font-wrap select {
   appearance: none;
   -webkit-appearance: none;
-  height: 26px;
-  min-width: 82px;
-  padding: 0 28px 0 10px;
+  height: 20px;
+  min-width: 0;
+  width: 92px;
+  max-width: 92px;
+  flex: 0 0 92px;
+  padding: 0 12px 0 4px;
   border: 1px solid var(--select-border);
   border-radius: 6px;
   background-color: var(--select-bg);
   color: var(--select-fg);
   color-scheme: var(--select-scheme);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .font-wrap select option {
   background-color: var(--select-option-bg);
   color: var(--select-fg);
+}
+
+@media (max-width: 320px) {
+  .font-wrap span {
+    display: none;
+  }
+
+  .font-wrap select {
+    max-width: 92px;
+    flex-basis: 92px;
+  }
 }
 
 .deleted-state {

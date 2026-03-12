@@ -14,7 +14,8 @@
   "defaultConfig": {
     "noteUid": null,
     "fontSize": 14,
-    "fontFamily": "Noto Sans, sans-serif"
+    "fontFamily": "Noto Sans, sans-serif",
+    "noteColor": "yellow"
   },
   "backend": {
     "command": "gjs",

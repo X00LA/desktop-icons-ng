@@ -1,6 +1,14 @@
 import {DingClient} from './widgetHelper.js';
 
 const STICKY_WIDGET_ID = 'sticky.note';
+const COLOR_THEMES = {
+    yellow: {paper: '#efe6b4', top: '#f0e28a'},
+    pink: {paper: '#f0d6df', top: '#ebb7cc'},
+    mint: {paper: '#d9eddc', top: '#bde4c3'},
+    blue: {paper: '#d7e7f4', top: '#b8d4ed'},
+    peach: {paper: '#f5dfcf', top: '#edc4a5'},
+    lavender: {paper: '#e4dcf2', top: '#cdc0e9'},
+};
 
 class StickyNoteWidget {
     constructor() {
@@ -9,6 +17,7 @@ class StickyNoteWidget {
             noteUid: null,
             fontSize: 14,
             fontFamily: 'Noto Sans, sans-serif',
+            noteColor: 'yellow',
         };
 
         this.editor = document.getElementById('editor');
@@ -16,6 +25,7 @@ class StickyNoteWidget {
         this.title = this.noteShell.querySelector('.title');
         this.deletedState = document.getElementById('deleted-state');
         this.newButton = document.getElementById('btn-new');
+        this.colorButtons = Array.from(this.noteShell.querySelectorAll('[data-color]'));
         this.closeButton = document.getElementById('btn-close');
         this.fontSelect = document.getElementById('font-select');
         this.toolbar = document.getElementById('toolbar');
@@ -71,8 +81,21 @@ class StickyNoteWidget {
             this._deleteWidgetAndNote();
         });
 
+        this.noteShell.addEventListener('click', event => {
+            const color = event.target?.closest?.('[data-color]')?.dataset?.color;
+            if (!color)
+                return;
+
+            this.config.noteColor = color;
+            this._applyColorTheme();
+            this._saveConfig();
+        });
+
         this.toolbar.addEventListener('mousedown', event => {
-            // Keep focus in the editor while using toolbar buttons.
+            // Keep focus in editor for formatting buttons, but allow native
+            // controls (font select) to open normally.
+            if (event.target?.closest?.('select'))
+                return;
             event.preventDefault();
         });
 
@@ -100,6 +123,21 @@ class StickyNoteWidget {
                 break;
             case 'strike':
                 document.execCommand('strikeThrough');
+                break;
+            case 'align-left':
+                document.execCommand('justifyLeft');
+                break;
+            case 'align-center':
+                document.execCommand('justifyCenter');
+                break;
+            case 'align-right':
+                document.execCommand('justifyRight');
+                break;
+            case 'list-ul':
+                document.execCommand('insertUnorderedList');
+                break;
+            case 'list-ol':
+                document.execCommand('insertOrderedList');
                 break;
             default:
                 return;
@@ -219,6 +257,7 @@ class StickyNoteWidget {
     _applyConfig() {
         this._setFontSize(this.config.fontSize, false);
         this._applyFontFamily();
+        this._applyColorTheme();
     }
 
     _setDeleted(deleted, staleUid) {
@@ -242,6 +281,7 @@ class StickyNoteWidget {
             noteUid: this.config.noteUid,
             fontSize: this.config.fontSize,
             fontFamily: this.config.fontFamily,
+            noteColor: this.config.noteColor,
         }).catch(() => {});
     }
 
@@ -255,7 +295,38 @@ class StickyNoteWidget {
 
         this.fontSelect.value = selected;
         this.config.fontFamily = selected;
-        this.editor.style.fontFamily = selected;
+        this.editor.style.fontFamily = this._toCssFontStack(selected);
+    }
+
+    _applyColorTheme() {
+        const key = Object.prototype.hasOwnProperty.call(
+            COLOR_THEMES,
+            this.config.noteColor
+        )
+            ? this.config.noteColor
+            : 'yellow';
+        const theme = COLOR_THEMES[key];
+
+        this.config.noteColor = key;
+        this.noteShell.style.setProperty('--paper', theme.paper);
+        this.noteShell.style.setProperty('--paper-top', theme.top);
+        for (const button of this.colorButtons)
+            button.classList.toggle('is-active', button.dataset?.color === key);
+    }
+
+    _toCssFontStack(stack) {
+        return String(stack ?? '')
+            .split(',')
+            .map(part => part.trim())
+            .filter(Boolean)
+            .map(name => {
+                if (name.includes('"') || name.startsWith("'"))
+                    return name;
+                if (/^[a-z-]+$/i.test(name))
+                    return name;
+                return `"${name}"`;
+            })
+            .join(', ');
     }
 
     _updateHeaderFromText(text) {

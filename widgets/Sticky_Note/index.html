@@ -13,6 +13,14 @@
       <button id="btn-new" class="icon-btn" aria-label="Add note">+</button>
       <div class="title">Sticky Note</div>
       <button id="btn-close" class="icon-btn" aria-label="Delete note">×</button>
+      <div class="color-tool" aria-label="Note color">
+        <button class="color-chip chip-yellow" data-color="yellow" title="Yellow"></button>
+        <button class="color-chip chip-pink" data-color="pink" title="Pink"></button>
+        <button class="color-chip chip-mint" data-color="mint" title="Mint"></button>
+        <button class="color-chip chip-blue" data-color="blue" title="Blue"></button>
+        <button class="color-chip chip-peach" data-color="peach" title="Peach"></button>
+        <button class="color-chip chip-lavender" data-color="lavender" title="Lavender"></button>
+      </div>
     </header>
 
     <div id="deleted-state" class="deleted-state" hidden>
@@ -29,6 +37,11 @@
       <button data-action="italic" class="tool-btn" title="Italic"><i>I</i></button>
       <button data-action="underline" class="tool-btn" title="Underline"><u>U</u></button>
       <button data-action="strike" class="tool-btn" title="Strike"><s>S</s></button>
+      <button data-action="align-left" class="tool-btn" title="Align left">L</button>
+      <button data-action="align-center" class="tool-btn" title="Align center">C</button>
+      <button data-action="align-right" class="tool-btn" title="Align right">R</button>
+      <button data-action="list-ul" class="tool-btn" title="Bulleted list">•</button>
+      <button data-action="list-ol" class="tool-btn" title="Numbered list">1.</button>
       <label class="font-wrap">
         <span>Font</span>
         <select id="font-select">
@@ -38,10 +51,14 @@
           <option value="Cantarell, sans-serif">Cantarell</option>
           <option value="DejaVu Sans, sans-serif">DejaVu Sans</option>
           <option value="Liberation Sans, sans-serif">Liberation Sans</option>
-          <option value="Noto Sans CJK SC, Noto Sans, sans-serif">CJK Simplified</option>
-          <option value="Noto Sans CJK TC, Noto Sans, sans-serif">CJK Traditional</option>
-          <option value="Noto Sans CJK JP, Noto Sans, sans-serif">CJK Japanese</option>
-          <option value="Noto Sans CJK KR, Noto Sans, sans-serif">CJK Korean</option>
+          <option value="Noto Sans CJK SC, Source Han Sans CN, Noto Sans, sans-serif">CJK Sans SC</option>
+          <option value="Noto Sans CJK TC, Noto Sans CJK HK, Noto Sans, sans-serif">CJK Sans TC/HK</option>
+          <option value="Noto Sans CJK JP, Source Han Sans JP, Noto Sans, sans-serif">CJK Sans JP</option>
+          <option value="Noto Sans CJK KR, Source Han Sans KR, Noto Sans, sans-serif">CJK Sans KR</option>
+          <option value="Noto Serif CJK SC, Noto Serif, serif">CJK Serif SC</option>
+          <option value="Noto Serif CJK TC, Noto Serif CJK HK, Noto Serif, serif">CJK Serif TC/HK</option>
+          <option value="Noto Serif CJK JP, Noto Serif, serif">CJK Serif JP</option>
+          <option value="Noto Serif CJK KR, Noto Serif, serif">CJK Serif KR</option>
           <option value="serif">System Serif</option>
           <option value="sans-serif">System Sans</option>
           <option value="monospace">System Mono</option>
