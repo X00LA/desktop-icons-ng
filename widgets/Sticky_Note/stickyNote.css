@@ -1,0 +1,135 @@
+:root {
+  --paper: #efe6b4;
+  --paper-top: #f0e28a;
+  --ink: #1f1f1f;
+  --line: rgba(0, 0, 0, 0.18);
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Noto Sans", Cantarell, sans-serif;
+}
+
+.note-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.note-topbar {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  padding: 0 4px;
+  background: var(--paper-top);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #111;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.editor {
+  flex: 1;
+  padding: 14px;
+  outline: none;
+  overflow: auto;
+  line-height: 1.3;
+  font-size: 32px;
+  white-space: pre-wrap;
+}
+
+.editor:empty::before {
+  content: "Write a note...";
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.note-toolbar {
+  min-height: 40px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.tool-btn {
+  appearance: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  min-width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.lang-wrap {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.lang-wrap select {
+  height: 26px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.deleted-state {
+  margin: 12px;
+  border: 1px solid rgba(125, 0, 0, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 236, 236, 0.8);
+  padding: 10px 12px;
+}
+
+.deleted-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.deleted-body {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.note-shell.note-deleted .editor,
+.note-shell.note-deleted .note-toolbar {
+  opacity: 0.45;
+  pointer-events: none;
+}

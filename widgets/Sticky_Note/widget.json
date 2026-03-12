@@ -1,0 +1,22 @@
+{
+  "id": "sticky.note",
+  "name": "Sticky Note",
+  "description": "Single sticky note backed by EDS memos",
+  "kind": "html",
+  "defaultWidth": 360,
+  "defaultHeight": 260,
+  "author": "Sundeep Mediratta",
+  "version": "0.1",
+  "defaultConfig": {
+    "noteUid": null,
+    "fontSize": 32,
+    "language": "auto"
+  },
+  "backend": {
+    "command": "gjs",
+    "argv": [
+      "-m",
+      "../notesBackend.js"
+    ]
+  }
+}

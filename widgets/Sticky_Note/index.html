@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Sticky Note</title>
+  <link rel="stylesheet" href="./ding-widget.css"/>
+  <link rel="stylesheet" href="./stickyNote.css"/>
+</head>
+<body>
+  <div class="note-shell ding-selection-outline" id="note-shell">
+    <header class="note-topbar">
+      <button id="btn-new" class="icon-btn" aria-label="Add note">+</button>
+      <div class="title">Sticky Note</div>
+      <button id="btn-close" class="icon-btn" aria-label="Delete note">×</button>
+    </header>
+
+    <div id="deleted-state" class="deleted-state" hidden>
+      <div class="deleted-title">This note is no longer available</div>
+      <div class="deleted-body">Delete this widget and create a new sticky note.</div>
+    </div>
+
+    <main id="editor" class="editor" contenteditable="true" spellcheck="true"></main>
+
+    <footer class="note-toolbar ding-only-edit" id="toolbar">
+      <button data-action="font-down" class="tool-btn" title="Smaller">a</button>
+      <button data-action="font-up" class="tool-btn" title="Larger">A</button>
+      <button data-action="bold" class="tool-btn" title="Bold"><b>B</b></button>
+      <button data-action="italic" class="tool-btn" title="Italic"><i>I</i></button>
+      <button data-action="underline" class="tool-btn" title="Underline"><u>U</u></button>
+      <button data-action="strike" class="tool-btn" title="Strike"><s>S</s></button>
+      <label class="lang-wrap">
+        <span>Lang</span>
+        <select id="lang-select">
+          <option value="auto">Auto</option>
+          <option value="en-US">English</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+        </select>
+      </label>
+    </footer>
+  </div>
+
+  <script type="module" src="./stickyNote.js"></script>
+</body>
+</html>
