@@ -45,8 +45,8 @@ body {
 }
 
 .note-topbar {
+  display: none;
   min-height: 42px;
-  display: grid;
   grid-template-columns: 42px 1fr 42px;
   align-items: center;
   padding: 0 4px;
@@ -54,10 +54,26 @@ body {
   border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 }
 
+.note-shell.note-editing .note-topbar {
+  display: grid;
+}
+
+body.ding-selected .note-topbar {
+  display: grid;
+}
+
+.note-shell.widget-selected .note-topbar {
+  display: grid;
+}
+
 .title {
   text-align: center;
   font-weight: 700;
   font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .icon-btn {
@@ -82,7 +98,8 @@ body {
   outline: none;
   overflow: auto;
   line-height: 1.3;
-  font-size: 32px;
+  font-size: 14px;
+  font-weight: 400;
   white-space: pre-wrap;
   color: #171717;
   -webkit-text-fill-color: #171717;
@@ -137,7 +154,7 @@ body.ding-selected .note-toolbar {
   background: var(--tool-btn-bg-hover);
 }
 
-.lang-wrap {
+.font-wrap {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -146,7 +163,7 @@ body.ding-selected .note-toolbar {
   color: var(--tool-btn-fg);
 }
 
-.lang-wrap select {
+.font-wrap select {
   appearance: none;
   -webkit-appearance: none;
   height: 26px;
@@ -159,7 +176,7 @@ body.ding-selected .note-toolbar {
   color-scheme: var(--select-scheme);
 }
 
-.lang-wrap select option {
+.font-wrap select option {
   background-color: var(--select-option-bg);
   color: var(--select-fg);
 }

@@ -13,8 +13,8 @@
   },
   "defaultConfig": {
     "noteUid": null,
-    "fontSize": 32,
-    "language": "auto"
+    "fontSize": 14,
+    "fontFamily": "Noto Sans, sans-serif"
   },
   "backend": {
     "command": "gjs",

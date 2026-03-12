@@ -7,16 +7,17 @@ class StickyNoteWidget {
         this.client = new DingClient({mode: 'widget'});
         this.config = {
             noteUid: null,
-            fontSize: 32,
-            language: 'auto',
+            fontSize: 14,
+            fontFamily: 'Noto Sans, sans-serif',
         };
 
         this.editor = document.getElementById('editor');
         this.noteShell = document.getElementById('note-shell');
+        this.title = this.noteShell.querySelector('.title');
         this.deletedState = document.getElementById('deleted-state');
         this.newButton = document.getElementById('btn-new');
         this.closeButton = document.getElementById('btn-close');
-        this.langSelect = document.getElementById('lang-select');
+        this.fontSelect = document.getElementById('font-select');
         this.toolbar = document.getElementById('toolbar');
 
         this._saveTimer = 0;
@@ -40,6 +41,8 @@ class StickyNoteWidget {
         const snapshot = await this.client.backendRequest('getSnapshot', {}).catch(() => null);
         if (snapshot)
             this._applySnapshot(snapshot);
+        else
+            this._updateHeaderFromText(this.editor.innerText ?? '');
     }
 
     _wireUi() {
@@ -54,6 +57,7 @@ class StickyNoteWidget {
         });
 
         this.editor.addEventListener('input', () => {
+            this._updateHeaderFromText(this.editor.innerText ?? '');
             this._scheduleSave();
         });
 
@@ -104,9 +108,9 @@ class StickyNoteWidget {
             this._scheduleSave();
         });
 
-        this.langSelect.addEventListener('change', () => {
-            this.config.language = this.langSelect.value;
-            this.editor.setAttribute('lang', this._resolveLanguage());
+        this.fontSelect.addEventListener('change', () => {
+            this.config.fontFamily = this.fontSelect.value;
+            this._applyFontFamily();
             this._saveConfig();
         });
     }
@@ -134,8 +138,6 @@ class StickyNoteWidget {
         this.client.onHostState(state => {
             this._hostState = state || null;
             this.noteShell.classList.toggle('widget-selected', !!state?.selected);
-            if (state?.locale && this.config.language === 'auto')
-                this.editor.setAttribute('lang', state.locale);
         });
 
         this.client.onConfigChanged?.(cfg => {
@@ -160,8 +162,14 @@ class StickyNoteWidget {
         this._setDeleted(deleted, !!snapshot.staleUid);
 
         if (!deleted && typeof snapshot.text === 'string') {
+            this._updateHeaderFromText(snapshot.text);
+            if (document.activeElement === this.editor)
+                return;
+
             if (this.editor.innerText !== snapshot.text)
                 this.editor.innerText = snapshot.text;
+        } else if (deleted) {
+            this._updateHeaderFromText('');
         }
     }
 
@@ -201,7 +209,7 @@ class StickyNoteWidget {
     }
 
     _setFontSize(size, save = true) {
-        const clamped = Math.max(14, Math.min(72, Number(size) || 32));
+        const clamped = Math.max(14, Math.min(72, Number(size) || 14));
         this.config.fontSize = clamped;
         this.editor.style.fontSize = `${clamped}px`;
         if (save)
@@ -210,21 +218,7 @@ class StickyNoteWidget {
 
     _applyConfig() {
         this._setFontSize(this.config.fontSize, false);
-
-        const language = this.config.language || 'auto';
-        if ([...this.langSelect.options].some(o => o.value === language))
-            this.langSelect.value = language;
-        else
-            this.langSelect.value = 'auto';
-
-        this.editor.setAttribute('lang', this._resolveLanguage());
-    }
-
-    _resolveLanguage() {
-        if (this.config.language && this.config.language !== 'auto')
-            return this.config.language;
-
-        return this._hostState?.locale || navigator.language || 'en-US';
+        this._applyFontFamily();
     }
 
     _setDeleted(deleted, staleUid) {
@@ -232,6 +226,8 @@ class StickyNoteWidget {
         this._setEditing(false);
         this.noteShell.classList.toggle('note-deleted', this._isDeleted);
         this.deletedState.hidden = !this._isDeleted;
+        if (this._isDeleted)
+            this._updateHeaderFromText('');
 
         if (this._isDeleted) {
             if (staleUid)
@@ -245,8 +241,34 @@ class StickyNoteWidget {
         this.client.patchConfig({
             noteUid: this.config.noteUid,
             fontSize: this.config.fontSize,
-            language: this.config.language,
+            fontFamily: this.config.fontFamily,
         }).catch(() => {});
+    }
+
+    _applyFontFamily() {
+        const fallback = 'Noto Sans, sans-serif';
+        const configured = this.config.fontFamily || fallback;
+        const selected = [...this.fontSelect.options]
+            .some(option => option.value === configured)
+            ? configured
+            : fallback;
+
+        this.fontSelect.value = selected;
+        this.config.fontFamily = selected;
+        this.editor.style.fontFamily = selected;
+    }
+
+    _updateHeaderFromText(text) {
+        if (!this.title)
+            return;
+
+        const normalized = String(text ?? '').replace(/\r/g, '');
+        const firstLine = normalized
+            .split('\n')
+            .map(line => line.trim())
+            .find(line => line.length > 0) ?? '';
+
+        this.title.textContent = firstLine || 'Sticky Note';
     }
 
     _setEditing(editing) {

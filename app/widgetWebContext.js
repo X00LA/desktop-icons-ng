@@ -566,8 +566,16 @@ const WebWidgetContext = class {
             const monitorIndex = Number.isInteger(inst.monitorIndex)
                 ? inst.monitorIndex
                 : 0;
+            const sourceFrame = manager.getInstanceFrame?.(instanceId);
+            const spawnOffsetPx = 24;
 
-            await manager.createInstanceForWidget(widgetId, {monitorIndex});
+            await manager.createInstanceForWidget(widgetId, {
+                monitorIndex,
+                x: sourceFrame ? sourceFrame.x + spawnOffsetPx : undefined,
+                y: sourceFrame ? sourceFrame.y + spawnOffsetPx : undefined,
+                inheritConsentFromInstanceId: instanceId,
+                selectAfterCreate: true,
+            });
             break;
         }
 
