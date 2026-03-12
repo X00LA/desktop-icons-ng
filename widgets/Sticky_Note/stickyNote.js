@@ -1,5 +1,7 @@
 import {DingClient} from './widgetHelper.js';
 
+const STICKY_WIDGET_ID = 'sticky.note';
+
 class StickyNoteWidget {
     constructor() {
         this.client = new DingClient({mode: 'widget'});
@@ -19,6 +21,8 @@ class StickyNoteWidget {
 
         this._saveTimer = 0;
         this._isDeleted = false;
+        this._isEditing = false;
+        this._deleteInFlight = false;
         this._hostState = null;
 
         this._wireUi();
@@ -40,24 +44,32 @@ class StickyNoteWidget {
 
     _wireUi() {
         this.editor.addEventListener('focus', () => {
+            this._setEditing(true);
             this.client.backendRequest('startEditing', {}).catch(() => {});
+        });
+
+        this.editor.addEventListener('blur', () => {
+            this._setEditing(false);
+            this._commit();
         });
 
         this.editor.addEventListener('input', () => {
             this._scheduleSave();
         });
 
-        this.newButton.addEventListener('click', () => {
-            this.client.log('[info] Use desktop add-widget (+) to create another sticky note widget');
+        this.newButton.addEventListener('click', event => {
+            event.preventDefault();
+            this._postHostMessage('createWidget', {widgetId: STICKY_WIDGET_ID});
         });
 
-        this.closeButton.addEventListener('click', () => {
-            this.client.backendRequest('deleteNote', {})
-                .then(result => {
-                    if (result?.ok)
-                        this._setDeleted(true, false);
-                })
-                .catch(() => {});
+        this.closeButton.addEventListener('click', event => {
+            event.preventDefault();
+            this._deleteWidgetAndNote();
+        });
+
+        this.toolbar.addEventListener('mousedown', event => {
+            // Keep focus in the editor while using toolbar buttons.
+            event.preventDefault();
         });
 
         this.toolbar.addEventListener('click', event => {
@@ -121,6 +133,7 @@ class StickyNoteWidget {
 
         this.client.onHostState(state => {
             this._hostState = state || null;
+            this.noteShell.classList.toggle('widget-selected', !!state?.selected);
             if (state?.locale && this.config.language === 'auto')
                 this.editor.setAttribute('lang', state.locale);
         });
@@ -166,9 +179,25 @@ class StickyNoteWidget {
     }
 
     _commit() {
+        if (this._isDeleted)
+            return;
+
         const text = this.editor.innerText ?? '';
         this.client.backendRequest('commitNote', {text})
             .catch(() => {});
+    }
+
+    _deleteWidgetAndNote() {
+        if (this._deleteInFlight)
+            return;
+
+        this._deleteInFlight = true;
+        this.client.backendRequest('deleteNote', {})
+            .catch(() => {})
+            .finally(() => {
+                this._postHostMessage('removeWidget');
+                this._deleteInFlight = false;
+            });
     }
 
     _setFontSize(size, save = true) {
@@ -200,6 +229,7 @@ class StickyNoteWidget {
 
     _setDeleted(deleted, staleUid) {
         this._isDeleted = !!deleted;
+        this._setEditing(false);
         this.noteShell.classList.toggle('note-deleted', this._isDeleted);
         this.deletedState.hidden = !this._isDeleted;
 
@@ -217,6 +247,30 @@ class StickyNoteWidget {
             fontSize: this.config.fontSize,
             language: this.config.language,
         }).catch(() => {});
+    }
+
+    _setEditing(editing) {
+        this._isEditing = !!editing && !this._isDeleted;
+        this.noteShell.classList.toggle('note-editing', this._isEditing);
+    }
+
+    _postHostMessage(type, extra = {}) {
+        const api = window?.ding;
+        if (!api || typeof api.post !== 'function')
+            return;
+
+        const instanceId =
+            typeof api.getInstanceId === 'function' ? api.getInstanceId() : api.instanceId;
+
+        try {
+            api.post({
+                type,
+                instanceId,
+                ...extra,
+            });
+        } catch (e) {
+            this.client.warn('Host message failed', type, e?.message ?? e);
+        }
     }
 }
 

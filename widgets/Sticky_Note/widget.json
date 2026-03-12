@@ -7,6 +7,10 @@
   "defaultHeight": 260,
   "author": "Sundeep Mediratta",
   "version": "0.1",
+  "chrome": {
+    "showCloseButton": false,
+    "showPrefsButton": false
+  },
   "defaultConfig": {
     "noteUid": null,
     "fontSize": 32,

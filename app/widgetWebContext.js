@@ -556,6 +556,32 @@ const WebWidgetContext = class {
             break;
         }
 
+        case 'createWidget': {
+            const widgetId = typeof payload?.widgetId === 'string'
+                ? payload.widgetId.trim()
+                : '';
+            if (!widgetId)
+                break;
+
+            const monitorIndex = Number.isInteger(inst.monitorIndex)
+                ? inst.monitorIndex
+                : 0;
+
+            await manager.createInstanceForWidget(widgetId, {monitorIndex});
+            break;
+        }
+
+        case 'removeWidget': {
+            // Widgets may remove only themselves.
+            if (manager.getSelectedInstanceId?.() === instanceId)
+                manager.deleteSelectedInstance?.();
+            else
+                manager.removeInstance?.(instanceId);
+
+            manager._stopWebkitIfUnneeded?.();
+            break;
+        }
+
         case 'closePreferences': {
             this.closePreferencesForInstance(instanceId);
             break;
