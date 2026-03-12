@@ -1,3 +1,5 @@
+/* eslint-disable no-restricted-globals */
+/* eslint-disable no-undef */
 import {DingClient} from './widgetHelper.js';
 
 const STICKY_WIDGET_ID = 'sticky.note';
@@ -34,7 +36,6 @@ class StickyNoteWidget {
         this._isDeleted = false;
         this._isEditing = false;
         this._deleteInFlight = false;
-        this._hostState = null;
 
         this._wireUi();
         this._wireClient();
@@ -168,13 +169,11 @@ class StickyNoteWidget {
                 return;
             }
 
-            if (name === 'deleted') {
+            if (name === 'deleted')
                 this._setDeleted(true, !!payload?.staleUid);
-            }
         });
 
         this.client.onHostState(state => {
-            this._hostState = state || null;
             this.noteShell.classList.toggle('widget-selected', !!state?.selected);
         });
 

@@ -67,7 +67,7 @@ body.ding-selected .note-shell,
 }
 
 .note-shell.note-editing .note-topbar,
-body.ding-selected .note-topbar,
+body.ding-selected .note-shell .note-topbar,
 .note-shell.widget-selected .note-topbar {
   min-height: 28px;
   grid-template-columns: 32px minmax(0, 1fr) auto auto;
@@ -89,7 +89,7 @@ body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
 }
 
 .note-shell.note-editing .title,
-body.ding-selected .title,
+body.ding-selected .note-shell .title,
 .note-shell.widget-selected .title {
   max-width: 100%;
   font-size: 12px;
@@ -104,12 +104,6 @@ body.ding-selected .note-shell .title,
 .note-shell:not(.note-editing) .title,
 body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
   grid-column: 1;
-}
-
-.note-shell.note-editing .note-topbar,
-body.ding-selected .note-topbar,
-.note-shell.widget-selected .note-topbar {
-  border-bottom-color: rgba(0, 0, 0, 0.07);
 }
 
 .title {
@@ -179,17 +173,14 @@ body.ding-selected #btn-close,
 body.ding-selected .color-tool,
 .note-shell.widget-selected #btn-new,
 .note-shell.widget-selected #btn-close {
-  display: inline-flex;
+  display: block;
   pointer-events: auto;
 }
 
-.note-shell.note-editing #btn-new,
-body.ding-selected #btn-new,
-.note-shell.widget-selected #btn-new,
-.note-shell.note-editing #btn-close,
-body.ding-selected #btn-close,
-.note-shell.widget-selected #btn-close {
-  display: block;
+.note-shell.note-editing .color-tool,
+body.ding-selected .color-tool,
+.note-shell.widget-selected .color-tool {
+  display: inline-flex;
 }
 
 .note-shell.note-editing .title,
@@ -238,14 +229,8 @@ body.ding-selected .note-shell .title,
   flex-wrap: nowrap;
 }
 
-.note-shell.note-editing .note-toolbar {
-  display: flex;
-}
-
-body.ding-selected .note-toolbar {
-  display: flex;
-}
-
+.note-shell.note-editing .note-toolbar,
+body.ding-selected .note-toolbar,
 .note-shell.widget-selected .note-toolbar {
   display: flex;
 }
@@ -254,7 +239,6 @@ body.ding-selected .note-toolbar {
   appearance: none;
   border: none;
   background: var(--tool-btn-bg);
-  border-radius: 6px;
   min-width: 0;
   width: 20px;
   height: 20px;
@@ -274,7 +258,6 @@ body.ding-selected .note-toolbar {
 .color-tool {
   grid-column: 3;
   grid-row: 1;
-  margin-right: 0;
   justify-self: end;
   align-items: center;
   gap: 2px;
@@ -348,10 +331,6 @@ body.ding-selected .note-toolbar {
 }
 
 @media (max-width: 320px) {
-  .font-wrap span {
-    display: none;
-  }
-
   .font-wrap select {
     max-width: 92px;
     flex-basis: 92px;
