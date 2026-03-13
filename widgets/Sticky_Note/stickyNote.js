@@ -67,6 +67,15 @@ class StickyNoteWidget {
 
         this.editor.addEventListener('input', () => {
             this._updateHeaderFromEditor();
+            this._updateToolbarState();
+        });
+
+        this.editor.addEventListener('click', () => {
+            this._updateToolbarState();
+        });
+
+        this.editor.addEventListener('keyup', () => {
+            this._updateToolbarState();
         });
 
         this.noteShell.addEventListener('click', event => {
@@ -156,6 +165,19 @@ class StickyNoteWidget {
         this.linkDialogBackdrop.addEventListener('click', event => {
             if (event.target === this.linkDialogBackdrop)
                 this._closeLinkDialog();
+        });
+
+        document.addEventListener('selectionchange', () => {
+            const selection = window.getSelection();
+            const anchorNode = selection?.anchorNode;
+            if (!anchorNode)
+                return;
+
+            if (!this.editor.contains(anchorNode) &&
+                !(anchorNode.nodeType === Node.ELEMENT_NODE && anchorNode === this.editor))
+                return;
+
+            this._updateToolbarState();
         });
     }
 
@@ -275,6 +297,8 @@ class StickyNoteWidget {
             this._applyStoredContent();
         else
             this._updateHeaderFromEditor();
+
+        this._updateToolbarState();
     }
 
     _applyStoredContent() {
@@ -282,6 +306,7 @@ class StickyNoteWidget {
         if (this.editor.innerHTML !== contentHtml)
             this.editor.innerHTML = contentHtml;
         this._updateHeaderFromEditor();
+        this._updateToolbarState();
     }
 
     _setFontSize(size, save = true) {
@@ -329,6 +354,53 @@ class StickyNoteWidget {
 
         this.title.textContent = firstLine || 'Sticky Note';
         return firstLine;
+    }
+
+    _updateToolbarState() {
+        const base = this._selectionBaseElement();
+        const currentList = base?.closest?.('ul, ol') ?? null;
+        const isChecklist = !!currentList?.classList?.contains('checklist');
+        const isBlockquote = !!base?.closest?.('blockquote');
+
+        const states = {
+            bold: this._queryCommandState('bold'),
+            italic: this._queryCommandState('italic'),
+            underline: this._queryCommandState('underline'),
+            strike: this._queryCommandState('strikeThrough'),
+            'align-left': this._queryCommandState('justifyLeft'),
+            'align-center': this._queryCommandState('justifyCenter'),
+            'align-right': this._queryCommandState('justifyRight'),
+            'list-ul': !!currentList && currentList.tagName.toLowerCase() === 'ul' && !isChecklist,
+            'list-ol': !!currentList && currentList.tagName.toLowerCase() === 'ol',
+            checklist: isChecklist,
+            blockquote: isBlockquote,
+            link: !!base?.closest?.('a'),
+        };
+
+        for (const element of this.noteShell.querySelectorAll('[data-action]')) {
+            const action = element.dataset.action;
+            element.classList.toggle('is-active', !!states[action]);
+        }
+    }
+
+    _selectionBaseElement() {
+        const selection = window.getSelection();
+        const anchor = selection?.anchorNode;
+        if (!anchor)
+            return null;
+
+        if (anchor.nodeType === Node.ELEMENT_NODE)
+            return anchor;
+
+        return anchor.parentElement;
+    }
+
+    _queryCommandState(command) {
+        try {
+            return !!document.queryCommandState(command);
+        } catch {
+            return false;
+        }
     }
 
     _sanitizeHeaderLine(line) {
