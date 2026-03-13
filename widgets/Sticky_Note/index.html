@@ -10,33 +10,26 @@
 <body>
   <div class="note-shell ding-selection-outline" id="note-shell">
     <header class="note-topbar">
-      <button id="btn-new" class="icon-btn" aria-label="Add note">+</button>
+      <button id="btn-new" class="icon-btn" aria-label="Add note"></button>
       <div class="title">Sticky Note</div>
-      <button id="btn-close" class="icon-btn" aria-label="Delete note">×</button>
-      <div class="color-tool" aria-label="Note color">
-        <button class="color-chip chip-yellow" data-color="yellow" title="Yellow"></button>
-        <button class="color-chip chip-pink" data-color="pink" title="Pink"></button>
-        <button class="color-chip chip-mint" data-color="mint" title="Mint"></button>
-        <button class="color-chip chip-blue" data-color="blue" title="Blue"></button>
-        <button class="color-chip chip-peach" data-color="peach" title="Peach"></button>
-        <button class="color-chip chip-lavender" data-color="lavender" title="Lavender"></button>
-      </div>
+      <button id="btn-close" class="icon-btn" aria-label="Delete note"></button>
     </header>
 
     <main id="editor" class="editor" contenteditable="true" spellcheck="true"></main>
 
     <footer class="note-toolbar" id="toolbar">
-      <button data-action="font-down" class="tool-btn" title="Smaller">a</button>
-      <button data-action="font-up" class="tool-btn" title="Larger">A</button>
-      <button data-action="bold" class="tool-btn" title="Bold"><b>B</b></button>
-      <button data-action="italic" class="tool-btn" title="Italic"><i>I</i></button>
-      <button data-action="underline" class="tool-btn" title="Underline"><u>U</u></button>
-      <button data-action="strike" class="tool-btn" title="Strike"><s>S</s></button>
-      <button data-action="align-left" class="tool-btn" title="Align left">L</button>
-      <button data-action="align-center" class="tool-btn" title="Align center">C</button>
-      <button data-action="align-right" class="tool-btn" title="Align right">R</button>
-      <button data-action="list-ul" class="tool-btn" title="Bulleted list">•</button>
-      <button data-action="list-ol" class="tool-btn" title="Numbered list">1.</button>
+      <button data-action="font-down" class="tool-btn tool-btn-icon" title="Smaller" aria-label="Smaller"></button>
+      <button data-action="font-up" class="tool-btn tool-btn-icon" title="Larger" aria-label="Larger"></button>
+      <button data-action="bold" class="tool-btn tool-btn-icon" title="Bold" aria-label="Bold"></button>
+      <button data-action="italic" class="tool-btn tool-btn-icon" title="Italic" aria-label="Italic"></button>
+      <button data-action="underline" class="tool-btn tool-btn-icon" title="Underline" aria-label="Underline"></button>
+      <button data-action="strike" class="tool-btn tool-btn-icon" title="Strike" aria-label="Strike"></button>
+      <button data-action="align-left" class="tool-btn tool-btn-icon" title="Align left" aria-label="Align left"></button>
+      <button data-action="align-center" class="tool-btn tool-btn-icon" title="Align center" aria-label="Align center"></button>
+      <button data-action="align-right" class="tool-btn tool-btn-icon" title="Align right" aria-label="Align right"></button>
+      <button data-action="list-ul" class="tool-btn tool-btn-icon" title="Bulleted list" aria-label="Bulleted list"></button>
+      <button data-action="list-ol" class="tool-btn tool-btn-icon" title="Numbered list" aria-label="Numbered list"></button>
+      <button data-action="checklist" class="tool-btn tool-btn-icon" title="Checklist" aria-label="Checklist"></button>
       <label class="font-wrap">
         <span>Font</span>
         <select id="font-select">
@@ -65,11 +58,30 @@
       <button data-action="heading-1" class="tool-btn tool-btn-wide" title="Heading 1">H1</button>
       <button data-action="heading-2" class="tool-btn tool-btn-wide" title="Heading 2">H2</button>
       <button data-action="heading-3" class="tool-btn tool-btn-wide" title="Heading 3">H3</button>
-      <button data-action="link" class="tool-btn tool-btn-wide" title="Insert link">Link</button>
-      <button data-action="blockquote" class="tool-btn tool-btn-wide" title="Block quote">"</button>
-      <button data-action="checklist" class="tool-btn tool-btn-wide" title="Checklist">[]</button>
-      <button data-action="clear-format" class="tool-btn tool-btn-wide" title="Clear formatting">Tx</button>
+      <button data-action="link" class="tool-btn tool-btn-wide tool-btn-icon" title="Insert link" aria-label="Insert link"></button>
+      <button data-action="blockquote" class="tool-btn tool-btn-wide tool-btn-icon" title="Block quote" aria-label="Block quote"></button>
+      <button data-action="clear-format" class="tool-btn tool-btn-wide tool-btn-icon" title="Clear formatting" aria-label="Clear formatting"></button>
+      <div class="color-tool" aria-label="Note color">
+        <button class="color-chip chip-yellow" data-color="yellow" title="Yellow"></button>
+        <button class="color-chip chip-pink" data-color="pink" title="Pink"></button>
+        <button class="color-chip chip-mint" data-color="mint" title="Mint"></button>
+        <button class="color-chip chip-blue" data-color="blue" title="Blue"></button>
+        <button class="color-chip chip-peach" data-color="peach" title="Peach"></button>
+        <button class="color-chip chip-lavender" data-color="lavender" title="Lavender"></button>
+      </div>
     </footer>
+
+    <div class="link-dialog-backdrop" id="link-dialog-backdrop" hidden>
+      <div class="link-dialog" role="dialog" aria-modal="true" aria-labelledby="link-dialog-title">
+        <div class="link-dialog-title" id="link-dialog-title">Link URL</div>
+        <input id="link-input" class="link-input" type="url" placeholder="https://example.com" />
+        <div class="link-dialog-actions">
+          <button id="link-remove" class="tool-btn link-dialog-btn" type="button">Unlink</button>
+          <button id="link-cancel" class="tool-btn link-dialog-btn" type="button">Cancel</button>
+          <button id="link-apply" class="tool-btn link-dialog-btn" type="button">Apply</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./stickyNote.js"></script>

@@ -16,7 +16,7 @@ class StickyNoteWidget {
         this.client = new DingClient({mode: 'widget'});
         this.config = {
             contentHtml: '',
-            fontSize: 14,
+            fontSize: 17,
             fontFamily: DEFAULT_FONT,
             noteColor: 'yellow',
         };
@@ -29,9 +29,15 @@ class StickyNoteWidget {
         this.closeButton = document.getElementById('btn-close');
         this.fontSelect = document.getElementById('font-select');
         this.toolbars = Array.from(this.noteShell.querySelectorAll('.note-toolbar'));
+        this.linkDialogBackdrop = document.getElementById('link-dialog-backdrop');
+        this.linkInput = document.getElementById('link-input');
+        this.linkApplyButton = document.getElementById('link-apply');
+        this.linkCancelButton = document.getElementById('link-cancel');
+        this.linkRemoveButton = document.getElementById('link-remove');
 
         this._isEditing = false;
         this._ignoreConfigUpdate = false;
+        this._savedRange = null;
 
         this._wireUi();
         this._wireClient();
@@ -51,13 +57,26 @@ class StickyNoteWidget {
             this._setEditing(true);
         });
 
-        this.editor.addEventListener('blur', () => {
+        this.editor.addEventListener('blur', event => {
+            const nextFocus = event.relatedTarget;
+            if (nextFocus && this.linkDialogBackdrop.contains(nextFocus))
+                return;
             this._setEditing(false);
             this._commit();
         });
 
         this.editor.addEventListener('input', () => {
             this._updateHeaderFromEditor();
+        });
+
+        this.noteShell.addEventListener('click', event => {
+            const anchor = event.target?.closest?.('a');
+            if (!anchor)
+                return;
+
+            // Never let note links navigate the widget webview.
+            event.preventDefault();
+            event.stopPropagation();
         });
 
         this.editor.addEventListener('click', event => {
@@ -115,11 +134,41 @@ class StickyNoteWidget {
             this._applyFontFamily();
             this._saveConfig();
         });
+
+        this.linkApplyButton.addEventListener('click', () => {
+            this._applyLinkDialog();
+        });
+        this.linkCancelButton.addEventListener('click', () => {
+            this._closeLinkDialog();
+        });
+        this.linkRemoveButton.addEventListener('click', () => {
+            this._applyLinkRemoval();
+        });
+        this.linkInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this._applyLinkDialog();
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                this._closeLinkDialog();
+            }
+        });
+        this.linkDialogBackdrop.addEventListener('click', event => {
+            if (event.target === this.linkDialogBackdrop)
+                this._closeLinkDialog();
+        });
     }
 
     _wireClient() {
         this.client.onHostState(state => {
-            this.noteShell.classList.toggle('widget-selected', !!state?.selected);
+            const selected = !!state?.selected;
+            this.noteShell.classList.toggle('widget-selected', selected);
+            if (!selected) {
+                if (this._isEditing)
+                    this._commit();
+                this._setEditing(false);
+                this._closeLinkDialog();
+            }
         });
 
         this.client.onConfigChanged?.(config => {
@@ -295,23 +344,13 @@ class StickyNoteWidget {
     }
 
     _insertLink() {
-        const selection = window.getSelection();
-        const selectedText = selection?.toString()?.trim() ?? '';
-        const currentHref = selection?.anchorNode?.parentElement?.closest?.('a')?.getAttribute('href') ?? 'https://';
-        const href = window.prompt('Link URL', currentHref);
-        if (href === null)
-            return;
-
-        const url = href.trim();
-        if (!url) {
-            document.execCommand('unlink');
-            return;
-        }
-
-        if (!selectedText)
-            document.execCommand('insertHTML', false, `<a href="${this._escapeAttribute(url)}">${this._escapeHtml(url)}</a>`);
-        else
-            document.execCommand('createLink', false, url);
+        this._savedRange = this._captureRange();
+        const anchor = this._closestAnchor();
+        this.linkInput.value = anchor?.getAttribute('href') ?? 'https://';
+        this.linkDialogBackdrop.hidden = false;
+        this.linkRemoveButton.hidden = !anchor;
+        this.linkInput.focus();
+        this.linkInput.select();
     }
 
     _toggleChecklist() {
@@ -341,9 +380,34 @@ class StickyNoteWidget {
         document.execCommand('unlink');
 
         const selection = window.getSelection();
-        const block = selection?.anchorNode?.parentElement?.closest?.('blockquote,h1,h2,h3');
-        if (block)
-            this._formatBlock('div');
+        const anchor = selection?.anchorNode;
+        const base = anchor?.nodeType === Node.ELEMENT_NODE ? anchor : anchor?.parentElement;
+        if (!base)
+            return;
+
+        const block = base.closest('blockquote,h1,h2,h3,li');
+        if (!block)
+            return;
+
+        if (block.tagName?.toLowerCase() === 'li') {
+            const list = block.closest('ul, ol');
+            if (!list)
+                return;
+
+            const paragraph = document.createElement('p');
+            paragraph.innerHTML = block.innerHTML;
+            list.parentNode?.insertBefore(paragraph, list.nextSibling);
+            block.remove();
+            if (!list.querySelector('li'))
+                list.remove();
+            this._placeCaretAtEnd(paragraph);
+            return;
+        }
+
+        const paragraph = document.createElement('p');
+        paragraph.innerHTML = block.innerHTML;
+        block.replaceWith(paragraph);
+        this._placeCaretAtEnd(paragraph);
     }
 
     _closestList() {
@@ -353,9 +417,116 @@ class StickyNoteWidget {
         return base?.closest?.('ul, ol') ?? null;
     }
 
+    _closestAnchor() {
+        const selection = window.getSelection();
+        const anchor = selection?.anchorNode;
+        const base = anchor?.nodeType === Node.ELEMENT_NODE ? anchor : anchor?.parentElement;
+        return base?.closest?.('a') ?? null;
+    }
+
+    _captureRange() {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0)
+            return null;
+        return selection.getRangeAt(0).cloneRange();
+    }
+
+    _restoreRange() {
+        if (!this._savedRange)
+            return;
+
+        const selection = window.getSelection();
+        if (!selection)
+            return;
+
+        selection.removeAllRanges();
+        selection.addRange(this._savedRange);
+    }
+
+    _unwrapElement(element) {
+        const parent = element?.parentNode;
+        if (!parent)
+            return;
+
+        while (element.firstChild)
+            parent.insertBefore(element.firstChild, element);
+        parent.removeChild(element);
+    }
+
+    _applyLinkDialog() {
+        const url = this.linkInput.value.trim();
+        this._closeLinkDialog(false);
+        this.editor.focus();
+        this._restoreRange();
+
+        const anchor = this._closestAnchor();
+        const selectedText = window.getSelection()?.toString() ?? '';
+
+        if (!url) {
+            if (anchor)
+                this._unwrapElement(anchor);
+            else
+                document.execCommand('unlink');
+            return;
+        }
+
+        if (anchor) {
+            anchor.setAttribute('href', url);
+            if (!anchor.textContent?.trim())
+                anchor.textContent = url;
+        } else if (!selectedText.trim()) {
+            document.execCommand(
+                'insertHTML',
+                false,
+                `<a href="${this._escapeAttribute(url)}">${this._escapeHtml(url)}</a>`
+            );
+        } else {
+            document.execCommand('createLink', false, url);
+        }
+
+        this._savedRange = null;
+        this._commit();
+    }
+
+    _applyLinkRemoval() {
+        this._closeLinkDialog(false);
+        this.editor.focus();
+        this._restoreRange();
+
+        const anchor = this._closestAnchor();
+        if (anchor)
+            this._unwrapElement(anchor);
+        else
+            document.execCommand('unlink');
+
+        this._savedRange = null;
+        this._commit();
+    }
+
+    _closeLinkDialog(clearRange = true) {
+        this.linkDialogBackdrop.hidden = true;
+        this.linkInput.value = '';
+        if (clearRange)
+            this._savedRange = null;
+    }
+
+    _placeCaretAtEnd(element) {
+        const selection = window.getSelection();
+        if (!selection)
+            return;
+
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
     _setEditing(editing) {
         this._isEditing = !!editing;
         this.noteShell.classList.toggle('note-editing', this._isEditing);
+        if (!this._isEditing)
+            this._closeLinkDialog();
     }
 
     _toCssFontStack(stack) {

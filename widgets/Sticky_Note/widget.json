@@ -13,7 +13,7 @@
   },
   "defaultConfig": {
     "contentHtml": "",
-    "fontSize": 14,
+    "fontSize": 17,
     "fontFamily": "Noto Sans, sans-serif",
     "noteColor": "yellow",
     "noteTitle": ""
