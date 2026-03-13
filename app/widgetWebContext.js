@@ -133,6 +133,44 @@ const WebWidgetContext = class {
         webView.set_hexpand(true);
         webView.set_vexpand(true);
 
+        webView.connect('decide-policy', (_view, decision, decisionType) => {
+            const navType = WebKit.PolicyDecisionType?.NAVIGATION_ACTION;
+            const newWindowType = WebKit.PolicyDecisionType?.NEW_WINDOW_ACTION;
+            if (decisionType !== navType && decisionType !== newWindowType)
+                return false;
+
+            const navigationAction = decision?.get_navigation_action?.() ?? null;
+            const requestUri =
+                navigationAction?.get_request?.()?.get_uri?.() ??
+                decision?.get_request?.()?.get_uri?.() ??
+                '';
+
+            if (!requestUri)
+                return false;
+
+            let parsedUri;
+            try {
+                parsedUri = GLib.Uri.parse(requestUri, GLib.UriFlags.NONE);
+            } catch {
+                return false;
+            }
+
+            const scheme = parsedUri?.get_scheme?.()?.toLowerCase?.() ?? '';
+            if (scheme === 'ding-widget')
+                return false;
+
+            if (scheme !== 'http' && scheme !== 'https')
+                return false;
+
+            decision.ignore?.();
+
+            const inst = this._widgetManager?.getInstance?.(instanceId);
+            if (inst)
+                void this._openExternalLinkForWidget(inst, {url: requestUri});
+
+            return true;
+        });
+
         return webView;
     }
 
@@ -590,6 +628,11 @@ const WebWidgetContext = class {
             break;
         }
 
+        case 'openExternalLink': {
+            await this._openExternalLinkForWidget(inst, payload);
+            break;
+        }
+
         case 'closePreferences': {
             this.closePreferencesForInstance(instanceId);
             break;
@@ -653,6 +696,44 @@ const WebWidgetContext = class {
         }, 'out');
 
         this._routeAndPost(payload?.mode, inst, reply);
+    }
+
+    async _openExternalLinkForWidget(inst, payload) {
+        const rawUrl = typeof payload?.url === 'string' ? payload.url.trim() : '';
+        if (!rawUrl)
+            return;
+
+        let parsedUri;
+        try {
+            parsedUri = GLib.Uri.parse(rawUrl, GLib.UriFlags.NONE);
+        } catch (error) {
+            console.warn('Widget openExternalLink rejected invalid URL:', rawUrl, error);
+            return;
+        }
+
+        const scheme = parsedUri?.get_scheme?.()?.toLowerCase?.() ?? '';
+        if (scheme !== 'http' && scheme !== 'https') {
+            console.warn('Widget openExternalLink rejected scheme:', scheme || '<none>');
+            return;
+        }
+
+        const escapedUrl = GLib.markup_escape_text(rawUrl, -1);
+        const allowed = await this._widgetManager._asyncAskYesNo(
+            _('Open link in browser?'),
+            _('The widget wants to open this link in your browser:\n\n') +
+            `<tt>${escapedUrl}</tt>`,
+            true,
+            this._mainApp.get_active_window?.() ?? null
+        );
+
+        if (!allowed)
+            return;
+
+        try {
+            this._desktopIconsUtil.trySpawn(null, ['xdg-open', rawUrl], null);
+        } catch (error) {
+            console.error('Failed to open external link:', rawUrl, error);
+        }
     }
 
     _postToWidget(inst, msg) {

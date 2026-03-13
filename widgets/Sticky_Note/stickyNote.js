@@ -39,6 +39,8 @@ class StickyNoteWidget {
         this._isEditing = false;
         this._ignoreConfigUpdate = false;
         this._savedRange = null;
+        this._linkPressTimeoutId = 0;
+        this._suppressNextLinkClick = false;
 
         this._wireUi();
         this._wireClient();
@@ -75,14 +77,69 @@ class StickyNoteWidget {
             this._updateToolbarState();
         });
 
-        this.noteShell.addEventListener('click', event => {
-            const anchor = event.target?.closest?.('a');
+        this.noteShell.addEventListener('mousedown', event => {
+            const anchor = this._closestAnchorFromNode(event.target);
             if (!anchor)
                 return;
 
-            // Never let note links navigate the widget webview.
+            if (event.button === 2) {
+                event.preventDefault();
+                event.stopPropagation();
+                this._openLinkEditorForAnchor(anchor);
+                return;
+            }
+
+            if (event.button !== 0)
+                return;
+
+            const url = anchor.getAttribute('href')?.trim();
+            if (!url)
+                return;
+
+            this._clearPendingLinkPress();
+            this._linkPressTimeoutId = window.setTimeout(() => {
+                this._linkPressTimeoutId = 0;
+                this._suppressNextLinkClick = true;
+                this._openLinkEditorForAnchor(anchor);
+            }, 425);
+        });
+
+        this.noteShell.addEventListener('mouseup', event => {
+            const anchor = this._closestAnchorFromNode(event.target);
+            if (!anchor)
+                return;
+
+            if (event.button !== 0)
+                return;
+            this._clearPendingLinkPress();
+        });
+
+        this.noteShell.addEventListener('click', event => {
+            const anchor = this._closestAnchorFromNode(event.target);
+            if (!anchor)
+                return;
+
+            if (!this._suppressNextLinkClick)
+                return;
+
             event.preventDefault();
             event.stopPropagation();
+            this._suppressNextLinkClick = false;
+        }, true);
+
+        this.noteShell.addEventListener('contextmenu', event => {
+            const anchor = this._closestAnchorFromNode(event.target);
+            if (!anchor)
+                return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            this._clearPendingLinkPress();
+            this._openLinkEditorForAnchor(anchor);
+        });
+
+        this.noteShell.addEventListener('mouseleave', () => {
+            this._clearPendingLinkPress();
         });
 
         this.editor.addEventListener('click', event => {
@@ -187,6 +244,8 @@ class StickyNoteWidget {
                     this._commit();
                 this._setEditing(false);
                 this._closeLinkDialog();
+                this._clearPendingLinkPress();
+                this._suppressNextLinkClick = false;
             }
         });
 
@@ -302,6 +361,7 @@ class StickyNoteWidget {
         const contentHtml = typeof this.config.contentHtml === 'string' ? this.config.contentHtml : '';
         if (this.editor.innerHTML !== contentHtml)
             this.editor.innerHTML = contentHtml;
+        this._normalizeLinks();
         this._updateHeaderFromEditor();
         this._updateToolbarState();
     }
@@ -422,6 +482,20 @@ class StickyNoteWidget {
         this.linkInput.select();
     }
 
+    _openLinkEditorForAnchor(anchor) {
+        if (!anchor)
+            return;
+
+        const range = document.createRange();
+        range.selectNodeContents(anchor);
+        this._savedRange = range;
+        this.linkInput.value = anchor.getAttribute('href') ?? 'https://';
+        this.linkDialogBackdrop.hidden = false;
+        this.linkRemoveButton.hidden = false;
+        this.linkInput.focus();
+        this.linkInput.select();
+    }
+
     _toggleChecklist() {
         document.execCommand('insertUnorderedList');
         const list = this._closestList();
@@ -489,7 +563,11 @@ class StickyNoteWidget {
     _closestAnchor() {
         const selection = window.getSelection();
         const anchor = selection?.anchorNode;
-        const base = anchor?.nodeType === Node.ELEMENT_NODE ? anchor : anchor?.parentElement;
+        return this._closestAnchorFromNode(anchor);
+    }
+
+    _closestAnchorFromNode(node) {
+        const base = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
         return base?.closest?.('a') ?? null;
     }
 
@@ -529,7 +607,9 @@ class StickyNoteWidget {
         this._restoreRange();
 
         const anchor = this._closestAnchor();
-        const selectedText = window.getSelection()?.toString() ?? '';
+        const selection = window.getSelection();
+        const selectedText = selection?.toString() ?? '';
+        const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
 
         if (!url) {
             if (anchor)
@@ -544,15 +624,19 @@ class StickyNoteWidget {
             if (!anchor.textContent?.trim())
                 anchor.textContent = url;
         } else if (!selectedText.trim()) {
-            document.execCommand(
-                'insertHTML',
-                false,
-                `<a href="${this._escapeAttribute(url)}">${this._escapeHtml(url)}</a>`
-            );
+            if (range) {
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.textContent = url;
+                range.deleteContents();
+                range.insertNode(link);
+                this._placeCaretAfter(link);
+            }
         } else {
-            document.execCommand('createLink', false, url);
+            this._wrapRangeWithLink(range, url);
         }
 
+        this._normalizeLinks();
         this._savedRange = null;
         this._commit();
     }
@@ -579,6 +663,21 @@ class StickyNoteWidget {
             this._savedRange = null;
     }
 
+    _clearPendingLinkPress() {
+        if (!this._linkPressTimeoutId)
+            return;
+
+        window.clearTimeout(this._linkPressTimeoutId);
+        this._linkPressTimeoutId = 0;
+    }
+
+    _normalizeLinks() {
+        for (const anchor of this.editor.querySelectorAll('a')) {
+            anchor.setAttribute('contenteditable', 'false');
+            anchor.setAttribute('draggable', 'false');
+        }
+    }
+
     _placeCaretAtEnd(element) {
         const selection = window.getSelection();
         if (!selection)
@@ -589,6 +688,42 @@ class StickyNoteWidget {
         range.collapse(false);
         selection.removeAllRanges();
         selection.addRange(range);
+    }
+
+    _placeCaretAfter(element) {
+        const selection = window.getSelection();
+        if (!selection || !element?.parentNode)
+            return;
+
+        const range = document.createRange();
+        range.setStartAfter(element);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    _wrapRangeWithLink(range, url) {
+        if (!range)
+            return;
+
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+
+        try {
+            const fragment = range.extractContents();
+            link.appendChild(fragment);
+            range.insertNode(link);
+            this._placeCaretAfter(link);
+            return;
+        } catch {
+            // Fallback for awkward partial selections across nodes.
+        }
+
+        document.execCommand(
+            'insertHTML',
+            false,
+            `<a href="${this._escapeAttribute(url)}">${this._escapeHtml(range.toString())}</a>`
+        );
     }
 
     _setEditing(editing) {
