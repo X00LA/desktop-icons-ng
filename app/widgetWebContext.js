@@ -134,8 +134,14 @@ const WebWidgetContext = class {
         webView.set_vexpand(true);
 
         webView.connect('decide-policy', (_view, decision, decisionType) => {
+            const downloadType = WebKit.PolicyDecisionType?.DOWNLOAD_ACTION;
             const navType = WebKit.PolicyDecisionType?.NAVIGATION_ACTION;
             const newWindowType = WebKit.PolicyDecisionType?.NEW_WINDOW_ACTION;
+            if (decisionType === downloadType) {
+                decision.ignore?.();
+                return true;
+            }
+
             if (decisionType !== navType && decisionType !== newWindowType)
                 return false;
 
@@ -169,6 +175,21 @@ const WebWidgetContext = class {
                 void this._openExternalLinkForWidget(inst, {url: requestUri});
 
             return true;
+        });
+
+        webView.connect('context-menu', (_view, contextMenu, _event, _hitTestResult) => {
+            const forbiddenActions = new Set([
+                WebKit.ContextMenuAction?.DOWNLOAD_LINK_TO_DISK,
+                WebKit.ContextMenuAction?.DOWNLOAD_IMAGE_TO_DISK,
+                WebKit.ContextMenuAction?.DOWNLOAD_VIDEO_TO_DISK,
+                WebKit.ContextMenuAction?.DOWNLOAD_AUDIO_TO_DISK,
+                WebKit.ContextMenuAction?.SAVE_PAGE,
+                WebKit.ContextMenuAction?.RELOAD,
+            ].filter(action => action !== undefined && action !== null));
+
+            this._filterWidgetContextMenu(contextMenu, forbiddenActions);
+
+            return false;
         });
 
         return webView;
@@ -720,8 +741,8 @@ const WebWidgetContext = class {
         const escapedUrl = GLib.markup_escape_text(rawUrl, -1);
         const allowed = await this._widgetManager._asyncAskYesNo(
             _('Open link in browser?'),
-            _('The widget wants to open this link in your browser:\n\n') +
-            `<tt>${escapedUrl}</tt>`,
+            `${_('The widget wants to open this link in your browser:\n\n')
+            }<tt>${escapedUrl}</tt>`,
             true,
             this._mainApp.get_active_window?.() ?? null
         );
@@ -733,6 +754,37 @@ const WebWidgetContext = class {
             this._desktopIconsUtil.trySpawn(null, ['xdg-open', rawUrl], null);
         } catch (error) {
             console.error('Failed to open external link:', rawUrl, error);
+        }
+    }
+
+    _filterWidgetContextMenu(contextMenu, forbiddenActions) {
+        if (!contextMenu)
+            return;
+
+        const items = contextMenu.get_items();
+        if (!items)
+            return;
+
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (!item)
+                continue;
+
+            const submenu = item.get_submenu?.() ?? null;
+            if (submenu)
+                this._filterWidgetContextMenu(submenu, forbiddenActions);
+
+            const stockAction = item.get_stock_action?.();
+            const label = item.get_label?.()?.toLowerCase?.() ?? '';
+
+            // Match by either the ID (StockAction) or by text keywords
+            const isForbidden = forbiddenActions.has(stockAction) ||
+                            label.includes('download') ||
+                            label.includes('save as') ||
+                            label.includes('reload');
+
+            if (isForbidden)
+                contextMenu.remove(item);
         }
     }
 
