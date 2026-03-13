@@ -21,6 +21,29 @@ import {HtmlWidgetHost, WidgetApi} from '../dependencies/localFiles.js';
 
 export {WebWidgetContext};
 
+const ForbiddenActions = new Set([
+    WebKit.ContextMenuAction?.OPEN_LINK_IN_NEW_WINDOW,
+    WebKit.ContextMenuAction?.DOWNLOAD_LINK_TO_DISK,
+    WebKit.ContextMenuAction?.OPEN_IMAGE_IN_NEW_WINDOW,
+    WebKit.ContextMenuAction?.DOWNLOAD_IMAGE_TO_DISK,
+    WebKit.ContextMenuAction?.OPEN_FRAME_IN_NEW_WINDOW,
+    WebKit.ContextMenuAction?.GO_BACK,
+    WebKit.ContextMenuAction?.GO_FORWARD,
+    WebKit.ContextMenuAction?.STOP,
+    WebKit.ContextMenuAction?.RELOAD,
+    WebKit.ContextMenuAction?.OPEN_VIDEO_IN_NEW_WINDOW,
+    WebKit.ContextMenuAction?.OPEN_AUDIO_IN_NEW_WINDOW,
+    WebKit.ContextMenuAction?.INSPECT_ELEMENT,
+    WebKit.ContextMenuAction?.TOGGLE_MEDIA_CONTROLS,
+    WebKit.ContextMenuAction?.TOGGLE_MEDIA_LOOP,
+    WebKit.ContextMenuAction?.ENTER_VIDEO_FULLSCREEN,
+    WebKit.ContextMenuAction?.MEDIA_PLAY,
+    WebKit.ContextMenuAction?.MEDIA_PAUSE,
+    WebKit.ContextMenuAction?.MEDIA_MUTE,
+    WebKit.ContextMenuAction?.DOWNLOAD_VIDEO_TO_DISK,
+    WebKit.ContextMenuAction?.DOWNLOAD_AUDIO_TO_DISK,
+].filter(action => action !== undefined && action !== null));
+
 /**
  * WebWidgetContext
  *
@@ -177,20 +200,14 @@ const WebWidgetContext = class {
             return true;
         });
 
-        webView.connect('context-menu', (_view, contextMenu, _event, _hitTestResult) => {
-            const forbiddenActions = new Set([
-                WebKit.ContextMenuAction?.DOWNLOAD_LINK_TO_DISK,
-                WebKit.ContextMenuAction?.DOWNLOAD_IMAGE_TO_DISK,
-                WebKit.ContextMenuAction?.DOWNLOAD_VIDEO_TO_DISK,
-                WebKit.ContextMenuAction?.DOWNLOAD_AUDIO_TO_DISK,
-                WebKit.ContextMenuAction?.SAVE_PAGE,
-                WebKit.ContextMenuAction?.RELOAD,
-            ].filter(action => action !== undefined && action !== null));
+        webView.connect(
+            'context-menu',
+            (_view, contextMenu, _event, _hitTestResult) => {
+                this._filterWidgetContextMenu(contextMenu, ForbiddenActions);
 
-            this._filterWidgetContextMenu(contextMenu, forbiddenActions);
-
-            return false;
-        });
+                return false;
+            }
+        );
 
         return webView;
     }
@@ -762,15 +779,19 @@ const WebWidgetContext = class {
             return;
 
         const items = contextMenu.get_items();
+
         if (!items)
             return;
 
+        // Iterate through the items
         for (let i = 0; i < items.length; i++) {
             const item = items[i];
+
             if (!item)
                 continue;
 
             const submenu = item.get_submenu?.() ?? null;
+
             if (submenu)
                 this._filterWidgetContextMenu(submenu, forbiddenActions);
 
@@ -779,9 +800,9 @@ const WebWidgetContext = class {
 
             // Match by either the ID (StockAction) or by text keywords
             const isForbidden = forbiddenActions.has(stockAction) ||
-                            label.includes('download') ||
-                            label.includes('save as') ||
-                            label.includes('reload');
+                label.includes('download') ||
+                label.includes('new window') ||
+                label.includes('reload');
 
             if (isForbidden)
                 contextMenu.remove(item);
