@@ -217,6 +217,86 @@ body.ding-selected .note-shell .title,
   -webkit-text-fill-color: #171717 !important;
 }
 
+.editor p {
+  margin: 0;
+}
+
+.editor h1,
+.editor h2,
+.editor h3,
+.editor blockquote {
+  margin: 0;
+}
+
+.editor h1 {
+  font-size: 1.25em;
+}
+
+.editor h2 {
+  font-size: 1.15em;
+}
+
+.editor h3 {
+  font-size: 1.05em;
+}
+
+.editor blockquote {
+  border-left: 2px solid rgba(0, 0, 0, 0.18);
+  padding-left: 0.55em;
+  opacity: 0.9;
+}
+
+.editor ul,
+.editor ol {
+  margin: 0;
+  padding-left: 1.35em;
+  list-style-position: outside;
+}
+
+.editor li {
+  margin: 0;
+}
+
+.editor ul.checklist {
+  list-style: none;
+  padding-left: 1.55em;
+}
+
+.editor ul.checklist > li {
+  position: relative;
+}
+
+.editor ul.checklist > li::before {
+  content: "\25a1";
+  position: absolute;
+  left: -1.2em;
+  top: 0;
+  font-size: 0.9em;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+
+.editor ul.checklist > li.checked::before {
+  content: "\2611";
+}
+
+.editor ul.checklist > li.checked {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.editor [align="left"] {
+  text-align: left;
+}
+
+.editor [align="center"] {
+  text-align: center;
+}
+
+.editor [align="right"] {
+  text-align: right;
+}
+
 .note-toolbar {
   display: none;
   min-height: 28px;
@@ -249,6 +329,16 @@ body.ding-selected .note-toolbar,
   color: var(--tool-btn-fg);
   padding: 0;
   border-radius: 5px;
+}
+
+.tool-btn-wide {
+  width: 30px;
+  flex: 0 0 30px;
+  font-size: 10px;
+}
+
+.note-toolbar-secondary {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .tool-btn:hover {
@@ -335,28 +425,4 @@ body.ding-selected .note-toolbar,
     max-width: 92px;
     flex-basis: 92px;
   }
-}
-
-.deleted-state {
-  margin: 12px;
-  border: 1px solid rgba(125, 0, 0, 0.25);
-  border-radius: 10px;
-  background: rgba(255, 236, 236, 0.8);
-  padding: 10px 12px;
-}
-
-.deleted-title {
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.deleted-body {
-  font-size: 13px;
-  opacity: 0.9;
-}
-
-.note-shell.note-deleted .editor,
-.note-shell.note-deleted .note-toolbar {
-  opacity: 0.45;
-  pointer-events: none;
 }

@@ -1,10 +1,10 @@
 {
   "id": "sticky.note",
   "name": "Sticky Note",
-  "description": "Single sticky note backed by EDS memos",
+  "description": "Single sticky note stored in widget config",
   "kind": "html",
   "defaultWidth": 360,
-  "defaultHeight": 260,
+  "defaultHeight": 300,
   "author": "Sundeep Mediratta",
   "version": "0.1",
   "chrome": {
@@ -12,16 +12,10 @@
     "showPrefsButton": false
   },
   "defaultConfig": {
-    "noteUid": null,
+    "contentHtml": "",
     "fontSize": 14,
     "fontFamily": "Noto Sans, sans-serif",
-    "noteColor": "yellow"
-  },
-  "backend": {
-    "command": "gjs",
-    "argv": [
-      "-m",
-      "../notesBackend.js"
-    ]
+    "noteColor": "yellow",
+    "noteTitle": ""
   }
 }
