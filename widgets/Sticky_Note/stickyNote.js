@@ -39,8 +39,6 @@ class StickyNoteWidget {
         this._isEditing = false;
         this._ignoreConfigUpdate = false;
         this._savedRange = null;
-        this._linkPressTimeoutId = 0;
-        this._suppressNextLinkClick = false;
 
         this._wireUi();
         this._wireClient();
@@ -88,20 +86,6 @@ class StickyNoteWidget {
                 this._openLinkEditorForAnchor(anchor);
                 return;
             }
-
-            if (event.button !== 0)
-                return;
-
-            const url = anchor.getAttribute('href')?.trim();
-            if (!url)
-                return;
-
-            this._clearPendingLinkPress();
-            this._linkPressTimeoutId = window.setTimeout(() => {
-                this._linkPressTimeoutId = 0;
-                this._suppressNextLinkClick = true;
-                this._openLinkEditorForAnchor(anchor);
-            }, 425);
         });
 
         this.noteShell.addEventListener('mouseup', event => {
@@ -111,20 +95,6 @@ class StickyNoteWidget {
 
             if (event.button !== 0)
                 return;
-            this._clearPendingLinkPress();
-        });
-
-        this.noteShell.addEventListener('click', event => {
-            const anchor = this._closestAnchorFromNode(event.target);
-            if (!anchor)
-                return;
-
-            if (!this._suppressNextLinkClick)
-                return;
-
-            event.preventDefault();
-            event.stopPropagation();
-            this._suppressNextLinkClick = false;
         }, true);
 
         this.noteShell.addEventListener('contextmenu', event => {
@@ -134,12 +104,7 @@ class StickyNoteWidget {
 
             event.preventDefault();
             event.stopPropagation();
-            this._clearPendingLinkPress();
             this._openLinkEditorForAnchor(anchor);
-        });
-
-        this.noteShell.addEventListener('mouseleave', () => {
-            this._clearPendingLinkPress();
         });
 
         this.editor.addEventListener('click', event => {
@@ -244,8 +209,6 @@ class StickyNoteWidget {
                     this._commit();
                 this._setEditing(false);
                 this._closeLinkDialog();
-                this._clearPendingLinkPress();
-                this._suppressNextLinkClick = false;
             }
         });
 
@@ -661,14 +624,6 @@ class StickyNoteWidget {
         this.linkInput.value = '';
         if (clearRange)
             this._savedRange = null;
-    }
-
-    _clearPendingLinkPress() {
-        if (!this._linkPressTimeoutId)
-            return;
-
-        window.clearTimeout(this._linkPressTimeoutId);
-        this._linkPressTimeoutId = 0;
     }
 
     _normalizeLinks() {
