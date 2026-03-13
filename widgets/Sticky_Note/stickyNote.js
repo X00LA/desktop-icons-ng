@@ -29,6 +29,7 @@ class StickyNoteWidget {
         this.closeButton = document.getElementById('btn-close');
         this.fontSelect = document.getElementById('font-select');
         this.toolbars = Array.from(this.noteShell.querySelectorAll('.note-toolbar'));
+        this.actionButtons = Array.from(this.noteShell.querySelectorAll('[data-action]'));
         this.linkDialogBackdrop = document.getElementById('link-dialog-backdrop');
         this.linkInput = document.getElementById('link-input');
         this.linkApplyButton = document.getElementById('link-apply');
@@ -70,10 +71,6 @@ class StickyNoteWidget {
             this._updateToolbarState();
         });
 
-        this.editor.addEventListener('click', () => {
-            this._updateToolbarState();
-        });
-
         this.editor.addEventListener('keyup', () => {
             this._updateToolbarState();
         });
@@ -90,16 +87,16 @@ class StickyNoteWidget {
 
         this.editor.addEventListener('click', event => {
             const item = event.target?.closest?.('ul.checklist > li');
-            if (!item)
-                return;
+            if (item) {
+                const rect = item.getBoundingClientRect();
+                if ((event.clientX - rect.left) <= 22) {
+                    event.preventDefault();
+                    item.classList.toggle('checked');
+                    this._commit();
+                }
+            }
 
-            const rect = item.getBoundingClientRect();
-            if ((event.clientX - rect.left) > 22)
-                return;
-
-            event.preventDefault();
-            item.classList.toggle('checked');
-            this._commit();
+            this._updateToolbarState();
         });
 
         this.newButton.addEventListener('click', event => {
@@ -377,7 +374,7 @@ class StickyNoteWidget {
             link: !!base?.closest?.('a'),
         };
 
-        for (const element of this.noteShell.querySelectorAll('[data-action]')) {
+        for (const element of this.actionButtons) {
             const action = element.dataset.action;
             element.classList.toggle('is-active', !!states[action]);
         }

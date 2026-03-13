@@ -17,7 +17,7 @@
 
     <main id="editor" class="editor" contenteditable="true" spellcheck="true"></main>
 
-    <footer class="note-toolbar" id="toolbar">
+    <footer class="note-toolbar">
       <button data-action="font-down" class="tool-btn tool-btn-icon" title="Smaller" aria-label="Smaller"></button>
       <button data-action="font-up" class="tool-btn tool-btn-icon" title="Larger" aria-label="Larger"></button>
       <button data-action="bold" class="tool-btn tool-btn-icon" title="Bold" aria-label="Bold"></button>
@@ -31,8 +31,7 @@
       <button data-action="list-ol" class="tool-btn tool-btn-icon" title="Numbered list" aria-label="Numbered list"></button>
       <button data-action="checklist" class="tool-btn tool-btn-icon" title="Checklist" aria-label="Checklist"></button>
       <label class="font-wrap">
-        <span>Font</span>
-        <select id="font-select">
+        <select id="font-select" aria-label="Font family">
           <option value="Noto Sans, sans-serif">Sans</option>
           <option value="Noto Serif, serif">Serif</option>
           <option value="Noto Sans Mono, monospace">Mono</option>
@@ -54,7 +53,7 @@
       </label>
     </footer>
 
-    <footer class="note-toolbar note-toolbar-secondary" id="toolbar-secondary">
+    <footer class="note-toolbar note-toolbar-secondary">
       <button data-action="heading-1" class="tool-btn tool-btn-wide" title="Heading 1">H1</button>
       <button data-action="heading-2" class="tool-btn tool-btn-wide" title="Heading 2">H2</button>
       <button data-action="heading-3" class="tool-btn tool-btn-wide" title="Heading 3">H3</button>

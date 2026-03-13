@@ -4,25 +4,19 @@
   --ink: #1f1f1f;
   --line: rgba(0, 0, 0, 0.18);
   --toolbar-bg: rgba(255, 255, 255, 0.22);
-  --tool-btn-bg: rgba(255, 255, 255, 0.45);
-  --tool-btn-bg-hover: rgba(255, 255, 255, 0.68);
   --tool-btn-fg: #171717;
   --select-bg: rgba(255, 255, 255, 0.9);
   --select-fg: #171717;
   --select-border: rgba(0, 0, 0, 0.2);
-  --select-option-bg: #fffef2;
   --select-scheme: light;
 }
 
 body[data-theme="dark"] {
   --toolbar-bg: rgba(24, 24, 28, 0.5);
-  --tool-btn-bg: rgba(50, 52, 58, 0.92);
-  --tool-btn-bg-hover: rgba(70, 72, 82, 0.96);
   --tool-btn-fg: #f2f2f2;
   --select-bg: rgba(30, 30, 34, 0.95);
   --select-fg: #f2f2f2;
   --select-border: rgba(255, 255, 255, 0.22);
-  --select-option-bg: #1f2024;
   --select-scheme: dark;
 }
 
@@ -77,24 +71,6 @@ body.ding-selected .note-shell .note-topbar,
   border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 }
 
-.note-shell:not(.note-editing) .note-topbar,
-body:not(.ding-selected) .note-shell:not(.widget-selected) .note-topbar {
-  border-bottom: none;
-}
-
-.note-shell:not(.note-editing) .title,
-body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
-  max-width: calc(100% - 16px);
-  font-size: 17px;
-}
-
-.note-shell.note-editing .title,
-body.ding-selected .note-shell .title,
-.note-shell.widget-selected .title {
-  max-width: 100%;
-  font-size: 17px;
-}
-
 .note-shell.note-editing .title,
 body.ding-selected .note-shell .title,
 .note-shell.widget-selected .title {
@@ -113,7 +89,7 @@ body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
   align-self: center;
   text-align: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 17px;
   min-width: 0;
   max-width: calc(100% - 16px);
   overflow: hidden;
@@ -131,7 +107,6 @@ body:not(.ding-selected) .note-shell:not(.widget-selected) .title {
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  font-size: 34px;
   line-height: 1;
   cursor: pointer;
   padding: 0;
@@ -379,11 +354,6 @@ body.ding-selected .note-toolbar,
   mask-size: contain;
 }
 
-.tool-btn-wide.tool-btn-icon::before {
-  width: 14px;
-  height: 14px;
-}
-
 .tool-btn-icon[data-action="font-down"]::before {
   -webkit-mask-image: url("./icons/font-smaller-symbolic.svg");
   mask-image: url("./icons/font-smaller-symbolic.svg");
@@ -469,16 +439,6 @@ body.ding-selected .note-toolbar,
 
 .note-toolbar-secondary {
   border-top: none;
-}
-
-.note-toolbar-secondary .tool-btn {
-  width: 22px;
-  flex: 0 0 22px;
-}
-
-.note-toolbar-secondary .tool-btn-wide {
-  width: 28px;
-  flex: 0 0 28px;
 }
 
 .note-toolbar-secondary .tool-btn-icon::before {
@@ -578,10 +538,6 @@ body[data-theme="dark"] .color-chip.is-active {
   position: relative;
   z-index: 3;
   padding-left: 4px;
-}
-
-.font-wrap span {
-  display: none;
 }
 
 .font-wrap select {
