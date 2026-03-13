@@ -26,6 +26,7 @@ class StickyNoteWidget {
         this.title = this.noteShell.querySelector('.title');
         this.newButton = document.getElementById('btn-new');
         this.colorButtons = Array.from(this.noteShell.querySelectorAll('[data-color]'));
+        this.editButton = document.getElementById('btn-edit');
         this.closeButton = document.getElementById('btn-close');
         this.fontSelect = document.getElementById('font-select');
         this.toolbars = Array.from(this.noteShell.querySelectorAll('.note-toolbar'));
@@ -54,16 +55,15 @@ class StickyNoteWidget {
     }
 
     _wireUi() {
-        this.editor.addEventListener('focus', () => {
-            this._setEditing(true);
-        });
-
         this.editor.addEventListener('blur', event => {
+            if (!this._isEditing)
+                return;
             const nextFocus = event.relatedTarget;
+            if (nextFocus === this.editButton)
+                return;
             if (nextFocus && this.linkDialogBackdrop.contains(nextFocus))
                 return;
-            this._setEditing(false);
-            this._commit();
+            this._exitEditing();
         });
 
         this.editor.addEventListener('input', () => {
@@ -79,32 +79,6 @@ class StickyNoteWidget {
             const anchor = this._closestAnchorFromNode(event.target);
             if (!anchor)
                 return;
-
-            if (event.button === 2) {
-                event.preventDefault();
-                event.stopPropagation();
-                this._openLinkEditorForAnchor(anchor);
-                return;
-            }
-        });
-
-        this.noteShell.addEventListener('mouseup', event => {
-            const anchor = this._closestAnchorFromNode(event.target);
-            if (!anchor)
-                return;
-
-            if (event.button !== 0)
-                return;
-        }, true);
-
-        this.noteShell.addEventListener('contextmenu', event => {
-            const anchor = this._closestAnchorFromNode(event.target);
-            if (!anchor)
-                return;
-
-            event.preventDefault();
-            event.stopPropagation();
-            this._openLinkEditorForAnchor(anchor);
         });
 
         this.editor.addEventListener('click', event => {
@@ -124,6 +98,14 @@ class StickyNoteWidget {
         this.newButton.addEventListener('click', event => {
             event.preventDefault();
             this._postHostMessage('createWidget', {widgetId: STICKY_WIDGET_ID});
+        });
+
+        this.editButton.addEventListener('click', event => {
+            event.preventDefault();
+            if (this._isEditing)
+                this._exitEditing();
+            else
+                this._enterEditing();
         });
 
         this.closeButton.addEventListener('click', event => {
@@ -205,10 +187,7 @@ class StickyNoteWidget {
             const selected = !!state?.selected;
             this.noteShell.classList.toggle('widget-selected', selected);
             if (!selected) {
-                if (this._isEditing)
-                    this._commit();
-                this._setEditing(false);
-                this._closeLinkDialog();
+                this._exitEditing({commit: this._isEditing});
             }
         });
 
@@ -227,6 +206,9 @@ class StickyNoteWidget {
     }
 
     _runToolbarAction(action) {
+        if (!this._isEditing)
+            return;
+
         this.editor.focus();
 
         switch (action) {
@@ -436,6 +418,8 @@ class StickyNoteWidget {
     }
 
     _insertLink() {
+        if (!this._isEditing)
+            this._enterEditing({focusEditor: false});
         this._savedRange = this._captureRange();
         const anchor = this._closestAnchor();
         this.linkInput.value = anchor?.getAttribute('href') ?? 'https://';
@@ -449,6 +433,8 @@ class StickyNoteWidget {
         if (!anchor)
             return;
 
+        if (!this._isEditing)
+            this._enterEditing({focusEditor: false});
         const range = document.createRange();
         range.selectNodeContents(anchor);
         this._savedRange = range;
@@ -626,9 +612,30 @@ class StickyNoteWidget {
             this._savedRange = null;
     }
 
+    _enterEditing({focusEditor = true} = {}) {
+        if (this._isEditing)
+            return;
+
+        this._setEditing(true);
+        if (!focusEditor)
+            return;
+
+        this.editor.focus();
+        this._placeCaretAtEnd(this.editor);
+    }
+
+    _exitEditing({commit = true} = {}) {
+        if (commit && this._isEditing)
+            this._commit();
+        this._setEditing(false);
+    }
+
     _normalizeLinks() {
         for (const anchor of this.editor.querySelectorAll('a')) {
-            anchor.setAttribute('contenteditable', 'false');
+            if (this._isEditing)
+                anchor.removeAttribute('contenteditable');
+            else
+                anchor.setAttribute('contenteditable', 'false');
             anchor.setAttribute('draggable', 'false');
         }
     }
@@ -684,6 +691,10 @@ class StickyNoteWidget {
     _setEditing(editing) {
         this._isEditing = !!editing;
         this.noteShell.classList.toggle('note-editing', this._isEditing);
+        this.editor.setAttribute('contenteditable', this._isEditing ? 'true' : 'false');
+        this.editor.spellcheck = this._isEditing;
+        this.editButton.classList.toggle('is-active', this._isEditing);
+        this._normalizeLinks();
         if (!this._isEditing)
             this._closeLinkDialog();
     }
