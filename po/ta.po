@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-02-02 05:01+0000\n"
+"PO-Revision-Date: 2026-03-16 14:09+0000\n"
 "Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
 "memory@weblate.org>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/gtk4-desktop-icons-"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.16-dev\n"
+"X-Generator: Weblate 5.17-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -362,7 +362,7 @@ msgstr "காப்பகத்தை உருவாக்கவும்"
 
 #: app/autoAr.js:571
 msgid "Archive name"
-msgstr "காப்பகத்தின் பெயர்"
+msgstr "காப்பக பெயர்"
 
 #: app/autoAr.js:604
 msgid "Password"
@@ -436,7 +436,7 @@ msgstr "பெயர்"
 
 #: app/desktopManager.js:1501
 msgid "Name Z-A"
-msgstr "பெயர் Z-A"
+msgstr "பெயர் ஔ-அ"
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
@@ -492,7 +492,7 @@ msgstr "சின்னங்களை ஒழுங்கமைக்கவு�
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
-msgstr "ஏற்பாடு செய்…"
+msgstr "மூலம் வரிசை…"
 
 #: app/desktopManager.js:1546
 msgid "Show Desktop In GNOME Files"
@@ -500,7 +500,7 @@ msgstr "க்னோம் கோப்புகளில் டெச்க்�
 
 #: app/desktopManager.js:1547
 msgid "Open In Terminal"
-msgstr "டெர்மினலில் திற"
+msgstr "முனையத்தில் திற"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
@@ -508,7 +508,7 @@ msgstr "பின்னணியை மாற்று…"
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
-msgstr "டெச்க்டாப் படவுரு அமைப்புகள்"
+msgstr "பணிமேடை படவுரு அமைப்புகள்"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
@@ -557,7 +557,7 @@ msgstr "உடைந்த சிம்லிங்க் என்பதால�
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
-msgstr "கோப்பை திறப்பதில் தோல்வி"
+msgstr "கோப்பைத் திறப்பதில் தோல்வி"
 
 #: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
@@ -573,7 +573,7 @@ msgstr "${appName} இந்த வகை கோப்புகளைத் த�
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
-msgstr "உடைந்த டெச்க்டாப் கோப்பு"
+msgstr "உடைந்த திரைப்பலக கோப்பு"
 
 #: app/fileItem.js:351
 msgid ""
@@ -606,7 +606,7 @@ msgid ""
 msgstr ""
 "\n"
 "<b>\"பிறர் அணுகல்\", \"படிக்க மட்டும்\" அல்லது \"எதுவுமில்லை\" என்பதில் அனுமதிகளை "
-"அமைக்கவும்</b>"
+"அமை</b>"
 
 #: app/fileItem.js:363
 msgid ""
@@ -640,7 +640,7 @@ msgstr "அனைத்தையும் திற..."
 
 #: app/fileItemMenu.js:308
 msgid "Run"
-msgstr "ஓடு"
+msgstr "இயக்கு"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
@@ -684,7 +684,7 @@ msgstr "ஒரு நிரலாக இயக்கவும்"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
-msgstr "ச்கிரிப்டுகள்"
+msgstr "கைஉரைகள்"
 
 #: app/fileItemMenu.js:359
 msgid "Cut"

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-01-11 05:01+0000\n"
+"PO-Revision-Date: 2026-02-27 06:09+0000\n"
 "Last-Translator: Daniel Zhang <xiaozhangshiw@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/gtk4-desktop-icons-ng/gtk4-maintenance-44-branch/zh_Hans/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.15.1\n"
+"X-Generator: Weblate 5.16.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -263,7 +263,7 @@ msgstr "重命名"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
-msgstr "GNOME AutoAr软件包未安装"
+msgstr "软件包 AutoAr 未安装"
 
 #: app/autoAr.js:72
 msgid ""
@@ -539,7 +539,7 @@ msgstr "无法创建文档"
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
 msgid "Home"
-msgstr "主目录"
+msgstr "主文件夹"
 
 #: app/fileItem.js:267
 msgid "Broken Link"
@@ -843,7 +843,7 @@ msgstr "图标大小"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
 msgid "Set the size for the desktop icons."
-msgstr "设置桌面图标大小。"
+msgstr "设置桌面图标的大小."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:30
 msgid "Show personal folder"
@@ -867,7 +867,7 @@ msgstr "新图标开始角"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:41
 msgid "Set the corner from where the icons will start to be placed."
-msgstr "设置图标开始放置的角落。"
+msgstr "设定图标将开始放置的角落."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:45
 msgid "Show external drives in the desktop"
@@ -907,7 +907,7 @@ msgstr "当执行拖拽时，在网格中用半透明矩形标记图标将被放
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:65
 msgid "Sort Special Folders - Home/Trash Drives."
-msgstr "排序特殊文件夹 - 主目录/回收站驱动器。"
+msgstr "排序特殊文件夹 - 主目录/回收站驱动器."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:66
 msgid ""
@@ -943,7 +943,7 @@ msgstr "始终保持图标堆叠，将相似类型分组"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:85
 msgid "Type of Files to not Stack"
-msgstr "不堆叠的文件类型"
+msgstr "无法堆叠的文件类型"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:86
 msgid "An Array of strings types, Don't Stack these types of files"
