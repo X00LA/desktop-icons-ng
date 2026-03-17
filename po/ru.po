@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-01-06 19:19+0000\n"
-"Last-Translator: dinos <ecg-diagnostic@mail.ru>\n"
+"PO-Revision-Date: 2026-03-02 11:09+0000\n"
+"Last-Translator: Кирилл <09plf5@gmail.com>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/ru/>\n"
 "Language: ru\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.15.1\n"
+"X-Generator: Weblate 5.16.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -178,7 +178,7 @@ msgstr "Никогда"
 
 #: app/adwPreferencesWindow.js:270
 msgid "Show a context menu item to delete permanently"
-msgstr "Добавить пункт в контекстное меню «Удалить безвозвратно»"
+msgstr "Добавить пункт «Удалить безвозвратно» в контекстное меню"
 
 #: app/adwPreferencesWindow.js:271
 msgid "Show hidden files"
@@ -275,8 +275,8 @@ msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"Для возможности работы со сжатыми файлами установите file-roller и/или gir-"
-"1.2-gnomeAutoAr"
+"Для работы со сжатыми файлами установите file-roller и/или gir-1.2-"
+"gnomeAutoAr"
 
 #: app/autoAr.js:203
 msgid "Extracting files"
@@ -377,19 +377,19 @@ msgstr "Создать"
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
-msgstr "Совместимые со всеми операционными системами."
+msgstr "Совместим со всеми операционными системами."
 
 #: app/autoAr.js:694
 msgid "Password protected .zip, must be installed on Windows and Mac."
-msgstr "Защищённые паролем ZIP-архивы, требующие установки на Windows и Mac."
+msgstr "Защищённый паролем .zip, требует установки на Windows и Mac."
 
 #: app/autoAr.js:700
 msgid "Smaller archives but Linux and Mac only."
-msgstr "Архивы меньшего размера, совместимые только с Linux и Mac."
+msgstr "Архив меньшего размера, совместим только с Linux и Mac."
 
 #: app/autoAr.js:706
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr "Архивы меньшего размера, требующие установки на Windows и Mac."
+msgstr "Архив меньшего размера, требует установки на Windows и Mac."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
@@ -417,7 +417,7 @@ msgstr "Выбрать действие для файлового менедже
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr "Ошибка создания SymLink"
+msgstr "Ошибка создания символической ссылки"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
@@ -425,7 +425,7 @@ msgstr "Не удалось создать символическую ссылк
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr "Очистить текущую подборку перед новым поиском"
+msgstr "Очистить текущую выборку перед новым поиском"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
@@ -433,27 +433,27 @@ msgstr "Поиск файлов на рабочем столе"
 
 #: app/desktopManager.js:1500
 msgid "Name"
-msgstr "Название"
+msgstr "Названию"
 
 #: app/desktopManager.js:1501
 msgid "Name Z-A"
-msgstr "Названия от Я до А"
+msgstr "Названию от Я до А"
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
-msgstr "Время изменения"
+msgstr "Времени изменения"
 
 #: app/desktopManager.js:1503
 msgid "Type"
-msgstr "Тип"
+msgstr "Типу"
 
 #: app/desktopManager.js:1504
 msgid "Size"
-msgstr "Размер"
+msgstr "Размеру"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
-msgstr "Сохранить порядок…"
+msgstr "Сохранить упорядоченными…"
 
 #: app/desktopManager.js:1511
 msgid "Keep Stacked by Type…"
@@ -461,7 +461,7 @@ msgstr "Сохранить сгруппированными по типу…"
 
 #: app/desktopManager.js:1512
 msgid "Sort Home/Drives/Trash…"
-msgstr "Сортировать Домашняя папка/Диски/Корзина…"
+msgstr "Сортировать домашнюю папку/диски/корзину…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -525,7 +525,7 @@ msgstr "Это окно открыто. Пожалуйста, переключи
 
 #: app/desktopManager.js:1615
 msgid "Settings"
-msgstr "Параметры"
+msgstr "Настройки"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
@@ -657,7 +657,7 @@ msgstr "Открыть"
 
 #: app/fileItemMenu.js:321 app/fileItemMenu.js:325
 msgid "Extract Here"
-msgstr "Извлечь здесь"
+msgstr "Извлечь сюда"
 
 #: app/fileItemMenu.js:327
 msgid "Extract To..."
