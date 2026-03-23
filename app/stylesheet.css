@@ -11,10 +11,9 @@
 .file-item {
     padding: 2px;
     border-radius: 10px;
-}
-
-.file-item-hover {
-   background-color: rgba(238, 238, 238, 0.2);
+    border-style: solid;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
 }
 
 .not-found {
