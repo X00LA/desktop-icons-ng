@@ -28,7 +28,6 @@ const GLib = imports.gi.GLib;
 const GObject = imports.gi.GObject;
 const Pango = imports.gi.Pango;
 const GdkPixbuf = imports.gi.GdkPixbuf;
-const Cairo = imports.gi.cairo;
 
 const dndClipboardUtils = imports.dndClipboardUtils;
 const DesktopIconsUtil = imports.desktopIconsUtil;
