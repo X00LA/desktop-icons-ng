@@ -18,8 +18,11 @@
 /* exported DesktopGrid */
 'use strict';
 const GLib = imports.gi.GLib;
+const GObject = imports.gi.GObject;
+const Gsk = imports.gi.Gsk;
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
+const Graphene = imports.gi.Graphene;
 
 const Prefs = imports.preferences;
 const Enums = imports.enums;
@@ -93,20 +96,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this.gridGlobalRectangle = new Gdk.Rectangle();
         this.setDropDestination(this._container);
 
-        this._selectedList = null;
-
-        this._paintContainer = new Gtk.DrawingArea();
+        this._paintContainer = new PaintContainer(this);
         this._container.put(this._paintContainer, 0, 0);
-        this._paintContainer.set_draw_func((area, cr, width, height) => {
-            Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
-                red: this._desktopManager.selectColor.red,
-                green: this._desktopManager.selectColor.green,
-                blue: this._desktopManager.selectColor.blue,
-                alpha: 0.6,
-            }));
-            this._doDrawRubberBand(cr);
-            cr.$dispose();
-        });
         this.setGridStatus();
         this._window.set_default_size(this._windowWidth, this._windowHeight);
         this._window.set_size_request(this._windowWidth, this._windowHeight);
@@ -227,9 +218,8 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             this._container.margin_start = this._marginRight;
             this._container.margin_end = this._marginLeft;
         }
-        this._paintContainer.set_size_request(this._windowWidth - this._marginLeft - this._marginRight, this._windowHeight - this._marginTop - this._marginBottom);
-        this._paintContainer.set_content_width(this._windowWidth - this._marginLeft - this._marginRight);
-        this._paintContainer.set_content_height(this._windowHeight - this._marginTop - this._marginBottom);
+        this._paintContainer.setSize(this._windowWidth - this._marginLeft - this._marginRight,
+            this._windowHeight - this._marginTop - this._marginBottom);
     }
 
     setGridStatus() {
@@ -307,13 +297,11 @@ var DesktopGrid = class extends SignalManager.SignalManager {
 
     highLightGridAt(x, y) {
         let selected = this.getGridAt(x, y, false);
-        this._selectedList = [selected];
-        this._paintContainer.queue_draw();
+        this._paintContainer.selectedList = [selected];
     }
 
     unHighLightGrids() {
-        this._selectedList = null;
-        this._paintContainer.queue_draw();
+        this._paintContainer.selectedList = null;
     }
 
     _getGridCoordinates(x, y) {
@@ -343,8 +331,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
 
     refreshDrag(selectedList, ox, oy) {
         if (selectedList === null) {
-            this._selectedList = null;
-            this._paintContainer.queue_draw();
+            this._paintContainer.selectedList = null;
             return;
         }
         let newSelectedList = [];
@@ -357,80 +344,20 @@ var DesktopGrid = class extends SignalManager.SignalManager {
             }
         }
         if (newSelectedList.length == 0) {
-            if (this._selectedList !== null) {
-                this._selectedList = null;
-                this._paintContainer.queue_draw();
-            }
+            this._paintContainer.selectedList = null;
             return;
         }
-        if (this._selectedList !== null) {
-            if ((newSelectedList[0][0] == this._selectedList[0][0]) && (newSelectedList[0][1] == this._selectedList[0][1])) {
+        if (this._paintContainer.selectedList !== null) {
+            if (newSelectedList[0][0] === this._paintContainer.selectedList[0][0] &&
+                newSelectedList[0][1] === this._paintContainer.selectedList[0][1]) {
                 return;
             }
         }
-        this._selectedList = newSelectedList;
-        this._paintContainer.queue_draw();
+        this._paintContainer.selectedList = newSelectedList;
     }
 
     queue_draw() {
         this._paintContainer.queue_draw();
-    }
-
-    _roundedRectangle(cr, x, y, width, height, radius) {
-        radius = Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2);
-        const right = x + width;
-        const bottom = y + height;
-
-        cr.newPath();
-        cr.arc(x + radius, y + radius, radius, Math.PI, 1.5 * Math.PI);
-        cr.arc(right - radius, y + radius, radius, 1.5 * Math.PI, 2 * Math.PI);
-        cr.arc(right - radius, bottom - radius, radius, 0, 0.5 * Math.PI);
-        cr.arc(x + radius, bottom - radius, radius, 0.5 * Math.PI, Math.PI);
-        cr.closePath();
-    }
-
-    _doDrawRubberBand(cr) {
-        if (this._desktopManager.rubberBand && this._desktopManager.selectionRectangle) {
-            if (!this.gridGlobalRectangle.intersect(this._desktopManager.selectionRectangle)[0]) {
-                return;
-            }
-            let [xInit, yInit] = this.coordinatesGlobalToLocal(this._desktopManager.x1, this._desktopManager.y1);
-            let [xFin, yFin] = this.coordinatesGlobalToLocal(this._desktopManager.x2, this._desktopManager.y2);
-
-            this._roundedRectangle(cr, xInit + 0.5, yInit + 0.5, xFin - xInit, yFin - yInit, 5);
-            Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
-                red: this._desktopManager.selectColor.red,
-                green: this._desktopManager.selectColor.green,
-                blue: this._desktopManager.selectColor.blue,
-                alpha: 0.2,
-            })
-            );
-            cr.fill();
-            cr.setLineWidth(1);
-            this._roundedRectangle(cr, xInit + 0.5, yInit + 0.5, xFin - xInit, yFin - yInit, 5);
-            Gdk.cairo_set_source_rgba(cr, new Gdk.RGBA({
-                red: this._desktopManager.selectColor.red,
-                green: this._desktopManager.selectColor.green,
-                blue: this._desktopManager.selectColor.blue,
-                alpha: 0.8,
-            })
-            );
-            cr.stroke();
-        }
-        if (this._desktopManager.showDropPlace && (this._selectedList !== null)) {
-            for (let [x, y] of this._selectedList) {
-                this._roundedRectangle(cr, x + 0.5, y + 0.5, this._elementWidth, this._elementHeight, 10);
-                let color = this._desktopManager.selectColor;
-                color.alpha = 0.4;
-                Gdk.cairo_set_source_rgba(cr, color);
-                cr.fill();
-                cr.setLineWidth(0.5);
-                this._roundedRectangle(cr, x + 0.5, y + 0.5, this._elementWidth, this._elementHeight, 10);
-                color.alpha = 1.0;
-                Gdk.cairo_set_source_rgba(cr, color);
-                cr.stroke();
-            }
-        }
     }
 
     getDistance(x, y) {
@@ -608,3 +535,130 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         return this._window;
     }
 };
+
+class PaintContainer extends Gtk.Widget {
+    static {
+        GObject.registerClass(this);
+    }
+
+    constructor(desktopGrid) {
+        super();
+        this._desktopGrid = desktopGrid;
+        this._selectedList = null;
+        this._width = 0;
+        this._height = 0;
+    }
+
+    get selectedList() {
+        return this._selectedList;
+    }
+
+    set selectedList(value) {
+        if (this._selectedList === value)
+            return;
+
+        this._selectedList = value;
+        this.queue_draw();
+    }
+
+    setSize(width, height) {
+        this._width = width;
+        this._height = height;
+        this.queue_resize();
+    }
+
+    vfunc_measure(orientation, forSize) {
+        if (orientation === Gtk.Orientation.HORIZONTAL) {
+            return [this._width, this._width, -1, -1];
+        } else {
+            return [this._height, this._height, -1, -1];
+        }
+    }
+
+    vfunc_snapshot(snapshot) {
+        const dm = this._desktopGrid._desktopManager;
+        const grid = this._desktopGrid;
+
+        if (dm.rubberBand && dm.selectionRectangle) {
+            if (grid.gridGlobalRectangle.intersect(dm.selectionRectangle)[0]) {
+                let [xInit, yInit] = grid.coordinatesGlobalToLocal(dm.x1, dm.y1);
+                let [xFin, yFin] = grid.coordinatesGlobalToLocal(dm.x2, dm.y2);
+
+                const fillColor = new Gdk.RGBA();
+                fillColor.red = dm.selectColor.red;
+                fillColor.green = dm.selectColor.green;
+                fillColor.blue = dm.selectColor.blue;
+                fillColor.alpha = 0.3;
+
+                const borderColor = new Gdk.RGBA();
+                borderColor.red = dm.selectColor.red;
+                borderColor.green = dm.selectColor.green;
+                borderColor.blue = dm.selectColor.blue;
+                borderColor.alpha = 1.0;
+
+                this._snapshotRoundedRect(snapshot,
+                    xInit, yInit, xFin - xInit, yFin - yInit,
+                    5, fillColor, borderColor, 1);
+            }
+        }
+
+        if (dm.showDropPlace && this._selectedList !== null) {
+            for (let [x, y] of this._selectedList) {
+                const fillColor = new Gdk.RGBA();
+                fillColor.red = dm.selectColor.red;
+                fillColor.green = dm.selectColor.green;
+                fillColor.blue = dm.selectColor.blue;
+                fillColor.alpha = 0.4;
+
+                const borderColor = new Gdk.RGBA();
+                borderColor.red = dm.selectColor.red;
+                borderColor.green = dm.selectColor.green;
+                borderColor.blue = dm.selectColor.blue;
+                borderColor.alpha = 1.0;
+
+                this._snapshotRoundedRect(snapshot,
+                    x, y, grid._elementWidth, grid._elementHeight,
+                    10, fillColor, borderColor, 0.5);
+            }
+        }
+    }
+
+    _snapshotRoundedRect(snapshot, x, y, width, height, radius, fillColor, borderColor, borderWidth) {
+        // Normalise negative dimensions (rubber band dragged in reverse)
+        if (width < 0) {
+            x += width;
+            width = -width;
+        }
+        if (height < 0) {
+            y += height;
+            height = -height;
+        }
+        radius = Math.min(radius, width / 2, height / 2);
+
+        const rect = new Graphene.Rect();
+        rect.init(x, y, width, height);
+
+        const roundedRect = new Gsk.RoundedRect();
+        roundedRect.init_from_rect(rect, radius);
+
+        snapshot.push_rounded_clip(roundedRect);
+        snapshot.append_color(fillColor, rect);
+        snapshot.pop();
+
+        if (borderWidth) {
+            const stroke = new Gsk.Stroke(borderWidth);
+            const builder = new Gsk.PathBuilder();
+            builder.move_to(x + radius, y);
+            builder.line_to(x + width - radius, y);
+            builder.arc_to(x + width, y, x + width, y + radius);
+            builder.line_to(x + width, y + height - radius);
+            builder.arc_to(x + width, y + height, x + width - radius, y + height);
+            builder.line_to(x + radius, y + height);
+            builder.arc_to(x, y + height, x, y + height - radius);
+            builder.line_to(x, y + radius);
+            builder.arc_to(x, y, x + radius, y);
+            builder.close();
+            snapshot.append_stroke(builder.to_path(), stroke, borderColor);
+        }
+    }
+}
