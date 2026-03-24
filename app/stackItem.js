@@ -19,7 +19,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 'use strict';
-const Gdk = imports.gi.Gdk;
 const desktopIconItem = imports.desktopIconItem;
 
 const Prefs = imports.preferences;
@@ -47,15 +46,11 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
     }
 
     _createStackTopIcon() {
-        const scale = this._icon.get_scale_factor();
-        let pixbuf;
         let folder = 'folder';
         if (Prefs.getUnstackList().includes(this._attributeContentType)) {
             folder = 'folder-open';
         }
-        pixbuf = this._createEmblemedIcon(null, `${folder}`);
-        let surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, null);
-        this._icon.set_from_surface(surface);
+        this._icon.set_paintable(this._createEmblemedIcon(null, folder));
     }
 
     doOpen() {
