@@ -98,7 +98,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._shieldLabelEventBox = null;
         this._icon = null;
         this._label = null;
-        this._iconRectangle = null;
+        this._containerRectangle = null;
         if (this._grid) {
             this._grid.removeItem(this);
             this._grid = null;
@@ -167,7 +167,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._icon.add_css_class('icon-item');
         this.container.add_css_class('file-item');
 
-        this._iconRectangle = new Gdk.Rectangle();
+        this._containerRectangle = new Gdk.Rectangle();
 
         let buttonMainController = new Gtk.GestureClick();
         buttonMainController.propagation_phase = Gtk.PropagationPhase.BUBBLE;
@@ -204,26 +204,21 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     checkIntersects(rectangle) {
-        return (this._iconRectangle.intersect(rectangle)[0]);
+        return (this._containerRectangle.intersect(rectangle)[0]);
     }
 
     _calculateIconRectangle() {
         this.iconwidth = this.container.width_request;
         this.iconheight = this.container.height_request;
-        this._iconRectangle.x = this._x1;
-        this._iconRectangle.y = this._y1;
-        this._iconRectangle.width = this.iconwidth;
-        this._iconRectangle.height = this.iconheight;
+        this._containerRectangle.x = this._x1;
+        this._containerRectangle.y = this._y1;
+        this._containerRectangle.width = this.iconwidth;
+        this._containerRectangle.height = this.iconheight;
     }
 
     _calculateLabelRectangle() {
         this.labelwidth = this._label.get_allocated_width();
         this.labelheight = this._label.get_allocated_height();
-        let [x, y] = this._grid.coordinatesLocalToGlobal(0, 0, this._label);
-        this.labelRectangle.x = x;
-        this.labelRectangle.y = y;
-        this.labelRectangle.width = this.labelwidth;
-        this.labelRectangle.height = this.labelheight;
     }
 
     setCoordinates(x, y, width, height, margin, grid, relativeX) {
