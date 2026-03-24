@@ -37,9 +37,11 @@ window.testwindow {
 }
 
 .desktop-icons-selected {
-    background-color: @desktop_icons_bg_color;
+    background-color: alpha(@desktop_icons_bg_color, 0.5);
+    border-color: alpha(@desktop_icons_bg_color, 0.0);
 }
 
 .desktop-icons-selected-keyboard {
-    background-color: alpha(@desktop_icons_bg_color, 0.8);
+    background-color: alpha(@desktop_icons_bg_color, 0.5);
+    border-color: alpha(@desktop_icons_bg_color, 0.8);
 }
