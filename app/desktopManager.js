@@ -1875,9 +1875,7 @@ var DesktopManager = class {
             if (item.stackUnique) {
                 stackTopMarkerFolderList.push(item);
             }
-            item.updateIcon().catch(e => {
-                print(`Exception while updating an icon: ${e.message}\n${e.stack}`);
-            });
+            item.updateIcon();
         }
         otherFiles = [];
         this._sortByName(specialFiles);
