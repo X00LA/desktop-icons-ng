@@ -452,7 +452,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      ***********************/
 
     updateIcon() {
-        this._updateIcon();
+        this._updateIcon().catch(logError);
     }
 
     async _updateIcon() {
@@ -476,8 +476,8 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
 
         if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
-            let pixbuf = this._createEmblemedIcon(this._fileInfo.get_icon(), null);
-            this._icon.set_paintable(pixbuf);
+            const iconPaintable = this._createEmblemedIcon(this._fileInfo.get_icon(), null);
+            this._icon.set_paintable(iconPaintable);
             return;
         }
         let iconSet = false;
