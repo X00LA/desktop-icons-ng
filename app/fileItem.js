@@ -381,9 +381,13 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this._showerrorpopup(title, error);
     }
 
-    _getDefaultLaunchContext() {
+    _getDefaultLaunchContext(timestamp) {
         const launchContext = Gdk.Display.get_default().get_app_launch_context();
-        launchContext.set_timestamp(Gtk.get_current_event_time());
+        if (timestamp) {
+            launchContext.set_timestamp(timestamp);
+        } else {
+            launchContext.set_timestamp(Gdk.CURRENT_TIME);
+        }
         return launchContext;
     }
 
@@ -486,7 +490,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
     _doButtonOnePressed(controller, n_press, x, y) {
         super._doButtonOnePressed(controller, n_press, x, y);
         if (n_press == 2 && !Prefs.CLICK_POLICY_SINGLE) {
-            this.doOpen();
+            this.doOpen(controller.get_current_event_time());
         }
     }
 
@@ -497,7 +501,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         if (!state.shift && !state.control) {
             this._desktopManager.selected(this, Enums.Selection.RELEASE);
             if (Prefs.CLICK_POLICY_SINGLE) {
-                this.doOpen();
+                this.doOpen(controller.get_current_event_time());
             }
         }
     }
@@ -635,11 +639,11 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         }
     }
 
-    doOpen(fileList) {
+    doOpen(timestamp, fileList) {
         if (!fileList) {
             fileList = [];
         }
-        this._doOpenContext(this._getDefaultLaunchContext(), fileList);
+        this._doOpenContext(this._getDefaultLaunchContext(timestamp), fileList);
     }
 
     onAllowDisallowLaunchingClicked() {
@@ -672,7 +676,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this._updateName();
     }
 
-    doDiscreteGpu() {
+    doDiscreteGpu(timestamp) {
         if (!DBusUtils.discreteGpuAvailable) {
             let title = _('Could not apply discrete GPU environment');
             let error = 'switcheroo-control not available';
@@ -703,7 +707,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
             }
 
             let envS = env.get_strv();
-            const context = this._getDefaultLaunchContext();
+            const context = this._getDefaultLaunchContext(timestamp);
             for (let i = 0; i < envS.length; i += 2) {
                 context.setenv(envS[i], envS[i + 1]);
             }

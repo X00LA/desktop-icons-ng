@@ -849,7 +849,7 @@ var DesktopManager = class {
         return false;
     }
 
-    onKeyPress(keyval, keycode, state, grid) {
+    onKeyPress(keyval, keycode, state, grid, timestamp) {
         if (this._popupCounter != 0)
             return false;
         const isCtrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
@@ -890,7 +890,7 @@ var DesktopManager = class {
             return true;
         } else if (keyval == Gdk.KEY_Return) {
             if (selection && (selection.length == 1)) {
-                selection[0].doOpen();
+                selection[0].doOpen(timestamp);
                 return true;
             }
         } else if (keyval == Gdk.KEY_F2) {
