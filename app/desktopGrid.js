@@ -147,7 +147,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         let keyController = new Gtk.EventControllerKey();
         this._window.add_controller(keyController);
         this.connectSignal(keyController, 'key-pressed', (controller, keyval, keycode, state) => {
-            return this._desktopManager.onKeyPress(keyval, keycode, state, this);
+            return this._desktopManager.onKeyPress(keyval, keycode, state, this, controller.get_current_event_time());
         });
         // key-release-event must be used for the arrow keys to avoid conflicts
         // with assistive technologies.
