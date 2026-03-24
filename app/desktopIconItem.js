@@ -135,6 +135,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             can_shrink: false,
             keep_aspect_ratio: true,
             halign: Gtk.Align.CENTER,
+            valign: Gtk.Align.START,
         });
 
         this._label = new Gtk.Label({
@@ -276,7 +277,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         }
         // adding a CR at the end ensures that the text has always two lines, and
         // that allows to have same-size icons.
-        this._label.label = newText+'\n';
+        this._label.label = newText;
     }
 
     /** *********************
