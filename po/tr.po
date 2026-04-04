@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-03-22 18:09+0000\n"
-"Last-Translator: Yunus Emre Yılmaz <yunsemreyl@gmail.com>\n"
+"PO-Revision-Date: 2026-04-04 10:10+0000\n"
+"Last-Translator: Bai <bai@baturax.com>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/tr/>\n"
 "Language: tr\n"
@@ -26,12 +26,10 @@ msgstr ""
 "X-Generator: Weblate 5.17-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
-#, fuzzy
 msgid "Desktop"
 msgstr "Masaüstü"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
-#, fuzzy
 msgid "Files"
 msgstr "Dosyalar"
 
@@ -41,12 +39,10 @@ msgid "Tweaks"
 msgstr "İnce Ayarlar"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
-#, fuzzy
 msgid "About"
 msgstr "Hakkında"
 
 #: app/adwPreferencesWindow.js:197
-#, fuzzy
 msgid "Desktop Settings"
 msgstr "Masaüstü Ayarları"
 
@@ -66,7 +62,6 @@ msgid "Desktop volumes display"
 msgstr "Masaüstü birimleri ekranı"
 
 #: app/adwPreferencesWindow.js:207
-#, fuzzy
 msgid "Files Settings"
 msgstr "Dosya Ayarları"
 
@@ -143,9 +138,8 @@ msgid "Add new drives to the opposite side of the desktop"
 msgstr "Masaüstünün karşı tarafına yeni sürücüler ekleyin"
 
 #: app/adwPreferencesWindow.js:250
-#, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr "Sürükle ve Bırak sırasında bırakma ızgarasını vurgulayın"
+msgstr "Sürükle ve Bırak sırasında bırakma ızgarasını vurgula"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
@@ -202,14 +196,12 @@ msgid "Open folders on drag hover"
 msgstr "Klasörleri sürükleyerek aç"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
 msgstr "İnternet sitesi"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Visit"
-msgstr "Ziyaret etmek"
+msgstr "Git"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
@@ -221,12 +213,10 @@ msgid "Report issues on issue tracker"
 msgstr "Sorun izleyiciye sorunları bildir"
 
 #: app/adwPreferencesWindow.js:275
-#, fuzzy
 msgid "Report"
-msgstr "Rapor"
+msgstr "Bildir"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "Lisans"
 
@@ -240,7 +230,7 @@ msgstr "Web tarayıcınızda çeviriye yardımcı olun"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Çevir"
 
 #: app/appChooser.js:54
 #, fuzzy
@@ -253,22 +243,18 @@ msgid "Open Items"
 msgstr "Açık Öğeler"
 
 #: app/appChooser.js:64
-#, fuzzy
 msgid "Open Folder"
-msgstr "Açık dosya"
+msgstr "Klasörü Aç"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
-#, fuzzy
 msgid "Open File"
-msgstr "Açık dosya"
+msgstr "Dosyayı Aç"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
 msgstr "Varsayılan uygulama değiştirilirken hata oluştu"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
 msgstr ""
 "{foo}, {mimetype} için varsayılan uygulama olarak ayarlanırken hata oluştu"
