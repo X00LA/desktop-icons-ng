@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-04-04 10:10+0000\n"
-"Last-Translator: Bai <bai@baturax.com>\n"
+"PO-Revision-Date: 2026-04-09 17:09+0000\n"
+"Last-Translator: Mert Gürz <01mertgurz2008@gmail.com>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/tr/>\n"
 "Language: tr\n"
@@ -233,9 +233,8 @@ msgid "Translate"
 msgstr "Çevir"
 
 #: app/appChooser.js:54
-#, fuzzy
 msgid "Choose an application to open <b>{foo}</b>"
-msgstr "<b>{foo}</b>'i açmak için bir uygulama seçin"
+msgstr "Açmak için bir uygulama seçin <b>{foo}</b>"
 
 #: app/appChooser.js:62
 #, fuzzy
@@ -325,9 +324,8 @@ msgid "Extracting files into '${outputPath}'"
 msgstr "Dosyalar '${outputPath}' içine ayıklanıyor"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
-msgstr "Çıkarma tamamlandı"
+msgstr "Çıkarma işlemi tamamlandı."
 
 #: app/autoAr.js:436
 #, fuzzy
@@ -335,9 +333,8 @@ msgid "Extracting '${fullPathFile}' has been completed."
 msgstr "'${fullPathFile}' dosyasının çıkarılması tamamlandı."
 
 #: app/autoAr.js:442
-#, fuzzy
 msgid "Extraction cancelled"
-msgstr "Çıkarma iptal edildi"
+msgstr "Çıkarma işlemi iptal edildi."
 
 #: app/autoAr.js:443
 #, fuzzy
@@ -393,7 +390,6 @@ msgid "Error during compression"
 msgstr "Sıkıştırma sırasında hata"
 
 #: app/autoAr.js:547
-#, fuzzy
 msgid "Create archive"
 msgstr "Arşiv oluştur"
 
