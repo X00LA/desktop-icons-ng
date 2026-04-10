@@ -51,6 +51,7 @@ const HtmlWidgetHost = class {
         this._parentNotifyId = 0;
         this._previousParent = null;
         this._keyboardFocusable = this._mode === 'prefs';
+        this._pointerTargetable = true;
 
         this._makeGtkWidget();
 
