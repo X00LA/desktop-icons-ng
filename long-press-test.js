@@ -2,8 +2,8 @@
 
 imports.gi.versions.Gtk = '4.0';
 imports.gi.versions.Gdk = '4.0';
-
-const { Gtk, Gdk, GLib } = imports.gi;
+imports.gi.versions.WebKit = '6.0';
+const { Gtk, Gdk, GLib, WebKit } = imports.gi;
 
 function logEvent(name, ...args) {
     print(`[${GLib.get_monotonic_time()}] ${name}`, ...args);
@@ -21,7 +21,7 @@ app.connect('activate', () => {
         default_height: 300,
     });
 
-    const box = new Gtk.Box({
+    const overlay = new Gtk.Overlay({
         hexpand: true,
         vexpand: true,
     });
@@ -32,8 +32,24 @@ app.connect('activate', () => {
         vexpand: true,
     });
 
-    box.append(area);
-    win.set_child(box);
+    const webView = new WebKit.WebView({
+        hexpand: true,
+        vexpand: true,
+    });
+    webView.set_can_target(true);
+    webView.load_html(`
+        <html>
+            <body style="margin:0; background:rgba(255,255,255,0.35);">
+                <div style="padding:24px; font: 20px sans-serif;">
+                    WebView child
+                </div>
+            </body>
+        </html>
+    `, 'about:blank');
+
+    overlay.set_child(area);
+    overlay.add_overlay(webView);
+    win.set_child(overlay);
 
     // --- Long Press ---
     const longPress = new Gtk.GestureLongPress();
@@ -70,22 +86,30 @@ app.connect('activate', () => {
     // --- Group them (your original model) ---
     longPress.group(drag);
 
-    area.add_controller(longPress);
-    area.add_controller(drag);
+    overlay.add_controller(longPress);
+    overlay.add_controller(drag);
 
     // --- Click (for comparison) ---
     const click = new Gtk.GestureClick();
     click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
 
     click.connect('pressed', (_g, n, x, y) => {
-        logEvent('Click PRESSED', x, y);
+        logEvent('Click PRESSED', {n, x, y});
     });
 
     click.connect('released', (_g, n, x, y) => {
-        logEvent('Click RELEASED', x, y);
+        logEvent('Click RELEASED', {n, x, y});
     });
 
-    area.add_controller(click);
+    click.connect('stopped', () => {
+        logEvent('Click STOPPED');
+    });
+
+    click.connect('unpaired-release', (_g, x, y, button, sequence) => {
+        logEvent('Click UNPAIRED_RELEASE', {x, y, button, sequence: !!sequence});
+    });
+
+    overlay.add_controller(click);
 
     win.present();
 });
