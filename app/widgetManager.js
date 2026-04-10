@@ -2499,8 +2499,10 @@ const WidgetManager = class {
 
     _sendLayerStateToInstance(inst, onTop) {
         // ToDo: GTK Widget layer change;
-        if (inst.kind === 'html' && inst.host)
+        if (inst.kind === 'html' && inst.host) {
             this._webWidgetContext.updateHtmlWidgetLayer(inst, onTop);
+            inst.host.setPointerTargetable(!onTop);
+        }
     }
 
     _updateWidgetsSelectionState() {

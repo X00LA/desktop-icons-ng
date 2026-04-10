@@ -92,6 +92,19 @@ const HtmlWidgetHost = class {
         this._applyKeyboardFocusPolicy();
     }
 
+    setPointerTargetable(targetable) {
+        if (this._destroyed)
+            return;
+
+        this._pointerTargetable = !!targetable;
+        this._applyPointerTargetPolicy();
+    }
+
+    _applyPointerTargetPolicy() {
+        if (this._webView)
+            this._webView.set_can_target(this._pointerTargetable);
+    }
+
     isAlive() {
         return !this._destroyed;
     }
@@ -194,6 +207,7 @@ const HtmlWidgetHost = class {
         this._webView.set_overflow(Gtk.Overflow.HIDDEN);
         this._webView.set_name('ding-widget-webview');
         this._applyWidgetKeyboardFocus(this._webView);
+        this._applyPointerTargetPolicy();
 
         this._frame.set_child(this._webView);
     }
