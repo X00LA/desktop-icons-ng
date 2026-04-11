@@ -1967,6 +1967,10 @@ const WidgetManager = class {
             });
 
             inst.host = host;
+            const surface = this._surfaces.get(inst.monitorIndex);
+            host.setPointerTargetable(
+                !surface?.grid?.isWidgetContainerOnTop?.()
+            );
             actor = host.actor;
         } else if (inst.kind === 'gtk') {
             actor = this._createGtkActorForInstance(inst, frame);

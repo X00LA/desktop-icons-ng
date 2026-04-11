@@ -51,6 +51,7 @@ const HtmlWidgetHost = class {
         this._parentNotifyId = 0;
         this._previousParent = null;
         this._keyboardFocusable = this._mode === 'prefs';
+        this._pointerTargetable = true;
 
         this._makeGtkWidget();
 
@@ -184,6 +185,7 @@ const HtmlWidgetHost = class {
 
     _makeGtkWidget() {
         this._frame = new DingRoundedClip({radius: 8});
+        this._frame.set_can_target(true);
 
         this._frame.set_size_request(
             this._frameRect.width,
@@ -545,6 +547,13 @@ export const DingRoundedClip = GObject.registerClass({
             return [0, 0, -1, -1];
 
         return this._child.measure(orientation, forSize);
+    }
+
+    vfunc_contains(x, y) {
+        const width = this.get_width();
+        const height = this.get_height();
+
+        return x >= 0 && y >= 0 && x < width && y < height;
     }
 
     vfunc_size_allocate(width, height, baseline) {

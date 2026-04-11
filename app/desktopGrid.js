@@ -2437,10 +2437,18 @@ const WidgetGrid = class extends ControlGrid {
         this.lowerWidgetContainer();
 
         this._longPressActive = false;
+        this._dragGestureFailedForCurrentPress = false;
+        this._pressedWidget = null;
+
+        const longPress = new Gtk.GestureLongPress();
+        longPress.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+        this._widgetContainer.add_controller(longPress);
 
         const drag = new Gtk.GestureDrag();
         drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(drag);
+
+        longPress.group(drag);
 
         // Click gesture: used only to track selection + click radius
         const click = new Gtk.GestureClick({button: 0});
@@ -2450,12 +2458,6 @@ const WidgetGrid = class extends ControlGrid {
         const contextClick = new Gtk.GestureClick({button: 3});
         contextClick.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._widgetContainer.add_controller(contextClick);
-
-        const longPress = new Gtk.GestureLongPress();
-        longPress.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
-        this._widgetContainer.add_controller(longPress);
-
-        longPress.group(drag);
 
         const settings = Gtk.Settings.get_default();
         if (settings) {
@@ -2476,6 +2478,7 @@ const WidgetGrid = class extends ControlGrid {
         click.connect('released', this._onClickRelease.bind(this));
         contextClick.connect('pressed', this._onWidgetContextMenu.bind(this));
 
+        longPress.connect('begin', this._onWidgetLongPressBegin.bind(this));
         longPress.connect('pressed', this._onWidgetLongPress.bind(this));
 
         longPress
@@ -2589,6 +2592,8 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onWidgetContextMenu(gesture, _nPress, x, y) {
+        this._logWidgetHandler('context-menu', {x, y});
+
         if (!this._widgetContainerOnTop)
             return;
 
@@ -2616,61 +2621,71 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onKeyPress(actor, keyval, keycode, state)  {
+        this._logWidgetHandler('key-press', {keyval, keycode, state});
+
         if (this._widgetContainerOnTop)
             return true;
 
         return super._onKeyPress(actor, keyval, keycode, state);
     }
 
-    _onWidgetLongPress(gesture, x, y) {
-        this.restoreWidgetLayerFocus();
-        this._longPressActive = true;
-        this._onWidgetDragBegin(gesture, x, y);
-    }
+    _onWidgetLongPress(_gesture, x, y) {
+        this._logWidgetHandler('long-press');
 
-    _onWidgetLongPressCancelled(_gesture) {
-        this._longPressActive = false;
-    }
-
-    _onWidgetDragBegin(gesture, startX, startY) {
-        this._dragStartX = startX;
-        this._dragStartY = startY;
-
-        this._draggedWidget = this._findWidgetAt(startX, startY);
-
-        this._dragPointerOffsetX = 0;
-        this._dragPointerOffsetY = 0;
-
-        if (!this._draggedWidget ||
-            this._isWidgetChromeActor(this._draggedWidget)) {
+        if (this._dragGestureFailedForCurrentPress) {
+            this._logWidgetHandler('long-press-ignored-after-failed-drag');
+            _gesture?.set_state?.(Gtk.EventSequenceState.DENIED);
             this._longPressActive = false;
-            gesture.set_state(Gtk.EventSequenceState.DENIED);
-            return;
-        }
-
-        // Require a long-press before we actually claim the drag.
-        // This lets normal short clicks go through to the WebView / Gtk.Button.
-        if (!this._longPressActive) {
-            // Don’t drag, let the sequence fall through to children.
             this._draggedWidget = null;
             return;
         }
 
+        this.restoreWidgetLayerFocus();
+        this._longPressActive = true;
+        this._draggedWidget = this._pressedWidget;
+    }
+
+    _onWidgetLongPressBegin(gesture) {
+        this._logWidgetHandler('long-press-begin');
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
+    }
 
-        const instanceId = this._draggedWidget.widgetInstanceId;
-        const frame =
-            this._desktopManager.widgetManager.getInstanceFrame(instanceId);
+    _onWidgetLongPressCancelled(_gesture) {
+        this._logWidgetHandler('long-press-cancelled');
 
-        if (frame) {
-            this._dragPointerOffsetX = startX - frame.x;
-            this._dragPointerOffsetY = startY - frame.y;
+        this._draggedWidget = null;
+        this._pressedWidget = null;
+        this._longPressActive = false;
+        this._dragGestureFailedForCurrentPress = false;
+    }
+
+    _onWidgetDragBegin(gesture, startX, startY) {
+        this._logWidgetHandler('drag-begin');
+
+        this._dragStartX = startX;
+        this._dragStartY = startY;
+
+        this._dragPointerOffsetX = 0;
+        this._dragPointerOffsetY = 0;
+
+        if (!this._draggedWidget)
+            this._draggedWidget = this._pressedWidget;
+
+        if (!this._draggedWidget ||
+            this._isWidgetChromeActor(this._draggedWidget)) {
+            this._draggedWidget = null;
+            this._longPressActive = false;
+            this._dragGestureFailedForCurrentPress = true;
+            gesture.set_state(Gtk.EventSequenceState.DENIED);
+            return;
         }
 
-        if (this._selectedWidget === instanceId)
-            this._desktopManager.widgetManager.hideSelectionChromeDuringDrag();
+        if (!this._longPressActive) {
+            gesture.set_state(Gtk.EventSequenceState.NONE);
+            return;
+        }
 
-        this._setWidgetDraggingState(true);
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
     }
 
     _findWidgetAt(lx, ly) {
@@ -2697,7 +2712,12 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onWidgetDragUpdate(gesture, offsetX, offsetY) {
+        this._logWidgetHandler('drag-update');
+
         if (!this._draggedWidget)
+            return;
+
+        if (!this._longPressActive)
             return;
 
         const lx = this._dragStartX + offsetX;
@@ -2713,13 +2733,19 @@ const WidgetGrid = class extends ControlGrid {
         return [newLocalX, newLocalY];
     }
 
-    _onWidgetDragEnd(gesture, offsetX, offsetY) {
-        if (!this._draggedWidget)
+    _onWidgetDragEnd(_gesture, offsetX, offsetY) {
+        this._logWidgetHandler('drag-end');
+
+        if (!this._draggedWidget) {
+            this._longPressActive = false;
+            this._dragGestureFailedForCurrentPress = false;
             return;
+        }
 
         const lx = this._dragStartX + offsetX;
         const ly = this._dragStartY + offsetY;
         this._finishDraggedWidgetAtPointer(lx, ly);
+        this._longPressActive = false;
     }
 
     _moveDraggedWidgetToPointer(lx, ly) {
@@ -2765,6 +2791,7 @@ const WidgetGrid = class extends ControlGrid {
         this._dragPointerOffsetX = null;
         this._dragPointerOffsetY = null;
         this._longPressActive = false;
+        this._dragGestureFailedForCurrentPress = false;
     }
 
     _setWidgetDraggingState(isDragging) {
@@ -2796,51 +2823,20 @@ const WidgetGrid = class extends ControlGrid {
     }
 
     _onClick(gesture, nPress, x, y) {
-        this.restoreWidgetLayerFocus();
-        const widget = this._findWidgetAt(x, y);
-
-        if (!widget) {
-            this._selectedWidget = null;
-            this._desktopManager.widgetManager.selectInstance(null);
-            return;
-        }
-
-        if (this._isWidgetChromeActor(widget)) {
-            this._selectedWidget = null;
-            return;
-        }
-
-        const instanceId = widget.widgetInstanceId;
-        if (!instanceId) {
-            this._selectedWidget = null;
-            return;
-        }
-
-        this._selectedWidget = instanceId;
-        this._desktopManager.widgetManager.selectInstance(instanceId);
-        this.click = [x, y];
+        this._logWidgetHandler('click-pressed', {nPress, x, y});
+        this._dragGestureFailedForCurrentPress = false;
+        this._longPressActive = false;
+        this._pressedWidget = this._findWidgetAt(x, y);
+        this._draggedWidget = null;
     }
 
     _onClickRelease(gesture, _nPress, x, y) {
-        if (!this._selectedWidget)
-            return;
-
-        const [clickX, clickY] = this.click ?? [x, y];
-        const dx = x - clickX;
-        const dy = y - clickY;
-        const dist = dx * dx + dy * dy;
-        const radius = 4 * 4;
-        const isClick = dist <= radius;
-        this.click = null;
-
-        if (!isClick)
-            return;
-
-        // At this point we’ve done all our selection work in _onClick or
-        // _onWidgetLongPress. For a real click, we now DENY the sequence
-        // so that the underlying actor (HTML WebView or Gtk.Button add
-        // widget) sees a normal click.
-        gesture.set_state(Gtk.EventSequenceState.DENIED);
+        this._logWidgetHandler('click-released', {
+            x,
+            y,
+        });
+        this._dragGestureFailedForCurrentPress = false;
+        this._pressedWidget = null;
     }
 
     _isWidgetChromeActor(actor) {
@@ -2854,6 +2850,10 @@ const WidgetGrid = class extends ControlGrid {
             name === 'ding-widget-move-button' ||
             name === 'ding-widget-close-button'
         );
+    }
+
+    _logWidgetHandler(name, payload = null) {
+        console.log('>>> WidgetGrid[HANDLER]', name, payload ?? '');
     }
 
     _doDrawOnGrid(snapshot) {
