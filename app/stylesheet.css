@@ -41,7 +41,7 @@ window.testwindow {
     border-color: alpha(@desktop_icons_bg_color, 0.0);
 }
 
-.desktop-icons-selected-keyboard {
+.desktop-icons-selected-keyboard:not(:backdrop) {
     background-color: alpha(@desktop_icons_bg_color, 0.5);
     border-color: alpha(@desktop_icons_bg_color, 0.8);
 }
