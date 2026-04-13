@@ -47,6 +47,7 @@ class ManageWindow {
         this._X11Emulator = X11Emulator;
         this._window = window;
         this._signalIDs = [];
+        this.windowUnmanaged = false;
         this._changedStatusCB = changedStatusCB;
         this._signalIDs.push(window.connect_after('raised', () => {
             if (this._keepAtBottom && !this._keepAtTop) {
