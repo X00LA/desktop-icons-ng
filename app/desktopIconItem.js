@@ -534,10 +534,14 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
             iconTexture.snapshot(iconPaintableSnapshot, Math.floor(width), Math.floor(height));
             let icon = iconPaintableSnapshot.to_paintable(null);
             icon = this._addEmblemsToIconIfNeeded(icon);
-            this._icon.margin_top = 4;
-            this._icon.margin_bottom = 4;
-            this._icon.set_paintable(icon);
-            this._icon.show();
+            if (this._icon) {
+                this._icon.margin_top = 4;
+                this._icon.margin_bottom = 4;
+                this._icon.set_paintable(icon);
+                this._icon.show();
+            } else {
+                console.error('Icon is null');
+            }
             return true;
         } catch (e) {
             if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {

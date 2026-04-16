@@ -567,7 +567,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         });
         dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER);
         dialog.set_create_folders(true);
-        dialog.set_current_folder_uri(DesktopIconsUtil.getDesktopDir().get_uri());
+        dialog.set_current_folder(DesktopIconsUtil.getDesktopDir());
         dialog.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
         dialog.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
         DesktopIconsUtil.windowHidePagerTaskbarModal(dialog, true);
@@ -577,7 +577,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
         });
         dialog.connect('response', (actor, response) => {
             if (response === Gtk.ResponseType.ACCEPT) {
-                const folder = dialog.get_uri();
+                const folder = dialog.get_current_folder().get_uri();
                 if (folder) {
                     DBusUtils.RemoteFileOperations.ExtractRemote(extractFileItemURI, folder, true);
                 } else {
