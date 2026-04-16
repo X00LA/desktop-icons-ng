@@ -159,9 +159,7 @@ var DesktopGrid = class extends SignalManager.SignalManager {
         this._y = this._desktopDescription.y + this._desktopDescription.windowMarginTop;
         this._monitor = this._desktopDescription.monitorIndex;
         this._size_divisor = this._zoom;
-        if (this._asDesktop && this._desktopManager.using_X11) {
-            this._size_divisor = this._zoom;
-        }
+
         this._windowWidth = Math.floor((this._desktopDescription.width - (this._desktopDescription.windowMarginRight + this._desktopDescription.windowMarginLeft)) / this._size_divisor);
         this._windowHeight = Math.floor((this._desktopDescription.height - (this._desktopDescription.windowMarginTop + this._desktopDescription.windowMarginBottom)) / this._size_divisor);
     }
