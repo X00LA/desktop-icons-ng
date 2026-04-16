@@ -208,6 +208,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
     }
 
     showMenu(fileItem, x, y) {
+        this._currentFileItem = fileItem;
         if (this._lastMenu !== null) {
             this._lastMenu.menuPopover.unparent();
         }
@@ -506,7 +507,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             if (fileItems[0].isDirectory) {
                 mimetype = 'inode/directory';
             }
-            const chooser = Gtk.AppChooserDialog.new_for_content_type(
+            let chooser = Gtk.AppChooserDialog.new_for_content_type(
                 this._currentFileItem.container.get_root(),
                 Gtk.DialogFlags.MODAL | Gtk.DialogFlags.USE_HEADER_BAR,
                 mimetype);
