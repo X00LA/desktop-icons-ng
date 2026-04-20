@@ -2,12 +2,13 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the gtk4-ding package.
 # Amadɣas <massiin@proton.me>, 2026.
+# ButterflyOfFire <boffire@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-30 06:42-0400\n"
-"PO-Revision-Date: 2026-04-18 16:09+0000\n"
+"PO-Revision-Date: 2026-04-20 02:09+0000\n"
 "Last-Translator: Amadɣas <massiin@proton.me>\n"
 "Language-Team: Kabyle <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-ding-pot/kab/>\n"
@@ -82,7 +83,7 @@ msgstr "Ugar"
 
 #: app/adwPreferencesWindow.js:629
 msgid "Desktop Settings"
-msgstr "Iɣewwaṛen n tnarit"
+msgstr "Iɣewwaren n tnarit"
 
 #: app/adwPreferencesWindow.js:630
 msgid "Settings for the Desktop Program"
@@ -154,47 +155,47 @@ msgstr "Rnu tignitin timaynutin ɣer ugdil wis sin deg tazwara, ma yella yewjed"
 
 #: app/adwPreferencesWindow.js:705
 msgid "Snap icons to grid"
-msgstr ""
+msgstr "Rmed tignitin ɣef uẓiki"
 
 #: app/adwPreferencesWindow.js:711
 msgid "Show desktop widgets"
-msgstr ""
+msgstr "Sken iwiǧiten n tnarit"
 
 #: app/adwPreferencesWindow.js:716
 msgid "New Desktop Folder"
-msgstr ""
+msgstr "Akaram n tnarit amaynut"
 
 #: app/adwPreferencesWindow.js:717
 msgid "Set a new folder for the desktop"
-msgstr ""
+msgstr "Sbadu akaram amaynut i tnarit"
 
 #: app/adwPreferencesWindow.js:718 app/utils/desktopFolderUtils.js:85
 msgid "Choose"
-msgstr ""
+msgstr "Fren"
 
 #: app/adwPreferencesWindow.js:723
 msgid "Set Desktop back to ~/"
-msgstr ""
+msgstr "Err tanarit ɣer ~/"
 
 #: app/adwPreferencesWindow.js:725
 msgid "Restore Default Desktop Folder"
-msgstr ""
+msgstr "Err-d akaram n tnarit amezwer"
 
 #: app/adwPreferencesWindow.js:727
 msgid "Restore"
-msgstr ""
+msgstr "Err-d"
 
 #: app/adwPreferencesWindow.js:736
 msgid "Highlight the drop grid"
-msgstr ""
+msgstr "Sebrureq iẓiki n uɣelluy"
 
 #: app/adwPreferencesWindow.js:746
 msgid "Add information emblems for links, encryption"
-msgstr ""
+msgstr "Rnu tikbabin n talɣut i iseɣwan, akked awgelhen"
 
 #: app/adwPreferencesWindow.js:750
 msgid "Use dark text in icon labels"
-msgstr ""
+msgstr "Seqdec aḍris aberkan di tebzimin n tignit"
 
 #: app/adwPreferencesWindow.js:755
 msgid "Show the personal folder on the desktop"
@@ -218,51 +219,51 @@ msgstr "Rnu iḍebsiyen imaynuten ɣer tama tanemgalt n tnarit"
 
 #: app/adwPreferencesWindow.js:780
 msgid "Action to Open Items"
-msgstr ""
+msgstr "Tigawt ara yeldin iferdisen"
 
 #: app/adwPreferencesWindow.js:782
 msgid "Single click"
-msgstr ""
+msgstr "Asiti asuf"
 
 #: app/adwPreferencesWindow.js:783
 msgid "Double click"
-msgstr ""
+msgstr "Asiti usleg"
 
 #: app/adwPreferencesWindow.js:788
 msgid "Show image thumbnails"
-msgstr ""
+msgstr "Sken tinfulin n tugniwin"
 
 #: app/adwPreferencesWindow.js:790
 msgid "Always"
-msgstr ""
+msgstr "Yal tikelt"
 
 #: app/adwPreferencesWindow.js:791
 msgid "On this computer only"
-msgstr ""
+msgstr "Deg uselkim-agi kan"
 
 #: app/adwPreferencesWindow.js:792
 msgid "Never"
-msgstr ""
+msgstr "Werǧin"
 
 #: app/adwPreferencesWindow.js:797
 msgid "Show a context menu item to delete permanently"
-msgstr ""
+msgstr "Sken aferdis deg wumuɣ asatal akken ad tekkseḍ i lebda"
 
 #: app/adwPreferencesWindow.js:802
 msgid "Show hidden files"
-msgstr ""
+msgstr "Sken ifuyla uffiren"
 
 #: app/adwPreferencesWindow.js:807
 msgid "Open folders on drag hover"
-msgstr ""
+msgstr "Ldi ikaramen mi ara tɛeddi tɣerdayt"
 
 #: app/adwPreferencesWindow.js:811
 msgid "About..."
-msgstr ""
+msgstr "Ɣef…"
 
 #: app/adwPreferencesWindow.js:824
 msgid "Translation"
-msgstr ""
+msgstr "Tasuqilt"
 
 #: app/adwPreferencesWindow.js:825
 msgid ""
@@ -279,7 +280,7 @@ msgstr ""
 
 #: app/adwPreferencesWindow.js:832
 msgid "Translate"
-msgstr ""
+msgstr "Suqel"
 
 #: app/appChooser.js:78
 msgid "Choose an application to open <b>{foo}</b>"
@@ -291,11 +292,11 @@ msgstr ""
 
 #: app/appChooser.js:92
 msgid "Open Folder"
-msgstr ""
+msgstr "Ldi Akaram"
 
 #: app/appChooser.js:94 data/ui/ding-app-chooser.ui:6
 msgid "Open File"
-msgstr ""
+msgstr "Ldi afaylu"
 
 #: app/appChooser.js:165
 msgid "Error changing default application"
@@ -369,11 +370,11 @@ msgstr ""
 
 #: app/askRenamePopup.js:61
 msgid "Folder name"
-msgstr ""
+msgstr "Isem n ukaram"
 
 #: app/askRenamePopup.js:61
 msgid "File name"
-msgstr ""
+msgstr "Isem n ufaylu"
 
 #: app/askRenamePopup.js:75 app/autoAr.js:303 app/desktopManager.js:1297
 #: app/fileItemMenu.js:968
@@ -382,7 +383,7 @@ msgstr ""
 
 #: app/askRenamePopup.js:75
 msgid "Rename"
-msgstr ""
+msgstr "Senfel isem"
 
 #: app/autoAr.js:71
 msgid "AutoAr is not installed"
@@ -487,11 +488,11 @@ msgstr ""
 
 #: app/autoAr.js:608
 msgid "Password"
-msgstr ""
+msgstr "Awal n uɛeddi"
 
 #: app/autoAr.js:621
 msgid "Create"
-msgstr ""
+msgstr "Snulfu-d"
 
 #: app/autoAr.js:712
 msgid "Compatible with all operating systems."
@@ -616,7 +617,7 @@ msgstr ""
 
 #: app/desktopManager.js:181 data/com.desktop.ding.desktop.in:25
 msgid "Enable"
-msgstr ""
+msgstr "Sermed"
 
 #: app/desktopManager.js:205 app/desktopManager.js:215
 msgid "Can Not Show the Desktop"
@@ -675,7 +676,7 @@ msgstr ""
 
 #: app/desktopManager.js:1644 app/desktopMenu.js:1065 app/shortcuts.js:10
 msgid "New Folder"
-msgstr ""
+msgstr "Akaram amaynut"
 
 #: app/desktopManager.js:1678
 msgid "Folder Creation Failed"
@@ -699,7 +700,7 @@ msgstr ""
 
 #: app/desktopMenu.js:627 app/desktopMenu.js:1118
 msgid "Settings"
-msgstr ""
+msgstr "Iɣewwaren"
 
 #: app/desktopMenu.js:907
 msgid "Template Creation Error"
@@ -711,7 +712,7 @@ msgstr ""
 
 #: app/desktopMenu.js:1026
 msgid "Name"
-msgstr ""
+msgstr "Isem"
 
 #: app/desktopMenu.js:1028
 msgid "Name Z-A"
@@ -723,11 +724,11 @@ msgstr ""
 
 #: app/desktopMenu.js:1032
 msgid "Type"
-msgstr ""
+msgstr "Anaw"
 
 #: app/desktopMenu.js:1034
 msgid "Size"
-msgstr ""
+msgstr "Tiddi"
 
 #: app/desktopMenu.js:1039
 msgid "Keep Arranged…"
@@ -759,11 +760,11 @@ msgstr ""
 
 #: app/desktopMenu.js:1070 app/shortcuts.js:67
 msgid "New Document"
-msgstr ""
+msgstr "Isemli amaynut"
 
 #: app/desktopMenu.js:1075 app/shortcuts.js:11
 msgid "Paste"
-msgstr ""
+msgstr "Senṭeḍ"
 
 #: app/desktopMenu.js:1077 app/shortcuts.js:12
 msgid "Undo"
@@ -775,7 +776,7 @@ msgstr ""
 
 #: app/desktopMenu.js:1085 app/shortcuts.js:14
 msgid "Select All"
-msgstr ""
+msgstr "Fren-iten akk"
 
 #: app/desktopMenu.js:1092
 msgid "Arrange Icons"
@@ -823,23 +824,23 @@ msgstr ""
 
 #: app/dragManager.js:792
 msgid "Move"
-msgstr ""
+msgstr "Smutti"
 
 #: app/dragManager.js:792 app/fileItemMenu.js:240
 msgid "Copy"
-msgstr ""
+msgstr "Nɣel"
 
 #: app/dragManager.js:792
 msgid "Link"
-msgstr ""
+msgstr "Aseɣwen"
 
 #: app/fileItemIcon.js:95
 msgid "Folder"
-msgstr ""
+msgstr "Akaram"
 
 #: app/fileItemIcon.js:96
 msgid "File"
-msgstr ""
+msgstr "Afaylu"
 
 #: app/fileItemIcon.js:286
 msgid "Opening File Failed"
@@ -865,11 +866,11 @@ msgstr ""
 
 #: app/fileItemMenu.js:135
 msgid "Open with {foo}"
-msgstr ""
+msgstr "Ldi-t s {foo}"
 
 #: app/fileItemMenu.js:138
 msgid "Open"
-msgstr ""
+msgstr "Ldi"
 
 #: app/fileItemMenu.js:156 app/fileItemMenu.js:160
 msgid "Extract Here"
@@ -881,7 +882,7 @@ msgstr ""
 
 #: app/fileItemMenu.js:170 app/fileItemMenu.js:177
 msgid "Open With..."
-msgstr ""
+msgstr "Ldi-t s…"
 
 #: app/fileItemMenu.js:176
 msgid "Open All With Other Application..."
@@ -905,27 +906,27 @@ msgstr ""
 
 #: app/fileItemMenu.js:234
 msgid "Scripts"
-msgstr ""
+msgstr "Iskripten"
 
 #: app/fileItemMenu.js:239
 msgid "Cut"
-msgstr ""
+msgstr "Gzem"
 
 #: app/fileItemMenu.js:244
 msgid "Move to..."
-msgstr ""
+msgstr "Smutti-t ɣer…"
 
 #: app/fileItemMenu.js:245
 msgid "Copy to..."
-msgstr ""
+msgstr "Nɣel-it ɣer…"
 
 #: app/fileItemMenu.js:249
 msgid "Rename…"
-msgstr ""
+msgstr "Senfel isem…"
 
 #: app/fileItemMenu.js:254
 msgid "Create Link..."
-msgstr ""
+msgstr "Snulfu-d aseɣwen…"
 
 #: app/fileItemMenu.js:261
 msgid "Compress {0} folder"
@@ -1009,7 +1010,7 @@ msgstr ""
 
 #: app/fileItemMenu.js:880 app/fileItemMenu.js:908
 msgid "Select"
-msgstr ""
+msgstr "Fren"
 
 #: app/fileItemMenu.js:964
 msgid "Can not email a Directory"
@@ -1289,7 +1290,7 @@ msgstr ""
 #. the user's personal folder
 #: app/specialFolderIcon.js:57 app/specialFolderIcon.js:69
 msgid "Home"
-msgstr ""
+msgstr "Akaram udmawan"
 
 #: app/specialFolderIcon.js:63
 msgid "Trash"
@@ -1313,7 +1314,7 @@ msgstr ""
 
 #: app/volumeIcon.js:58
 msgid "Drive"
-msgstr ""
+msgstr "Aḍebsi"
 
 #: app/widgetManager.js:2123
 msgid "Widget preferences"
@@ -1341,11 +1342,11 @@ msgstr ""
 
 #: app/widgetManager.js:2710
 msgid "User"
-msgstr ""
+msgstr "Aseqdac"
 
 #: app/widgetManager.js:2829
 msgid "Allow"
-msgstr ""
+msgstr "Sireg"
 
 #: app/widgetManager.js:2883
 msgid "Strict"
@@ -1519,7 +1520,7 @@ msgstr ""
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:25
 msgid "Icon size"
-msgstr ""
+msgstr "Tiddi n tignitin"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
 msgid "Set the size for the desktop icons."
