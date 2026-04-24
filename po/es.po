@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-03-30 13:56+0000\n"
+"PO-Revision-Date: 2026-04-24 23:07+0000\n"
 "Last-Translator: Marcos <yasif90@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/es/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 5.17.1-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -425,7 +425,7 @@ msgstr "No se pudo crear el enlace simbólico"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr "Borre la selección actual antes de comenzar una nueva búsqueda"
+msgstr "Vacíe la selección actual antes de comenzar una búsqueda nueva"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
@@ -774,7 +774,7 @@ msgstr "Mostrar en Archivos"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
-msgstr "Abrir en una terminal"
+msgstr "Abrir en terminal"
 
 #: app/fileItemMenu.js:551
 msgid "Extraction Cancelled"
@@ -786,7 +786,7 @@ msgstr "No se puede extraer el archivo, no hay carpeta de destino"
 
 #: app/fileItemMenu.js:584
 msgid "Move Cancelled"
-msgstr "\"Mover\" cancelado"
+msgstr "“Mover” cancelado"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
