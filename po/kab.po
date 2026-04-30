@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-04-21 08:09+0000\n"
-"Last-Translator: ButterflyOfFire <boffire@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-04-29 11:09+0000\n"
+"Last-Translator: Amadɣas <massiin@proton.me>\n"
 "Language-Team: Kabyle <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/kab/>\n"
 "Language: kab\n"
@@ -30,7 +30,7 @@ msgstr "Ifuyla"
 #: app/adwPreferencesWindow.js:181 app/adwPreferencesWindow.js:182
 #: app/adwPreferencesWindow.js:212
 msgid "Tweaks"
-msgstr ""
+msgstr "Isgaddiyen"
 
 #: app/adwPreferencesWindow.js:186 app/adwPreferencesWindow.js:187
 msgid "About"
@@ -62,7 +62,7 @@ msgstr "Iɣewwaṛen yettwabḍan akked yifuyla n Gnome"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
-msgstr ""
+msgstr "Isgaddiyen yemgaraden"
 
 #: app/adwPreferencesWindow.js:224
 msgid "Size for the desktop icons"
@@ -130,16 +130,16 @@ msgstr "Rnu iḍebsiyen imaynuten ɣer tama tanemgalt n tnarit"
 
 #: app/adwPreferencesWindow.js:250
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr ""
+msgstr "Sebrureq iẓiki n uɣelluy deg wakud n uzuɣer akked usersi"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
 msgid "Use Nemo to open folders"
-msgstr ""
+msgstr "Seqdec Nemo i wulday n ikaramen"
 
 #: app/adwPreferencesWindow.js:252
 msgid "Add an emblem to soft links"
-msgstr ""
+msgstr "Rnu asenǧaq ɣer yiseɣwan izamulan"
 
 #: app/adwPreferencesWindow.js:253
 msgid "Use dark text in icon labels"
@@ -203,7 +203,7 @@ msgstr "Mmel uguren deg umḍfar n ibugen"
 
 #: app/adwPreferencesWindow.js:275
 msgid "Report"
-msgstr ""
+msgstr "Aneqqis"
 
 #: app/adwPreferencesWindow.js:276
 msgid "License"
@@ -320,47 +320,47 @@ msgstr "Tussfa n '${fullPathFile}' tettwasefsex sɣur useqdac."
 
 #: app/autoAr.js:453
 msgid "Passphrase required for ${filename}"
-msgstr ""
+msgstr "Tafyirt n uɛeddi tettwasra i ${filename}"
 
 #: app/autoAr.js:456
 msgid "Error during extraction"
-msgstr ""
+msgstr "Tuccḍa deg tussfa"
 
 #: app/autoAr.js:483
 msgid "Compressing files into '${outputFile}'"
-msgstr ""
+msgstr "Asekkussem n yifuyla deg '${outputFile}'"
 
 #: app/autoAr.js:496
 msgid "Compression completed"
-msgstr ""
+msgstr "Asekkussem yemmed"
 
 #: app/autoAr.js:497
 msgid "Compressing files into '${outputFile}' has been completed."
-msgstr ""
+msgstr "Asekkussem n yifuyla deg '${outputFile}' yemmed."
 
 #: app/autoAr.js:501 app/autoAr.js:508
 msgid "Cancelled compression"
-msgstr ""
+msgstr "Asekkussem yettwasefsex"
 
 #: app/autoAr.js:502
 msgid "The output file '${outputFile}' already exists."
-msgstr ""
+msgstr "Afaylu n tuffɣa '${outputFile}' yella yakan."
 
 #: app/autoAr.js:509
 msgid "Compressing files into '${outputFile}' has been cancelled by the user."
-msgstr ""
+msgstr "Asekkussem n yifuyla deg '${outputFile}' yessefsex-it useqdac."
 
 #: app/autoAr.js:512
 msgid "Error during compression"
-msgstr ""
+msgstr "Tuccḍa deg uskussem"
 
 #: app/autoAr.js:547
 msgid "Create archive"
-msgstr ""
+msgstr "Snulfu-d aɣbaṛ"
 
 #: app/autoAr.js:571
 msgid "Archive name"
-msgstr ""
+msgstr "Isem n uɣbaṛ"
 
 #: app/autoAr.js:604
 msgid "Password"
@@ -372,27 +372,29 @@ msgstr "Snulfu-d"
 
 #: app/autoAr.js:688
 msgid "Compatible with all operating systems."
-msgstr ""
+msgstr "Imṣada akked inagrawen n wammud meṛṛa."
 
 #: app/autoAr.js:694
 msgid "Password protected .zip, must be installed on Windows and Mac."
 msgstr ""
+"Afaylu .zip ittummesten s wawal uffir, issefk ad ittusebded ɣef Windows "
+"akked Mac."
 
 #: app/autoAr.js:700
 msgid "Smaller archives but Linux and Mac only."
-msgstr ""
+msgstr "Iɣbaṛen imeẓyanen maca Linux d Mac kan."
 
 #: app/autoAr.js:706
 msgid "Smaller archives but must be installed on Windows and Mac."
-msgstr ""
+msgstr "Iɣbaren imeẓyanen maca ilaq ad ttusbedden ɣef Windows akked Mac."
 
 #: app/desktopManager.js:134
 msgid "GNOME Files not found"
-msgstr ""
+msgstr "Ifuyla GNOME ur ttwafen ara"
 
 #: app/desktopManager.js:135
 msgid "The GNOME Files application is required by Desktop Icons NG."
-msgstr ""
+msgstr "Asnas n yifuyla GNOME yettwasra sɣur Desktop Icons NG."
 
 #: app/desktopManager.js:799
 msgid "Move"
@@ -408,23 +410,23 @@ msgstr "Aseɣwen"
 
 #: app/desktopManager.js:804
 msgid "Choose Action for Files"
-msgstr ""
+msgstr "Fren tigawt i yifuyla"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
-msgstr ""
+msgstr "Ur yeddi ara usnulfu n useɣwen azamulan"
 
 #: app/desktopManager.js:875 app/desktopManager.js:907
 msgid "Could not create symbolic link"
-msgstr ""
+msgstr "D awezɣi asnulfu n useɣwen azamulan"
 
 #: app/desktopManager.js:1199
 msgid "Clear current selection before new search"
-msgstr ""
+msgstr "Sfeḍ tafrayt tamirant send anadi amaynut"
 
 #: app/desktopManager.js:1245
 msgid "Find Files on Desktop"
-msgstr ""
+msgstr "Af-d ifuyla ɣef tnarit"
 
 #: app/desktopManager.js:1500
 msgid "Name"
@@ -436,7 +438,7 @@ msgstr "Isem Z-A"
 
 #: app/desktopManager.js:1502
 msgid "Modified Time"
-msgstr ""
+msgstr "Azemz n ubeddel"
 
 #: app/desktopManager.js:1503
 msgid "Type"
@@ -448,15 +450,15 @@ msgstr "Tiddi"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
-msgstr ""
+msgstr "Hreẓ asmizzwer…"
 
 #: app/desktopManager.js:1511
 msgid "Keep Stacked by Type…"
-msgstr ""
+msgstr "Ḥrez tanebdant s wudem n wanaw…"
 
 #: app/desktopManager.js:1512
 msgid "Sort Home/Drives/Trash…"
-msgstr ""
+msgstr "Smizwer Home/Drives/Trash…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
@@ -476,7 +478,7 @@ msgstr "Err-d"
 
 #: app/desktopManager.js:1527
 msgid "Redo"
-msgstr ""
+msgstr "Ales tikkelt nniḍen"
 
 #: app/desktopManager.js:1532
 msgid "Select All"
@@ -484,39 +486,39 @@ msgstr "Fren-iten akk"
 
 #: app/desktopManager.js:1537
 msgid "Arrange Icons"
-msgstr ""
+msgstr "Smizzwer tignitin"
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
-msgstr ""
+msgstr "Smizzwer s…"
 
 #: app/desktopManager.js:1546
 msgid "Show Desktop In GNOME Files"
-msgstr ""
+msgstr "Sken-d Tanarit Deg Ifuyla GNOME"
 
 #: app/desktopManager.js:1547
 msgid "Open In Terminal"
-msgstr ""
+msgstr "Ldi deg Ixef"
 
 #: app/desktopManager.js:1552
 msgid "Change Background…"
-msgstr ""
+msgstr "Snifel Agilal…"
 
 #: app/desktopManager.js:1557
 msgid "Desktop Icon Settings"
-msgstr ""
+msgstr "Iɣewwaṛen n Tignit n Tnarit"
 
 #: app/desktopManager.js:1558
 msgid "Display Settings"
-msgstr ""
+msgstr "Iɣewwaren n ubeqqeḍ"
 
 #: app/desktopManager.js:1601
 msgid "Preferences Window is Open"
-msgstr ""
+msgstr "Asfaylu n ismenyifen yeldi"
 
 #: app/desktopManager.js:1601
 msgid "This Window is open. Please switch to the active window."
-msgstr ""
+msgstr "Asfaylu-a yeldi. Ttxil-k·m, senfel ɣer usfaylu urmid."
 
 #: app/desktopManager.js:1615
 msgid "Settings"
@@ -524,19 +526,19 @@ msgstr "Iɣewwaren"
 
 #: app/desktopManager.js:2559
 msgid "Folder Creation Failed"
-msgstr ""
+msgstr "Timerna n ukaram ur teddi ara"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
-msgstr ""
+msgstr "Ulamek asnulfu n ukaram"
 
 #: app/desktopManager.js:2603
 msgid "Template Creation Error"
-msgstr ""
+msgstr "Tuccḍa deg tmerna n tneɣruft"
 
 #: app/desktopManager.js:2604
 msgid "Could not create document"
-msgstr ""
+msgstr "Ur yezmer ara asnulfu n isemli"
 
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
@@ -545,31 +547,31 @@ msgstr "Akaram udmawan"
 
 #: app/fileItem.js:267
 msgid "Broken Link"
-msgstr ""
+msgstr "Aseɣwen yerrẓen"
 
 #: app/fileItem.js:268
 msgid "Can not open this File because it is a Broken Symlink"
-msgstr ""
+msgstr "Ulamek alday n ufaylu-agi acku d aseɣwen azamulan yeṛṛeẓen"
 
 #: app/fileItem.js:307
 msgid "Opening File Failed"
-msgstr ""
+msgstr "Alday n ufaylu ur yeddi ara"
 
 #: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
-msgstr ""
+msgstr "Ulac asnas yettwasbedden akken ad teldiḍ anaw n yifuyla \"{foo}\""
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
-msgstr ""
+msgstr "Ur izmir ara ad yeldi Afaylu"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 msgid "${appName} can not open files of this Type!"
-msgstr ""
+msgstr "${appName} ur yezmir ara ad yeldi ifuyla n wanaw-agi!"
 
 #: app/fileItem.js:350
 msgid "Broken Desktop File"
-msgstr ""
+msgstr "Afaylu n tnarit yerreẓ"
 
 #: app/fileItem.js:351
 msgid ""
@@ -581,7 +583,7 @@ msgstr ""
 
 #: app/fileItem.js:357
 msgid "Invalid Permissions on Desktop File"
-msgstr ""
+msgstr "Tisirag d tirmeɣta deg ufaylu n tnarit"
 
 #: app/fileItem.js:358
 msgid ""
@@ -594,12 +596,16 @@ msgid ""
 "\n"
 "<b>Set Permissions, in \"Others Access\", \"Read Only\" or \"None\"</b>"
 msgstr ""
+"\n"
+"<b>Sbadu tisirag, deg \"Adduf nniḍen\", \"Taɣuṛi kan\" neɣ \"Ula yiwen\"</b>"
 
 #: app/fileItem.js:363
 msgid ""
 "\n"
 "<b>Enable option, \"Allow Executing File as a Program\"</b>"
 msgstr ""
+"\n"
+"<b>Sermed tanefrunt, \"Sireg aselkem n ufaylu am wahil\"</b>"
 
 #: app/fileItem.js:371
 msgid ""
@@ -608,12 +614,16 @@ msgid ""
 "\n"
 "<b>Enable \"Allow Launching\"</b>"
 msgstr ""
+"Afaylu-agi .desktop ur yettwattkal ara, ur yezmir ara ad yekker. Iwakken ad "
+"tesremdeḍ asenker, sit s tqeffalt tayeffust, sakin:\n"
+"\n"
+"<b>Sermed \"Sireg Asenker\"</b>"
 
 #: app/fileItemMenu.js:296
 msgid "New Folder with {0} item"
 msgid_plural "New Folder with {0} items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Akaram amaynut s [0} uferdis"
+msgstr[1] "Akaram amaynut s {0} yiferdisen"
 
 #: app/fileItemMenu.js:303
 msgid "Open All..."
@@ -641,7 +651,7 @@ msgstr "Ssef ɣer…"
 
 #: app/fileItemMenu.js:332
 msgid "Open All With Other Application..."
-msgstr ""
+msgstr "Ldi akk s usnas-nniḍen..."
 
 #: app/fileItemMenu.js:332
 msgid "Open With..."
@@ -653,15 +663,15 @@ msgstr ""
 
 #: app/fileItemMenu.js:342
 msgid "Stack This Type"
-msgstr ""
+msgstr "Segrew anaw-agi"
 
 #: app/fileItemMenu.js:342
 msgid "Unstack This Type"
-msgstr ""
+msgstr "Kkes asegrew i wanaw-agi"
 
 #: app/fileItemMenu.js:353
 msgid "Run as a Program"
-msgstr ""
+msgstr "Selkem am wahil"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
@@ -690,46 +700,46 @@ msgstr "Snulfu-d aseɣwen…"
 #: app/fileItemMenu.js:378
 msgid "Compress {0} folder"
 msgid_plural "Compress {0} folders"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Sekkusem {0} n ukaram"
+msgstr[1] "Sekkusem {0} n ikaramen"
 
 #: app/fileItemMenu.js:385
 msgid "Compress {0} file"
 msgid_plural "Compress {0} files"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Sekkusem {0} n ufaylu"
+msgstr[1] "Sekkusem {0} n yifuyla"
 
 #: app/fileItemMenu.js:392
 msgid "Email to..."
-msgstr ""
+msgstr "Azen s imayl ɣer..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
-msgstr ""
+msgstr "Azen ɣer yibenk aziraz"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
-msgstr ""
+msgstr "Smutti ɣer tqecwalt"
 
 #: app/fileItemMenu.js:404
 msgid "Delete permanently"
-msgstr ""
+msgstr "Kkes s wudem imezgi"
 
 #: app/fileItemMenu.js:409
 msgid "Don't Allow Launching"
-msgstr ""
+msgstr "Ur ttaǧǧa ara Asenker"
 
 #: app/fileItemMenu.js:409
 msgid "Allow Launching"
-msgstr ""
+msgstr "Sireg Asenker"
 
 #: app/fileItemMenu.js:415
 msgid "Empty Trash"
-msgstr ""
+msgstr "Silem taqecwalt"
 
 #: app/fileItemMenu.js:421
 msgid "Eject"
-msgstr ""
+msgstr "Ḍeqqer"
 
 #: app/fileItemMenu.js:424
 msgid "Unmount"
@@ -737,43 +747,43 @@ msgstr "Kkes aserkeb"
 
 #: app/fileItemMenu.js:428
 msgid "Common Properties"
-msgstr ""
+msgstr "Iraten imuta"
 
 #: app/fileItemMenu.js:428
 msgid "Properties"
-msgstr ""
+msgstr "Iraten"
 
 #: app/fileItemMenu.js:429
 msgid "Show All in Files"
-msgstr ""
+msgstr "Sken akk deg ifuyla"
 
 #: app/fileItemMenu.js:429
 msgid "Show in Files"
-msgstr ""
+msgstr "Sken deg ifuyla"
 
 #: app/fileItemMenu.js:433
 msgid "Open in Terminal"
-msgstr ""
+msgstr "Ldi deg yixef"
 
 #: app/fileItemMenu.js:551
 msgid "Extraction Cancelled"
-msgstr ""
+msgstr "Tussfa Tettwasefsex"
 
 #: app/fileItemMenu.js:552
 msgid "Unable to extract File, no destination folder"
-msgstr ""
+msgstr "Ur yezmir ara tussfa ufaylu, ulac akaram n tɣerwaḍt"
 
 #: app/fileItemMenu.js:584
 msgid "Move Cancelled"
-msgstr ""
+msgstr "Asmutti Yettwasefsex"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
-msgstr ""
+msgstr "Ur izmer ara asmutti n ufaylu, ulac akaram aɣerwaḍ"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
-msgstr ""
+msgstr "Fren taɣerwaḍt"
 
 #: app/fileItemMenu.js:599 app/fileItemMenu.js:627
 msgid "Select"
@@ -781,19 +791,19 @@ msgstr "Fren"
 
 #: app/fileItemMenu.js:671
 msgid "Copy Cancelled"
-msgstr ""
+msgstr "Anɣel yettwasefsex"
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
-msgstr ""
+msgstr "D awezɣi anɣal n ifuyla, ulac akaram aɣerwaḍ"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
-msgstr ""
+msgstr "Ur yezmir ara ad d-yazen akaram s yimayl"
 
 #: app/fileItemMenu.js:700
 msgid "Selection includes a Directory, compress the directory to a file first."
-msgstr ""
+msgstr "Afran yegber akaram, skussem akaram ɣer ufaylu deg tazwara."
 
 #: app/showErrorPopup.js:41
 msgid "Close"
@@ -801,25 +811,27 @@ msgstr "Mdel"
 
 #: app/utils/dbusUtils.js:59
 msgid "\"${programName}\" is needed for Desktop Icons"
-msgstr ""
+msgstr "\"${programName}\" yettwasra i tignitin n tnarit"
 
 #: app/utils/dbusUtils.js:60
 msgid ""
 "For this functionality to work in Desktop Icons, you must install "
 "\"${programName}\" in your system."
 msgstr ""
+"Tamahilt-a akken ad tteddu deg tegnitin n tnarit, ilaq ad tesbeddeḍ \"$"
+"{programName}\" deg unagraw-ik·im."
 
 #: app/utils/desktopIconsUtil.js:150
 msgid "Command not found"
-msgstr ""
+msgstr "Taladna ur tettwaf ara"
 
 #: app/resources/ui/ding-app-chooser.ui:47
 msgid "Choose an app to open the selected files."
-msgstr ""
+msgstr "Fren asnas akken ad teldiḍ ifuyla yettwafernen."
 
 #: app/resources/ui/ding-app-chooser.ui:81
 msgid "Always use for this file type"
-msgstr ""
+msgstr "Seqdec yal tikelt i wanaw-agi n ufaylu"
 
 #: app/resources/ui/ding-app-chooser.ui:104
 msgid "_Cancel"
@@ -835,23 +847,23 @@ msgstr "Tiddi n tignitin"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:26
 msgid "Set the size for the desktop icons."
-msgstr ""
+msgstr "Sbadu teɣzi i tignitin n tnarit."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:30
 msgid "Show personal folder"
-msgstr ""
+msgstr "Sken akaram udmawan"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:31
 msgid "Show the personal folder in the desktop."
-msgstr ""
+msgstr "Sken akaram udmawan deg tnarit."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:35
 msgid "Show trash icon"
-msgstr ""
+msgstr "Sken tignit n tqecwalt"
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:36
 msgid "Show the trash icon in the desktop."
-msgstr ""
+msgstr "Sken tignit n tqecwalt deg tnarit."
 
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:40
 msgid "New icons start corner"
