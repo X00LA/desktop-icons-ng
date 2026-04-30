@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-04-18 16:09+0000\n"
+"PO-Revision-Date: 2026-04-30 12:09+0000\n"
 "Last-Translator: Quentin PAGÈS <quentinantonin@free.fr>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/oc/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.17.1-dev\n"
+"X-Generator: Weblate 5.17.1\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -89,28 +89,20 @@ msgid "New icons alignment"
 msgstr "Alinhament de las icònas novèlas"
 
 #: app/adwPreferencesWindow.js:236
-#, fuzzy
-#| msgid "Top-left corner"
 msgid "Top left corner"
-msgstr "Caire en naut a esquèrra"
+msgstr "Caire superior esquèr"
 
 #: app/adwPreferencesWindow.js:237
-#, fuzzy
-#| msgid "Top-right corner"
 msgid "Top right corner"
-msgstr "Caire en naut a drecha"
+msgstr "Caire superior drech"
 
 #: app/adwPreferencesWindow.js:238
-#, fuzzy
-#| msgid "Bottom-left corner"
 msgid "Bottom left corner"
-msgstr "Caire en bas a esquèrra"
+msgstr "Caire inferior esquèr"
 
 #: app/adwPreferencesWindow.js:239
-#, fuzzy
-#| msgid "Bottom-right corner"
 msgid "Bottom right corner"
-msgstr "Caire en bas a drecha"
+msgstr "Caire inferior drech"
 
 #: app/adwPreferencesWindow.js:242
 msgid "Add new icons to Secondary Monitors first, if available"
@@ -121,16 +113,12 @@ msgid "Show the personal folder on the desktop"
 msgstr "Mostrar lo dossièr personal pel burèu"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
-#| msgid "Show the trash icon in the desktop"
 msgid "Show the trash icon on the desktop"
-msgstr "Mostrar l'icòna de l'escobilhièr pel burèu"
+msgstr "Mostrar l'icòna de l'escobilhièr sul burèu"
 
 #: app/adwPreferencesWindow.js:246
-#, fuzzy
-#| msgid "Show external drives in the desktop"
 msgid "Show external drives on the desktop"
-msgstr "Mostrar los lector extèrns montats pel burèu"
+msgstr "Mostrar los lector extèrns montats sul burèu"
 
 #: app/adwPreferencesWindow.js:247
 #, fuzzy
@@ -249,11 +237,11 @@ msgstr "Dobrir elements"
 
 #: app/appChooser.js:64
 msgid "Open Folder"
-msgstr "Dobrir dossièr"
+msgstr "Dobrir lo dossièr"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
 msgid "Open File"
-msgstr "Dobrir fichièr"
+msgstr "Dobrir lo fichièr"
 
 #: app/appChooser.js:106
 msgid "Error changing default application"
@@ -425,9 +413,8 @@ msgid "Link"
 msgstr "Ligam"
 
 #: app/desktopManager.js:804
-#, fuzzy
 msgid "Choose Action for Files"
-msgstr "Mostrar dins Fichièrs"
+msgstr "Causir l’accion pels fichièrs"
 
 #: app/desktopManager.js:874 app/desktopManager.js:906
 msgid "Making SymLink Failed"
@@ -469,7 +456,7 @@ msgstr "Talha"
 
 #: app/desktopManager.js:1507
 msgid "Keep Arranged…"
-msgstr "Gardar arrengat…"
+msgstr "Gardar ordenat…"
 
 #: app/desktopManager.js:1511
 #, fuzzy
@@ -511,7 +498,7 @@ msgstr "Arrengar las icònas"
 
 #: app/desktopManager.js:1541
 msgid "Arrange By…"
-msgstr "Arrengar per…"
+msgstr "Triar per…"
 
 #: app/desktopManager.js:1546
 msgid "Show Desktop In GNOME Files"
@@ -535,7 +522,7 @@ msgstr "Paramètres d'afichatge"
 
 #: app/desktopManager.js:1601
 msgid "Preferences Window is Open"
-msgstr ""
+msgstr "La fenèstra de preferéncia es dobèrta"
 
 #: app/desktopManager.js:1601
 msgid "This Window is open. Please switch to the active window."
@@ -551,15 +538,15 @@ msgstr "Fracàs de la creacion del dossièr"
 
 #: app/desktopManager.js:2560
 msgid "Could not create folder"
-msgstr ""
+msgstr "Fracàs de la creacion del dossièr"
 
 #: app/desktopManager.js:2603
 msgid "Template Creation Error"
-msgstr ""
+msgstr "Error de creacion del modèl"
 
 #: app/desktopManager.js:2604
 msgid "Could not create document"
-msgstr ""
+msgstr "Creacion impossibla del document"
 
 #. TRANSLATORS: "Home" is the text that will be shown in the user's personal folder
 #: app/fileItem.js:141
@@ -576,10 +563,8 @@ msgstr ""
 "Dubertura d'aqueste fichièr impossibla pr’amor qu’es un ligam simbolic copat"
 
 #: app/fileItem.js:307
-#, fuzzy
-#| msgid "Open"
 msgid "Opening File Failed"
-msgstr "Dobrir"
+msgstr "Impossible de dobrir lo fichièr"
 
 #: app/fileItem.js:309
 msgid "There is no application installed to open \"{foo}\" type of files"
@@ -587,7 +572,7 @@ msgstr ""
 
 #: app/fileItem.js:344 app/gnomeShellDragDrop.js:228
 msgid "Could not open File"
-msgstr "Impossible de dobrir lo fichièr"
+msgstr "Impossible de dobrir Fichièr"
 
 #: app/fileItem.js:345 app/gnomeShellDragDrop.js:229
 msgid "${appName} can not open files of this Type!"
@@ -666,7 +651,7 @@ msgstr "Executar"
 
 #: app/fileItemMenu.js:310
 msgid "Open with {foo}"
-msgstr "Dobrir amb {foot}"
+msgstr "Dobrir amb {foo}"
 
 #: app/fileItemMenu.js:312
 msgid "Open"
@@ -702,11 +687,11 @@ msgstr "Desplegar aqueste tipe"
 
 #: app/fileItemMenu.js:353
 msgid "Run as a Program"
-msgstr "Executar coma un programa"
+msgstr "Executar coma programa"
 
 #: app/fileItemMenu.js:356
 msgid "Scripts"
-msgstr "Scripts"
+msgstr "Escripts"
 
 #: app/fileItemMenu.js:359
 msgid "Cut"
@@ -746,7 +731,7 @@ msgstr "Enviar a..."
 
 #: app/fileItemMenu.js:397
 msgid "Send to Mobile Device"
-msgstr ""
+msgstr "Enviar a un aparelh mobil"
 
 #: app/fileItemMenu.js:401
 msgid "Move to Trash"
@@ -810,7 +795,7 @@ msgstr "Desplaçament anullat"
 
 #: app/fileItemMenu.js:585
 msgid "Unable to move Files, no destination folder"
-msgstr ""
+msgstr "Desplaçament de fichièrs impossible, cap de dossièr de destinacion"
 
 #: app/fileItemMenu.js:597 app/fileItemMenu.js:625
 msgid "Select Destination"
@@ -826,7 +811,7 @@ msgstr "Còpia anullada"
 
 #: app/fileItemMenu.js:672
 msgid "Unable to copy Files, no destination folder"
-msgstr ""
+msgstr "Còpia de fichièrs impossible, cap de dossièr de destinacion"
 
 #: app/fileItemMenu.js:699
 msgid "Can not email a Directory"
