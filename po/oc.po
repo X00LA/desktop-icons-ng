@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-04-30 12:09+0000\n"
+"PO-Revision-Date: 2026-05-01 17:09+0000\n"
 "Last-Translator: Quentin PAGÈS <quentinantonin@free.fr>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/oc/>\n"
@@ -58,7 +58,7 @@ msgstr "Paramètres dels fichièrs"
 
 #: app/adwPreferencesWindow.js:208
 msgid "Settings shared with Gnome Files"
-msgstr "Paramètres partejats amb Fichièrs de GNOME"
+msgstr "Paramètres partejats amb Fichièrs de Gnome"
 
 #: app/adwPreferencesWindow.js:213
 msgid "Miscellaneous Tweaks"
