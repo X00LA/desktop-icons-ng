@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-03-30 13:54+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-05-16 16:11+0000\n"
+"Last-Translator: Nasipla Nasipla <supervlak7@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/gtk4-desktop-icons-"
 "ng/gtk4-maintenance-44-branch/cs/>\n"
 "Language: cs\n"
@@ -19,12 +19,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2026.6.dev0\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
-#, fuzzy
 msgid "Desktop"
-msgstr "plocha počítače"
+msgstr "Plocha"
 
 #: app/adwPreferencesWindow.js:176 app/adwPreferencesWindow.js:177
 #, fuzzy
@@ -48,9 +47,8 @@ msgid "Desktop Settings"
 msgstr "Nastavení plochy"
 
 #: app/adwPreferencesWindow.js:198
-#, fuzzy
 msgid "Settings for the Desktop Program"
-msgstr "Nastavení pro Desktop Program"
+msgstr "Nastavení pro program plochy"
 
 #: app/adwPreferencesWindow.js:202
 #, fuzzy
@@ -122,10 +120,8 @@ msgid "Bottom right corner"
 msgstr "Pravý dolní roh"
 
 #: app/adwPreferencesWindow.js:242
-#, fuzzy
 msgid "Add new icons to Secondary Monitors first, if available"
-msgstr ""
-"Nejprve přidejte nové ikony na sekundární monitory, pokud jsou k dispozici"
+msgstr "Přidat nové ikony na sekundární monitory, pokud jsou k dispozici"
 
 #: app/adwPreferencesWindow.js:244
 #, fuzzy
@@ -133,12 +129,10 @@ msgid "Show the personal folder on the desktop"
 msgstr "Zobrazit osobní složku na ploše"
 
 #: app/adwPreferencesWindow.js:245
-#, fuzzy
 msgid "Show the trash icon on the desktop"
 msgstr "Zobrazit ikonu koše na ploše"
 
 #: app/adwPreferencesWindow.js:246
-#, fuzzy
 msgid "Show external drives on the desktop"
 msgstr "Zobrazit externí disky na ploše"
 
@@ -148,30 +142,25 @@ msgid "Show network drives on the desktop"
 msgstr "Zobrazit síťové disky na ploše"
 
 #: app/adwPreferencesWindow.js:248
-#, fuzzy
 msgid "Add new drives to the opposite side of the desktop"
-msgstr "Přidejte nové disky na opačnou stranu plochy"
+msgstr "Přidat nové disky na opačnou stranu plochy"
 
 #: app/adwPreferencesWindow.js:250
-#, fuzzy
 msgid "Highlight the drop grid during Drag and Drop"
-msgstr "Během Drag and Drop zvýrazněte mřížku přetažení"
+msgstr "Během Drag and Drop zvýraznit mřížku přetažení"
 
 #: app/adwPreferencesWindow.js:251
 #: schemas/org.gnome.shell.extensions.gtk4-ding.gschema.xml:90
-#, fuzzy
 msgid "Use Nemo to open folders"
-msgstr "Použijte Nemo k otevření složek"
+msgstr "Používat Nemo k otevření složek"
 
 #: app/adwPreferencesWindow.js:252
-#, fuzzy
 msgid "Add an emblem to soft links"
-msgstr "Přidejte emblém k měkkým odkazům"
+msgstr "Přidat emblém k měkkým odkazům"
 
 #: app/adwPreferencesWindow.js:253
-#, fuzzy
 msgid "Use dark text in icon labels"
-msgstr "Používejte tmavý text v popiscích ikon"
+msgstr "Používat tmavý text v popiscích ikon"
 
 #: app/adwPreferencesWindow.js:257
 #, fuzzy
@@ -212,19 +201,16 @@ msgid "Show hidden files"
 msgstr "Zobrazit skryté soubory"
 
 #: app/adwPreferencesWindow.js:272
-#, fuzzy
 msgid "Open folders on drag hover"
-msgstr "Otevřete složky při přetažení"
+msgstr "Otevřít složky při přetažení"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Website"
-msgstr "webová stránka"
+msgstr "Webová stránka"
 
 #: app/adwPreferencesWindow.js:274
-#, fuzzy
 msgid "Visit"
-msgstr "Návštěva"
+msgstr "Navštívit"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
@@ -232,30 +218,30 @@ msgid "Issues"
 msgstr "Problémy"
 
 #: app/adwPreferencesWindow.js:275
+#, fuzzy
 msgid "Report issues on issue tracker"
-msgstr ""
+msgstr "Nahlásit problémy na trackeru problémů"
 
 #: app/adwPreferencesWindow.js:275
 #, fuzzy
 msgid "Report"
-msgstr "Zpráva"
+msgstr "Oznámit problém"
 
 #: app/adwPreferencesWindow.js:276
-#, fuzzy
 msgid "License"
 msgstr "Licence"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translation"
-msgstr ""
+msgstr "Překlad"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Help translate in your web browser"
-msgstr ""
+msgstr "Pomoct přeložit na vašem webovém prohlížeči"
 
 #: app/adwPreferencesWindow.js:277
 msgid "Translate"
-msgstr ""
+msgstr "Přeložit"
 
 #: app/appChooser.js:54
 #, fuzzy
@@ -270,7 +256,7 @@ msgstr "Otevřít položky"
 #: app/appChooser.js:64
 #, fuzzy
 msgid "Open Folder"
-msgstr "Otevřená složka"
+msgstr "Otevřít složku"
 
 #: app/appChooser.js:66 app/resources/ui/ding-app-chooser.ui:6
 #, fuzzy
@@ -278,43 +264,40 @@ msgid "Open File"
 msgstr "Otevřít soubor"
 
 #: app/appChooser.js:106
-#, fuzzy
 msgid "Error changing default application"
 msgstr "Chyba při změně výchozí aplikace"
 
 #: app/appChooser.js:107
-#, fuzzy
 msgid "Error while setting {foo} as default application for {mimetype}"
 msgstr "Chyba při nastavování {foo} jako výchozí aplikace pro {mimetype}"
 
 #: app/askRenamePopup.js:49
 msgid "Folder name"
-msgstr "Název nové složky"
+msgstr "Název složky"
 
 #: app/askRenamePopup.js:49
 msgid "File name"
-msgstr "Přejmenovat soubor"
+msgstr "Jméno složky"
 
 #: app/askRenamePopup.js:57 app/autoAr.js:299 app/desktopManager.js:1241
+#, fuzzy
 msgid "OK"
-msgstr "Budiž"
+msgstr "OK"
 
 #: app/askRenamePopup.js:57
 msgid "Rename"
 msgstr "Přejmenovat"
 
 #: app/autoAr.js:71
-#, fuzzy
 msgid "AutoAr is not installed"
 msgstr "AutoAr není nainstalováno"
 
 #: app/autoAr.js:72
-#, fuzzy
 msgid ""
 "To be able to work with compressed files, install file-roller and/or gir-1.2-"
 "gnomeAutoAr"
 msgstr ""
-"Abyste mohli pracovat s komprimovanými soubory, nainstalujte file-roller a/"
+"Abyste mohli pracovat s kompresovanými soubory, nainstalujte file-roller a/"
 "nebo gir-1.2-gnomeAutoAr"
 
 #: app/autoAr.js:203
@@ -333,19 +316,16 @@ msgid "Cancel"
 msgstr "Zrušit"
 
 #: app/autoAr.js:311 app/autoAr.js:608
-#, fuzzy
 msgid "Enter a password here"
 msgstr "Zde zadejte heslo"
 
 #: app/autoAr.js:354
-#, fuzzy
 msgid "Removing partial file '${outputFile}'"
 msgstr "Odebírání částečného souboru '${outputFile}'"
 
 #: app/autoAr.js:373
-#, fuzzy
 msgid "Creating destination folder"
-msgstr "Vytvoření cílové složky"
+msgstr "Tvoření cílové složky"
 
 #: app/autoAr.js:405
 #, fuzzy
@@ -353,7 +333,6 @@ msgid "Extracting files into '${outputPath}'"
 msgstr "Extrahování souborů do '${outputPath}'"
 
 #: app/autoAr.js:435
-#, fuzzy
 msgid "Extraction completed"
 msgstr "Extrakce dokončena"
 
