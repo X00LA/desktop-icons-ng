@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gtk4-ding\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-08-20 21:57-0400\n"
-"PO-Revision-Date: 2026-05-01 17:09+0000\n"
+"PO-Revision-Date: 2026-05-10 17:11+0000\n"
 "Last-Translator: Quentin PAGÈS <quentinantonin@free.fr>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/gtk4-desktop-"
 "icons-ng/gtk4-maintenance-44-branch/oc/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.17.1\n"
+"X-Generator: Weblate 2026.5-dev\n"
 
 #: app/adwPreferencesWindow.js:171 app/adwPreferencesWindow.js:172
 msgid "Desktop"
@@ -459,14 +459,12 @@ msgid "Keep Arranged…"
 msgstr "Gardar ordenat…"
 
 #: app/desktopManager.js:1511
-#, fuzzy
 msgid "Keep Stacked by Type…"
-msgstr "Gardar l’empilament per tipe..."
+msgstr "Gardar l’empilament per tipe…"
 
 #: app/desktopManager.js:1512
-#, fuzzy
 msgid "Sort Home/Drives/Trash…"
-msgstr "Triar Repertòri personal/disques/escobilhièr..."
+msgstr "Triar Repertòri personal/disques/escobilhièr…"
 
 #: app/desktopManager.js:1517 app/desktopManager.js:2536
 msgid "New Folder"
