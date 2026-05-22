@@ -18,7 +18,6 @@
  */
 'use strict';
 const Gtk = imports.gi.Gtk;
-const Atk = imports.gi.Atk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
 const GioUnix = imports.gi.GioUnix;
