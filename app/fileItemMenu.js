@@ -62,7 +62,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
             }
         });
 
-        this._addNewAction('toggle-stack', null, this._onToggleStackUnstackThisTypeClicked.bind(this), 's');
+        this._addNewAction('toggle-stack', null, this.onToggleStackUnstackThisTypeClicked.bind(this), 's');
 
         this._addNewAction('open-with', null, this._doOpenWith.bind(this));
 
@@ -194,7 +194,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
     refreshedIcons() {
     }
 
-    _onToggleStackUnstackThisTypeClicked(menuItem, variantPath) {
+    onToggleStackUnstackThisTypeClicked(menuItem, variantPath) {
         const type = variantPath.get_string()[0];
         unstackList = Prefs.getUnstackList();
         typeInList = unstackList.includes(type);
