@@ -19,6 +19,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 'use strict';
+const Gtk = imports.gi.Gtk;
+
 const desktopIconItem = imports.desktopIconItem;
 
 const Prefs = imports.preferences;
@@ -82,9 +84,8 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
         const expanded = _('${VisibleName} Stack Expanded');
         const isExpanded = Prefs.getUnstackList().includes(this.attributeContentType);
 
-        const accessible = this._containerAccessibility.get_accessible();
         const visibleNameAndRole = (isExpanded ? expanded : unexpanded).replace('${VisibleName}', filename);
-        accessible.set_name(visibleNameAndRole);
+        this._accessibleBox.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [visibleNameAndRole, ""]);
     }
 
     /** *********************
