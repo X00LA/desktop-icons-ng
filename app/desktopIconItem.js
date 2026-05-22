@@ -23,7 +23,6 @@
 const Gtk = imports.gi.Gtk;
 const Gdk = imports.gi.Gdk;
 const Gio = imports.gi.Gio;
-const Atk = imports.gi.Atk;
 const GLib = imports.gi.GLib;
 const GObject = imports.gi.GObject;
 const Pango = imports.gi.Pango;
@@ -474,6 +473,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         } catch (error) {
             console.error(error, `Error while updating icon: ${error.message}`);
         }
+        if (this._destroyed) {
+            return;
+        }
 
         if (this._fileExtra === Enums.FileType.USER_DIRECTORY_TRASH) {
             const iconPaintable = this._createEmblemedIcon(this._fileInfo.get_icon(), null);
@@ -489,6 +491,9 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
                 if (this._destroyed) {
                     return;
                 }
+            }
+            if (this._destroyed) {
+                return;
             }
         }
 
