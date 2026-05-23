@@ -195,16 +195,7 @@ var FileItemMenu = class extends MenuHelper.MenuHelper {
     }
 
     onToggleStackUnstackThisTypeClicked(menuItem, variantPath) {
-        const type = variantPath.get_string()[0];
-        unstackList = Prefs.getUnstackList();
-        typeInList = unstackList.includes(type);
-        if (typeInList) {
-            let index = unstackList.indexOf(type);
-            unstackList.splice(index, 1);
-        } else {
-            unstackList.push(type);
-        }
-        Prefs.setUnstackList(unstackList);
+        this._desktopManager.onToggleStackUnstackThisTypeClicked(variantPath.get_string()[0]);
     }
 
     showMenu(fileItem, x, y) {

@@ -2181,4 +2181,16 @@ var DesktopManager = class {
                 break;
         }
     }
+
+    onToggleStackUnstackThisTypeClicked(type) {
+        let unstackList = Prefs.getUnstackList();
+        let typeInList = unstackList.includes(type);
+        if (typeInList) {
+            let index = unstackList.indexOf(type);
+            unstackList.splice(index, 1);
+        } else {
+            unstackList.push(type);
+        }
+        Prefs.setUnstackList(unstackList);
+    }
 };
