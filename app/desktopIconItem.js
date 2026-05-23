@@ -485,15 +485,15 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         let iconSet = false;
         if (Prefs.nautilusSettings.get_string('show-image-thumbnails') != 'never') {
             let thumbnail = await this._desktopManager.thumbnailLoader.getThumbnail(this);
+            if (this._destroyed) {
+                return;
+            }
             if (thumbnail != null) {
                 let thumbnailFile = Gio.File.new_for_path(thumbnail);
                 iconSet = await this._loadImageAsIcon(thumbnailFile);
                 if (this._destroyed) {
                     return;
                 }
-            }
-            if (this._destroyed) {
-                return;
             }
         }
 
@@ -527,6 +527,10 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
 
         try {
             const [thumbnailData] = await imageFile.load_bytes_async(this._loadThumbnailDataCancellable);
+            if (this._destroyed) {
+                return;
+            }
+
             const iconTexture = Gdk.Texture.new_from_bytes(thumbnailData);
             let width = Prefs.get_desired_width() - 8;
             let height = Prefs.get_icon_size() - 8;
