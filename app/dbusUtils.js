@@ -20,9 +20,8 @@
 'use strict';
 imports.gi.versions.Gtk = '4.0';
 imports.gi.versions.Gdk = '4.0';
-imports.gi.versions.GdkX11 = '4.0';
 imports.gi.versions.GdkWayland = '4.0';
-const { Gio, GLib, Gdk, Gtk, GdkWayland, GdkX11 } = imports.gi;
+const { Gio, GLib, Gdk, Gtk, GdkWayland } = imports.gi;
 const Signals = imports.signals;
 const DBusInterfaces = imports.dbusInterfaces;
 const DesktopIconsUtil = imports.desktopIconsUtil;
@@ -599,25 +598,14 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
             const windowPosition = 'center';
             const timestamp = eventParameters.timestamp;
             let parentHandle = '';
-            let freePlatformData = () => { };
 
             if (parentWindow) {
                 try {
                     if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype) {
                         let handle = await this.getWaylandParentHandle(topLevel);
-                        if (handle)
+                        if (handle) {
                             parentHandle = `wayland:${handle}`;
-
-
-                        freePlatformData = () => {
-                            if (topLevel.constructor.$gtype === GdkWayland.WaylandToplevel.$gtype)
-                                topLevel.unexport_handle();
-                        };
-                    }
-
-                    if (topLevel.constructor.$gtype === GdkX11.X11Surface.$gtype) {
-                        const xid = GdkX11.X11Window.prototype.get_xid.call(topLevel);
-                        parentHandle = `x11:${xid}`;
+                        }
                     }
                 } catch (e) {
                     console.error(e, 'Impossible to determine the parent window');
@@ -630,7 +618,7 @@ class RemoteFileOperationsManager extends DbusOperationsManager {
                     'timestamp': new GLib.Variant('u', timestamp),
                     'window-position': new GLib.Variant('s', windowPosition),
                 },
-                freePlatformData,
+                freePlatformData: () => {topLevel.unexport_handle();},
             };
         };
     }
