@@ -117,7 +117,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
      * Creators *
      ***********************/
 
-    _createIconActor() {
+    _createIconActor(role) {
         this.container = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
             halign: Gtk.Align.CENTER,
@@ -150,7 +150,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
         this._accessibleBox = new Gtk.Box({
             focusable: true,
             can_focus: true,
-            accessible_role: Gtk.AccessibleRole.LABEL,
+            accessible_role: role,
         });
 
         if (this._desktopManager.darkText) {

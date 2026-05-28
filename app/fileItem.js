@@ -50,7 +50,7 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         this._savedCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-icon-position');
         this._dropCoordinates = this._readCoordinatesFromAttribute(fileInfo, 'metadata::nautilus-drop-position');
 
-        this._createIconActor();
+        this._createIconActor(Gtk.AccessibleRole.LABEL);
 
         /* Set the metadata and update relevant UI */
         this._updateMetadataFromFileInfo(fileInfo);

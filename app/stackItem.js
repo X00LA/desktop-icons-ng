@@ -41,7 +41,7 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
         this._size = null;
         this._modifiedTime = null;
         this._attributeContentType = attributeContentType;
-        this._createIconActor();
+        this._createIconActor(Gtk.AccessibleRole.TOGGLE_BUTTON);
         this._createStackTopIcon();
         this._setLabelName(this._file);
         this.setAccessibleName(this._getVisibleName());
@@ -74,18 +74,9 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
     }
 
     setAccessibleName(filename) {
-        /** TRANSLATORS: when using a screen reader, this is the role used when a stack is
-         * unexpanded, or contracted. Example: if a stack named "pictures" is contracted, it will say "pictures Stack Unexpanded".
-         * It is mandatory to say the file name first and the role after. */
-        const unexpanded = _('${VisibleName} Stack Unexpanded');
-        /** TRANSLATORS: when using a screen reader, this is the role used when a stack is
-         * expanded. Example: if a stack named "pictures" is expanded (thus, their content is visible), it will say "pictures Stack Expanded".
-         * It is mandatory to say the file name first and the role after. */
-        const expanded = _('${VisibleName} Stack Expanded');
         const isExpanded = Prefs.getUnstackList().includes(this.attributeContentType);
-
-        const visibleNameAndRole = (isExpanded ? expanded : unexpanded).replace('${VisibleName}', filename);
-        this._accessibleBox.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [visibleNameAndRole, ""]);
+        this._accessibleBox.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION], [filename, ""]);
+        this._accessibleBox.update_state([Gtk.AccessibleState.CHECKED], [isExpanded ? Gtk.AccessibleTristate.TRUE : Gtk.AccessibleTristate.FALSE]);
     }
 
     /** *********************
