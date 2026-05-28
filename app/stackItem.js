@@ -20,6 +20,7 @@
  */
 'use strict';
 const Gtk = imports.gi.Gtk;
+const Gio = imports.gi.Gio;
 
 const desktopIconItem = imports.desktopIconItem;
 
@@ -45,6 +46,12 @@ var stackItem = class extends desktopIconItem.desktopIconItem {
         this._createStackTopIcon();
         this._setLabelName(this._file);
         this.setAccessibleName(this._getVisibleName());
+    }
+
+    _getEmblem() {
+        if (!this.stackUnique)
+            return Gio.ThemedIcon.new('list-add');
+        return null;
     }
 
     _createStackTopIcon() {

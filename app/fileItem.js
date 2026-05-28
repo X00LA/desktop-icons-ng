@@ -120,6 +120,20 @@ var FileItem = class extends desktopIconItem.desktopIconItem {
         }
     }
 
+    _getEmblem() {
+        if (this._isSymlink && (Prefs.showLinkEmblem || this._isBrokenSymlink)) {
+            if (this._isBrokenSymlink) {
+                return Gio.ThemedIcon.new('emblem-unreadable');
+            } else {
+                return Gio.ThemedIcon.new('emblem-symbolic-link');
+            }
+        }
+        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile)) {
+            return Gio.ThemedIcon.new('emblem-unreadable');
+        }
+        return null;
+    }
+
     setAccessibleName(filename) {
         if (this._fileExtra === Enums.FileType.USER_DIRECTORY_HOME) {
             /** TRANSLATORS: when using a screen reader, this is the text read when the user's personal folder is

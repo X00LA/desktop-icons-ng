@@ -563,22 +563,7 @@ var desktopIconItem = class desktopIconItem extends SignalManager.SignalManager 
     }
 
     _addEmblemsToIconIfNeeded(iconPaintable) {
-        let emblem = null;
-        if (this._isDesktopFile && (!this._isValidDesktopFile || !this.trustedDesktopFile)) {
-            emblem = Gio.ThemedIcon.new('emblem-unreadable');
-        }
-
-        if (this._isSymlink && (Prefs.showLinkEmblem || this._isBrokenSymlink)) {
-            if (this._isBrokenSymlink) {
-                emblem = Gio.ThemedIcon.new('emblem-unreadable');
-            } else {
-                emblem = Gio.ThemedIcon.new('emblem-symbolic-link');
-            }
-        }
-
-        if (this.isStackTop && !this.stackUnique) {
-            emblem = Gio.ThemedIcon.new('list-add');
-        }
+        let emblem = this._getEmblem();
 
         if (emblem) {
             const scale = this._icon.get_scale_factor();
